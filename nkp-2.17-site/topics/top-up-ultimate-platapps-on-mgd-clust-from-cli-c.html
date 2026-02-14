@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Use CLI to Upgrade Platform Applications</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade Platform Applications on Managed and Attached Clusters</div>
+    <h1>Use CLI to Upgrade Platform Applications</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">CLI to upgrade all platform applications in a workspace and its projects to the same
+    version as the platform applications running on the management cluster.</p>
+<section class="section">
+<p class="p">Execute the following command to get the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> of your
+        workspace using the command.</p>
+<pre class="pre codeblock no-translate" id="up_ent_platapps_on_mgd_clust_from_cli_c__codeblock_pjp_pcg_1fc"><code>nkp get workspaces</code></pre>
+<p class="p">Set the <code class="ph codeph no-translate">WORKSPACE_NAME</code> environment variable to the name of the workspace
+        where the cluster is attached using the command.</p>
+<pre class="pre codeblock no-translate" id="up_ent_platapps_on_mgd_clust_from_cli_c__codeblock_p11_btd_52c"><code>export WORKSPACE_NAME=<var class="keyword varname no-translate">workspace_name</var></code></pre>
+<p class="p">To upgrade all platform applications in a workspace, run the following command.</p>
+<pre class="pre codeblock no-translate"><code>nkp upgrade workspace ${WORKSPACE_NAME}</code></pre>
+<p class="p">Example output:</p>
+<pre class="pre codeblock no-translate"><code>✓ Ensuring HelmReleases are upgraded on clusters in namespace "${WORKSPACE_NAME}"
+...</code></pre>
+</section>
+</div>
+</body>
+</html>

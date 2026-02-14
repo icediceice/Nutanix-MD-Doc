@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supported Kubernetes Cluster Versions</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade: Compatibility</div>
+    <h1>Supported Kubernetes Cluster Versions</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Table mapping the supported Kubernetes® version by provisioner to <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>. </p>
+<section class="section"><h2 class="title sectiontitle">Nutanix Image Builder</h2>
+</section>
+<section class="section">
+<table class="table frame-bottom" id="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Supported Kubernetes Versions</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">Provisioner</th>
+<th class="entry" id="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">Compatible Kubernetes Versions</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">NKP Management Cluster</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.34.x, 1.33.x, 1.32.x</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">Cluster Attached to NKP</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.34.x, 1.33.x, 1.32.x, 1.31.x</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">AKS Cluster Attached to NKP</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.34.x, 1.33.x, 1.32.x, 1.31.x</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">EKS Cluster Attached to NKP</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.34.x</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">Legacy EKS Cluster Attached to NKP</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.32.x, 1.31.x</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__1">GKE Cluster Attached to NKP</td>
+<td class="entry" headers="ug_nkp_compat_supported_k8_versions_r__table_tfk_kw5_v4__entry__2">1.34.x, 1.33.x, 1.32.x, 1.31.x</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section">
+<div class="note important note_important"><span class="note__title">Important:</span>
+<p class="p">Attaching a cluster with an earlier Kubernetes version than the <span class="ph">NKP</span> default, requires you to build and use
+          an image with that earlier version of Kubernetes. Failure to do this can result in an
+          error. For more information on building images, see <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</p>
+</div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Deploying Clusters Versions</h2>
+<p class="p">The latest supported Kubernetes version for deploying clusters in <span class="ph">NKP</span> is 1.34.x. In <span class="ph">NKP</span> 2.17, the Kubernetes version installed
+        by default is 1.34.x. <span class="ph">NKP</span> also supports
+        the previous Kubernetes minor versions.</p>
+<p class="p">Kubernetes 1.34.x benefits you from upstream Kubernetes' latest features and security
+        fixes. To read more about significant features in this release, see <a class="xref" href="https://github.com/kubernetes/sig-release/blob/master/releases/release-1.34/README.md" rel="external noopener" target="_blank">Kubernetes v1.34 README.md </a>and <a class="xref" href="https://kubernetes.io/blog/2025/09/01/kubernetes-v1-34-dra-updates//" rel="external noopener" target="_blank">Kubernetes v1.34 DRA updates</a>.</p>
+</section>
+</div>
+</body>
+</html>

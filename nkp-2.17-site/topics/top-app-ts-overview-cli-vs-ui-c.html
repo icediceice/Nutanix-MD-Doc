@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Applications Deployment CLI vs UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Application Troubleshooting</div>
+    <h1>Applications Deployment CLI vs UI</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When installing <span class="ph no-translate">NKP</span>, an
+        <code class="ph codeph no-translate">AppDeployment</code> resource is created for each enabled <span class="ph uicontrol no-translate">Platform
+        Application</span>. This <code class="ph codeph no-translate">AppDeployment</code> resource references a
+        <code class="ph codeph no-translate">ClusterApp</code>, which then references the repository that contains a concrete
+      declarative and preconfigured setup of an application, usually in the form of a
+        <code class="ph codeph no-translate">HelmRelease</code>. <code class="ph codeph no-translate">ClusterApps</code> are cluster-scoped, so these
+      Platform Applications are deployable to all Workspaces or Projects. Also, refer to <a class="xref" href="top-appdeployment-resources-c.html" title="Use AppDeployments to deploy and customize platform, NKP catalog, and custom applications.">AppDeployment Resources</a>.</p>
+<p class="p">Applications can be enabled and configured using the UI or CLI at both levels:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Workspace level</span> for all clusters in a Workspace</li>
+<li class="li"><span class="ph uicontrol no-translate">Cluster level</span> for specific clusters within a Workspace.</li>
+</ul>
+<p class="p">See the following table for an overview:</p>
+<table class="table frame-bottom" id="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4"><caption></caption><colgroup><col style="width:28.571428571428577%"/><col style="width:35.714285714285715%"/><col style="width:35.714285714285715%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__1">Desired level of Configuration</th>
+<th class="entry" id="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__2">CLI</th>
+<th class="entry" id="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__3">UI</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__1">Cluster-scoped deployment</td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__2">Create an AppDeployment, and specify target clusters in
+                <code class="ph codeph no-translate">spec.clusterSelector</code>. Reference <code class="ph codeph no-translate">ConfigMap</code> with
+              customization overrides in <code class="ph codeph no-translate">clusterConfigOverrides</code>.<p class="p">To see an
+                example deployment, see <a class="xref" href="top-enable-an-existing-app-c.html">Enabling an Application Per Cluster For the First Time</a>.</p></td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__3">Go to the target workspace and enable through the application card, selecting the
+              target clusters.<p class="p">For an example deployment, see <a class="xref" href="top-essential-enable-an-app-using-ui-t.html">Pro: Enabling an Application Using the UI</a>.</p></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__1">Workspace-scoped deployment</td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__2">Create an AppDeployment without a <code class="ph codeph no-translate">spec.clusterSelector</code> section.
+              Automatically deploys to all clusters in the workspace.<p class="p">To see an example
+                deployment, see <a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a>.</p></td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__3">Go to <p class="p">the target workspace and enable it through the application card,
+                selecting all target clusters. ​For an example deployment, see <a class="xref" href="top-essential-customize-an-app-using-ui-t.html">Pro: Customizing an Application Using the UI</a>.</p></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__1">Cluster-scoped customization</td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__2">Create an AppDeployment, and specify target clusters in
+                <code class="ph codeph no-translate">spec.clusterSelector</code>. Reference <code class="ph codeph no-translate">ConfigMap</code> with
+              customization overrides in <code class="ph codeph no-translate">clusterConfigOverrides</code>. <p class="p">To see an
+                example deployment, see <a class="xref" href="top-customize-an-app-per-cluster-t.html" title="You can customize the application for each cluster occurrence of said application. If you want to customize the application for a cluster that is not yet attached, refer to the instructions below, so the application is deployed with the custom configuration during attachment.">Customizing an Application Per Cluster</a>.</p></td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__3">Go to target workspace and enable through the application card. Select the target
+              clusters and establish customizations in the configuration service per cluster. <p class="p">For
+                an example deployment, see <a class="xref" href="top-essential-customize-an-app-using-ui-t.html">Pro: Customizing an Application Using the UI</a>.</p></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__1">Workspace-scoped customization</td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__2">Create an AppDeployment without a <code class="ph codeph no-translate">spec.clusterSelector</code> section.
+              Reference <code class="ph codeph no-translate">ConfigMap</code> with customization overrides in
+                <code class="ph codeph no-translate">clusterConfigOverrides</code>. Automatically deploys customization to all
+              clusters in the workspace.<p class="p">To see an example deployment, see <a class="xref" href="top-customize-your-app-t.html" title="If you want to customize an application or change how a specific application is deployed, you can create a ConfigMap to change or add values to the information that is stored in the HelmRelease. Override the default configuration of an application by setting the configOverrides field on the AppDeployment to that ConfigMap. This overrides the configuration of the app for all clusters within the workspace.">Customizing Your Application</a>.</p></td>
+<td class="entry" headers="app_ts_overview_cli_vs_ui_c__table_tfk_kw5_v4__entry__3">Go to the target workspace and enable it through the application card. Manually
+              select all clusters and copy-paste the customization in the configuration service for
+              all clusters.<p class="p">For an example deployment, see <a class="xref" href="top-essential-customize-an-app-using-ui-t.html">Pro: Customizing an Application Using the UI</a>.</p></td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

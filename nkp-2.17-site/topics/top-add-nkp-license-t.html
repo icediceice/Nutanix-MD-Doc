@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding an NKP License Through the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses</div>
+    <h1>Adding an NKP License Through the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Add your license to the cluster through the <span class="ph no-translate">NKP</span> user interface.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For licenses purchased directly from D2iQ or Nutanix, you can obtain the license
+                token from the Nutanix Support Portal, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=License-Manager:lmg-licmgr-generating-nkp-license-keys-t.html" rel="external noopener" target="_blank">Generating NKP License Keys</a>. Insert this
+                token in the last step of the procedure. </p>
+<p class="p">When you create an <span class="ph no-translate">NKP</span> cluster,
+                <span class="ph no-translate">NKP</span> automatically assigns a default
+                license key, which you must replace with the one you obtain from the portal. The
+                default key is either a Starter for <span class="ph no-translate">AHV</span> installations or a Pro for all other
+                infrastructure providers. When you apply your license key, <span class="ph no-translate">NKP</span> installs the additional
+                applications installed by default with the different <span class="ph no-translate">NKP</span> license levels. For more
+                information, see <a class="xref" href="top-nkp-supported-apps-c.html">Supported Platform Applications</a>. </p>
+<p class="p">For example, if you apply Pro or Ultimate license key, <span class="ph no-translate">NKP</span> installs the AI Navigator App
+                along with the other applications associated with that license key. <span class="ph no-translate">NKP</span> installs Centralized Grafana
+                only when you apply an Ultimate license key.</p>
+<div class="p">
+<div class="note note note_note" id="add_nkp_license_t__note_vbp_q5l_dcc"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">You must be an administrator to add licenses to <span class="ph no-translate">NKP</span>. Also, when
+                            adding a <span class="ph no-translate">NKP</span> Pro or
+                            Ultimate license, ensure that your cluster has enough resources to
+                            accommodate the additional applications that will be deployed.</li>
+<li class="li"> If you upgrade the license from <span class="ph no-translate">NKP</span> Starter to <span class="ph no-translate">NKP</span> Pro or <span class="ph no-translate">NKP</span> Ultimate, ensure
+                            that you size the worker nodes appropriately to support the installation
+                            of default platform services.</li>
+</ul>
+</div>
+</div>
+<p class="p">To add the license through <span class="ph">NKP</span> user
+                interface, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log into the <span class="ph no-translate">NKP</span> UI
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the workspace header drop-down list, select
+                    <span class="ph uicontrol no-translate">Global</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the navigation menu, select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Settings</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Licensing</span></span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the next step based on your current license and the procured license
+                    key.</span>
+<ul class="ul choices">
+<li class="li choice"><span class="ph synph"><span class="keyword kwd">Default License</span></span>: If you have a cluster which
+                        is at a default license level (for example, NKP Starter in Nutanix
+                        Infrastructure, or NKP Pro in a non-Nutanix infrastructure), you must select
+                            <span class="ph uicontrol no-translate">Activate License</span>. Then, enter a valid license key
+                        from either a Nutanix or D2IQ source and select
+                            <span class="ph uicontrol no-translate">Activate</span> to activate the license.</li>
+<li class="li choice"><span class="ph synph"><span class="keyword kwd">Non-default D2IQ License</span></span>: If you have a
+                        cluster which is at a non-default D2IQ license level (for example, DKP
+                        essential) you must select <span class="ph uicontrol no-translate">Update License</span>. Then,
+                        enter a valid D2IQ or Nutanix license key and select
+                            <span class="ph uicontrol no-translate">Update</span> to update the license.</li>
+<li class="li choice"><span class="ph synph"><span class="keyword kwd">Non-default Nutanix License</span></span>: If you have a
+                        cluster which is at a non-default Nutanix license (for example, NKP Pro) you
+                        must select <span class="ph uicontrol no-translate">Update License</span>. Then, enter a valid
+                        license key obtained from the <span class="ph synph"><span class="keyword kwd">Nutanix Support
+                            Portal</span></span> and then select
+                        <span class="ph uicontrol no-translate">Update</span>.</li>
+</ul>
+<div class="itemgroup stepresult">The license is now activated and the license card will display the
+                    status as <span class="ph uicontrol no-translate">Valid</span>.<div class="note note note_note"><span class="note__title">Note:</span> If there is an error submitting a
+                        license acquired directly from Nutanix, you can activate the license through
+                            <code class="ph codeph no-translate">kubectl</code>.</div></div>
+</li></ol></section>
+</div>
+</body>
+</html>

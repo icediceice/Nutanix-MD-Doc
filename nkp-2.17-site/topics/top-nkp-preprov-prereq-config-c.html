@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Prerequisites</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Prerequisites and Environment Variables</div>
+    <h1>Pre-provisioned: Prerequisites</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Infrastructure and machine requirements will be required to fulfill all the prerequisites for
+      a successful implementation in a Pre-provisioned environment. Read all the sections on this
+      page to ensure you have met all prerequisites. Before you begin using <span class="ph no-translate">Nutanix Kubernetes Platform</span>, you must have the following set:</p>
+<ul class="ul">
+<li class="li">An x86_64-based Linux or macOS machine.</li>
+<li class="li">The <code class="ph codeph no-translate">nkp</code> binary for Linux or macOS.</li>
+<li class="li">kubectl for interacting with the running cluster.</li>
+<li class="li">Pre-provisioned hosts with SSH access enabled.</li>
+<li class="li">An unencrypted SSH private key, whose public key is configured on the above hosts.</li>
+<li class="li">A Container engine/runtime installed is required to install <span class="ph no-translate">NKP</span> and bootstrap:<ul class="ul" id="nkp_preprov_prereq_config_c__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For more
+            information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.<p class="p">Docker runs in a virtual machine which needs configured with at
+              least 8 GB of memory.</p></li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li">To use a local registry, whether air-gapped or non-air-gapped environment, download and
+        extract the bundle. Download the Complete <span class="ph no-translate">NKP</span> Air-gapped Bundle for this release (for
+        example,
+          <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>)
+        to load the registry.</li>
+<li class="li">For an air-gapped environment, create a working registry. <ul class="ul" id="nkp_preprov_prereq_config_c__ul_jyf_2p5_lbc">
+<li class="li">local registry on bastion or other machine</li>
+</ul></li>
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"></li>
+</ul>
+<p class="p">When in an air-gapped environment, you must also follow the steps described in <a class="xref" href="top-pre_provAG-define-environ-t.html" title="Outlines how to fulfill the prerequisites for using pre-provisioned infrastructure when using an air-gapped environment.">Pre-provisioned Air-gapped: Prerequisites</a> and Docker Registry as a prerequisite. </p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> <span class="ph no-translate">NKP</span> uses
+        <code class="ph codeph no-translate">localvolumeprovisioner</code> as the default storage provider. However,
+        <code class="ph codeph no-translate">localvolumeprovisioner</code> is not suitable for production use. Use a Kubernetes
+      CSI compatible storage that is suitable for production.</div>
+<p class="p">You can choose from any of the storage options available for Kubernetes. To disable the
+      default that Konvoy deploys, set the default StorageClass
+        <code class="ph codeph no-translate">localvolumeprovisioner</code> as non-default. Then, set your newly created
+      StorageClass as the default by following the commands in the Kubernetes documentation called
+      Changing the Default Storage Class (<a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/</a>).</p>
+<section class="section" id="nkp_preprov_prereq_config_c__section_jv1_hp5_lbc"><h2 class="title sectiontitle">Machine Specifications</h2>
+<p class="p">You need to have at least three <span class="ph uicontrol no-translate">Control Plane Machines</span>.</p>
+<p class="p">Each control plane machine must have the following:</p>
+</section>
+<section class="section">
+<ul class="ul" id="nkp_preprov_prereq_config_c__ul_nhd_zq5_lbc">
+<li class="li">4 cores</li>
+<li class="li">16 GB memory</li>
+<li class="li">Approximately 80 GB of free space for the volume used for
+            <code class="ph codeph no-translate">/var/lib/kubelet</code> and <code class="ph codeph no-translate">/var/lib/containerd</code>.</li>
+<li class="li">15% free space on the root file system.</li>
+<li class="li">Multiple ports open, as described in <span class="ph no-translate">NKP</span> Ports.</li>
+<li class="li"><code class="ph codeph no-translate">firewalld</code> systemd service disabled. If it exists and is enabled, use
+          the commands <code class="ph codeph no-translate">systemctl stop firewalld</code> then <code class="ph codeph no-translate">systemctl disable
+            firewalld</code>, so that <code class="ph codeph no-translate">firewalld</code> remains disabled after the
+          machine restarts.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> Swap is disabled. The <code class="ph codeph no-translate">kubelet</code> does not have generally available support
+        for swap. Due to variable commands, refer to your operating system documentation.</div>
+</section>
+<section class="section" id="nkp_preprov_prereq_config_c__section_ofj_kr5_lbc"><h2 class="title sectiontitle">Worker Machines</h2>
+<p class="p">You need to have at least four worker machines. The specific number of worker machines
+        required for your environment can vary depending on the cluster workload and size of the
+        machines.</p>
+<p class="p">Each worker machine must have the following:</p>
+<ul class="ul" id="nkp_preprov_prereq_config_c__ul_pjx_4r5_lbc">
+<li class="li">8 cores</li>
+<li class="li">32 GiB memory</li>
+<li class="li">Around 80 GiB of free space for the volume used for <code class="ph codeph no-translate">/var/lib/kubelet</code>
+          and <code class="ph codeph no-translate">/var/lib/containerd</code></li>
+<li class="li">15% free space on the root file system</li>
+<li class="li">If you plan to use local volume provisioning to provide persistent volumes for your
+          workloads, you must mount at least four volumes to the <code class="ph codeph no-translate">/mnt/disks/</code> mount
+          point on each machine. Each volume must have at least 55 GiB of capacity.</li>
+<li class="li">Ensure your disk meets the resource requirements for Rook Ceph in <code class="ph codeph no-translate">Block</code>
+          mode for ObjectStorageDaemons (<a class="xref" href="https://rook.io/docs/rook/v1.10/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings" rel="external noopener" target="_blank">https://rook.io/docs/rook/v1.10/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings</a>) as specified in the requirements table (<a class="xref" href="top-rook-ceph-config-c.html" title="This page contains information about configuring Rook Ceph in your NKP Environment.">Rook Ceph: Configuration</a>).</li>
+<li class="li">Multiple ports open, as described in <span class="ph no-translate">NKP</span> Ports.</li>
+<li class="li"><code class="ph codeph no-translate">firewalld</code> systemd service disabled. If it exists and is enabled, use
+          the commands <code class="ph codeph no-translate">systemctl stop firewalld</code> then <code class="ph codeph no-translate">systemctl disable
+            firewalld</code>, so that <code class="ph codeph no-translate">firewalld</code> remains disabled after the
+          machine restarts.</li>
+</ul>
+<div class="note note note_note" id="nkp_preprov_prereq_config_c__note_pff_yr5_lbc"><span class="note__title">Note:</span> Swap is disabled. The <code class="ph codeph no-translate">kubelet</code> does not generally
+        support swap. Due to variable commands, refer to your operating system documentation.</div>
+</section>
+</div>
+</body>
+</html>

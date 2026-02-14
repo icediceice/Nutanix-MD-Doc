@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Expansion of Storage Volumes</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Storage / Default Storage Providers</div>
+    <h1>Enabling Expansion of Storage Volumes</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can enable the ability to expand storage volumes in a Kubernetes Cluster to
+        increase the storage space as per your requirements.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can configure the <code class="ph codeph no-translate">allowVolumeExpansion</code> setting in a StorageClass
+                to enable the expansion of storage volume. This value is set to
+                    <code class="ph codeph no-translate">true</code> by default for NKP on <span class="ph no-translate">Nutanix AHV</span>. This value is set to
+                    <code class="ph codeph no-translate">false</code> by default for providers other than Nutanix. To expand
+                expansion of storage volumes, change the value of
+                    <code class="ph codeph no-translate">allowVolumeExpansion</code> to <code class="ph codeph no-translate">true</code>. </p>
+<p class="p">To configure the value of  <code class="ph codeph no-translate">allowVolumeExpansion</code>, follow these
+                steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">View the StorageClass: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>konvoy@ubuntu:$ kubectl get sc --kubeconfig=$KUBECONFIG</code></pre>
+</div>
+<div class="itemgroup stepresult">The default <code class="ph codeph no-translate">StorageClass</code>
+<code class="ph codeph no-translate">nutanix-volume</code> is displayed. <pre class="pre msgblock no-translate">
+NAME                       PROVISIONER       RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+nutanix-volume (default)   csi.nutanix.com   Delete          WaitForFirstConsumer   true                   20d</pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">View the details of the StorageClass in YAML:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get sc nutanix-volume -o yaml --kubeconfig=$KUBECONFIG</code></pre>
+</div>
+<div class="itemgroup stepresult">The value of <code class="ph codeph no-translate">allowVolumeExpansion</code> is
+                        <code class="ph codeph no-translate">false</code>.<pre class="pre msgblock no-translate">
+allowVolumeExpansion: false                
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+  creationTimestamp: "2024-11-14T19:24:13Z"
+  name: nutanix-volume
+  resourceVersion: "1598"
+  uid: 9f14bf9f-0bbe-41c1-b572-e5ac47163512
+parameters:
+  csi.storage.k8s.io/controller-expand-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/controller-expand-secret-namespace: ntnx-system
+  csi.storage.k8s.io/fstype: ext4
+  csi.storage.k8s.io/node-publish-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/node-publish-secret-namespace: ntnx-system
+  csi.storage.k8s.io/provisioner-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/provisioner-secret-namespace: ntnx-system
+  description: CSI StorageClass nutanix-volume for $CLUSTER_NAME
+  flashMode: DISABLED
+  hypervisorAttached: ENABLED
+  storageContainer: ${STORAGE_CONTAINER_NAME}
+  storageType: NutanixVolumes
+provisioner: csi.nutanix.com
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer</pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update the value of <code class="ph codeph no-translate">allowVolumeExpansion</code> to
+                        <code class="ph codeph no-translate">true</code>: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl patch sc nutanix-volume -p '{"allowVolumeExpansion":true}' --kubeconfig=$KUBECONFIG</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify if the value of <code class="ph codeph no-translate">allowVolumeExpansion</code> is updated to
+                        <code class="ph codeph no-translate">true</code>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get sc nutanix-volume -o yaml --kubeconfig=$KUBECONFIG</code></pre>
+</div>
+<div class="itemgroup stepresult">If the value of <code class="ph codeph no-translate">allowVolumeExpansion</code> is
+                        <code class="ph codeph no-translate">true</code> in YAML, volume expansion is enabled for the
+                    StorageClass. The YAML configuration file is displayed as
+                    follows:<pre class="pre msgblock no-translate">allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+  creationTimestamp: "2024-11-14T19:24:13Z"
+  name: nutanix-volume
+  resourceVersion: "1598"
+  uid: 9f14bf9f-0bbe-41c1-b572-e5ac47163512
+parameters:
+  csi.storage.k8s.io/controller-expand-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/controller-expand-secret-namespace: ntnx-system
+  csi.storage.k8s.io/fstype: ext4
+  csi.storage.k8s.io/node-publish-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/node-publish-secret-namespace: ntnx-system
+  csi.storage.k8s.io/provisioner-secret-name: nutanix-csi-credentials
+  csi.storage.k8s.io/provisioner-secret-namespace: ntnx-system
+  description: CSI StorageClass nutanix-volume for $CLUSTER_NAME
+  flashMode: DISABLED
+  hypervisorAttached: ENABLED
+  storageContainer: ${STORAGE_CONTAINER_NAME}
+  storageType: NutanixVolumes
+provisioner: csi.nutanix.com
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+konvoy@ubuntu:$
+
+</pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update corresponding value of <code class="ph codeph no-translate">allowExpansion</code>in the Cluster
+                    Resource to be consistent with the value of the
+                        <code class="ph codeph no-translate">allowVolumeExpansion</code> setting in the StorageClass.</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">kubectl edit clusters $CLUSTER_NAME -o yaml
+                        --kubeconfig=$KUBECONFIG</code></div>
+</li></ol></section>
+</div>
+</body>
+</html>

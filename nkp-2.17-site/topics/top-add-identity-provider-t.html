@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding an Identity Provider Using GitHub</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers / GitHub Identity Provider Configuration</div>
+    <h1>Adding an Identity Provider Using GitHub</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To authorize all developers to access your clusters using their GitHub credentials,
+        set up GitHub as an identity provider login option.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Start by creating a new OAuth Application in your GitHub organization by
+                    completing the registration form. </span>
+<div class="itemgroup info">To view the form, see <a class="xref" href="https://github.com/settings/applications/new" rel="external noopener" target="_blank">https://github.com/settings/applications/new</a>. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Application name</span> field, enter a name for your
+                    application.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Homepage URL</span> field, enter your cluster URL.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Authorization callback URL</span> field, use your
+                    cluster URL followed by <code class="ph codeph no-translate">/dex/callback</code> by adding this to the end
+                    of your URL. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Register application</span>.</span>
+<div class="itemgroup stepresult">After you complete the application, the <span class="ph uicontrol no-translate">Settings</span>
+                    page. appears </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You need the <span class="ph uicontrol no-translate">Client ID</span> and <span class="ph uicontrol no-translate">Client
+                        Secret</span> from this page for the <span class="ph no-translate">NKP</span> UI. </span>
+<div class="itemgroup info">If you do not have a Client Secret for the application, to generate a new
+                    client secret, select <span class="ph uicontrol no-translate">Generate a new client
+                    secret</span>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Log in to your <span class="ph">NKP</span> UI from
+                    the top menu bar, and select the <span class="ph uicontrol no-translate">Global</span> workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Identity Providers</span> in the
+                        <span class="ph uicontrol no-translate">Administration</span> section of the sidebar menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Identity Providers</span> tab and then click
+                        <span class="ph uicontrol no-translate">Add Identity Provider </span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">GitHub</span> as the identity provider type, and select
+                    the target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the <span class="ph uicontrol no-translate">Client ID</span> and <span class="ph uicontrol no-translate">Client
+                        Secret</span> values from GitHub into this form. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To configure <code class="ph codeph no-translate">dex</code> to load all the groups configured in the
+                    user's GitHub identity, select the <span class="ph uicontrol no-translate">Load All Groups</span> check
+                        box.</span>
+<div class="itemgroup info"> This allows you to configure group-specific access to <span class="ph no-translate">NKP</span> and Kubernetes
+                    resources.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Do not select the <span class="ph uicontrol no-translate">Enable Device Flow</span> checkbox
+                        before selecting <span class="ph uicontrol no-translate">&lt;Register the Application&gt;
+                        </span>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

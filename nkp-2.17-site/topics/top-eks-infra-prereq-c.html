@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Prerequisites and Permissions</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure</div>
+    <h1>EKS: Prerequisites and Permissions</h1>
+  </header>
+<div class="body conbody">
+<section class="section"><h2 class="title sectiontitle">Konvoy Prerequisites</h2>
+<p class="p">Before you begin using Konvoy, you must have:</p>
+<ul class="ul">
+<li class="li">An x86_64-based Linux or macOS machine.</li>
+<li class="li">The <code class="ph codeph no-translate">nkp</code> binary for Linux or macOS.</li>
+<li class="li">A Container engine or runtime installed is required to install <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) :<ul class="ul" id="eks_infra_prereq_c__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For more
+              information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li"><a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a> for interacting with the running cluster.</li>
+<li class="li">A valid AWS account with <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-profiles.html" rel="external noopener" target="_blank">credentials configured</a>.</li>
+<li class="li">For a local registry, whether air-gapped or non-air-gapped environment, download and
+          extract the bundle. <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Download</a> the Complete <span class="ph no-translate">NKP</span> Air-gapped Bundle for this release
+          (that is.
+            <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>)
+          to load registry.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> On macOS, Docker runs in a virtual machine. Configure this virtual machine with at least
+        8GB of memory.</div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Control Plane Nodes</h2>
+<p class="p">You need at least three control plane nodes. Each control plane node needs to have at least
+        the following:</p>
+<ul class="ul">
+<li class="li">4 cores</li>
+<li class="li">16 GiB memory</li>
+<li class="li">Approximately 80 GiB of free space for the volume used for /var/lib/kubelet and
+          /var/lib/containerd.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> on AWS defaults to deploying an
+          <code class="ph codeph no-translate">m5.xlarge</code> instance with an 80GiB root volume for control plane nodes,
+        which meets the above requirements.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Worker Nodes</h2>
+<p class="p">You need at least four worker nodes. The specific number of worker nodes required for your
+        environment can vary depending on the cluster workload and size of the nodes. Each worker
+        node needs to have at least the following:</p>
+<ul class="ul">
+<li class="li">8 cores</li>
+<li class="li">32 GiB memory</li>
+<li class="li">Around 80 GiB of free space for the volume used for /var/lib/kubelet and
+          /var/lib/containerd.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> on AWS defaults to deploying
+          a<code class="ph codeph no-translate">m5.2xlarge</code> instance with an 80GiB root volume for worker nodes, which
+        meets the above requirements.</p>
+<p class="p">If you use these instructions to create a cluster on AWS using the <span class="ph no-translate">NKP</span> default settings without any edits to
+        configuration files or additional flags, your cluster is deployed on a three control plane
+        nodes, and four worker nodes, which match the requirements above.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">AWS Prerequisites</h2>
+<p class="p">Before you begin using Konvoy with AWS, you must:</p>
+<ul class="ul">
+<li class="li">Create an <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">IAM policy configuration</a>.</li>
+<li class="li">Create the <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">Cluster IAM Policies</a> in your AWS account.</li>
+<li class="li">The user you delegate from your role must have a minimum set of permissions, see <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">AWS Minimal Permissions and Role to Create Clusters</a> page for AWS.</li>
+<li class="li">Export the AWS region where you want to deploy the
+          cluster.<pre class="pre codeblock no-translate"><code>export AWS_REGION=us-west-2</code></pre></li>
+<li class="li">Export the AWS profile with the credentials you want to use to create the Kubernetes
+          cluster.<pre class="pre codeblock no-translate"><code>export AWS_PROFILE=&lt;profile&gt;</code></pre></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

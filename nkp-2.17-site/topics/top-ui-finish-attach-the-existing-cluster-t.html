@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI: Finishing Attaching the Existing Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>UI: Finishing Attaching the Existing Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to apply the kubeconfig file to create the network tunnel to attach a
+        network-restricted cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After you have configured your cluster’s attachment in <a class="xref" href="top-ui-attach-a-network-restricted-cluster-t.html" title="Use the UI to attach a network-restricted cluster.">UI: Attaching a Network-Restricted Cluster Using a Tunnel Through the UI</a>, finalize attaching the
+                cluster. Now you must apply the generated manifest to create the network tunnel and
+                complete the attachment process:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Download Manifest</span> link to download the file
+                    you generated previously.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the <code class="ph codeph no-translate">kubectl apply</code> command from the UI and paste it into
+                    your terminal session. Do not run it yet.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure you substitute the actual name of the file for the variable. Also ensure
+                    you use the <code class="ph codeph no-translate">--kubeconfig=&lt;managed_cluster_kubeconfig.conf&gt;</code>
+                    flag to run the command on the Attached or Managed cluster. Run the
+                    command.</span>
+<div class="itemgroup info">Running this command starts the attachment process, which might take several
+                    minutes to complete. The Cluster details page is appears automatically when the
+                    cluster attachment process completes.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Select <span class="ph uicontrol no-translate">Verify Connection to Cluster</span> to send a
+                    request to Kommander to refresh the connection information. You can use this
+                    option to check to see if the connection is complete, though the Cluster Details
+                    page displays automatically when the connection is complete.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> After the initial connection is made and your cluster becomes viewable as
+                        attached in the <span class="ph no-translate">NKP</span> UI,
+                        the attachment, federated add-ons, and platform services will still need to
+                        be completed. This might take several additional minutes. If a cluster has
+                        limited resources to deploy all the federated platform services, the
+                        installation of the federated resources will fail, and the cluster may
+                        become unreachable in the <span class="ph no-translate">NKP</span> UI. If this happens,
+                        check whether any pods are not getting the resources required.</div>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-cli-using-the-network-restricted-cluster-t.html">Using the Network-restricted Cluster</a>
+</section>
+</div>
+</body>
+</html>

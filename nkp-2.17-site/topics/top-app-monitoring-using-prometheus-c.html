@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Application Monitoring using Prometheus</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts</div>
+    <h1>Application Monitoring using Prometheus</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Before attempting to monitor your own applications, you must be familiar with the Prometheus
+      conventions for exposing metrics. In general, there are two key recommendations:</p>
+<ul class="ul">
+<li class="li">You must expose metrics using an HTTP endpoint named <code class="ph codeph no-translate">/metrics</code>.</li>
+<li class="li">The metrics you expose must be in a format that Prometheus can consume.</li>
+</ul>
+<p class="p">By following these conventions, you ensure that your application metrics can be consumed by
+      Prometheus itself or by any Prometheus-compatible tool that can retrieve metrics, using the
+      Prometheus client endpoint.</p>
+<p class="p">The <code class="ph codeph no-translate">kube-prometheus-stack</code> for Kubernetes provides easy monitoring
+      definitions for Kubernetes services and deployment and management of Prometheus instances. It
+      provides a Kubernetes resource called <code class="ph codeph no-translate">ServiceMonitor</code>.</p>
+<p class="p">By default, the <code class="ph codeph no-translate">kube-prometheus-stack</code> provides the following service
+      monitors to collect internal Kubernetes components:</p>
+<ul class="ul">
+<li class="li">kube-apiserver</li>
+<li class="li">kube-scheduler</li>
+<li class="li">kube-controller-manager</li>
+<li class="li">etcd</li>
+<li class="li">kube-dns/coredns</li>
+<li class="li">kube-proxy</li>
+</ul>
+<p class="p">The operator is in charge of iterating over all of these <code class="ph codeph no-translate">ServiceMonitor</code>
+      objects and collecting the metrics from these defined components.</p>
+<p class="p">The following example illustrates how to retrieve application metrics. In this example, there
+      are:</p>
+<ul class="ul">
+<li class="li">Three instances of a simple app named <code class="ph codeph no-translate">my-app</code></li>
+<li class="li">The sample app listens and exposes metrics on port 8080</li>
+<li class="li">The app is assumed to already be running</li>
+</ul>
+<p class="p">To prepare for monitoring of the sample app, create a service that selects the pods that have
+        <code class="ph codeph no-translate">my-app</code> as the value defined for their app label setting.</p>
+<p class="p">The service object also specifies the port on which the metrics are exposed. The
+        <code class="ph codeph no-translate">ServiceMonitor</code> has a label selector to select services and their underlying
+      endpoint objects. For example:</p>
+<pre class="pre codeblock no-translate"><code>kind: Service
+apiVersion: v1
+metadata:
+  name: my-app
+  namespace: my-namespace
+  labels:
+    app: my-app
+spec:
+  selector:
+    app: my-app
+  ports:
+  - name: metrics
+    port: 8080</code></pre>
+<p class="p">This service object is discovered by a <code class="ph codeph no-translate">ServiceMonitor</code>, which defines the
+      selector to match the labels with those defined in the service. The app label must have the
+      value <code class="ph codeph no-translate">my-app</code>.</p>
+<p class="p">In this example, in order for <code class="ph codeph no-translate">kube-prometheus-stack</code> to discover this
+        <code class="ph codeph no-translate">ServiceMonitor</code>, add a specific label
+        <code class="ph codeph no-translate">prometheus.kommander.d2iq.io/select: "true"</code> in the
+      <code class="ph codeph no-translate">yaml</code>:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: my-app-service-monitor
+  namespace: my-namespace
+  labels:
+    prometheus.kommander.d2iq.io/select: "true"
+spec:
+  selector:
+    matchLabels:
+      app: my-app
+  endpoints:
+  - port: metrics</code></pre>
+<p class="p">In this example, you can modify the Prometheus settings to have the operator collect metrics
+      from the service monitor by appending the following configuration to the overrides
+      ConfigMap:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-prometheus-stack-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  values.yaml: |
+    ---
+    prometheus:
+      additionalServiceMonitors:
+        - name: my-app-service-monitor
+          selector:
+            matchLabels:
+              app: my-app
+          namespaceSelector:
+            matchNames:
+              - my-namespace
+          endpoints:
+            - port: metrics
+              interval: 30s</code></pre>
+<p class="p">Official documentation about using a <code class="ph codeph no-translate">ServiceMonitor</code> to monitor an app with
+      the Prometheus-operator on Kubernetes can be found on the <a class="xref" href="https://github.com/prometheus-operator/prometheus-operator/tree/main/Documentation/getting-started" rel="external noopener" target="_blank">GitHub repository</a>. </p>
+</div>
+</body>
+</html>

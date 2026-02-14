@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Applications and Statuses</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Cluster Applications and Statuses</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p">The management cluster installs applications. You can visit a cluster’s detail page to see
+        the application dashboards enabled from the deployed applications under the
+          <span class="ph uicontrol no-translate">Application Dashboards</span> section.</p>
+<p class="p">Under the <span class="ph uicontrol no-translate">Applications</span> section of the cluster’s detail page, you can
+        view the workspace applications enabled for the cluster, grouped by category.</p>
+<p class="p">In this section, you can also view the current status of the enabled applications on the
+        cluster on each application card. Hovering on the status displays details about the
+        application's status.</p>
+<p class="p">To ensure that the attached clusters have sufficient resources, see <a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a>. For more information on
+        applications and how to customize them, see <a class="xref" href="top-workspace-catalog-apps-c.html" title="Catalog applications are any third-party or open source applications that appear in the Catalog. These applications are deployed to be used for customer workloads. Nutanix provides Workspace Catalog Applications for use in your environment.">Workspace Catalog Applications</a></p>
+<p class="p">Cluster applications can have one of the following statuses</p>
+</section>
+<table class="table frame-bottom" id="cluster-apps-and-statuses-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Status</th>
+<th class="entry" id="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">Description</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Enabled</td>
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">The application is enabled, but the status on the cluster is not
+              available.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Pending</td>
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">The application is waiting to be deployed.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Deploying</td>
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">The application is currently being deployed to the cluster.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Deployed</td>
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">The application has successfully been deployed to the cluster.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__1">Error</td>
+<td class="entry" headers="cluster-apps-and-statuses-r__table_tfk_kw5_v4__entry__2">The application failed to deploy to the cluster.</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

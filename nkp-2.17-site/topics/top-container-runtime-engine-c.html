@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Container Engine</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Container Engine</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Supported CRI options for NKP bootstrap machine.</p>
+<p class="p">A container engine is required on the bootstrap machine to install <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>). You can select one of these supported
+      container engines:</p>
+<ul class="ul" id="container_runtime_engine_c__ul_qg3_vt5_qbc">
+<li class="li"><strong class="ph b">Docker</strong> container engine version 27.4.0 installed for Linux or MacOS. On MacOS,
+        Docker runs inside a VM that you need to configure with at least 8 GB of memory. For more
+        information, see <a class="xref" href="https://docs.docker.com/engine/" rel="external noopener" target="_blank">Docker Engine</a>.</li>
+<li class="li"><strong class="ph b">Podman</strong> Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">Podman Installation</a> and host requirements in <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/" rel="external noopener" target="_blank">kind</a> .<div class="note note note_note"><span class="note__title">Note:</span> Installation of Podman is different for different OS environments. For
+          more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">Podman Installation</a>.</div></li>
+</ul>
+<div class="p">
+<div class="note tip note_tip" id="container_runtime_engine_c__note_agr_1st_sgc"><span class="note__title">Tip:</span>
+<p class="p">You will need to restart your machine after following the <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">Host Requirements</a> to add the
+            <code class="ph codeph no-translate">/etc/systemd/system/user@.service.d/delegate.conf</code> and the
+            <code class="ph codeph no-translate">/etc/modules-load.d/iptables.conf</code> files. On Linux, this will mean
+          restarting the host. On MacOS, it means restarting the Docker or Podman VM.</p>
+</div>
+</div>
+</div>
+</body>
+</html>

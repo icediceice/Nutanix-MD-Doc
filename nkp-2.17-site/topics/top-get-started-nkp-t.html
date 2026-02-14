@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Getting Started with NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a></div>
+    <h1>Getting Started with NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">At Nutanix, we partner with you throughout the entire cloud-native journey as
+        follows:</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<ul class="ul" id="get-started-nkp-t__ul_dc5_5qm_3bc">
+<li class="li">Help you in getting started with <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) by introducing
+                    concepts.</li>
+<li class="li">Guide you with the <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a> through the <span class="ph no-translate">NKP</span> software installation and
+                    start-up.</li>
+<li class="li">Guide you with the <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>, which
+                    involves customizing applications and managing operations.</li>
+</ul>
+<p class="p">You can install in multiple ways:</p>
+<ul class="ul" id="get-started-nkp-t__ul_mqy_brm_3bc">
+<li class="li">On Nutanix infrastructure.</li>
+<li class="li">On a public cloud infrastructure, such as Amazon Web Services (AWS), Google
+                    Cloud Platform (GCP), and Azure.</li>
+<li class="li">On an internal network, on-premises environment, or with a physical or virtual
+                    infrastructure.</li>
+<li class="li">On an air-gapped environment.</li>
+<li class="li">With or without <a class="xref" href="https://www.nist.gov/standardsgov/compliance-faqs-federal-information-processing-standards-fips" rel="external noopener" target="_blank">Federal Information Processing Standards
+                        (FIPS)</a> and graphics processing unit (GPU).</li>
+</ul>
+<p class="p">Before you install <span class="ph no-translate">NKP</span>:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Complete the prerequisites (see <a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a>) required
+                    to install <span class="ph no-translate">NKP</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Determine the infrastructure (see <a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a>) on which
+                    you want to deploy <span class="ph no-translate">NKP</span>.
+                </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After you choose your environment, download <span class="ph no-translate">NKP</span>, and select the <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a> for your infrastructure provider and
+                    environment.</span>
+<div class="itemgroup info">The basic installations set up the cluster with the Konvoy component and then
+                    install the Kommander component to access the dashboards through the <span class="ph no-translate">NKP</span> UI. The topics in the
+                        <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a> chapter help you explore <span class="ph no-translate">NKP</span> and prepare clusters for
+                    production to deploy and enable the applications that support <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) After you complete the basic installation and are ready to
+                    customize, perform <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+                        Tools</a>, if required.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To prepare the software, perform the steps described in the <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster
+                        Operations Management</a> chapter.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Deploy and test your workloads.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

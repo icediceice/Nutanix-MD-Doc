@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Tenancy in NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces</div>
+    <h1>Multi-Tenancy in NKP</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">You can use workspaces to manage your tenants' environments separately, while still
+    maintaining control over clusters and environments centrally. For example, if you operate as a
+    Managed Service Provider (MSP), you can manage your clients clusters' life cycles, resources,
+    and applications. If you operate as an environment administrator, you can manage these resources
+    per department, division, employee group, etc.</p>
+<p class="p">Here are some important concepts:  </p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Multi-tenancy </span>in <span class="ph no-translate">NKP</span> is an architecture model where a single <span class="ph no-translate">NKP</span>
+        Ultimate instance serves multiple organization’s divisions, customers or tenants. In <span class="ph no-translate">NKP</span>,
+        each tenant system is represented by a workspace. Each workspace and its resources can be
+        isolated from other workspaces (by using separate Identity Providers), even though they all
+        fall under a single Ultimate license. <p class="p">Multi-tenant environments have at least two
+          participating parties: the Ultimate license administrator (for example, an MSP), and one
+          or several tenants. </p></li>
+<li class="li"><span class="ph uicontrol no-translate">Managed Service Providers</span> or MSPs are partner organizations that
+        use <span class="ph no-translate">NKP</span> to facilitate cloud
+        infrastructure services to their customers or tenants. <p class="p">
+</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Tenants</span> can be customers of Managed Service Provider partners. They
+        outsource their cloud management requirements to MSPs, so they can focus on the development
+        of their products.<p class="p">Tenants can also be divisions within an organization that require a
+          strict isolation from other divisions, for example, through differentiated access
+          control.</p><p class="p">In <span class="ph no-translate">NKP</span>, a workspace is assigned to a tenant. </p></li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">Access Control in Multi-Tenant Environments</h2>
+<p class="p">To isolate each tenant’s information and environment, multi-tenancy allows you to configure
+        an identity provider per workspace or tenant. In this setup, <span class="ph no-translate">NKP</span> keeps all workspaces and
+        tenants separate and isolated from each other.</p>
+<p class="p">You, as a global administrator, manage tenant access at the Workspace level. A tenant can
+        further adapt user access at the Project level.</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Multi-tenant Cluster</span>
+<a data-featherlight="../images/multi-tenant-cluster.png" href="../images/multi-tenant-cluster.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Multi-tenant cluster example with one management cluster and two tenants." height="100%" src="../images/multi-tenant-cluster.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">Here are some important concepts:  </p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Workspaces</span>: In a multi-tenant system, workspaces and tenants are
+          synonymous. You can set up an identity provider to control all workspaces, including the
+          Management cluster’s <code class="ph codeph no-translate">kommander</code> workspace. You can then set up additional
+          identity providers for each workspace/tenant, and generate a dedicated Login URL so each
+          tenant has its own user access. <p class="p">For more information see, <a class="xref" href="top-generate-a-dedicated-url-login-for-each-tenant-t.html" title="This page contains instructions on how to generate a workspace-specific URL to access the NKP UI.">Generating a Dedicated Login URL for Each Tenant</a>. </p></li>
+<li class="li"><span class="ph uicontrol no-translate">Projects</span>: After you set up an identity provider per workspace or
+          tenant, the tenant can choose to further narrow down access with an additional layer. A
+          tenant can choose to organize clusters into projects and assign differentiated access to
+          user groups with Project Role Bindings. <p class="p">For more information, see <a class="xref" href="top-project-role-bindings-c.html" title="Project role bindings assign a specific project role to a specific group of users, providing controlled access to the project resources. You can configure these bindings either using the Nutanix Kubernetes® Platform (NKP) UI or CLI.">Project Role Bindings</a>. </p></li>
+</ul>
+<p class="p">By assigning clusters to one or several projects, you can enable more complex user
+        access.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Multi-Tenancy Enablement</h2>
+<p class="p">To enable multi-tenancy, you must:</p>
+<ul class="ul">
+<li class="li">If you want to use a single IdP to access all of your tenant’s environments, configure
+          an Identity Provider globally.</li>
+<li class="li">Configure an Identity Provider per workspace. This way, each tenant has a dedicated IdP
+          to access their workspace.</li>
+<li class="li">Create <span class="ph no-translate">NKP</span> Identity Provider groups
+          with the correct prefixes to map your existing IdP groups. </li>
+<li class="li">Create a dedicated login URL for each tenant. You can provide a workspace login link to
+          each tenant for access to the <span class="ph no-translate">NKP</span> UI
+          and for the generation of kubectl API access tokens.</li>
+</ul>
+<p class="p">To enforce security, every tenant should be in a different AWS account, so they are truly
+        independent of each other.</p>
+</section>
+</div>
+</body>
+</html>

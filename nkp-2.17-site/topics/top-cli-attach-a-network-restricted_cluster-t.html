@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLI: Attaching a Network-Restricted Cluster Using a Tunnel Through the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>CLI: Attaching a Network-Restricted Cluster Using a Tunnel Through the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure you have reviewed and followed the steps in <a class="xref" href="top-prerequisite-for-a-tunneled-attachment-c.html">Prerequisites for a Tunneled Attachment</a> before proceeding.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Identify the Management Cluster Endpoint.</span>
+<div class="itemgroup info">Run the following command on the Management cluster to obtain the hostname and
+                    CA certificate.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>hostname=$(kubectl get service -n kommander kommander-traefik -o go-template='{{with index .status.loadBalancer.ingress 0}}{{or .hostname .ip}}{{end}}')
+b64ca_cert=$(kubectl get secret -n cert-manager kommander-ca -o=go-template='{{index .data "tls.crt"}}')</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Specify a Workspace Namespace</span>
+<ul class="ul choices">
+<li class="li choice">Obtain the desired workspace namespace on the Management cluster for the
+                        tunnel
+                        gateway:<pre class="pre codeblock no-translate"><code>namespace=$(kubectl get workspace default-workspace -o jsonpath="{.status.namespaceRef.name}")</code></pre></li>
+<li class="li choice">Alternatively, you can create a new workspace instead of using an
+                        existing workspace: Run the following command, and replace the
+                            <code class="ph codeph no-translate">&lt;workspace_name&gt;</code> with the new workspace
+                            name:<pre class="pre codeblock no-translate"><code>workspace=&lt;workspace_name&gt;</code></pre><p class="p">Finish
+                            creating the workspace:</p><pre class="pre codeblock no-translate"><code>namespace=${workspace}
+
+cat &gt; workspace.yaml &lt;&lt;EOF
+apiVersion: workspaces.kommander.mesosphere.io/v1alpha1
+kind: Workspace
+metadata:
+  annotations:
+    kommander.mesosphere.io/display-name: ${workspace}
+  name: ${workspace}
+spec:
+  namespaceName: ${namespace}
+EOF
+
+kubectl apply -f workspace.yaml</code></pre><p class="p">You can verify the
+                            workspace exists
+                        using:</p><pre class="pre codeblock no-translate"><code>kubectl get workspace ${workspace}</code></pre></li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Create a Tunnel Gateway</span>: Create a tunnel gateway on the
+                    Management cluster to listen for tunnel agents on remote clusters.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Kommander uses Traefik ingress, which requires explicit definition of
+                        strip prefix middleware as a Kubernetes API object, as opposed to a simple
+                        annotation. Kommander provides default middleware that supports creating
+                        tunnels only on the <code class="ph codeph no-translate">/nkp/tunnel URL</code> prefix. This is
+                        indicated by using the extra annotation,
+                        <pre class="pre codeblock no-translate"><code>traefik.ingress.kubernetes.io/router.middlewares: kommander-stripprefixes-kubetunnel@kubernetescrd</code></pre>
+                        as shown in the code sample that follows. If you want to expose a tunnel on
+                        a different URL prefix, you must manage your own middleware
+                        configuration.</div>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Establish variables for the certificate secret and gateway. Replace the
+                                <code class="ph codeph no-translate">&lt;gateway_name&gt;</code> placeholder with the name of the
+                            gateway.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cacert_secret=kubetunnel-ca
+gateway=&lt;gateway_name&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">Secret</code> and <code class="ph codeph no-translate">TunnelGateway</code>
+                            objects.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &gt; gateway.yaml &lt;&lt;EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  namespace: ${namespace}
+  name: ${cacert_secret}
+data:
+  ca.crt:
+    ${b64ca_cert}
+---
+apiVersion: kubetunnel.d2iq.io/v1alpha1
+kind: TunnelGateway
+metadata:
+  namespace: ${namespace}
+  name: ${gateway}
+spec:
+  ingress:
+    caSecretRef:
+      namespace: ${namespace}
+      name: ${cacert_secret}
+    loadBalancer:
+      hostname: ${hostname}
+    urlPathPrefix: /nkp/tunnel
+    extraAnnotations:
+      kubernetes.io/ingress.class: kommander-traefik
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.middlewares: kommander-stripprefixes-kubetunnel@kubernetescrd
+EOF
+
+kubectl apply -f gateway.yaml</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">You can verify the gateway exists using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get tunnelgateway -n ${namespace} ${gateway}</code></pre>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

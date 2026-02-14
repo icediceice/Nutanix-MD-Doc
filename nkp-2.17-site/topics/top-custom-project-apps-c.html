@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Project Applications</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Catalog Applications</div>
+    <h1>Custom Project Applications</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Custom applications are third-party applications you have added to the Kommander
+    Catalog.</p>
+<p class="p">Custom applications are any third-party applications that are not provided in the <span class="ph no-translate">NKP</span>
+      Application Catalog. Custom applications can leverage applications from the <span class="ph no-translate">NKP</span> Catalog or be
+      fully-customized. There is no expectation of support by Nutanix for a Custom application. Custom
+      applications can be deployed on Konvoy clusters or on any Nutanix supported 3rd party Kubernetes
+      distribution.</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-git-repo-structure-project-c.html" title="Git repositories must be structured in a specific manner for defined applications to be processed by Kommander.">Projects: Git Repository Structure</a></li>
+<li class="li"><a class="xref" href="top-workspace-app-metadata-project-c.html" title="You can define how custom applications display in the NKP UI by defining a metadata.yaml file for each application in the git repository. You must define this file at services/&lt;application&gt;/metadata.yaml for it to process correctly.">Project: Workspace Application Metadata</a></li>
+<li class="li"><a class="xref" href="top-enable-a-custom-app-from-project-catalog-using-ui-t.html" title="Enable a Custom Application from the Project Catalog. After creating a GitRepository, you can either use the NKP UI or the CLI to enable your custom applications.">Enabling a Custom Application From the Project Catalog Using the UI</a> and <a class="xref" href="top-enable-a-custom-app-from-project-catalog-using-cli-t.html" title="Enable a Custom Application from the Project Catalog. After creating a GitRepository, you can either use the NKP UI or the CLI to enable your custom applications.">Enabling a Custom Application From the Project Catalog Using the CLI</a></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fluent Bit</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging</div>
+    <h1>Fluent Bit</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Fluent Bit is the <span class="ph no-translate">NKP</span> choice of
+    open-source log collection and forwarding tool.</p>
+<p class="p">For more information, see <a class="xref" href="https://fluentbit.io/" rel="external noopener" target="_blank">https://fluentbit.io/</a>.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The Fluentbit application is disabled by default on the management cluster.
+      To ingest Kubernetes audit, systemd, and kernel logs, configure Loki with additional disk
+      space. We recommend at least 2GB per node, per day of log retention. For a 10 node cluster and
+      7 days retention, configure an additional 140GB of disk space. Enabling admin logs might use
+      around 2GB/day per node.</div>
+<p class="p">For more details on how to configure the Rook Ceph Cluster, see <a class="xref" href="top-logging-stack-rook-ceph-c.html" title="Ceph is the default S3 storage provider. In NKP, a Rook Ceph Operator and a Rook Ceph Cluster are deployed together to have a Ceph Cluster.">Rook Ceph</a>.</p>
+<section class="section" id="fluent-bit-c__Audit-Log-Collection"><h2 class="title sectiontitle">Audit Log Collection</h2>
+<p class="p">Auditing in Kubernetes provides a way to document the actions taken on a cluster
+        chronologically. For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/</a>.</p>
+<p class="p">On Kommander, by default, audit logs are collected and stored for quick indexing. Viewing
+        and accessing can be done through the Grafana logging UI.</p>
+<p class="p">To adjust the default Audit Policy log backend configuration, see <a class="xref" href="https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/#log-backend" rel="external noopener" target="_blank">Log backend</a>. Before creating the cluster, you must
+        modify the log retention settings by configuring the control plane. For more information,
+        see <a class="xref" href="top-config-crtl-plane-c.html">Control Plane Configuration</a>. This needs to be done prior to creating the
+        cluster since it cannot be modified after creation. For more information, see <a class="xref" href="top-collect-systemd-logs-from-non-default-path-t.html">Collecting systemd Logs from a Non-default Path</a>.</p>
+</section>
+</div>
+</body>
+</html>

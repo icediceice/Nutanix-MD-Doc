@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rotating the Controller’s Sealing Key</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments / Secrets Stored in GitOps Repository Using SealedSecrets</div>
+    <h1>Rotating the Controller’s Sealing Key</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">For added security, it is a good practice to rotate the key the controller uses to
+        decrypt sealed secrets. By default, the controller generates a new key every 30 days. </p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">When this happens, you need to update the certificate you use to create sealed
+                    secrets by fetching the latest one.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubeseal --fetch-cert &gt; mycert.pem</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Do not forget to commit it back to the repository.</div>
+</div>
+<div class="itemgroup info">In a disaster case, let’s say your cluster gets destroyed, you would lose all
+                    your sealing keys, so you would not be able to recreate all the secrets from the
+                    sealed secrets in your GitOps repository. For this reason, you might want to back up
+                    the sealing keys. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To do this every time a new sealing key is generated, run.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl get secret -n kube-system -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml &gt; sealing-key</code></pre>Then
+                    store <code class="ph codeph no-translate">sealing-key</code> with the others in a safe location such as
+                    OneLogin Notes or Vault. To restore from a backup after a disaster, recreate all
+                    of the sealing keys with <code class="ph codeph no-translate">kubectl apply -f sealing-key1 sealing-key2
+                        ...</code> before starting the controller. If the controller was already
+                    started, restart it: <pre class="pre codeblock no-translate"><code>kubectl delete pod -n
+      kube-system -l name=sealed-secrets-controller</code></pre></div>
+<div class="itemgroup info">
+<p class="p">To disable sealing key rotation For example, configure the controller’s
+                        command in the pod template with <code class="ph codeph no-translate">--key-renew-period=0</code>. See
+                        the following YAML file.</p>
+<pre class="pre codeblock no-translate"><code>Pod Template:
+  Labels:           name=sealed-secrets-controller
+  Service Account:  sealed-secrets-controller
+  Containers:
+   sealed-secrets-controller:
+    Image:      docker.io/bitnami/sealed-secrets-controller:v0.18.1
+    Port:       8080/TCP
+    Host Port:  0/TCP
+    Command:    controller
+      --key-renew-period=0</code></pre>
+<p class="p">If required, edit the controller’s manifest with:</p>
+<pre class="pre codeblock no-translate"><code>kubectl edit deployment.apps/sealed-secrets-controller -n kube-system</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Inspecting or Editing the Cluster Objects</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AKS Infrastructure / AKS: Use of Nutanix Kubernetes Platform to Create an AKS Cluster</div>
+    <h1>AKS: Inspecting or Editing the Cluster Objects</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Perform this task using your favorite text editor.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Editing the cluster objects requires some understanding of Cluster API. Edits can
+                prevent the cluster from deploying successfully.</div>
+<p class="p">The objects are Custom Resources defined by Cluster API components, and they belong
+                to three different categories:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Cluster</span> A Cluster object references the
+                    infrastructure-specific and control plane objects.</li>
+<li class="li"><span class="ph uicontrol no-translate">Control Plane</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Node Pool</span> A Node Pool is a collection of machines with
+                    identical properties. For example, a cluster might have one Node Pool with large
+                    memory capacity and another Node Pool with GPU support. Each Node Pool is
+                    described by three objects: The MachinePool references an object that describes
+                    the configuration of Kubernetes components (kubelet) deployed on each node pool
+                    machine and an infrastructure-specific object that describes the properties of
+                    all node pool machines. Here, it references a
+                        <code class="ph codeph no-translate">KubeadmConfigTemplate</code>.<div class="note note note_note"><span class="note__title">Note:</span> For more information on Custom
+                        Resources, see <a class="xref" href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/</a></div></li>
+</ul>
+<p class="p">For more information about the objects, see <cite class="cite">Concepts</cite> in the Cluster API
+                Book <a class="xref" href="https://cluster-api.sigs.k8s.io/user/concepts.html" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/user/concepts.html</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Wait for the cluster control-plane to be ready using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl wait --for=condition=ControlPlaneReady "clusters/$<var class="keyword varname no-translate">CLUSTER_NAME</var>" --timeout=20m</code></pre>
+<pre class="pre codeblock no-translate"><code>cluster.cluster.x-k8s.io/aks-example condition met</code></pre>
+<p class="p">The <code class="ph codeph no-translate">READY</code> status will become <code class="ph codeph no-translate">True</code> after the
+                        cluster control-plane becomes ready.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After the objects are created on the API server, the Cluster API controllers
+                    reconcile them. They create infrastructure and machines. As they progress, they
+                    update the Status of each object. To describe the current status of the cluster,
+                    use the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp describe cluster -c $<var class="keyword varname no-translate">CLUSTER_NAME</var></code></pre>
+<pre class="pre codeblock no-translate"><code>NAME                                                       READY  SEVERITY  REASON  SINCE  MESSAGE
+Cluster/aks-example                                        True                     48m
+├─ClusterInfrastructure - AzureManagedCluster/aks-example
+└─ControlPlane - AzureManagedControlPlane/aks-example</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">As they progress, the controllers also create Events. To list the events, use
+                    the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get events | grep $<var class="keyword varname no-translate">CLUSTER_NAME</var></code></pre>
+<p class="p">For brevity, the example uses <code class="ph codeph no-translate">grep</code>. Using separate commands
+                        to get Events for specific objects is also possible. For example,
+                            <code class="ph codeph no-translate">kubectl get events --field-selector
+                            involvedObject.kind="AKSCluster"</code> and <code class="ph codeph no-translate">kubectl get events
+                            --field-selector involvedObject.kind="AKSMachine"</code>.</p>
+<pre class="pre codeblock no-translate"><code>48m         Normal    SuccessfulSetNodeRefs                machinepool/aks-example-md-0                  [{Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000000 UID:e3c30389-660d-46f5-b9d7-219f80b5674d APIVersion: ResourceVersion: FieldPath:} {Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000001 UID:300d71a0-f3a7-4c29-9ff1-1995ffb9cfd3 APIVersion: ResourceVersion: FieldPath:} {Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000002 UID:8eae2b39-a415-425d-8417-d915a0b2fa52 APIVersion: ResourceVersion: FieldPath:} {Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000003 UID:3e860b88-f1a4-44d1-b674-a54fad599a9d APIVersion: ResourceVersion: FieldPath:}]
+6m4s        Normal    AzureManagedControlPlane available   azuremanagedcontrolplane/aks-example          successfully reconciled
+48m         Normal    SuccessfulSetNodeRefs                machinepool/aks-example                       [{Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000000 UID:e3c30389-660d-46f5-b9d7-219f80b5674d APIVersion: ResourceVersion: FieldPath:} {Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000001 UID:300d71a0-f3a7-4c29-9ff1-1995ffb9cfd3 APIVersion: ResourceVersion: FieldPath:} {Kind: Namespace: Name:aks-mp6gglj-41174201-vmss000002 UID:8eae2b39-a415-425d-8417-d915a0b2fa52 APIVersion: ResourceVersion: FieldPath:}]</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

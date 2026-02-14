@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS Installation Options</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure</div>
+    <h1>AKS Installation Options</h1>
+  </header>
+<div class="body conbody">
+<p class="p">For an environment that is on the Azure Kubernetes Service (AKS) Infrastructure, installation
+      options based on those environment variables are provided for you in this location. </p>
+<p class="p">Remember, there are always more options for custom YAML in the <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+        Tools</a> section, but this will get you operative in the most common scenarios.</p>
+<div class="p">If not already done, perform the following tasks in <a class="xref" href="top-get-started-nkp-t.html" title="At Nutanix, we partner with you throughout the entire cloud-native journey as follows:">Getting Started with NKP</a>.<ul class="ul">
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"><a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a></li>
+<li class="li"><a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+</ul></div>
+<p class="p">For a list of all the <span class="ph no-translate">NKP</span> supported
+      environment combinations, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+<div class="p">
+<div class="note note note_note" id="aws_install_options_c__note_lgq_4fx_4bc"><span class="note__title">Note:</span> An AKS cluster cannot be a <a class="xref" href="top-nkp-cluster-types-c.html">Management</a> or <a class="xref" href="top-nkp-cluster-types-c.html">Pro</a> cluster. Before installing <span class="ph no-translate">NKP</span> on your EKS cluster, first ensure you
+        have a Management cluster with <span class="ph no-translate">NKP</span> and
+        the Kommander component installed that handles the life cycle of your AKS cluster.</div>
+</div>
+<p class="p">In order to install Kommander, you need to have CAPI components, cert-manager, etc on a
+      self-managed cluster. The CAPI components mean you can control the lifecycle of the cluster,
+      and other clusters. However, because AKS is semi-managed by Azure, the AKS clusters are under
+      Azure control and don’t have those components. Therefore, Kommander will not be able to be
+      installed and these clusters will be attached to the management cluster.</p>
+<section class="section" id="aws_install_options_c__section_it3_tx4_qbc">
+<div class="note note note_note" id="aws_install_options_c__note_ncn_3ql_pbc"><span class="note__title">Note:</span> Kommander installation requires you to have Cluster API (CAPI)
+        components, cert-manager, etc on a self-managed cluster. The CAPI components mean you can
+        control the life cycle of the cluster, and other clusters. However, because AKS is
+        semi-managed by Azure, the AKS clusters are under Azure control and don’t have those
+        components. Therefore, Kommander will not be installed and these clusters will be attached
+        to the management cluster.</div>
+<p class="p">To deploy a cluster with a custom image in a region where CAPI images <a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/images/built-amis.html" rel="external noopener" target="_blank">https://cluster-api-aws.sigs.k8s.io/topics/images/built-amis.html</a> are not provided, you need to use <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> to create your own image for the region.</p>
+<p class="p">AKS best practices discourage building custom images. If the image is customized, it breaks
+        some of the autoscaling and security capabilities of AKS. Since custom virtual machine
+        images are discouraged in AKS, Nutanix Image Builder (NIB) does not include any support for
+        building custom machine images for AKS. </p>
+</section>
+</div>
+</body>
+</html>

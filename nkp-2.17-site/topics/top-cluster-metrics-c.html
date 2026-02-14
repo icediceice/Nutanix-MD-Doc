@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Metrics</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts</div>
+    <h1>Cluster Metrics</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The <code class="ph codeph no-translate">kube-prometheus-stack</code> is deployed by default on the management cluster
+      and attached clusters. This stack deploys the following Prometheus components to expose
+      metrics from nodes, Kubernetes units, and running apps:</p>
+<ul class="ul">
+<li class="li">prometheus-operator: orchestrates various components in the monitoring pipeline.</li>
+<li class="li">prometheus: collects metrics, saves them in a time series database, and serves
+        queries.</li>
+<li class="li">alertmanager: handles alerts sent by client applications such as the Prometheus
+        server.</li>
+<li class="li">node-exporter: deployed on each node to collect the machine hardware and OS metrics.</li>
+<li class="li">kube-state-metrics: simple service that listens to the Kubernetes API server and generates
+        metrics about the state of the objects.</li>
+<li class="li">grafana: monitors and visualizes metrics.</li>
+<li class="li">service monitors: collects internal Kubernetes components.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> has a listener on the
+        <code class="ph codeph no-translate">metrics.k8s.io/v1beta1/nodes</code> resource, which updates your backend store
+      when that value changes. We then poll that backend store every 5 seconds, so the metrics are
+      updated in real time every 5 seconds without the need to refresh your view.</div>
+<p class="p">For a detailed description of the exposed metrics, see <a class="xref" href="https://github.com/kubernetes/kube-state-metrics/tree/main/docs#exposed-metrics" rel="external noopener" target="_blank">https://github.com/kubernetes/kube-state-metrics/tree/main/docs#exposed-metrics</a>. The <code class="ph codeph no-translate">service-monitors</code> collect internal
+      Kubernetes components but can also be extended to monitor customer applications.</p>
+</div>
+</body>
+</html>

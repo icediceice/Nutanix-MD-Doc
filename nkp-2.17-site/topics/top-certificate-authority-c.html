@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Certificate Authority</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / Configuring the Kommander Installation with a Custom Domain and Certificate</div>
+    <h1>Certificate Authority</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">The following table defines some values you require to set up a custom certificate
+    according to your Certificate Authority (CA).</p>
+<section class="section">
+<p class="p">Use these values for <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component, for Management or Pro clusters only.">Configuring the Kommander Installation with a Custom Domain and Certificate</a>. </p>
+</section>
+<table class="table frame-bottom" id="certificate-authority-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="certificate-authority-c__table_tfk_kw5_v4__entry__1">Certificate Authority</th>
+<th class="entry" id="certificate-authority-c__table_tfk_kw5_v4__entry__2">Prerequisites</th>
+<th class="entry" id="certificate-authority-c__table_tfk_kw5_v4__entry__3">Kommander Installervalues</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__1">Let’s Encrypt</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__2">None</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__3">Generated automatically by Kommander when acme is enabled</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__1">ZeroSSL</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__2">An access and a secret key provided by ZeroSSL</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__3"><code class="ph codeph no-translate">acme.server: https://acme.zerossl.com/v2/DV90</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__1">SSL.com</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__2">An access and a secret key provided by SSL</td>
+<td class="entry" headers="certificate-authority-c__table_tfk_kw5_v4__entry__3"><code class="ph codeph no-translate">acme.server: https://acme.ssl.com/sslcom-dv-rsa</code></td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

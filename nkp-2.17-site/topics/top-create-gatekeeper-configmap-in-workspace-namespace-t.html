@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating Gatekeeper ConfigMap in the Workspace Namespace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / HTTP Proxy Configuration Considerations</div>
+    <h1>Creating Gatekeeper ConfigMap in the Workspace Namespace</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To configure Gatekeeper so that these environment variables are mutated in the pods,
+                create the following <code class="ph codeph no-translate">gatekeeper-overrides</code> ConfigMap in the
+                Workspace Namespace.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">To export the Workspace Namespace, follow these steps:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NAMESPACE=&lt;NAMESPACE&gt;</code></pre>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gatekeeper-overrides
+  namespace: ${NAMESPACE}
+data:
+  values.yaml: |
+    ---
+    # enable mutations
+    disableMutation: false
+    mutations:
+      enablePodProxy: true
+      podProxySettings:
+        noProxy: "127.0.0.1,192.168.0.0/16,10.0.0.0/16,10.96.0.0/12,169.254.169.254,169.254.0.0/24,localhost,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local,.svc.cluster.local.,logging-operator-logging-fluentd.kommander.svc.cluster.local,elb.amazonaws.com"
+        httpProxy: "http://proxy.company.com:3128"
+        httpsProxy: "http://proxy.company.com:3128"
+      excludeNamespacesFromProxy: []
+      namespaceSelectorForProxy:
+        "gatekeeper.d2iq.com/mutate": "pod-proxy"
+EOF</code></pre>
+<p class="p">Set the <code class="ph codeph no-translate">httpProxy</code> and <code class="ph codeph no-translate">httpsProxy</code>
+                        environment variables to the address of the HTTP and HTTPS proxy servers,
+                        respectively. Set the <code class="ph codeph no-translate">noProxy</code> environment variable to the
+                        addresses that should be accessed directly, not through the proxy. To view
+                        the list of the recommended settings, see <a class="xref" href="top-http-proxy-config-considerations-c.html" title="To ensure that core components work correctly, always add these addresses to the noProxy:">HTTP Proxy Configuration Considerations</a>.</p>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

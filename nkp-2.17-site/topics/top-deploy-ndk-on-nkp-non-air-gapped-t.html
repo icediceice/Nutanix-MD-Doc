@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Nutanix Data Services for Kubernetes on Non Air-Gapped NKP Environments</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Nutanix Data Services for Kubernetes in Workspace</div>
+    <h1>Deploying Nutanix Data Services for Kubernetes on Non Air-Gapped NKP Environments</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can deploy <span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span> (<span class="ph no-translate">NDK</span>) on a Nutanix <span class="ph no-translate">Nutanix Kubernetes Platform</span>(<span class="ph no-translate">NKP</span>) cluster in a non-air-gapped
+        environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="p">The <span class="ph no-translate">NKP</span> catalog includes <span class="ph no-translate">NDK</span> as an
+                application, enabling you to deploy <span class="ph no-translate">NDK</span> on your clusters with a single click. <div class="note note note_note" id="deploy_nai_on_nkp_t__note_lmy_d45_pdc"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Starting with NKP 2.17, you can install <span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span> directly from the <span class="ph no-translate">NKP</span> UI.<p class="p">For more information on the <span class="ph no-translate">NDK</span> functionalities and workflows, see
+                                    <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes-v2_0:Nutanix-Data-Services-for-Kubernetes-v2_0" rel="external noopener" target="_blank">Nutanix Data Services for
+                                    Kubernetes</a>.</p></li>
+<li class="li"><span class="ph no-translate">NDK</span> deployment is supported on Management and Workload clusters.</li>
+<li class="li"><span class="ph no-translate">NDK</span> is a cluster-scoped application and therefore each cluster runs its
+                            own <span class="ph no-translate">NDK</span> instance.</li>
+</ul>
+</div></div>
+<p class="p">To enable <span class="ph no-translate">NDK</span> catalog application in the Nutanix non-air-gapped environment:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log into the <span class="ph no-translate">NKP</span> UI
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the workspace header drop-down list, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">View Details</span> in the cluster widget (management,
+                    managed, or attached clusters).</span>
+<div class="itemgroup stepresult">The <span class="keyword wintitle no-translate">General Cluster Configuration</span> page is
+                    displayed.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Applications</span> tab, select <span class="ph uicontrol no-translate"><span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span></span> and click
+                    <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">General</span> page, follow these steps:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Selected Cluster</span> section, choose at least
+                            one target cluster.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Workspace Application Configuration
+                                Override</span> code editor, enter the configuration override
+                            to customize the application deployment:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">To pull the image from the container registry, update the
+                                        <var class="keyword varname no-translate">&lt;username&gt;</var>,
+                                        <var class="keyword varname no-translate">&lt;password&gt;</var> and
+                                        <var class="keyword varname no-translate">&lt;email&gt;</var> fields with the Docker Hub
+                                    credentials provided as part of the <span class="ph no-translate">NDK</span>
+                                        purchase.<pre class="pre codeblock no-translate"><code>imageCredentials:
+  credentials:
+    registry: https://index.docker.io/v1/  # Leave as-is for Docker Hub, or enter your private registry URL
+    username: &lt;your-username&gt;
+    password: &lt;your-password&gt;  # For Docker Hub, use a generated access token
+    email: &lt;your-email&gt;</code></pre><p class="p">If you already
+                                        configured the credential secret, provide the
+                                            <code class="ph codeph no-translate">imagePullSecretName</code>:</p><pre class="pre codeblock no-translate"><code>imageCredentials:
+  # Name of the secret that will be created to pull images.
+  imagePullSecretName: &lt;name of the secret with image pull credentials&gt;</code></pre><p class="p">The
+                                        secret must exist in the same namespace where you install
+                                        <span class="ph no-translate">NDK</span>. For information on generating docker hub access tokens,
+                                        see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes-v1_3:top-generating-nutanix-docker-hub-access-tokens-t.html" rel="external noopener" target="_blank">Generating Nutanix Docker
+                                            Hub Access Tokens</a>.</p></li>
+<li class="li">
+<div class="note note note_note"><span class="note__title">Note:</span> By default, the TLS is in a disabled state.</div>
+<p class="p">(Optional) To enable TLS for the webhook and <span class="ph no-translate">NDK</span> server,
+                                        provide the following configuration override:</p>
+<ul class="ul">
+<li class="li">For self-signed certificates by
+                                            cert-manager:<pre class="pre codeblock no-translate"><code>tls
+  server: 
+    enable: true
+    clusterName: &lt;name of NKP cluster on which this configuration is applied&gt;</code></pre></li>
+<li class="li">For custom issuer (a pre-configured issuer in
+                                                <code class="ph codeph no-translate">ntnx-sysyem</code> namespace):
+                                            <pre class="pre codeblock no-translate"><code>tls
+  server: 
+    enable: true
+    mode: "ISSUER"
+    issuer: 
+      issuerName: &lt;issuer-name&gt;
+    clusterName: &lt;name of NKP cluster&gt;</code></pre></li>
+<li class="li">For custom secret (a pre-configured secret in
+                                                <code class="ph codeph no-translate">ntnx-sysyem</code>
+                                            namespace):<pre class="pre codeblock no-translate"><code>tls
+  server: 
+    enable: true
+    mode: "SECRET"
+    secretName: &lt;name of pre-existing secret in ntnx-system namespace&gt;
+    clusterName: &lt;name of NKP cluster&gt;</code></pre></li>
+</ul>
+<p class="p">For more information about creating issuer and secret, see
+                                            <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes-v2_0:top-dataservices-install-tls-cacert-cli-k8s-t.html" rel="external noopener" target="_blank">Installing NDK with
+                                            Server Side TLS Using CA-signed Certificates</a> in
+                                        the <cite class="cite"><span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span></cite> guide.</p>
+</li>
+<li class="li">
+<div class="note note note_note"><span class="note__title">Note:</span> By default, the MTLS is in a disabled state.</div>
+<p class="p">(Optional) To enable MTLS between the <span class="ph no-translate">NDK</span> intercom service on
+                                        the source cluster and the replication Kubernetes cluster,
+                                        provide the following configuration override:</p>
+<pre class="pre codeblock no-translate"><code>tls
+  server: 
+    enableMTLS: true</code></pre>
+<p class="p">The same trusted CA must sign the certificates used by the
+                                        primary and replication clusters.</p>
+</li>
+<li class="li">(Optional) To enable communication between the <span class="ph no-translate">NDK</span> intercom
+                                    service on the source cluster and the replication Kubernetes
+                                    cluster using your own load balancer:<pre class="pre codeblock no-translate"><code>intercomService:
+  type: LoadBalancer
+  loadBalancerClass:
+  loadBalancerIP:</code></pre><ul class="ul">
+<li class="li">To make the configuration valid, provide both
+                                                <code class="ph codeph no-translate">loadBalancerClass</code> and
+                                                <code class="ph codeph no-translate">loadBalancerIP</code>.</li>
+<li class="li">If you do not provide both
+                                                <code class="ph codeph no-translate">loadBalancerClass</code> and
+                                                <code class="ph codeph no-translate">loadBalancerIP</code>, MetalLB assigns a
+                                            free IP address from its pool.</li>
+<li class="li">IP assignment fails with an error, when: <ul class="ul">
+<li class="li">No free IP address is available in the MetalLB
+                                                  address pool.</li>
+<li class="li">The <code class="ph codeph no-translate">loadBalancerIP</code> you specify
+                                                  is not present in the MetalLB address pool.</li>
+</ul></li>
+</ul></li>
+</ul>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>After you enable an application for a workspace, you can deploy this application on
+            all the clusters within that workspace. To configure the various policies and schedules
+            in <span class="ph no-translate">NDK</span>, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes-v2_0:top-dataservices-configs-k8s-c.html" rel="external noopener" target="_blank">Configure NDK</a>. <p class="p">For more information on
+                managing cluster-scoped applications in the <span class="ph no-translate">NKP</span> UI, see <a class="xref" href="top-cluster-scoped-app-config-from-nkp-ui-c.html" title="When you enable an application for a workspace, you deploy this application to all clusters within that workspace. You can also choose to enable or customize an application on certain clusters within a workspace.">Cluster-scoped Application Configuration from the NKP UI</a>.</p></section>
+</div>
+</body>
+</html>

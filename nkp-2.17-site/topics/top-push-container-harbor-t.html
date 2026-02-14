@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pushing a Container Image to Harbor</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI / Using Harbor on an NKP Cluster</div>
+    <h1>Pushing a Container Image to Harbor</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can push a container image to Harbor.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To push a container image to Harbor, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Configure TLS trust.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="top-configure-TLS-certificate-t.html" title="If Harbor is running in an NKP cluster that uses an ingress TLS certificate that is from a private Certificate Authority or a self-signed certificate, then configure the Docker daemon to trust the ingress certificate.">Configuring Docker with a Harbor TLS Certificate</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Authenticate the local docker daemon.</span>
+<div class="itemgroup info">Ensure that you have the HARBOR_ADDRESS environment variable before running
+                    the commands in this procedure. You can configure this when Harbor is running on
+                    a management
+                    cluster.<pre class="pre codeblock no-translate"><code>export HARBOR_ADDRESS="$(kubectl -n kommander get kommandercluster host-cluster -o jsonpath='{.status.ingress.address}')"</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Push a container image to Harbor:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Pull a sample image from Docker Hub:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker pull alpine:latest</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Tag the image to match the address of Harbor:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker tag alpine:latest $HARBOR_ADDRESS:5000/library/alpine:latest</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Push the image to Harbor:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker push $HARBOR_ADDRESS:5000/library/alpine:latest</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Verify if the image is available in the Harbor UI.</span>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

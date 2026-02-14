@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere Air-gapped: Bootstrapping Air-gapped vSphere</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Installation in an Air-Gapped Environment</div>
+    <h1>vSphere Air-gapped: Bootstrapping Air-gapped vSphere</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To create Kubernetes clusters, <span class="ph no-translate">NKP</span>
+        uses Cluster API (CAPI) controllers. These controllers run on a Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To get started, you need a bootstrap cluster. By default, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) creates a bootstrap cluster
+                for you in a Docker container using the Kubernetes-in-Docker (KIND) tool.</p>
+</section>
+<section class="section prereq prelreqs" id="bootstrap_gcp_t__prelreqs_bcr_kx2_wbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div></section>
+<section id="bootstrap_gcp_t__steps_hbz_pzj_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="bootstrap_gcp_t__steps_hbz_pzj_rbc"><li class="li step">
+<span class="ph cmd">Complete the Nutanix Infrastructure Prerequisites. For more information, see
+                        <a class="xref" href="top-nutanix-environment-prerequisites-c.html" title="Note the requirements for setting up the Nutanix infrastructure.">Nutanix Infrastructure Requirements</a>.</span>
+</li><li class="li step">
+<span class="ph cmd">Ensure the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span></code> binary can be found in your <code class="ph codeph no-translate">$PATH</code>.</span>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_zg2_yzj_rbc">
+<h2 class="title topictitle2" id="ariaid-title2">Bootstrap Cluster Life Cycle Services</h2>
+<div class="body taskbody">
+<section id="task_zg2_yzj_rbc__steps_uwr_b1k_rbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_zg2_yzj_rbc__steps_uwr_b1k_rbc"><li class="li step stepexpand">
+<span class="ph cmd">Review <a class="xref" href="top-universal-config-for-infra-providers-c.html">Universal Configurations for all
+                            Infrastructure Providers</a> regarding settings, flags, and other
+                        choices and then begin bootstrapping.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a bootstrap cluster using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create bootstrap --kubeconfig $HOME/.kube/config</code></pre>
+<p class="p">Example output:</p>
+<pre class="pre codeblock no-translate" id="task_zg2_yzj_rbc__codeblock_i2w_j1k_rbc"><code> ✓ Creating a bootstrap cluster
+ ✓ Initializing new CAPI components</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note" id="task_zg2_yzj_rbc__note_iw1_31k_rbc"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">
+<div class="p">To create a bootstrap cluster in a proxied environment (<a class="xref" href="top-configure-bootstrap-cluster-http-settings-c.html" title="When creating a bootstrap cluster, you must locate the device used to create the bootstrap in the same proxied environment in which the managed cluster will run. Nutanix does not recommend creating a bootstrap cluster from outside a proxied environment.">Bootstrap Cluster HTTP Proxy Settings</a>), in addition to any other
+            flags you need, run the following command.<pre class="pre codeblock no-translate"><code>  --http-proxy &lt;string&gt; \
+  --https-proxy &lt;string&gt; \
+  --no-proxy &lt;string&gt;</code></pre></div>
+</li>
+<li class="li">
+<div class="p">Flatcar OS use <code class="ph codeph no-translate">--os-hint</code> to instruct the bootstrap
+            cluster to make some changes related to the installation
+            paths.<pre class="pre codeblock no-translate"><code>--os-hint flatcar</code></pre></div>
+</li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph no-translate">NKP</span> creates a bootstrap
+                        cluster using KIND as a library.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="https://github.com/kubernetes-sigs/kind" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/kind</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">
+<span class="ph no-translate">NKP</span> then deploys the
+                        following Cluster API providers on the cluster.</span>
+<div class="itemgroup info">
+<ul class="ul" id="task_zg2_yzj_rbc__ul_hff_x1k_rbc">
+<li class="li">Core Provider: <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/</a></li>
+<li class="li">AWS Infrastructure Provider: <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api-provider-aws" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cluster-api-provider-aws</a></li>
+<li class="li">Kubeadm Bootstrap Provider: <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/bootstrap/kubeadm" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/bootstrap/kubeadm</a></li>
+<li class="li">Kubeadm ControlPlane Provider: <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/controlplane/kubeadm" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cluster-api/tree/v0.3.20/controlplane/kubeadm</a></li>
+</ul>
+<p class="p">For more information on Cluster APIs, see <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure that the CAPV controllers are present using the command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl get pods -n capv-system</code></pre>Output
+                        example:<pre class="pre codeblock no-translate" id="task_zg2_yzj_rbc__codeblock_llv_53h_sbc"><code>NAME                                      READY   STATUS    RESTARTS   AGE
+capv-controller-manager-785c5978f-nnfns   1/1     Running   0          13h</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph no-translate">NKP</span> waits until these
+                        providers' controller-manager and webhook deployments are ready. List these
+                        deployments using the command <code class="ph codeph no-translate" id="task_zg2_yzj_rbc__codeblock_nxq_s1k_rbc">kubectl get
+                            --all-namespaces deployments
+                        -l=clusterctl.cluster.x-k8s.io</code>.</span>
+<div class="itemgroup info">Output
+                        example:<pre class="pre codeblock no-translate" id="task_zg2_yzj_rbc__codeblock_gtm_51k_rbc"><code>NAMESPACE                           NAME                                            READY   UP-TO-DATE   AVAILABLE   AGE
+capa-system                         capa-controller-manager                         1/1     1            1           1h
+capg-system                         capg-controller-manager                         1/1     1            1           1h
+capi-kubeadm-bootstrap-system       capi-kubeadm-bootstrap-controller-manager       1/1     1            1           1h
+capi-kubeadm-control-plane-system   capi-kubeadm-control-plane-controller-manager   1/1     1            1           1h
+capi-system                         capi-controller-manager                         1/1     1            1           1h
+cappp-system                        cappp-controller-manager                        1/1     1            1           1h
+capv-system                         capv-controller-manager                         1/1     1            1           1h
+capz-system                         capz-controller-manager                         1/1     1            1           1h
+cert-manager                        cert-manager                                    1/1     1            1           1h
+cert-manager                        cert-manager-cainjector                         1/1     1            1           1h
+cert-manager                        cert-manager-webhook                            1/1     1            1           1h</code></pre></div>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

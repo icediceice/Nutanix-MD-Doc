@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with GCP: Configuring Velero By Editing the kommander.yaml File</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with Google Cloud Storage Platform</div>
+    <h1>Velero with GCP: Configuring Velero By Editing the kommander.yaml File</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This is an alternative configuration path for management or Pro clusters. You can
+        also configure Velero by editing the <code class="ph codeph no-translate">kommander.yaml</code> and rerunning the
+        installation.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Configure Velero on the Management Cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Refresh the <code class="ph codeph no-translate">kommander.yaml</code> to add the customization of
+                    Velero.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Before running this command, ensure the
+                            <code class="ph codeph no-translate">kommander.yaml</code> is the configuration file you are
+                        currently using for your environment. Otherwise, your previous configuration
+                        will be lost. </div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander -o yaml --init &gt; kommander.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure <span class="ph no-translate">NKP</span> to load the plugins and to include the secret in the
+                        <code class="ph codeph no-translate">apps.velero</code> section.</span>
+<div class="itemgroup info">This process has been tested to work with plugin GCP v1.5.0. More recent
+                    versions of these plugins can be used, but Nutanix has not tested them.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>...
+  velero:
+    values: |
+      initContainers:
+        - name: velero-plugin-for-gcp
+          image: velero/velero-plugin-for-gcp:v1.5.0
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - mountPath: /target
+              name: plugins
+      credentials:
+        extraSecretRef: velero-gcp-credentials
+...</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the modified <code class="ph codeph no-translate">kommander.yaml</code> configuration to install this
+                    Velero configuration.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config kommander.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the <code class="ph codeph no-translate">ConfigMap</code> on the <code class="ph codeph no-translate">HelmRelease</code>
+                    object.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get hr -n kommander velero -o jsonpath='{.spec.valuesFrom[?(@.name=="velero-overrides")]}'</code></pre>
+</div>
+<div class="itemgroup info">The output looks like this if the deployment is
+                    successful:<pre class="pre codeblock no-translate"><code>{"kind":"ConfigMap","name":"velero-overrides"}</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the Velero pod is running.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods -A --kubeconfig=${CLUSTER_NAME}.conf |grep velero</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

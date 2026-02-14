@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with Azure: Preparing your Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with Azure Blob Containers</div>
+    <h1>Velero with Azure: Preparing your Environment</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Ensure you have installed Velero (included in the default <span class="ph no-translate">NKP</span>
+                    installation).</li>
+<li class="li">Ensure you have installed the Velero CLI. <p class="p">For more information, see <a class="xref" href="top-velero-installation-using-cli-c.html">Velero Installation Using CLI</a>.</p></li>
+<li class="li">Ensure you have installed the Azure CLI. <p class="p">For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest</a>.</p></li>
+<li class="li">Ensure you have sufficient access rights to the Azure storage environment and
+                    blob container you want to use for backup. <p class="p">For more information on data
+                        authorization and Azure blob storage, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/storage/common/authorize-data-access?toc=%2Fazure%2Fstorage%2Fblobs%2Ftoc.json&amp;bc=%2Fazure%2Fstorage%2Fblobs%2Fbreadcrumb%2Ftoc.json&amp;tabs=blobs" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/storage/common/authorize-data-access?toc=%2Fazure%2Fstorage%2Fblobs%2Ftoc.json&amp;bc=%2Fazure%2Fstorage%2Fblobs%2Fbreadcrumb%2Ftoc.json&amp;tabs=blobs</a>.</p></li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Prepare your Environment.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a container in Azure blob storage. </span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal#create-a-container" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal#create-a-container</a>.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">BLOB_CONTAINER</code> environment variable to the
+                            name of the blob container you created to use as backup storage.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export BLOB_CONTAINER=&lt;Azure-blob-container-name&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set up a storage account and resource group. </span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-cli#create-a-storage-account-1" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-cli#create-a-storage-account-1</a>.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">AZURE_BACKUP_RESOURCE_GROUP</code> variable to the
+                            name of the resource group you created.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>AZURE_BACKUP_RESOURCE_GROUP=&lt;azure-resource-group-name&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">AZURE_STORAGE_ACCOUNT_ID</code> variable to the
+                            unique identifier of the storage account you want to use for the
+                            backup.</span>
+<div class="itemgroup info">To obtain the ID, get the resource ID for a storage account. For more
+                            information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/storage/common/storage-account-get-info?toc=%2Fazure%2Fstorage%2Fblobs%2Ftoc.json&amp;bc=%2Fazure%2Fstorage%2Fblobs%2Fbreadcrumb%2Ftoc.json&amp;tabs=azure-cli#get-the-resource-id-for-a-storage-account" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/storage/common/storage-account-get-info?toc=%2Fazure%2Fstorage%2Fblobs%2Ftoc.json&amp;bc=%2Fazure%2Fstorage%2Fblobs%2Fbreadcrumb%2Ftoc.json&amp;tabs=azure-cli#get-the-resource-id-for-a-storage-account</a>. The output shows the entire
+                            location path of the storage account. You only need the last part, or
+                            storage account name, to set the variable.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>AZURE_STORAGE_ACCOUNT_ID=&lt;storage-account-name&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">AZURE_BACKUP_SUBSCRIPTION_ID</code> variable to the
+                            unique identifier of the subscription you want to use for the
+                            backup.</span>
+<div class="itemgroup info">To obtain the ID and Azure account list , see <a class="xref" href="https://learn.microsoft.com/en-us/cli/azure/account?view=azure-cli-latest#az-account-list" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/cli/azure/account?view=azure-cli-latest#az-account-list</a>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>AZURE_BACKUP_SUBSCRIPTION_ID=&lt;azure-subscription-id&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to
+                            the name of the workspace’s namespace.</span>
+<div class="itemgroup info">Replace <var class="keyword varname no-translate">&lt;workspace_namespace&gt;</var> with the name of
+                            the target
+                                workspace:<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre><p class="p">This
+                                can be the <code class="ph codeph no-translate">kommander</code> namespace for the Management
+                                cluster or any other additional workspace namespace for Attached or
+                                Managed clusters. To list all available workspace namespaces, use
+                                the <code class="ph codeph no-translate">kubectl get kommandercluster -A</code>
+                            command.</p></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">CLUSTER_NAME</code> environment variable. Replace
+                                <var class="keyword varname no-translate">&lt;target_cluster&gt;</var> with the name of the cluster
+                            where you want to set up Velero.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=&lt;target_cluster&gt;</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Prepare your Azure credentials.</span>
+<div class="itemgroup info">For more details on authorization, choose how to authorize access to blob data
+                    in the Azure portal<a class="xref" href="https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-portal" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-portal</a>.</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">credentials-velero</code> file with the information
+                            required to create a secret. Use the same credentials that you employed
+                            when creating the cluster. </span>
+<div class="itemgroup info">These credentials should not be Base64 encoded because Velero will not
+                            read them properly. </div>
+<div class="itemgroup info">Replace the variables in <code class="ph codeph no-translate">&lt;...&gt;</code> with your
+                            environment's information. See your Microsoft Azure account to look up
+                            the values. <pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF &gt; ./credentials-velero
+AZURE_SUBSCRIPTION_ID=${AZURE_BACKUP_SUBSCRIPTION_ID}
+AZURE_TENANT_ID=&lt;AZURE_TENANT_ID&gt;
+AZURE_CLIENT_ID=&lt;AZURE_CLIENT_ID&gt;
+AZURE_CLIENT_SECRET=&lt;AZURE_CLIENT_SECRET&gt;
+AZURE_BACKUP_RESOURCE_GROUP=${AZURE_BACKUP_RESOURCE_GROUP}
+AZURE_CLOUD_NAME=AzurePublicCloud
+EOF</code></pre></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Use the <code class="ph codeph no-translate">credentials-velero</code> file to create the
+                            secret.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create secret generic -n ${WORKSPACE_NAMESPACE} velero-azure-credentials --from-file=azure=credentials-velero --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

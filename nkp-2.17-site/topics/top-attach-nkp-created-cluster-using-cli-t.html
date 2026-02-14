@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Attaching an NKP-created Cluster Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / NKP-created Kubernetes Cluster</div>
+    <h1>Attaching an NKP-created Cluster Using the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> These steps are only applicable if you do not set a
+                    <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> when creating a cluster. If you already set
+                a <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code>, then you do not need to perform these steps
+                since the cluster is already attached to the workspace. </div>
+<p class="p">When you create a Managed Cluster with the <span class="ph no-translate">NKP</span> CLI, it attaches
+                automatically to the Management Cluster after a few moments. </p>
+<p class="p">However, if you do not set a workspace, the attached cluster will be created in the
+                    <code class="ph codeph no-translate">default </code>workspace. To ensure that the attached cluster is
+                created in your desired workspace namespace, follow these instructions: </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Confirm you have your MANAGED_CLUSTER_NAME variable set with the following
+                    command: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>echo ${MANAGED_CLUSTER_NAME}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve your kubeconfig from the cluster you have created without setting a
+                    workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get kubeconfig --cluster-name ${MANAGED_CLUSTER_NAME} &gt; ${MANAGED_CLUSTER_NAME}.conf</code></pre>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Nutanix support is unable to recover forgotten credentials.
+                        The following best practices will prevent Kommander UI lockouts.<ul class="ul">
+<li class="li">Backup the kubeconfig file.</li>
+<li class="li">Save your credentials.</li>
+<li class="li">Configure an IDP (identity provider) instead of using a username and
+                                password credentials. </li>
+</ul></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can now either [attach it in the UI] (link to attaching it to the workspace
+                    through UI that was earlier) or attach your cluster to the workspace you want in
+                    the CLI. </span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> This is only necessary if you never set the workspace of your cluster upon
+                        creation.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the workspace where you want to attach the cluster: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get workspaces -A</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the WORKSPACE_NAMESPACE environment variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace-namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You need to create a secret in the desired workspace before attaching the
+                    cluster to that workspace. Retrieve the kubeconfig secret value of your
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n default get secret ${MANAGED_CLUSTER_NAME}-kubeconfig -o go-template='{{.data.value}}{{ "\n"}}'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">This will return a lengthy value. Copy this entire string for a secret using
+                    the template below as a reference. Create a new attached-cluster-kubeconfig.yaml
+                    file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: Secret
+metadata:
+  name: &lt;your-managed-cluster-name&gt;-kubeconfig
+  labels:
+    cluster.x-k8s.io/cluster-name: &lt;your-managed-cluster-name&gt;
+type: cluster.x-k8s.io/secret
+data:
+  value: &lt;value-you-copied-from-secret-above&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create this secret in the desired workspace: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f attached-cluster-kubeconfig.yaml --namespace ${WORKSPACE_NAMESPACE}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create this <code class="ph codeph no-translate">kommandercluster</code> object to attach the cluster to
+                    the workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: kommander.mesosphere.io/v1beta1
+kind: KommanderCluster
+metadata:
+  name: ${MANAGED_CLUSTER_NAME}
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  kubeconfigRef:
+    name: ${MANAGED_CLUSTER_NAME}-kubeconfig
+  clusterRef:
+    capiCluster:
+      name: ${MANAGED_CLUSTER_NAME}
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can now view this cluster in your Workspace in the UI and you can confirm
+                    its status by running the command below. It might take a few minutes to reach
+                    "Joined" status.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get kommanderclusters -A</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">If you have several Pro Clusters and want to turn one of them into a Managed
+                        Cluster to be centrally administrated by a Management Cluster, refer to
+                            <a class="xref" href="top-platform-expansion-conversion-of-nkp-essential-cluster-to-nkp-enterprise-managed-cluster-c.html">Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

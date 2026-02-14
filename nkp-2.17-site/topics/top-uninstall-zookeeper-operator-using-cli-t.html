@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Uninstalling Zookeeper Operator Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Zookeeper Operator in Workspace</div>
+    <h1>Uninstalling Zookeeper Operator Using the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Uninstalling the ZooKeeper operator will not directly affect any running
+            <code class="ph codeph no-translate">ZookeeperClusters</code>. By default, the operator waits for any
+            <code class="ph codeph no-translate">ZookeeperClusters</code> to be deleted before it will fully uninstall (you can
+        set <code class="ph codeph no-translate">hooks.delete: true</code> in the application configuration to disable this
+        behavior). After uninstalling the operator, you need to manually clean up any leftover
+        Custom Resource Definitions (CRDs).</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Delete all <code class="ph codeph no-translate">ZookeeperClusters</code>.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="top-delete-zookeeper-clusters-t.html">Deleting Zookeeper in a Project</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Uninstall a ZooKeeper operator <code class="ph codeph no-translate">AppDeployment</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n &lt;workspace namespace&gt; delete AppDeployment &lt;name of AppDeployment&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Remove Zookeeper CRDs.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> After you remove the CRDs, all deployed ZookeeperClusters
+                        will be deleted!</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl delete crds zookeeperclusters.zookeeper.pravega.io</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

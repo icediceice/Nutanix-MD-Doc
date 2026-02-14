@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Starter License</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses</div>
+    <h1>NKP Starter License</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) Starter license is a Kubernetes solution
+    that
+    provides access to the
+      <span class="ph no-translate">NKP</span>
+    cluster environment and basic access to the <span class="ph no-translate">NKP</span> UI dashboard. </p>
+<p class="p"><span class="ph">NKP</span> Starter can only be deployed on the
+      Nutanix Infrastructure. <span class="ph">NKP</span> Starter is
+      bundled with <cite class="cite">NKP FullStack Starter</cite>, <cite class="cite">NCI Pro</cite>, and <cite class="cite">NCI
+        Ultimate</cite>.</p>
+<section class="section">
+<figure class="fig fignone" id="nkp_starter_c__fig_v4l_3kv_xbc"><span class="figcap"><span class="fig--title-label">Figure. </span><span class="ph">NKP</span> Starter Diagram</span>
+<a data-featherlight="../images/starter-license.png" href="../images/starter-license.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="NKP Starter Diagram" height="100%" src="../images/starter-license.png" width="590"/></a><br/><br/>
+</figure>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li"><span class="ph">NKP</span> Starter is only supported with
+            <span class="ph no-translate">Nutanix AHV</span>.</li>
+<li class="li">For the <span class="ph">NKP</span> Starter, only the Rocky
+            image provided by Nutanix is supported. See <a class="xref" href="top-nib-using_a_nutanix_image-t.html" rel="external noopener" target="_blank">Using an Image provided by Nutanix.</a></li>
+</ul>
+</div>
+</section>
+<section class="section" id="nkp_starter_c__section_qh5_jx4_vbc"><h2 class="title sectiontitle">Compatible Infrastructure</h2>
+<p class="p"><span class="ph">NKP</span> Starter operates across Nutanix's
+        entire range of on-premises, edge, and air-gapped infrastructures and has support for Rocky
+        Linux-managed operating system. To view the supported Rocky Linux operating system version,
+        see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+<p class="p">To understand the <span class="ph">NKP</span> Starter cluster in
+        one of the listed environments of your choice, see <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a> or <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Infrastructure Tools</a>.</p>
+</section>
+<section class="section" id="nkp_starter_c__section_ptd_vx4_vbc"><h2 class="title sectiontitle">Cluster Manager</h2>
+<p class="p"><span class="ph">NKP</span> Starter uses industry-standard tools
+        to create a certified Kubernetes cluster. These industry standard tools create a cluster
+        management system that includes:</p>
+<ul class="ul" id="nkp_starter_c__ul_zgy_vx4_vbc">
+<li class="li"><cite class="cite">Control Plane</cite>: Manages the worker nodes and pods in the cluster.</li>
+<li class="li"><cite class="cite">Worker Nodes</cite>: Used to run containerized applications and handle networking
+          to ensure that the traffic between applications across and outside the cluster is
+          facilitated correctly.</li>
+<li class="li"><cite class="cite">Container Networking Interface (CNI)</cite>: Cilium's open-source networking and
+          network security solution for containers, VMs, and native host-based workloads.</li>
+<li class="li"><cite class="cite">Container Storage Interface (CSI)</cite>: A common abstraction to container
+          orchestrations for interacting with storage subsystems of various types.</li>
+<li class="li"><cite class="cite">Kubernetes Cluster API (CAPI)</cite>: Cluster API uses Kubernetes-style APIs and
+          patterns to automate cluster life cycle management for platform operators. For more
+          information on how CAPI is integrated into <span class="ph">NKP</span> Pro, see <a class="xref" href="top-nkp-capi-concepts-c.html">CAPI Concepts and Terms</a>.</li>
+<li class="li"><cite class="cite">Cert Manager</cite>: A Kubernetes addon to automate the management and issuance of
+          TLS certificates from various issuing sources.</li>
+<li class="li"><cite class="cite">Cluster Autoscaler</cite>: A component that automatically adjusts the size of a
+          Kubernetes cluster so that all pods have a location to run and there are no unwanted
+          nodes.</li>
+</ul>
+</section>
+<section class="section" id="nkp_starter_c__section_pqx_by4_vbc"><h2 class="title sectiontitle">Platform Applications</h2>
+<p class="p"><span class="ph">NKP</span> Starter deploys only a basic set of
+        platform applications. For more information, see <a class="xref" href="top-nkp-license-c.html" title="This chapter describes the Nutanix Kubernetes Platform (NKP) licenses. The license type you subscribe to determines what NKP features are available to you.">Licenses</a>.</p>
+</section>
+</div>
+</body>
+</html>

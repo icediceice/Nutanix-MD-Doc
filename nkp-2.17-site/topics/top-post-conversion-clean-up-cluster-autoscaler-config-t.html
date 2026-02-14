@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post Conversion: Cleaning Up Cluster Autoscaler Configuration</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</div>
+    <h1>Post Conversion: Cleaning Up Cluster Autoscaler Configuration</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Follow the steps on this page to ensure that the Cluster Autoscaler is able to
+    function properly after turning your <span class="ph no-translate">NKP</span> Pro
+    cluster into an <span class="ph no-translate">NKP</span> Ultimate Managed cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After converting your cluster from Pro to Ultimate, the Cluster Life cycle Management
+        responsibilities are moved to a single Management cluster.</p>
+<p class="p">The Cluster Autoscaler feature also depends on the same Cluster Life Cycle Management
+        components. If you are using the Cluster Autoscaler feature in <span class="ph no-translate">NKP</span>, you must perform the following steps
+        for this feature to continue to work correctly:</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Run the following commands in the Management cluster. For general guidelines on
+                how to set the context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the following environment variables with your cluster's details.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=&lt;&gt;
+export WORKSPACE_NAMESPACE=&lt;&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Apply the Cluster Autoscaler <code class="ph codeph no-translate">Deployment</code> and supporting
+                    resources.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: cluster-autoscaler-${CLUSTER_NAME}
+  name: cluster-autoscaler-${CLUSTER_NAME}
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cluster-autoscaler-${CLUSTER_NAME}
+  template:
+    metadata:
+      labels:
+        app: cluster-autoscaler-${CLUSTER_NAME}
+    spec:
+      containers:
+      - args:
+        - --cloud-provider=clusterapi
+        - --node-group-auto-discovery=clusterapi:clusterName=${CLUSTER_NAME}
+        - --kubeconfig=/workload-cluster/kubeconfig
+        - --clusterapi-cloud-config-authoritative
+        - -v5
+        command:
+        - /cluster-autoscaler
+        image: us.gcr.io/k8s-artifacts-prod/autoscaling/cluster-autoscaler:v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+        name: cluster-autoscaler
+        volumeMounts:
+        - mountPath: /workload-cluster
+          name: kubeconfig
+          readOnly: true
+      serviceAccountName: cluster-autoscaler-${CLUSTER_NAME}
+      terminationGracePeriodSeconds: 10
+      tolerations:
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/master
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/control-plane
+      volumes:
+      - name: kubeconfig
+        secret:
+          items:
+          - key: value
+            path: kubeconfig
+          secretName: ${CLUSTER_NAME}-kubeconfig
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-autoscaler-management-${CLUSTER_NAME}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-autoscaler-management-${CLUSTER_NAME}
+subjects:
+- kind: ServiceAccount
+  name: cluster-autoscaler-${CLUSTER_NAME}
+  namespace: ${WORKSPACE_NAMESPACE}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cluster-autoscaler-${CLUSTER_NAME}
+  namespace: ${WORKSPACE_NAMESPACE}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-autoscaler-management-${CLUSTER_NAME}
+rules:
+- apiGroups:
+  - cluster.x-k8s.io
+  resources:
+  - machinedeployments
+  - machinedeployments/scale
+  - machines
+  - machinesets
+  verbs:
+  - get
+  - list
+  - update
+  - watch
+EOF</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the output is similar to the following.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>deployment.apps/cluster-autoscaler-&lt;cluster-name&gt; created
+clusterrolebinding.rbac.authorization.k8s.io/cluster-autoscaler-management-&lt;cluster-name&gt; created
+serviceaccount/cluster-autoscaler-&lt;cluster-name&gt; created
+clusterrole.rbac.authorization.k8s.io/cluster-autoscaler-management-&lt;cluster-name&gt; created</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To check that the status of the deployment has the expected
+                        <code class="ph codeph no-translate">AVAILABLE</code> count of  <code class="ph codeph no-translate">1</code>, run the following
+                    command and verify that the output is similar.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ kubectl get deployment -n $WORKSPACE_NAMESPACE cluster-autoscaler-$CLUSTER_NAME
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE
+cluster-autoscaler-&lt;cluster-name&gt;   1/1     1            1           1m</code></pre>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-post-conversion-clean-up-run-on-different-cloud-platforms-t.html" title="For a NKP Ultimate Management cluster to manage a cluster hosted in another cloud provider, you must ensure the management cluster has all the necessary permissions.">Post Conversion: Cleaning Clusters Running on Different Cloud Platforms</a>.</section>
+</div>
+</body>
+</html>

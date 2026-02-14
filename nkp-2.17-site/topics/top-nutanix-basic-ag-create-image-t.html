@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Nutanix VM Image</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</div>
+    <h1>Creating a Nutanix VM Image</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create a Nutanix VM image to deploy the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a Nutanix image, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open a terminal with access to the <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Only for an air-gapped environment, and optional for non-air-gapped
+                    environments) Load the NKP image builder container image into the local
+                    container runtime store:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker load --input "nkp-<var class="keyword varname no-translate">nkp-version</var>/nkp-image-builder-<var class="keyword varname no-translate">nkp-version</var>.tar"</code></pre>
+<p class="p">The NKP CLI image builder uses a container image. In an air-gapped
+                        environment, you cannot automatically download the image from the public
+                        registry. The image is included in the air-gapped bundle, and you must load
+                        the image into the container runtime.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a Nutanix VM image:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>nkp create image nutanix</code></pre>To create a specialized VM
+                    image, the NKP CLI creates a VM from the base VM image.<pre class="pre codeblock no-translate"><code>
+export NUTANIX_ENDPOINT=<var class="keyword varname no-translate">Prism Central Endpoint URL</var>
+export NUTANIX_CLUSTER=<var class="keyword varname no-translate">Prism Central Cluster Name</var>
+export NUTANIX_USER=<var class="keyword varname no-translate">Prism Central Username</var>
+export NUTANIX_PASSWORD=<var class="keyword varname no-translate">Prism Central Password</var>
+export SUBNET=<var class="keyword varname no-translate">VLAN Subnet</var>
+export BASE_VM_IMAGE=<var class="keyword varname no-translate">VM image name</var>
+export OS=<var class="keyword varname no-translate">OS name</var></code></pre>The NKP CLI also makes changes,
+                    such as installing dependencies and configuring services, and finally creates a
+                    new VM image with these changes. The following attributes apply in the previous command:<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">NUTANIX_ENDPOINT</code> - <span class="ph no-translate">Prism Central</span> endpoint URL, including the scheme,
+                            host, and port.</li>
+<li class="li"><code class="ph codeph no-translate">NUTANIX_CLUSTER</code> - <span class="ph no-translate">Prism Central</span> cluster.</li>
+<li class="li"><code class="ph codeph no-translate">NUTANIX_USER</code> - <span class="ph no-translate">Prism Central</span> username.</li>
+<li class="li"><code class="ph codeph no-translate">NUTANIX_PASSWORD</code> - <span class="ph no-translate">Prism Central</span> password.</li>
+<li class="li"><code class="ph codeph no-translate">SUBNET</code> - <span class="ph no-translate">Prism Central</span> subnet to create a temporary VM.</li>
+<li class="li"><code class="ph codeph no-translate">BASE_VM_IMAGE</code> - Use a VM image uploaded to <span class="ph no-translate">Prism Central</span> as the base.</li>
+<li class="li"><code class="ph codeph no-translate">OS</code> - OS name with version. For possible values, run
+                                <code class="ph codeph no-translate">nkp create image nutanix --help</code>.</li>
+</ul></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the Nutanix VM image with the environment variables exported in the
+                    environment.</span>
+<div class="itemgroup info">If you have created a package bundle, use it
+                    here:<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY_FLAG="--artifacts-directory=nkp-<var class="keyword varname no-translate">nkp_version</var>/kib/artifacts"</code></pre></div>
+<div class="itemgroup info">If you use internal registry when creating an <span class="ph no-translate">NKP</span>
+                        cluster:<pre class="pre codeblock no-translate"><code>export BUNDLE_FLAG="--bundle nkp-${<var class="keyword varname no-translate">nkp-version</var>}/container-images/konvoy-image-bundle-${<var class="keyword varname no-translate">nkp-version</var>}.tar</code></pre><p class="p">This
+                        bundle contains all the necessary container images required to bootstrap an
+                            <span class="ph no-translate">NKP</span>
+                    cluster.</p></div>
+<div class="itemgroup info">
+<p class="p">Replace <var class="keyword varname no-translate">nkp_version</var> with the NKP version at your site.</p>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix $OS \
+--endpoint ${NUTANIX_ENDPOINT} \
+--cluster ${NUTANIX_CLUSTER} \
+--subnet ${SUBNET} \
+--source-image ${BASE_IMAGE} \
+"${ARTIFACTS_DIRECTORY_FLAG:-""}" \
+--${BUNDLE_FLAG:-""}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Note the name of the created VM image.</span>
+<div class="itemgroup info">Use this VM image name when you create the cluster.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the image placement policies of the VM image.</span>
+<div class="itemgroup info">
+<p class="p">The VM image is covered by one or more image placement policies. Ensure that
+                        these policies allow the VM image to be copied to all <span class="ph no-translate">Prism Central</span> clusters
+                        that you plan to use with NKP.</p>
+<p class="p">The image placement policies are listed in the VM image details view in <span class="ph no-translate">Prism Central</span>. For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-image-placement-policy-pc-c.html" rel="external noopener" target="_blank">Image Placement Policies</a> in the
+                            <cite class="cite"><span class="ph no-translate">Prism Central</span> Infrastructure Guide</cite>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

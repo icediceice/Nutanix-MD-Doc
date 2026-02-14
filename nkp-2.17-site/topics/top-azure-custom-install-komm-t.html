@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Installing Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure: Non-air-gapped Install</div>
+    <h1>Azure: Installing Kommander</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This section provides installation instructions for the Kommander component of <span class="ph no-translate">NKP</span> in a non-air-gapped Azure
+        environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>Once you have installed the Konvoy component of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>), you will continue installing
+            the Kommander component that will bring up the UI dashboard.<div class="p"><span class="ph uicontrol no-translate">Tips and Recommendations</span>: <ul class="ul">
+<li class="li">The <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> flag ensures that you
+                    install Kommander on the correct cluster. For alternatives and to Provide
+                    Context for Commands with a kubeconfig File, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</li>
+<li class="li">Applications can take longer to deploy and time out the installation. Add the
+                        <code class="ph codeph no-translate">--wait-timeout &lt;time to wait&gt;</code> flag and specify a period
+                    (for example, <code class="ph codeph no-translate">1h</code>) to allocate more time to the deployment of
+                    applications.</li>
+<li class="li">If the Kommander installation fails, or you want to reconfigure applications,
+                    rerun the <code class="ph codeph no-translate">install</code> command to retry.</li>
+</ul></div><p class="p"><span class="ph uicontrol no-translate">Prerequisites:</span></p><ul class="ul" id="nkp_preprov_install_komm_t__ul_jsz_zbr_mbc">
+<li class="li">Ensure you have reviewed all Prerequisites for Install.</li>
+<li class="li">Ensure you have a default StorageClass. For more information, see <a class="xref" href="top-create-a-default-storageclass-t.html">Creating a Default StorageClass</a>.</li>
+<li class="li">Note the name of the cluster where you want to install Kommander. If you do not
+                    know the cluster name, use <code class="ph codeph no-translate">kubectl get clusters -A</code> to display
+                    and find it.</li>
+</ul><p class="p"><span class="ph uicontrol no-translate">Create your Kommander Installation Configuration
+            File</span></p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable for your cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_nbl_gdr_mbc"><code>export CLUSTER_NAME=&lt;your-management-cluster-name&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the <code class="ph codeph no-translate">kubeconfig</code> file of your Management cluster to your
+                    local directory.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_st3_kdr_mbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt;&gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a configuration file for the deployment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_gbf_ndr_mbc"><code>nkp install kommander --init &gt; kommander.yaml </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If required: Customize your <code class="ph codeph no-translate">kommander.yaml</code>.</span>
+<div class="itemgroup info">See the Kommander Customizations page for customization options. Some options
+                    include Custom Domains and Certificates, HTTP proxy, External Load Balancer, GPU
+                    utilization, Rook Ceph customization for Pre-provisioned environments, and so
+                    on.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Only required if your cluster uses a custom AWS VPC and requires an internal
+                    load-balancer; set the traefik annotation to create an internal-facing
+                    ELB.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_gxd_q4p_4bc"><code>apps:
+  traefik:
+    enabled: true
+    values: |
+      service:
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-internal: "true"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Expand one of the following sets of instructions, depending on your license and
+                    application environments:</span>
+<ul class="ul choices">
+<li class="li choice">Pro License: Install Kommander in a Non-Air-Gapped Environment<p class="p">Pro
+                            License: Install Kommander</p><p class="p">Use the customized
+                                <code class="ph codeph no-translate">kommander.yaml</code> to install <span class="ph no-translate">NKP</span>:</p><pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config kommander.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre></li>
+</ul>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Kommander Customizations</span><p class="p">You can configure the
+                        Kommander component of <span class="ph no-translate">NKP</span> during the initial installation, and also post-installation using the
+                            <span class="ph no-translate">NKP</span> CLI. If you are
+                        not sure of what you want to customize during install, then proceed to the
+                        next step. To read about Kommander component customization options, refer to
+                        this section of the documentation: <a class="xref" href="top-kommander-customizations-c.html" title="You can customize the Kommander component of DKP during initial installation or after deployment using the Nutanix Kubernetes® Platform (NKP) CLI.">Kommander Customizations</a></p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Minimal Permissions and Role to Create Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Prerequisites and Permissions</div>
+    <h1>AWS: Minimal Permissions and Role to Create Clusters</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div><span class="ph uicontrol no-translate">Configure IAM Prerequisites before starting a
+        cluster.</span><p class="p">This section guides you in creating and using a minimally-scoped
+        policy to create <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) clusters on an AWS account. For
+        multi-tenancy, every tenant must be in a different AWS account to ensure they are truly
+        independent of other tenants to enforce security.</p></section>
+<section class="section prereq" id="aws_min_permissions_role_create_clusters_t__prereq_gql_mby_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div><p class="p">Before applying the IAM Policies, verify the
+        following:</p><ul class="ul" id="aws_min_permissions_role_create_clusters_t__ul_rcz_mby_rbc">
+<li class="li">You have a valid AWS account with <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-profiles.html" rel="external noopener" target="_blank">credentials configured</a> that can manage
+          CloudFormation Stacks, IAM Policies, IAM Roles, and IAM Instance Profiles.</li>
+<li class="li">The <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-install.html" rel="external noopener" target="_blank">AWS CLI utility</a> is installed.</li>
+</ul><p class="p">If you use the AWS STS (Short Lived Token) to create the cluster, you must run the
+          <span class="keyword cmdname no-translate">./nkp update bootstrap credentials aws --kubeconfig=&lt;kubeconfig
+          file&gt;</span> before you update the node for the management cluster or managed
+        clusters.</p><span class="ph uicontrol no-translate">Minimal Permissions</span><p class="p">The following is
+        an AWSCloudFormation stack that creates: </p><ul class="ul" id="aws_min_permissions_role_create_clusters_t__ul_x21_rby_rbc">
+<li class="li">A policy named <code class="ph codeph no-translate">nkp-bootstrapper-policy</code> that enumerate the minimal
+          permissions for a user that can create <span class="ph no-translate">NKP</span> aws clusters.</li>
+<li class="li">A role named <code class="ph codeph no-translate">nkp-bootstrapper-role</code> that uses the
+            <code class="ph codeph no-translate">nkp-bootstrapper-policy</code> with a trust policy to allow IAM users and ec2
+          instances from <code class="ph codeph no-translate">MYAWSACCOUNTID</code> to use the role through STS.</li>
+<li class="li">An instance profile <code class="ph codeph no-translate">NKPBootstrapInstanceProfile</code> that wraps the
+            <code class="ph codeph no-translate">nkp-bootstrapper-role</code> to be used by ec2 instances.</li>
+</ul><span class="ph uicontrol no-translate">Create Resources in CloudFormation Stack</span></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">To create the resources in the CloudFormation stack, copy the following contents into a
+          file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_min_permissions_role_create_clusters_t__codeblock_hhz_sby_rbc"><code>AWSTemplateFormatVersion: 2010-09-09
+Resources:
+  AWSIAMInstanceProfileNKPBootstrapper:
+    Properties:
+      InstanceProfileName: NKPBootstrapInstanceProfile
+      Roles:
+      - Ref: NKPBootstrapRole
+    Type: AWS::IAM::InstanceProfile
+  AWSIAMManagedPolicyNKPBootstrapper:
+    Properties:
+      Description: Minimal policy to create NKP clusters in AWS
+      ManagedPolicyName: nkp-bootstrapper-policy
+      PolicyDocument:
+        Statement:
+        - Action:
+          - ec2:AllocateAddress
+          - ec2:AssociateRouteTable
+          - ec2:AttachInternetGateway
+          - ec2:AuthorizeSecurityGroupIngress
+          - ec2:CreateInternetGateway
+          - ec2:CreateNatGateway
+          - ec2:CreateRoute
+          - ec2:CreateRouteTable
+          - ec2:CreateSecurityGroup
+          - ec2:CreateSubnet
+          - ec2:CreateTags
+          - ec2:CreateVpc
+          - ec2:ModifyVpcAttribute
+          - ec2:DeleteInternetGateway
+          - ec2:DeleteNatGateway
+          - ec2:DeleteRouteTable
+          - ec2:DeleteSecurityGroup
+          - ec2:DeleteSubnet
+          - ec2:DeleteTags
+          - ec2:DeleteVpc
+          - ec2:DescribeAccountAttributes
+          - ec2:DescribeAddresses
+          - ec2:DescribeAvailabilityZones
+          - ec2:DescribeDhcpOptions
+          - ec2:DescribeInstanceTypes
+          - ec2:DescribeInternetGateways
+          - ec2:DescribeImages
+          - ec2:DescribeNatGateways
+          - ec2:DescribeNetworkInterfaces
+          - ec2:DescribeNetworkInterfaceAttribute
+          - ec2:DescribeRouteTables
+          - ec2:DescribeSecurityGroups
+          - ec2:DescribeSubnets
+          - ec2:DescribeVpcs
+          - ec2:DescribeVpcAttribute
+          - ec2:DescribeVolumes
+          - ec2:DetachInternetGateway
+          - ec2:DisassociateRouteTable
+          - ec2:DisassociateAddress
+          - ec2:ModifyInstanceAttribute
+          - ec2:ModifyInstanceMetadataOptions
+          - ec2:ModifyNetworkInterfaceAttribute
+          - ec2:ModifySubnetAttribute
+          - ec2:ReleaseAddress
+          - ec2:RevokeSecurityGroupIngress
+          - ec2:RunInstances
+          - ec2:TerminateInstances
+          - tag:GetResources
+          - elasticloadbalancing:AddTags
+          - elasticloadbalancing:CreateLoadBalancer
+          - elasticloadbalancing:ConfigureHealthCheck
+          - elasticloadbalancing:DeleteLoadBalancer
+          - elasticloadbalancing:DescribeLoadBalancers
+          - elasticloadbalancing:DescribeLoadBalancerAttributes
+          - elasticloadbalancing:DescribeTargetGroups
+          - elasticloadbalancing:ApplySecurityGroupsToLoadBalancer
+          - elasticloadbalancing:DescribeTags
+          - elasticloadbalancing:ModifyLoadBalancerAttributes
+          - elasticloadbalancing:RegisterInstancesWithLoadBalancer
+          - elasticloadbalancing:DeregisterInstancesFromLoadBalancer
+          - elasticloadbalancing:RemoveTags
+          - autoscaling:DescribeAutoScalingGroups
+          - autoscaling:DescribeInstanceRefreshes
+          - ec2:CreateLaunchTemplate
+          - ec2:CreateLaunchTemplateVersion
+          - ec2:DescribeLaunchTemplates
+          - ec2:DescribeLaunchTemplateVersions
+          - ec2:DeleteLaunchTemplate
+          - ec2:DeleteLaunchTemplateVersions
+          - ec2:DescribeKeyPairs
+          Effect: Allow
+          Resource:
+          - '*'
+        - Action:
+          - autoscaling:CreateAutoScalingGroup
+          - autoscaling:UpdateAutoScalingGroup
+          - autoscaling:CreateOrUpdateTags
+          - autoscaling:StartInstanceRefresh
+          - autoscaling:DeleteAutoScalingGroup
+          - autoscaling:DeleteTags
+          Effect: Allow
+          Resource:
+          - arn:*:autoscaling:*:*:autoScalingGroup:*:autoScalingGroupName/*
+        - Action:
+          - ecr:DescribeRepositories
+          - ecr:CreateRepository
+          - ecr:PutLife cyclePolicy
+          - ecr:CompleteLayerUpload
+          - ecr:GetAuthorizationToken
+          - ecr:UploadLayerPart
+          - ecr:InitiateLayerUpload
+          - ecr:BatchCheckLayerAvailability
+          - ecr:BatchGetImage
+          - ecr:GetDownloadUrlForLayer
+          - ecr:PutImage
+          Effect: Allow
+          Resource:
+          - arn:aws:ecr:*:MYAWSACCOUNT:repository/*
+        - Action:
+          - iam:CreateServiceLinkedRole
+          Condition:
+            StringLike:
+              iam:AWSServiceName: autoscaling.amazonaws.com
+          Effect: Allow
+          Resource:
+          - arn:*:iam::*:role/aws-service-role/autoscaling.amazonaws.com/AWSServiceRoleForAutoScaling
+        - Action:
+          - iam:CreateServiceLinkedRole
+          Condition:
+            StringLike:
+              iam:AWSServiceName: elasticloadbalancing.amazonaws.com
+          Effect: Allow
+          Resource:
+          - arn:*:iam::*:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing
+        - Action:
+          - iam:CreateServiceLinkedRole
+          Condition:
+            StringLike:
+              iam:AWSServiceName: spot.amazonaws.com
+          Effect: Allow
+          Resource:
+          - arn:*:iam::*:role/aws-service-role/spot.amazonaws.com/AWSServiceRoleForEC2Spot
+        - Action:
+          - iam:PassRole
+          Effect: Allow
+          Resource:
+          - arn:*:iam::*:role/*.cluster-api-provider-aws.sigs.k8s.io
+        - Action:
+          - secretsmanager:CreateSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:TagResource
+          Effect: Allow
+          Resource:
+          - arn:*:secretsmanager:*:*:secret:aws.cluster.x-k8s.io/*
+        Version: 2012-10-17
+      Roles:
+      - Ref: NKPBootstrapRole
+    Type: AWS::IAM::ManagedPolicy
+  NKPBootstrapRole:
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+        - Action:
+          - sts:AssumeRole
+          Effect: Allow
+          Principal:
+            Service:
+            - ec2.amazonaws.com
+        - Action:
+            - sts:AssumeRole
+          Effect: Allow
+          Principal:
+                AWS: arn:aws:iam::MYAWSACCOUNT:root
+        Version: 2012-10-17
+      RoleName: nkp-bootstrapper-role
+    Type: AWS::IAM::Role</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If your organization uses Flatcar, add the following s3 permissions to your
+            CloudFormation stack in the <code class="ph codeph no-translate">nkp-bootstrapper-policy</code>.</div>
+<pre class="pre codeblock no-translate" id="aws_min_permissions_role_create_clusters_t__codeblock_yhw_vby_rbc"><code>- Action:
+          - 's3:CreateBucket'
+          - 's3:DeleteBucket'
+          - 's3:PutObject'
+          - 's3:DeleteObject'
+          - 's3:PutBucketPolicy'
+          Effect: Allow
+          Resource:
+          - 'arn:*:s3:::cluster-api-provider-aws-*'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Replace the following with the correct values.</span>
+<ol class="ol substeps" id="aws_min_permissions_role_create_clusters_t__substeps_w4x_xby_rbc" type="a">
+<li class="li substep">
+<span class="ph cmd"><code class="ph codeph no-translate">MYFILENAME.yaml</code> - give your file a meaningful name.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd"><code class="ph codeph no-translate">MYSTACKNAME</code> - give your cloudformation stack a meaningful
+              name.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd"><code class="ph codeph no-translate">MYAWSACCOUNT</code>- replace with an AWS Account ID number such
+                as:<code class="ph codeph no-translate">111122223333</code></span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run the following command to create the stack.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_min_permissions_role_create_clusters_t__codeblock_lx3_ccy_rbc"><code>aws cloudformation create-stack --template-body=file://MYFILENAME.yaml --stack-name=MYSTACKNAME --capabilities CAPABILITY_NAMED_IAM</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

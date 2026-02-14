@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIPS Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>FIPS Requirements</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p">To create a cluster in FIPS mode, inform the controllers of the appropriate image
+        repository and version tags of the official Nutanix FIPS builds of Kubernetes by adding
+        those flags to <code class="ph codeph no-translate">nkp create cluster</code> command:</p>
+<pre class="pre codeblock no-translate"><code>--kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 \
+--etcd-version=<var class="keyword varname no-translate">etcd-version</var>+fips.0 \
+--kubernetes-image-repository=docker.io/mesosphere \</code></pre>
+<p class="p">For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>. For more information about the
+        supported etcd version, see <span class="ph no-translate">NKP</span> Release
+        Notes on the Nutanix Support Portal.</p>
+</section>
+</div>
+</body>
+</html>

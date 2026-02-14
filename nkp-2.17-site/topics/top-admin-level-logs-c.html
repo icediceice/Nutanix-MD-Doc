@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin-level Logs</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging</div>
+    <h1>Admin-level Logs</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><span class="ph no-translate">NKP</span> also includes a Fluentbit instance to
+      collect admin-level log information, which is sent to the workspace Grafana Loki, which is
+      running on the cluster. The admin log information includes:</p>
+<ul class="ul">
+<li class="li">Logs for host processes managed by systemd</li>
+<li class="li">Kernel logs</li>
+<li class="li">Kubernetes audit logs</li>
+</ul>
+<p class="p">This approach helps to isolate the more sensitive logs from the Logging-operator, eliminating
+      the possibility that users might gain inadvertent access to that data.</p>
+<p class="p">For more information on these logs, see <a class="xref" href="top-fluent-bit-c.html" title="Fluent Bit is the NKP choice of open-source log collection and forwarding tool.">Fluent Bit</a>.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> On the Management cluster, the Fluentbit application is disabled by
+      default. The amount of admin logs ingested to Loki requires additional disk space to be
+      configured on the <code class="ph codeph no-translate">rook-ceph-cluster</code>. Enabling admin logs might take around
+      2GB/day per node. See <p class="p">For more details on how to configure the Ceph Cluster, see <a class="xref" href="top-rook-ceph-in-nkp-c.html">Rook Ceph in NKP</a>.</p></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Attaching an Existing Kubernetes Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Attaching an Existing Kubernetes Cluster</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Attach an existing Kubernetes cluster using kubeconfig</p>
+<p class="p">You can attach an existing cluster (whether it is a cluster created with the <span class="ph no-translate">NKP</span> CLI or by
+      means of another platform) to <span class="ph no-translate">NKP</span>. At the time of attachment, certain namespaces are created
+      on the cluster, and workspace platform applications are deployed automatically into the
+      newly-created namespaces.</p>
+<p class="p">Review the <a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a> to ensure the
+      attached cluster has sufficient resources. For more information on platform applications and
+      customizing them, see <a class="xref" href="top-workspace-applications-c.html" title="This topic describes the applications and application types that you can use with NKP.">Workspace Applications</a>.</p>
+<p class="p">If the cluster you want to attach was created using Amazon EKS, Azure AKS, or Google GKE,
+      create a service account as described in <a class="xref" href="top-cluster-attachment-with-no-networking-restrictions-c.html" title="This section details about configuring the cluster attachment without networking restrictions.">Cluster Attachment without Networking Restrictions</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Starting with DKP 2.6.0, <span class="ph no-translate">NKP</span> supports
+      the attachment of all Kubernetes Conformant clusters, but only x86-64 architecture is
+      supported, not ARM.</div>
+<p class="p">Platform applications extend the functionality of Kubernetes and provide ready-to-use logging
+      and monitoring stacks. Platform applications are deployed when a cluster is attached to
+      Kommander.</p>
+</div>
+</body>
+</html>

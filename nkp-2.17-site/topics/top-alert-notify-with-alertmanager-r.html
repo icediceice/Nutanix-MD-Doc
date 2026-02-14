@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Insights Alert Notifications With Alertmanager</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts</div>
+    <h1>NKP Insights Alert Notifications With Alertmanager</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p"><span class="ph">NKP Insights</span> supports the
+        configuration of Kube Prometheus Stack’s Alertmanager to send alert notifications to
+        environment administrators and users through Slack and Microsoft Teams.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> You can configure <span class="ph">NKP Insights</span> to
+        send notifications to other communication platforms like PagerDuty or e-mail. However, we
+        have only included examples for Slack and Microsoft Teams.</div>
+</section>
+<table class="table frame-bottom" id="alert_notify_with_alertmanager_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Common Questions about Kube Prometheus Stack’s Alertmanager</span></caption><colgroup><col style="width:33.557046979865774%"/><col style="width:66.44295302013423%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__1"></th>
+<th class="entry" id="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__2"></th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__1">Why Should I Send Notifications for <span class="ph">NKP Insights</span> Alerts?</td>
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__2">Activating this feature eliminates the need to check your cluster’s health
+              manually. <span class="ph">NKP Insights</span>, combined
+              with Alertmanager, can automatically warn users about critical issues. They can then
+              take measures to keep your environment healthy and avoid possible downtime.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__1">How Do <span class="ph">NKP Insights</span> and
+              Alertmanager Work Together?</td>
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__2">
+<p class="p">Alertmanager acts as a central component for managing and routing alerts. It is
+                available by default in your <span class="ph">NKP</span>
+                installation and automatically monitors several <span class="ph">NKP</span>-defined alerts.</p>
+<p class="p">By enabling <span class="ph">NKP Insights</span> to
+                route alerts to Alertmanager, you add another source of alerting. In the examples
+                provided in this section, you use an <code class="ph codeph no-translate">AlertmanagerConfig</code> YAML file
+                to enable Alertmanager to group and filter <span class="ph">NKP Insights</span> alerts according to
+                rules and send notifications to a communication platform.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> You add new configurations by applying the ▷AlertmanagerConfig◁ example files
+                referenced in this section. Existing default or custom Alertmanager configurations
+                remain unaffected.</div>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__1">What Type of Configuration Options Are Possible?</td>
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__2">
+<p class="p">In the <code class="ph codeph no-translate">AlertmanagerConfig</code> object, you can define the following
+                parameters:</p>
+<p class="p"><span class="ph uicontrol no-translate">Routes: </span>Routes define which alert types generate
+                notifications and which do not. In the provided examples, we configure Alertmanager
+                to send notifications for all <span class="ph uicontrol no-translate">Critical </span> and <span class="ph uicontrol no-translate">
+                  Warning</span>
+<span class="ph">NKP Insights</span> based on
+                Severity.</p>
+<p class="p"><span class="ph uicontrol no-translate">Receivers:</span> Receivers define the communication platform where
+                you want to receive the notifications. The provided examples show how to configure
+                notifications for Slack and Microsoft Teams.</p>
+<p class="p"><span class="ph uicontrol no-translate">Message content and format:</span> The receiver configuration also
+                defines the display format for the alert message. The examples provide message
+                formatting designed for Slack and Microsoft Teams. The provided notification
+                examples display all the informational fields you can find when looking at an alert
+                in the <span class="ph">NKP</span> UI.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> You can customize the <code class="ph codeph no-translate">AlertmanagerConfig</code> YAML file to include
+                other routes, receivers, or a different message formatting. However, this requires
+                advanced knowledge of <code class="ph codeph no-translate">AlertmanagerConfig</code> specifications and Helm
+                and Golang templating rules.</div>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__1">How Do I Enable and Configure Alertmanager?</td>
+<td class="entry" headers="alert_notify_with_alertmanager_r__table_tfk_kw5_v4__entry__2">For more information, see:<ul class="ul">
+<li class="li"><cite class="cite">Slack: Send <span class="ph">NKP Insights</span> Alert
+                    Notifications to a Channel</cite> topics at <a class="xref" href="top-slack-alert-notifications-c.html" rel="external noopener" target="_blank">Slack: Send Nutanix Kubernetes Platform Insights
+                    Alert Notification to a Channel</a>. </li>
+<li class="li">For configuration templates, see the <cite class="cite">Microsoft Teams: Send <span class="ph">NKP Insights</span> Alert
+                    Notifications to a Channel</cite> topic at <a class="xref" href="top-ms-teams-alert-notifications-c.html" rel="external noopener" target="_blank">Teams: Send Nutanix Kubernetes Platform Insights
+                    Alert Notification to a Channel</a></li>
+</ul></td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

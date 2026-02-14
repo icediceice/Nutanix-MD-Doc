@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logging</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management</div>
+    <h1>Logging</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) comes with a pre-configured logging
+      stack that allows you to collect and visualize pod and admin log data at the Workspace level.
+      The logging stack is also multi-tenant capable, and multi-tenancy is enabled at the Project
+      level through role-based access control (RBAC).</p>
+<p class="p">By default, logging is disabled on managed and attached clusters. You need to enable the
+      logging stack applications explicitly on the workspace to make use of these capabilities.</p>
+<p class="p">The primary components of the logging stack include these platform services:</p>
+<ul class="ul">
+<li class="li">BanzaiCloud Logging-operator</li>
+<li class="li">Grafana and Grafana Loki</li>
+<li class="li">Fluent Bit and Fluentd</li>
+</ul>
+<p class="p">In addition to these platform services, logging relies on other software and system
+      facilities, including the container runtime, the journal facility, and system configuration,
+      to collect logs and messages from all the machines in the cluster.</p>
+<p class="p">The following diagram illustrates how different components of the logging stack collect log
+      data and provide information about clusters:</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Logging Architecture</span>
+<a data-featherlight="../images/logging-architecture.png" href="../images/logging-architecture.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Logging Architecture" height="100%" src="../images/logging-architecture.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">The <span class="ph no-translate">NKP</span> logging stack aggregates logs from applications and nodes running inside your
+      cluster.</p>
+<p class="p"><span class="ph no-translate">NKP</span> uses the BanzaiCloud Logging operator
+      to manage the Fluent Bit and Fluentd deployments that collect pod logs using Kubernetes API
+      extensions called custom resources. The custom resources allow users to declare logging
+      configurations using <code class="ph codeph no-translate">kubectl</code> commands. The Fluent Bit instance deployed by
+      the Logging-operator gathers pod logs data and sends it to Fluentd, which forwards it to the
+      appropriate Grafana Loki servers based on the configuration defined in custom resources.</p>
+<p class="p">Loki then indexes the log data by label and stores it for querying. Loki maintains log order
+      integrity but does not index the log messages themselves, which improves its efficiency and
+      lowers its footprint.</p>
+</div>
+</body>
+</html>

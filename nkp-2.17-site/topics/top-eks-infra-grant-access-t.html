@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Granting Cluster Access</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure</div>
+    <h1>EKS: Granting Cluster Access</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to Grant EKS Cluster Access.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can access your cluster using AWS IAM roles in the dashboard. When you create an
+                EKS cluster, the IAM entity is granted <code class="ph codeph no-translate">system:masters</code> permissions
+                in Kubernetes Role Based Access Control (RBAC) configuration. at <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/</a></p>
+<div class="note note note_note"><span class="note__title">Note:</span> More information about the configuration of the EKS control plane can be found on
+                the <a class="xref" href="top-eks-cluster-iam-policies-roles-c.html" title="You can create IAM policies and instance profiles to manage cluster access in Nutanix Kubernetes® Platform (NKP. The control plane and worker nodes of a cluster use the IAM role defined through the AWS CloudFormation stack for EKS. The CloudFormation stack also includes additional permissions to delegate access roles to other users.">EKS Cluster IAM Policies and Roles</a> page.</div>
+<p class="p">Suppose the EKS cluster was created as a cluster using a self-managed AWS cluster
+                that uses IAM Instance Profiles. In that case, you must modify the
+                    <code class="ph codeph no-translate">IAMAuthenticatorConfig</code> field in the
+                    <code class="ph codeph no-translate">AWSManagedControlPlane</code> API object to allow other IAM entities
+                to access the EKS managed cluster. Follow the steps below:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Run the following command with your <code class="ph codeph no-translate">KUBECONFIG</code> configured to
+                    select the self-managed cluster previously used to create the workload EKS
+                    cluster. Ensure you substitute <code class="ph codeph no-translate">${CLUSTER_NAME}</code>  and
+                        <code class="ph codeph no-translate">${CLUSTER_NAMESPACE}</code> with their corresponding values for
+                    your cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl edit awsmanagedcontrolplane ${CLUSTER_NAME}-control-plane -n ${CLUSTER_NAMESPACE}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the <code class="ph codeph no-translate">IamAuthenticatorConfig</code> field with the IAM Role to the
+                    corresponding Kubernetes Role. In this example, the IAM role
+                        <code class="ph codeph no-translate">arn:aws:iam::111122223333:role/PowerUser</code> is granted the
+                    cluster role<code class="ph codeph no-translate"> system:masters</code>. Note that this example uses an
+                    example AWS resource ARNs (<a class="xref" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/reference-arns.html</a>), so remember to substitute real values in
+                    the corresponding AWS account.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>iamAuthenticatorConfig:
+    mapRoles:
+      - groups:
+        - system:bootstrappers
+        - system:nodes
+        rolearn: arn:aws:iam::111122223333:role/my-node-role
+        username: system:node:{{EC2PrivateDNSName}}
+      - groups:
+        - system:masters
+        rolearn: arn:aws:iam::111122223333:role/PowerUser
+        username: admin</code></pre>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<p class="p">For more information on changing or assigning <code class="ph codeph no-translate">roles</code> or
+                    <code class="ph codeph no-translate">clusterroles</code> to which you can map IAM users or roles, see
+                Amazon Enabling IAM access to your cluster at <a class="xref" href="https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html</a>.</p>
+</section>
+</div>
+</body>
+</html>

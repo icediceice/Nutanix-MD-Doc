@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Networking Service</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking</div>
+    <h1>Networking Service</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">A Service is an API resource that defines a logical set of pods and a policy by which
+    to access them, and is an abstracted manner to expose applications as network
+    services.</p>
+<p class="p">For more information on service, see <a class="xref" href="https://kubernetes.io/docs/concepts/services-networking/service/#service-resource" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/services-networking/service/#service-resource</a>.</p>
+<p class="p">Kubernetes gives pods their own IP addresses and a single DNS name for a set of pods.
+      Services are used as entry points to load-balance the traffic across the pods. A selector
+      determines the set of Pods targeted by a Service.</p>
+<p class="p">For example, if you have a set of pods that each listen on TCP port <code class="ph codeph no-translate">9191</code> and
+      carry a label <code class="ph codeph no-translate">app=MyKonvoyApp</code>, as configured in the following:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: Service
+metadata:
+  name: my-konvoy-service
+  namespace: default
+spec:
+  selector:
+    app: MyKonvoyApp
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 9191</code></pre>
+<p class="p">This specification creates a new <code class="ph codeph no-translate">Service</code> object named
+        <code class="ph codeph no-translate">"my-konvoy-service"</code>, that targets TCP port <code class="ph codeph no-translate">9191</code> on any pod
+      with the <code class="ph codeph no-translate">app=MyKonvoyApp</code> label.</p>
+<p class="p">Kubernetes assigns this Service an IP address. In particular, the <code class="ph codeph no-translate">kube-proxy</code>
+      implements a form of virtual IP for Services of type other than
+      <code class="ph codeph no-translate">ExternalName</code>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">The name of a Service object must be a valid DNS label name.</li>
+<li class="li">A Service is not a Platform Service.</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

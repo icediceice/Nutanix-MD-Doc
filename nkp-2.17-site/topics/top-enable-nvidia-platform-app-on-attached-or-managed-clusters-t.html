@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the NVIDIA Platform Application on Attached or Managed Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Enabling the NVIDIA Platform Application on Attached or Managed Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable the NVIDIA GPU operator platform applications to run GPU-enabled applications
+        on your attached or managed clusters.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To enable NVIDIA GPU operator platform applications on your attached or managed
+            clusters, follow these steps:<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">To use the UI to enable the application, see <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a>.</li>
+<li class="li">To use the CLI, see <a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a>.</li>
+<li class="li">If only a subset of attached or managed clusters in the workspace are
+                        utilizing GPUs and how to enable only the
+                            <code class="ph codeph no-translate">nvidia-gpu-operator</code> on specific clusters, see <a class="xref" href="top-enable-or-disable-an-app-t.html" title="You can enable or disable an application per cluster after it has been enabled at the workspace level.">Enabling an Application Per Cluster After it is Enabled at the Workspace Level</a>.</li>
+</ul>
+</div></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">To enable the platform applications using <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) user interface, see
+                        <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a>.</span>
+</li><li class="li step">
+<span class="ph cmd">To enable the platform applications using <span class="ph no-translate">NKP</span> CLI, see <a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a>.</span>
+</li><li class="li step">
+<span class="ph cmd">If only a subset of attached or managed clusters in the workspace utilizes
+                    GPUs, enable only the <code class="ph codeph no-translate">nvidia-gpu-operator</code> on specific clusters.
+                    For more information, see <a class="xref" href="top-enable-or-disable-an-app-t.html" title="You can enable or disable an application per cluster after it has been enabled at the workspace level.">Enabling an Application Per Cluster After it is Enabled at the Workspace Level</a>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

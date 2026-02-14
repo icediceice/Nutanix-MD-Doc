@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DNS for Services and Pods</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Networking Service</div>
+    <h1>DNS for Services and Pods</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Every new Service object in Kubernetes gets assigned a DNS name. The Kubernetes DNS component
+      schedules a DNS name for the pods and services created on the cluster, and then the Kubelets
+      are configured so containers can resolve these DNS names.</p>
+<p class="p">Considering previous examples, assume there is a Service named
+        <code class="ph codeph no-translate">my-konvoy-service</code> in the Kubernetes namespace <code class="ph codeph no-translate">default</code>. A
+      Pod is running in namespace <code class="ph codeph no-translate">default</code> can look up this service by performing a
+      DNS query for <code class="ph codeph no-translate">my-konvoy-service</code>. A Pod running in namespace
+        <code class="ph codeph no-translate">kommander</code> can look up this service by performing a DNS query for
+        <code class="ph codeph no-translate">my-konvoy-service.default</code>.</p>
+<p class="p">In general, a pod has the following DNS resolution:</p>
+<pre class="pre codeblock no-translate"><code>pod-ip-address.namespace-name.pod-name.cluster-domain.example.</code></pre>
+<p class="p">Similarly, a service has the following DNS resolution:</p>
+<pre class="pre codeblock no-translate"><code>service-name.namespace-name.svc.cluster-domain.example.</code></pre>
+<p class="p">For information about all the possible record types and layouts and DNS for Services and
+      Pods, see <a class="xref" href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/</a>.</p>
+</div>
+</body>
+</html>

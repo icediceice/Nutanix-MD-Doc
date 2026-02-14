@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Kubernetes Platform Management Cluster Application Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</div>
+    <h1>Nutanix Kubernetes Platform Management Cluster Application Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the requirements for the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster
+    applications.</p>
+<p class="p">The following table lists the workspace platform applications that are specific to a
+      management cluster including their minimum resource requirements, minimum persistent storage
+      requirements, and default PriorityClass values. For more information on a list of all platform
+      applications, see <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Application Configuration
+        Requirements</a>.</p>
+<table class="table frame-top" id="mgmnt_cluster_app_req_c__table_z5m_d3s_pbc"><caption></caption><colgroup><col/><col/><col/><col/><col/><col/></colgroup><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Common Name</span></td>
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Application ID</span></td>
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Deployed by Default</span></td>
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Minimum Resources</span></td>
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Minimum Persistent Storage</span></td>
+<td class="entry rowsep-1"><span class="ph uicontrol no-translate">Default PriorityClass</span></td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Centralized Grafana*</td>
+<td class="entry rowsep-1">centralized-grafana</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 200m</p>
+<p class="p">memory: 100Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Centralized OpenCost*</td>
+<td class="entry rowsep-1">centralized-OpenCost</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 1200m</p>
+<p class="p">memory: 4151Mi</p>
+</td>
+<td class="entry rowsep-1">
+<p class="p"># of PVs: 1</p>
+<p class="p">PV sizes: 32Gi</p>
+</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Dex</td>
+<td class="entry rowsep-1">dex</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 50Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Dex Authenticator</td>
+<td class="entry rowsep-1">dex-k8s-authenticator</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Karma*</td>
+<td class="entry rowsep-1">karma</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kommander</td>
+<td class="entry rowsep-1">kommander</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 1100m</p>
+<p class="p">memory: 896Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kommander AppManagement</td>
+<td class="entry rowsep-1">kommander-appmanagement</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 300m</p>
+<p class="p">memory: 256Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kommander Flux</td>
+<td class="entry rowsep-1">kommander-flux</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 500m</p>
+<p class="p">memory: 250Gi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kommander UI </td>
+<td class="entry rowsep-1">kommander-ui</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 256Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kubefed</td>
+<td class="entry rowsep-1">kubefed</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 300m</p>
+<p class="p">memory: 192Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Kubetunnel</td>
+<td class="entry rowsep-1">kubetunnel</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 200m</p>
+<p class="p">memory: 148Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Thanos*</td>
+<td class="entry rowsep-1">thanos</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1">Traefik ForwardAuth</td>
+<td class="entry rowsep-1">traefik-forward-auth-mgmt</td>
+<td class="entry rowsep-1">Yes</td>
+<td class="entry rowsep-1">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry rowsep-1">Not applicable</td>
+<td class="entry rowsep-1"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+</tbody></table>
+<p class="p">Applications with an asterisk (“*”) are only for <span class="ph no-translate">NKP</span> Ultimate users. If you have an Ultimate
+      license, <span class="ph no-translate">NKP</span> deploys these applications
+      automatically.</p>
+<p class="p">For more information on application versions, see <span class="ph no-translate">NKP</span> Release Notes on the Nutanix Support
+      Portal.</p>
+</div>
+</body>
+</html>

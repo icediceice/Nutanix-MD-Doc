@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management</div>
+    <h1>Security</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Details on distributed authentication and authorization between clusters</p>
+<section class="section"><h2 class="title sectiontitle">Authentication</h2>
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) user interface comes with a
+        pre-configured authentication Dex identity broker and provider.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Kubernetes, Kommander, and Dex do not store any user identities. The
+        Kommander installation comes with default admin static credentials. These credentials should
+        only be used to access the <span class="ph no-translate">NKP</span> UI for
+        configuring an external identity provider. Currently, there is no way to update these
+        credentials, so they should be treated as backup credentials and not used for normal
+        access.</div>
+<p class="p">The <span class="ph no-translate">NKP</span> user interface admin credentials
+        are stored as a secret. They never leave the boundary of the user interface cluster and are
+        never shared with any other cluster.</p>
+<p class="p">The Dex service issues an OIDC ID token for successful user authentication. For more
+        information, see <a class="xref" href="https://openid.net/specs/openid-connect-core-1_0.html#IDToken" rel="external noopener" target="_blank">https://openid.net/specs/openid-connect-core-1_0.html#IDToken</a>. Other platform services use ID tokens as a proof of
+        authentication. The <code class="ph codeph no-translate">kube-oidc-proxy</code> platform service that reads the
+        identity from an ID token provides user identity to the Kubernetes API server. The
+          <code class="ph codeph no-translate">traefik-forward-auth</code> platform service authenticates the web requests to
+        access the <span class="ph no-translate">NKP</span> user interface. For more
+        information, see <a class="xref" href="https://github.com/mesosphere/traefik-forward-auth" rel="external noopener" target="_blank">https://github.com/mesosphere/traefik-forward-auth</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The <code class="ph codeph no-translate">kube-oidc-proxy</code> service authenticates <code class="ph codeph no-translate">kubectl</code> CLI
+        requests using the Kubernetes API Server Go library. For more information, see <a class="xref" href="https://github.com/jetstack/kube-oidc-proxy" rel="external noopener" target="_blank">https://github.com/jetstack/kube-oidc-proxy</a>. When
+        you configure the <code class="ph codeph no-translate">insecureSkipEmailVerified: true</code> flag in Dex connector,
+        the Kubernetes API Server Go library requires <code class="ph codeph no-translate">email_verified</code> claim to be
+        present and is set to true. This ensures that the OIDC provider is configured to set the
+          <code class="ph codeph no-translate">email_verified</code> field to <var class="keyword varname no-translate">true</var>.</div>
+<p class="p">A user identity is shared across a user interface cluster and all other attached
+        clusters.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Attached Clusters</h2>
+<p class="p">A newly attached cluster integrates <code class="ph codeph no-translate">kube-oidc-proxy</code>,
+          <code class="ph codeph no-translate">dex-k8s-authenticator</code>, and <code class="ph codeph no-translate">traefik-forward-auth</code> platform
+        applications. These platform applications are configured to accept the Management or Pro
+        cluster and the Dex issued ID tokens. For more information, see <a class="xref" href="top-nkp-cluster-types-c.html">Cluster Types</a>.</p>
+<p class="p">When <span class="ph no-translate">NKP</span> uses the
+          <code class="ph codeph no-translate">traefik-forward-auth</code> platform service as an authenticator for Traefik
+        Ingress, it verifies whether the user identity was issued by the Dex service of the
+        Kommander cluster or the Management or Pro cluster. This process ensures proper
+        authentication and confirmation of the user identity. For more information, see <a class="xref" href="https://doc.traefik.io/traefik/v2.4/providers/kubernetes-ingress/" rel="external noopener" target="_blank">https://doc.traefik.io/traefik/v2.4/providers/kubernetes-ingress/</a></p>
+<p class="p">The Dex service of the Kommander cluster issues the user identity for the attached
+        clusters. On the Management or Pro cluster, use the static admin credentials or an external
+        identity provider (IDP).</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Authorization</h2>
+<p class="p">Kommander does not have a centralized authorization component, and the service makes its
+        own authorization decisions based on user identity.</p>
+</section>
+</div>
+</body>
+</html>

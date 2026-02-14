@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overriding ConfigMap to Modify the Storage Retention</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Multi-Tenant Logging</div>
+    <h1>Overriding ConfigMap to Modify the Storage Retention</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"><span class="ph no-translate">NKP</span> configures Grafana Loki to
+        retain log metadata and logs for one week using the Compactor. This retention policy can be
+        customized.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For more information on Compactor, see <a class="xref" href="https://grafana.com/docs/loki/latest/operations/storage/boltdb-shipper/#compactor" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/operations/storage/boltdb-shipper/#compactor</a>.</p>
+<p class="p">The minimum retention period is 24 hours.</p>
+<p class="p">To customize the retention policy using <code class="ph codeph no-translate">configOverrides</code>, run these
+                commands on the management cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Determine the namespace of the workspace that your project is in. You can use
+                    the <code class="ph codeph no-translate">nkp get workspaces</code> command to see the list of workspace
+                    names and their corresponding namespaces.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre>
+<p class="p">Copy the value under the <code class="ph codeph no-translate">NAMESPACE</code> column for your
+                        workspace. This might NOT be identical to the Display Name of the
+                            <code class="ph codeph no-translate">Workspace</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> variable to the namespace copied
+                    in the previous step.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;WORKSPACE_NAMESPACE&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Get the namespace of your project.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get projects --namespace ${WORKSPACE_NAMESPACE}</code></pre>
+<p class="p">Copy the value under the <code class="ph codeph no-translate">PROJECT NAMESPACE</code> column for your
+                        workspace. This may NOT be identical to the Display Name of the
+                            <code class="ph codeph no-translate">Project</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">PROJECT_NAMESPACE</code> variable to the namespace copied in
+                    the previous step.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=&lt;PROJECT_NAMESPACE&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ConfigMap</code> with custom configuration values for
+                    Grafana Loki.</span>
+<div class="itemgroup info">Since the retention configuration is nested in a <code class="ph codeph no-translate">config</code>
+                    string, you must copy the entire block. The following example sets the retention
+                    period to 360 hours (15 days). For more information on Grafana Loki’s Retention
+                    Configuration, see <a class="xref" href="https://grafana.com/docs/loki/latest/operations/storage/retention/#retention-configuration" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/operations/storage/retention/#retention-configuration</a>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: project-grafana-loki-custom-overrides
+  namespace: ${PROJECT_NAMESPACE}
+data:
+  values.yaml: |
+    loki:
+      structuredConfig:
+        limits_config:
+          retention_period: 360h
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run the following command on the management cluster to reference the
+                        <code class="ph codeph no-translate">configOverrides</code> in <code class="ph codeph no-translate">project-grafana-loki</code>
+                    AppDeployment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: grafana-loki
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  appRef:
+    name: grafana-loki-0.69.10
+    kind: ClusterApp
+  configOverrides:
+    name: grafana-loki-custom-overrides
+EOF</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLI: Creating a Tunnel Connector</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>CLI: Creating a Tunnel Connector</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Connect a remote, edge, or network-restricted cluster</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Create a tunnel connector on the Management cluster for the remote cluster. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Establish a variable for the connector. Provide the name of the connector, by
+                    replacing the <code class="ph codeph no-translate">&lt;connector_name&gt;</code> placeholder: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>connector=&lt;connector_name&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">TunnelConnector</code> object.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &gt; connector.yaml &lt;&lt;EOF
+apiVersion: kubetunnel.d2iq.io/v1alpha1
+kind: TunnelConnector
+metadata:
+  namespace: ${namespace}
+  name: ${connector}
+spec:
+  gatewayRef:
+    name: ${gateway}
+EOF
+
+kubectl apply -f connector.yaml</code></pre>
+</div>
+<div class="itemgroup info">After you create the <code class="ph codeph no-translate">TunnelConnector</code> object, <span class="ph no-translate">NKP</span> creates a
+                        <code class="ph codeph no-translate">manifest.yaml</code>. This <code class="ph codeph no-translate">manifest.yaml</code> contains
+                    the configuration information for the components required by the tunnel for a
+                    specific cluster.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the connector exists.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get tunnelconnector -n ${namespace} ${connector}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the tunnel connector to reach the <code class="ph codeph no-translate">Listening</code> state and
+                    export the agent manifest.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>while [ "$(kubectl get tunnelconnector -n ${namespace} ${connector} -o jsonpath="{.status.state}")" != "Listening" ]
+do
+  sleep 5
+done
+
+manifest=$(kubectl get tunnelconnector -n ${namespace} ${connector} -o jsonpath="{.status.tunnelAgent.manifestsRef.name}")
+while [ -z ${manifest} ]
+do
+  sleep 5
+  manifest=$(kubectl get tunnelconnector -n ${namespace} ${connector} -o jsonpath="{.status.tunnelAgent.manifestsRef.name}")
+done</code></pre>
+</div>
+<div class="itemgroup stepresult">The <code class="ph codeph no-translate">manifest.yaml</code> is applied successfully after the
+                    command completes. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Fetch the <code class="ph codeph no-translate">manifest.yaml</code> to use it in the following
+                    section.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get secret -n ${namespace} ${manifest} -o jsonpath='{.data.manifests\.yaml}' | base64 -d &gt; manifest.yaml</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> When attaching several clusters, ensure that you fetch the
+                            <code class="ph codeph no-translate">manifest.yaml</code> of the cluster you are attempting to
+                        attach. Using the wrong combination of <code class="ph codeph no-translate">manifest.yaml</code> and
+                        cluster will cause the attachment to fail.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

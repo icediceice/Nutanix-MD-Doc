@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring a vSphere Infrastructure Provider in the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Infrastructure Providers</div>
+    <h1>Configuring a vSphere Infrastructure Provider in the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">If you have <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) Pro or Ultimate licenses, you can
+        create a vSphere infrastructure provider in the <span class="ph no-translate">NKP</span> user interface. <span class="ph no-translate">NKP</span> enables to you add multiple
+        infrastructure providers based on your license type. <span class="ph no-translate">NKP</span> Pro supports multi-cluster
+        environment with a single management cluster with one or more attached or managed clusters
+        of the same infrastructure provider. <span class="ph no-translate">NKP</span>
+        Ultimate supports a multi-cluster environment with a single management cluster with one or
+        more attached or managed clusters of multiple infrastructure providers.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To add a single or multiple vSphere infrastructures, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">NKP</span>
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the top-left corner, from the dropdown list, select the target
+                    workspace.</span>
+<div class="itemgroup info">
+<p class="p">By default, <span class="ph no-translate">NKP</span> displays
+                        the <span class="ph uicontrol no-translate">Global</span> workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the left navigation pane, click <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Administration</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Infrastructure Providers</span></span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Add Infrastructure Provider</span>.</span>
+<div class="itemgroup info">
+<p class="p">The <span class="keyword wintitle no-translate">Add Infrastructure Provider</span> page appears.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Workspace</span> dropdown menu, select the workspace for
+                    your infrastructure provider.</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph no-translate">NKP</span> automatically creates
+                        the new infrastructure provider in that workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the <span class="ph uicontrol no-translate">Select Infrastructure Provider</span>, select
+                        <span class="ph uicontrol no-translate">vSphere</span> and add the following information:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Name</span> field, enter a name your
+                            infrastructure provider.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Username</span> field, enter a valid vSphere
+                            vCenter username.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Password</span> field, enter a valid vSphere
+                            vCenter user password.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Host URL</span> field, enter the vSphere vCenter
+                            server URL.</span>
+<div class="itemgroup info">
+<p class="p">Ensure that you add only the domain for the URL, such as
+                                    <code class="ph codeph no-translate">vcenter.ca1.your-org-platform.domain.cloud</code>. Do
+                                not specify the protocol <code class="ph codeph no-translate">http://</code> to avoid errors
+                                during cluster creation.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) In the <span class="ph uicontrol no-translate">TLS Certificate Thumbprint</span>
+                            field, enter a valid SHA-1 thumbprint of the vSphere server TLS
+                            certificate.</span>
+<div class="itemgroup info">
+<p class="p">The TLS certificate thumbprint creates a secure connection to VMware
+                                vCenter. If you do not have a thumbprint, <span class="ph no-translate">NKP</span> might mark
+                                your connection as insecure. You only need the TLS certificate
+                                thumbprint when you have a self-signed vCenter instance. </p>
+<p class="p">To generate the SHA-1 thumbprint for the TLS certificate of vSpheres
+                                server, the terminal with access to the NKP CLI and run the
+                                following command: </p>
+<pre class="pre codeblock no-translate"><code>openssl s_client -connect &lt;host url&gt;:443 2&gt;/dev/null | openssl x509 -noout -fingerprint -sha1</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

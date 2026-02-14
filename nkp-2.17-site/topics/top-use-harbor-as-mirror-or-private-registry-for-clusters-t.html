@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using Harbor as a Mirror Registry or a Private Registry for Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI / Using Harbor on an NKP Cluster</div>
+    <h1>Using Harbor as a Mirror Registry or a Private Registry for Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic provides instructions for configuring Harbor running on the <span class="ph no-translate">NKP</span> management cluster as a mirror
+        registry for <span class="ph no-translate">NKP</span> clusters. Using Harbor
+        as a mirror registry ensures that clusters pull images from a local registry, reducing
+        latency, external dependencies, and security risks. This topic described the process to
+        configure Harbor as a mirror registry or a private registry through the <span class="ph no-translate">NKP</span> UI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> You can deploy Harbor as mirror registry for clusters across all infrastructure
+                providers.</div>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span> Management or Workload
+                    Cluster installed and running on your infrastructure.</li>
+<li class="li">Access to the <span class="ph no-translate">NKP</span> UI with
+                    administrative privileges.</li>
+<li class="li">The Kubernetes CLI <code class="ph codeph no-translate">kubectl</code> is installed and configured to
+                    interact with your cluster.</li>
+<li class="li">Access to Kubernetes cluster with the necessary permissions to create secrets
+                    and modify cluster configurations.</li>
+<li class="li"> Deploy and enable Harbor.</li>
+<li class="li">Create Harbor registry credentials.</li>
+<li class="li">Install Docker on your local machine.</li>
+</ul>
+<p class="p">To use Harbor as a mirror registry or a private registry on an <span class="ph no-translate">NKP</span> cluster, follow these
+                steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy Harbor as described in <a class="xref" href="top-deploy-integrated-private-registry-on-mgmt-cluster-t.html" title="This topic provides instructions for deploying the Harbor container registry on a NKP management cluster. Harbor is an open-source cloud-native container registry that stores, signs, and scans container images. Deploying Harbor ensures secure and efficient image management for your containerized applications.">Deploying Harbor on a Management Cluster</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Log into the Harbor UI using the following credentials.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Username</span>: <code class="ph codeph no-translate">admin</code></li>
+<li class="li"><span class="ph uicontrol no-translate">Password</span>: Retrieve the
+                            password.<pre class="pre codeblock no-translate"><code>kubectl get secrets -n ncr-system harbor-admin-password -o jsonpath='{.data.HARBOR_ADMIN_PASSWORD}' | base64 -d
+</code></pre></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Go to <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Users </span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">New User</span></span> and complete the following fields:</span>
+<div class="itemgroup info">Use robot accounts for machine or cluster authentication. For more information
+                    on how to create a robot account , see <a class="xref" href="https://goharbor.io/docs/2.12.0/working-with-projects/project-configuration/create-robot-accounts/" rel="external noopener" target="_blank">Create Project Robot Accounts</a>.<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Username</span>: <code class="ph codeph no-translate">&lt;custom_user&gt;</code></li>
+<li class="li"><span class="ph uicontrol no-translate">Email</span></li>
+<li class="li"><span class="ph uicontrol no-translate">First and last name</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Password</span>:
+                            <code class="ph codeph no-translate">&lt;secure_password&gt;</code></li>
+<li class="li"><span class="ph uicontrol no-translate">Confirm Password</span></li>
+</ul></div>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">OK</span>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">To provide  administrator privileges for users, select the check box of
+                            the corresponding user and click <span class="ph uicontrol no-translate">SET AS
+                            ADMIN</span>.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a secret in Kubernetes for Harbor authentication using the robot account
+                    credentials you created in the previous step.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To configure the <span class="ph no-translate">NKP</span>
+                    management cluster to use Harbor, retrieve the Harbor address.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>echo "https://$(kubectl -n kommander get kommandercluster host-cluster -o jsonpath='{.status.ingress.address}'):5000"
+</code></pre>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Modify the cluster resource through the <span class="ph no-translate">NKP</span> UI.</span>
+<div class="itemgroup info">
+<p class="p">Select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Clusters</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Create Cluster</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Image Registries</span></span></p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Enter details. of Harbor.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">CA Certificate</span> section, click
+                                <span class="ph uicontrol no-translate">Upload File</span> to upload the
+                                <code class="ph codeph no-translate">ca.crt</code> certificate.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To deploy a managed cluster with Harbor mirror registry.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Navigate to <span class="ph uicontrol no-translate">Clusters</span> &gt; <span class="ph uicontrol no-translate">Create New
+                                Cluster</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Under <span class="ph uicontrol no-translate">Private Registry</span>, select <span class="ph uicontrol no-translate">Harbor
+                                Mirror Registry</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Upload the <code class="ph codeph no-translate">ca.crt</code> file.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Verify the managed cluster configuration:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get cluster -A
+kubectl get cluster -n &lt;WORKSPACE_NAMESPACE&gt; &lt;KOMMANDERCLUSTER_NAME&gt; -o yaml
+</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To deploy and validate the image usage from the Harbor mirror registry, push
+                    and pull an image to the Harbor mirror registry.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker pull alpine
+docker tag alpine $HARBOR_ADDRESS:5000/library/alpine
+docker push $HARBOR_ADDRESS:5000/library/alpine
+</code></pre>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Deploy a pod from the Harbor mirror registry:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: image-registry-test
+spec:
+  containers:
+    - name: alpine
+      image: $HARBOR_ADDRESS:5000/library/alpine
+      command: ["/bin/sh", "-c", "sleep 100000"]
+</code></pre>
+<pre class="pre codeblock no-translate"><code>kubectl apply -f image-registry-pod-test.yaml</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To validate the registry configuration on a managed cluster, check the secret
+                    on the managed cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get secret -n &lt;WORKSPACE_NAMESPACE&gt; &lt;KOMMANDERCLUSTER_NAME&gt;-image-registry-credentials -o yaml
+    </code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

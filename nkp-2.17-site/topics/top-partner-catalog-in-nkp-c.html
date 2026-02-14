@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Partner Catalog in NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications</div>
+    <h1>Partner Catalog in NKP</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">The <span class="ph no-translate">NKP</span> Partner Catalog is a curated
+    marketplace of third-party applications that extend the capabilities of <span class="ph no-translate">NKP</span>. Using <span class="ph no-translate">NKP</span> partner catalog, you can showcase your
+    solutions within <span class="ph no-translate">NKP</span> and provide an easy way
+    to discover, deploy, and update partner-certified software.</p>
+<p class="p">You can contribute to partner catalog only if you are a <a class="xref" href="https://www.nutanix.com/viewer/content/dam/nutanix/partners/technology-alliances/nutanix-elevate-tech-alliance-partner-program.pdf" rel="external noopener" target="_blank">Nutanix Elevate Technology Alliance Partner</a> with
+      Kubernetes-based applications that meet <span class="ph no-translate">NKP</span>
+      quality and security standards. </p>
+<p class="p"><span class="ph no-translate">NKP</span> partner catalog helps <span class="ph no-translate">NKP</span> customers discover their product or
+      application across hybrid-cloud, multi-cloud, and multi-cluster environments. By submitting
+      applications to the catalog, you can:</p>
+<ul class="ul">
+<li class="li">Reach the enterprise customer base of <span class="ph no-translate">NKP</span> without requiring separate installation channels. You can deploy and update your
+        software through a familiar <span class="ph no-translate">NKP</span>
+        workflow.</li>
+<li class="li">Tag releases against specific <span class="ph">NKP</span>
+        versions so that customers see only the compatible versions.</li>
+</ul>
+<p class="p">After onboarding the application, you are granted access to a dedicated Git repository.</p>
+<ul class="ul">
+<li class="li"><strong class="ph b">Prepare and test your application.</strong> Package the application into a Helm chart, test
+        installation, and upgrade flows locally before submission.</li>
+<li class="li"><strong class="ph b">Fork and contribute.</strong> Fork the catalog repository, place the application under the
+        appropriate directory (for <span class="ph no-translate">NKP</span> specific
+        apps or cross-cluster apps), and create a pull request (PR).</li>
+<li class="li"><strong class="ph b">Provide metadata.</strong> Each submission must include a metadata file, specifying
+        description, version, supported <span class="ph no-translate">NKP</span>
+        releases, support contacts, categories, keywords and a logo. <span class="ph no-translate">NKP</span> requires capabilities, container image,
+        creation date, support contact, and repository fields, and <span class="ph no-translate">NKP</span> will require analogous metadata.</li>
+<li class="li"><strong class="ph b">Run automated tests.</strong> When a PR is opened, the CI system of <span class="ph no-translate">NKP</span> automatically validates if the
+        application is installed and can be upgraded. Applications that fail installation or upgrade
+        tests are flagged for partner correction.</li>
+<li class="li"><strong class="ph b">Review and approval.</strong> The <span class="ph no-translate">NKP</span>
+        engineering team reviews submissions for security, licensing, and quality. Once approved and
+        merged, the application appears in the partner catalog Git repository and is visible when
+        enabled in the catalog.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Partners can update or remove applications by submitting additional PRs.</li>
+<li class="li">Each application version must be tagged with the <span class="ph no-translate">NKP</span> releases it supports. Only the
+          versions compatible with the your <span class="ph no-translate">NKP</span>
+          version is displayed.</li>
+</ul>
+</div>
+<p class="p">In <span class="ph no-translate">NKP</span> UI, Applications Catalog displays
+        <span class="ph uicontrol no-translate">Preferred Partner Apps</span> category containing all approved partner
+      applications. You can browse descriptions, see which <span class="ph no-translate">NKP</span> versions are supported, and deploy the
+      apps with a few clicks. The catalog ensures that only applications qualified for your <span class="ph no-translate">NKP</span> version are displayed, reducing the risk
+      of incompatible deployments. The support contacts are provided by the partner for assistance. </p>
+</div>
+</body>
+</html>

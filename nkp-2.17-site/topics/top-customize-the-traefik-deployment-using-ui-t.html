@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customizing the Traefik Deployment Using the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / DNS Record Creation with External DNS</div>
+    <h1>Customizing the Traefik Deployment Using the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Customize the Traefik Deployment Using the UI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> deploys Traefik to all
+                clusters by default.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the target workspace from the top navigation bar. </span>
+<div class="itemgroup info">It must be the workspace that contains the cluster, for which you want to
+                    configure External DNS. In the case of the Management cluster, it is the
+                    Management cluster workspace.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Applications</span> from the sidebar menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Search for the <span class="ph uicontrol no-translate">Traefik</span> application.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the application card, select the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon &gt;
+                        <span class="ph uicontrol no-translate">Edit</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Configuration</span> lateral tab to add a
+                    customization. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy and paste the following configuration into the code editor: </span>
+<div class="itemgroup info">
+<p class="p">Use the Cluster Application Configuration Override code editor to apply a
+                        configuration per cluster.</p>
+<pre class="pre codeblock no-translate"><code>service:
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: &lt;mycluster.example.com&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Ensure you set up a domain per cluster, for example:
+                            <code class="ph codeph no-translate">&lt;mycluster1.example.com&gt;</code>,
+                            <code class="ph codeph no-translate">&lt;mycluster2.example.com&gt;</code> and
+                            <code class="ph codeph no-translate">&lt;mycluster3.example.com&gt;</code>.</div>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-verify-your-external-dns-config-t.html" title="This page contains commands to verify that the external-dns service is functioning correctly.">Verifying Your External DNS Configuration</a></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Load Balancing</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking</div>
+    <h1>Load Balancing</h1>
+  </header>
+<div class="body conbody">
+<p class="p">In a Kubernetes cluster, depending on the flow of traffic direction, there are two kinds of
+      load balancing:</p>
+<ul class="ul">
+<li class="li">Internal load balancing for the traffic within a Kubernetes cluster</li>
+<li class="li">External load balancing for the traffic coming from outside the cluster</li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">Load Balancing for Internal Traffic</h2>
+<p class="p">Load balancing within a Kubernetes cluster is accessed through a <code class="ph codeph no-translate">ClusterIP</code>
+        service type. <code class="ph codeph no-translate">ClusterIP</code> presents a single IP address to the client, and
+        load balances the traffic going to this IP to the backend servers. The actual load balancing
+        happens using <code class="ph codeph no-translate">iptables</code> or IPVS configuration. The
+          <code class="ph codeph no-translate">kube-proxy</code> Kubernetes component programs these. The
+          <code class="ph codeph no-translate">iptables</code> mode of operation uses DNAT (see <a class="xref" href="https://www.linuxtopia.org/Linux_Firewall_iptables/x4013.html" rel="external noopener" target="_blank">https://www.linuxtopia.org/Linux_Firewall_iptables/x4013.html</a>) rules to distribute direct traffic to real servers, whereas IPVS (see
+          <a class="xref" href="https://en.wikipedia.org/wiki/IP_Virtual_Server" rel="external noopener" target="_blank">https://en.wikipedia.org/wiki/IP_Virtual_Server</a>) leverages in-kernel transport-layer load-balancing. Read a comparison
+        between these two methods (see <a class="xref" href="https://www.projectcalico.org/comparing-kube-proxy-modes-iptables-or-ipvs/" rel="external noopener" target="_blank">https://www.projectcalico.org/comparing-kube-proxy-modes-iptables-or-ipvs/</a>). By default, <code class="ph codeph no-translate">kube-proxy</code> runs in
+          <code class="ph codeph no-translate">iptables</code> mode. The kube-proxy configuration can be altered by updating
+        the <code class="ph codeph no-translate">kube-proxy</code> configmap in the <code class="ph codeph no-translate">kube-system</code> namespace.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Load Balancing for External Traffic</h2>
+<p class="p">External traffic destined for the Kubernetes service requires a service of type
+          <code class="ph codeph no-translate">LoadBalancer</code>, through which external clients connect to your internal
+        service. Under the hood, it uses a load balancer provided by the underlying infrastructure
+        to direct the traffic.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> In <span class="ph no-translate">NKP</span> environments, the external
+        load balancer must be configured without TLS termination.</div>
+<p class="p">In cloud deployments, the load balancer is provided by the cloud provider. For example, in
+        AWS, the service controller communicates with the AWS API to provision an ELB service that
+        targets the cluster nodes.</p>
+<p class="p">For an on-premises Pre-provisioned deployment, <span class="ph">NKP</span> ships with MetalLB (see <a class="xref" href="https://metallb.universe.tf/concepts/" rel="external noopener" target="_blank">https://metallb.universe.tf/concepts/</a>), which
+        provides load-balancing services. The environments that use MetalLB are pre-provisioned, as
+        well as vSphere infrastructures. For more information on how to configure MetalLB for these
+        environments, see the following: </p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-nkp-configure-metallb-c.html" title="Create MetalLB configuration for your pre-provisioned infrastructure.">Pre-provisioned: Configuring MetalLB</a></li>
+<li class="li">Configure MetalLB for a vSphere infrastructure</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Custom Load Balancer for External Traffic</h2>
+<p class="p">If you want to use a non-<span class="ph no-translate">NKP</span> load
+        balancer for external traffic, see <a class="xref" href="top-external-load-balancer-c.html" title="Load Balancing for External Traffic in NKP.">External Load Balancer</a>.</p>
+</section>
+</div>
+</body>
+</html>

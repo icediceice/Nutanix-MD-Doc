@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Platform Applications Dependencies For All Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Platform Applications</div>
+    <h1>Platform Applications Dependencies For All Clusters</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Platform applications deployed to management and workspace-attached clusters often
+    depend on each other. When you customize these platform applications, identify and document
+    their dependencies to ensure their successful deployment across clusters.</p>
+<p class="p">As you deploy or troubleshoot platform applications, understand how they interact and rely on
+      other applications as dependencies. If a required dependency of a platform application fails
+      to deploy, any dependent application also fails to deploy. For more information on the
+      applications supported per license for management and workload clusters, see <a class="xref" href="top-nkp-supported-apps-c.html">Supported Platform Applications</a>.</p>
+<ol class="ol">
+<li class="li">To view the applications that are enabled or disabled in each category, verify their
+        status:<pre class="pre codeblock no-translate"><code>kubectl get apps,clusterapps,appdeployments -A </code></pre></li>
+<li class="li">After enabling the applications, deploy the <code class="ph codeph no-translate">HelmReleases</code>.<p class="p">To check
+          whether the <code class="ph codeph no-translate">HelmReleases</code> are deployed, connect to the attached cluster
+          and monitor their status. In this example, check if <code class="ph codeph no-translate">kiali</code> is deployed
+          successfully:</p><pre class="pre codeblock no-translate"><code>kubectl get helmreleases kiali -n ${WORKSPACE_NAMESPACE} -w</code></pre><p class="p">You
+          must see the <code class="ph codeph no-translate">HelmRelease</code> marked as
+        <code class="ph codeph no-translate">Ready</code>:</p><pre class="pre codeblock no-translate"><code>NAMESPACE               NAME        READY   STATUS                             AGE
+workspace-test-vjsfq    kiali       True    Release reconciliation succeeded   7m3s</code></pre></li>
+</ol>
+<section class="section"><h2 class="title sectiontitle">Foundational Applications</h2>
+<p class="p">Provides the foundation for all platform application capabilities and deployments on
+        management and managed clusters. You must enable the foundational applications for any
+        platform applications to work properly.</p>
+<p class="p">The foundational applications comprise of the following platform applications:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">flux:</code> A tool that keeps Kubernetes clusters in sync with sources of
+          configuration such as Git repositories, and automates updates to configuration when there
+          is new code to deploy. For more information, see <a class="xref" href="https://fluxcd.io/flux/" rel="external noopener" target="_blank">Flux</a>.</li>
+<li class="li"><code class="ph codeph no-translate">reloader</code>: A Kubernetes controller that automatically reloads values for
+          ConfigMaps and Secrets in Pods. For more information, see <a class="xref" href="https://github.com/stakater/Reloader" rel="external noopener" target="_blank">Reloader</a>.</li>
+<li class="li"><code class="ph codeph no-translate">traefik</code>: Provides an HTTP reverse proxy and load balancer. For more
+          information, see <a class="xref" href="https://traefik.io/" rel="external noopener" target="_blank">Traefik</a>.</li>
+</ul>
+<table class="table frame-bottom" id="platform-apps-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Foundational Applications</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__table_tfk_kw5_v4__entry__1">Platform Application</th>
+<th class="entry" id="platform-apps-c__table_tfk_kw5_v4__entry__2">APP ID</th>
+<th class="entry" id="platform-apps-c__table_tfk_kw5_v4__entry__3">Internal</th>
+<th class="entry" id="platform-apps-c__table_tfk_kw5_v4__entry__4">Required Dependency</th>
+<th class="entry" id="platform-apps-c__table_tfk_kw5_v4__entry__5">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__1">Flux<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__2">kommander-flux</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__4">N/A</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__5">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__1">Reloader<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__2">reloader</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__4">N/A</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__5">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__1">Traefik<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__2">traefik</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__4">N/A</td>
+<td class="entry" headers="platform-apps-c__table_tfk_kw5_v4__entry__5">
+<ul class="ul">
+<li class="li">cert-manager</li>
+<li class="li">reloader</li>
+</ul>
+</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Logging</h2>
+<p class="p">Collects logs over time from Kubernetes and applications deployed on management and managed
+        clusters. Logging enables you to visualize and query the aggregated logs.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">fluent-bit</code>: An open source and multi-platform log processor tool that
+          is designed to be a generic Swiss knife for logs processing and distribution. For more
+          information, see <a class="xref" href="https://docs.fluentbit.io/manual/" rel="external noopener" target="_blank">Fluent Bit documentation</a>.</li>
+<li class="li"><code class="ph codeph no-translate">grafana-logging</code>: A logging dashboard to view the logs aggregated to
+          Grafana Loki. For more information, see <a class="xref" href="https://grafana.com/oss/grafana/" rel="external noopener" target="_blank">Grafana</a>.</li>
+<li class="li"><code class="ph codeph no-translate">grafana-loki</code>: A horizontally-scalable, highly-available, multi-tenant
+          log aggregation system inspired by Prometheus. For more information, see <a class="xref" href="https://grafana.com/oss/loki/" rel="external noopener" target="_blank">Grafana
+          Loki</a>.</li>
+<li class="li"><code class="ph codeph no-translate">logging-operator</code>: An operator automates the deployment and
+          configuration of a Kubernetes logging pipelines. For more information, see <a class="xref" href="https://kube-logging.dev/docs/" rel="external noopener" target="_blank">Logging
+            Operator</a>.</li>
+<li class="li"><code class="ph codeph no-translate">project-grafana-logging</code>: A logging dashboard to view the project logs
+          aggregated to Grafana Loki. For more information, see <a class="xref" href="https://grafana.com/oss/grafana/" rel="external noopener" target="_blank">Grafana</a>.</li>
+<li class="li"><code class="ph codeph no-translate">project-grafana-loki</code>: A horizontally-scalable, highly-available,
+          multi-tenant log aggregation system inspired by Prometheus. For more information, see
+            <a class="xref" href="https://grafana.com/oss/loki/" rel="external noopener" target="_blank">Grafana
+            Loki</a>.</li>
+<li class="li"><code class="ph codeph no-translate">project-logging</code>: A Nutanix application that defines resources for the
+          logging operator, which are used for directing project logs to its Loki application. For
+          more information, see <a class="xref" href="https://kube-logging.dev/docs/examples/#flow-examples" rel="external noopener" target="_blank">Logging operator</a>.</li>
+<li class="li"><code class="ph codeph no-translate">rook-ceph-cluster</code>: The Ceph cluster is managed by Rook Ceph operator
+          and it provides storage services in cloud native environments. For more information, see
+            <a class="xref" href="https://rook.io/docs/rook/v1.10/Helm-Charts/ceph-cluster-chart/" rel="external noopener" target="_blank">Ceph Cluster Helm Chart</a>.</li>
+<li class="li"><code class="ph codeph no-translate">rook-ceph</code>: Rook orchestrates the Ceph storage solution, with a
+          specialized Kubernetes operator to automate management. For more information, see <a class="xref" href="https://rook.io/docs/rook/v1.10/Helm-Charts/operator-chart/" rel="external noopener" target="_blank">Ceph Operator Helm Chart</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 2. </span><span class="title">Logging</span></caption><colgroup><col style="width:18.181818181818183%"/><col style="width:18.181818181818183%"/><col style="width:18.181818181818183%"/><col style="width:18.181818181818183%"/><col style="width:27.27272727272727%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__21">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__22">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__23">Internal</th>
+<th class="entry" id="platform-apps-c__entry__24">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__25">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Fluent Bit<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">fluent-bit</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Grafana Logging<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">grafana-logging</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">grafana-loki</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Grafana Loki<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">grafana-loki</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">rook-ceph-cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Logging Operator<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">logging-operator</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Project Grafana Logging<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">project-grafana-logging</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">project-grafana-loki</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Project Grafana Loki<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">project-grafana-loki</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">
+<ul class="ul">
+<li class="li">project-logging</li>
+<li class="li">grafana-loki</li>
+<li class="li">logging-operator</li>
+</ul>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Project Logging<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">project-logging</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">logging-operator</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Rook Ceph Cluster<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">rook-ceph-cluster</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">rook-ceph<div class="note note note_note"><span class="note__title">Note:</span>  You can override the configuration to remove the dependency, as
+                  needed.</div></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__21">Rook Ceph<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__22">rook-ceph</td>
+<td class="entry" headers="platform-apps-c__entry__23">No</td>
+<td class="entry" headers="platform-apps-c__entry__24">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__25">N/A</td>
+</tr>
+</tbody></table>
+<div class="note note note_note"><span class="note__title">Note:</span> By default, <span class="ph no-translate">NKP</span> deploys only the
+        monitoring stack and not the logging stack.</div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Monitoring</h2>
+<p class="p">Enables you to collect performance and cost metrics for Kubernetes and applications
+        deployed on clusters. Monitoring visualizes metrics and evaluates rule-based expressions to
+        trigger alerts when specific conditions are met.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">centralized-grafana</code>: A dashboard that collects centralized metrics and
+          provides visualization and alerting capabilities. For more information, see <a class="xref" href="https://grafana.com/oss/grafana/" rel="external noopener" target="_blank">Grafana</a>.</li>
+<li class="li"><code class="ph codeph no-translate">opencost</code>: Provides real-time cost visibility and insights for
+          Kubernetes workloads. OpenCost helps you to continuously reduce your cloud costs. For more
+          information, see <a class="xref" href="https://opencost.io/" rel="external noopener" target="_blank">OpenCost</a>.</li>
+<li class="li"><code class="ph codeph no-translate">karma</code>: An alert dashboard for the Prometheus alertmanager. For more
+          information, see <a class="xref" href="https://github.com/prymitive/karma" rel="external noopener" target="_blank">Karma</a>.</li>
+<li class="li"><code class="ph codeph no-translate">kube-prometheus-stack</code>: A stack of applications that collect metrics to
+          provide visualization and configuring alerts. For more information, see <a class="xref" href="https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack" rel="external noopener" target="_blank">Kube Prometheus Stack</a>.<div class="note note note_note"><span class="note__title">Note:</span> Kube Prometheus Stack
+            includes Prometheus, Prometheus Alertmanager, and Grafana. For more information, see
+              <a class="xref" href="https://prometheus.io/" rel="external noopener" target="_blank">Prometheus</a>,
+              <a class="xref" href="https://prometheus.io/docs/alerting/latest/alertmanager/" rel="external noopener" target="_blank">Alertmanager</a>, and <a class="xref" href="https://grafana.com/" rel="external noopener" target="_blank">Grafana</a>.</div></li>
+<li class="li"><code class="ph codeph no-translate">kubernetes-dashboard</code>: A general purpose, web-based UI that enables you
+          to manage applications deployed in the cluster, troubleshoot them, and manage the
+          Kubernetes clusters. For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/" rel="external noopener" target="_blank">Kubernetes Dashboard</a>.</li>
+<li class="li"><code class="ph codeph no-translate">prometheus-adapter</code>: Provides cluster metrics from Prometheus. For more
+          information, see <a class="xref" href="https://github.com/DirectXMan12/k8s-prometheus-adapter" rel="external noopener" target="_blank">Prometheus Adapter</a>.</li>
+<li class="li"><code class="ph codeph no-translate">thanos</code>: An open-source, highly available Prometheus-compatible solution
+          that offers unlimited data retention through object storage while remaining fully
+          compatible with existing Prometheus tools. For more information, see <a class="xref" href="https://thanos.io/tip/thanos/getting-started.md/" rel="external noopener" target="_blank">Thanos</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 3. </span><span class="title">Monitoring</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__71">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__72">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__73">Internal</th>
+<th class="entry" id="platform-apps-c__entry__74">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__75">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Centralized Grafana<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">centralized-grafana</td>
+<td class="entry" headers="platform-apps-c__entry__73">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__74">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__75">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">OpenCost<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">opencost</td>
+<td class="entry" headers="platform-apps-c__entry__73">No</td>
+<td class="entry" headers="platform-apps-c__entry__74">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__75">kube-prometheus-stack</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Karma<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">karma</td>
+<td class="entry" headers="platform-apps-c__entry__73">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__74">karma-traefik</td>
+<td class="entry" headers="platform-apps-c__entry__75">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Full Prometheus Monitoring Stack<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">kube-prometheus-stack</td>
+<td class="entry" headers="platform-apps-c__entry__73">No</td>
+<td class="entry" headers="platform-apps-c__entry__74">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__75">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Kubernetes Dashboard<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">kubernetes-dashboard</td>
+<td class="entry" headers="platform-apps-c__entry__73">No</td>
+<td class="entry" headers="platform-apps-c__entry__74">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__75">traefik</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Prometheus Adapter<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">prometheus-adapter</td>
+<td class="entry" headers="platform-apps-c__entry__73">No</td>
+<td class="entry" headers="platform-apps-c__entry__74">kube-prometheus-stack</td>
+<td class="entry" headers="platform-apps-c__entry__75">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__71">Thanos<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__72">thanos</td>
+<td class="entry" headers="platform-apps-c__entry__73">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__74">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__75">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Security</h2>
+<p class="p">Enables you to manage the security constraints and capabilities for the clusters.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">cert-manager</code>: Automates the management and issuance of TLS certificate
+          from various issuing sources. For more information, see <a class="xref" href="https://cert-manager.io/docs/" rel="external noopener" target="_blank">cert-manager</a>.</li>
+<li class="li"><code class="ph codeph no-translate">external-secrets</code>: External secrets operator is a Kubernetes operator
+          that integrates external secret management systems such as AWS secrets manager, HashiCorp
+          Vault, Google Secrets Manager, Azure Key Vault, IBM Cloud Secrets Manager, CyberArk
+          Secrets Manager, Pulumi ESC, and so on. The external secrets operator reads information
+          from external APIs and automatically injects the values into a Kubernetes secret. For more
+          information, see <a class="xref" href="https://external-secrets.io/latest/" rel="external noopener" target="_blank">External Secrets Operator</a>.</li>
+<li class="li"><code class="ph codeph no-translate">gatekeeper</code>: A customizable admission webhook for Kubernetes to enforce
+          policies executed by open policy agent (OPA). For more information, see <a class="xref" href="https://github.com/open-policy-agent/gatekeeper" rel="external noopener" target="_blank">Gatekeeper</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 4. </span><span class="title">Security</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__111">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__112">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__113">Internal</th>
+<th class="entry" id="platform-apps-c__entry__114">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__115">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__111">Cert-Manager<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__112">cert-manager</td>
+<td class="entry" headers="platform-apps-c__entry__113">No</td>
+<td class="entry" headers="platform-apps-c__entry__114">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__115">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__111">External Secrets Operator<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__112">external-secrets</td>
+<td class="entry" headers="platform-apps-c__entry__113">No</td>
+<td class="entry" headers="platform-apps-c__entry__114">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__115">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__111">Gatekeeper<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__112">gatekeeper</td>
+<td class="entry" headers="platform-apps-c__entry__113">No</td>
+<td class="entry" headers="platform-apps-c__entry__114">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__115">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Single Sign On (SSO)</h2>
+<p class="p">A group of platform applications that enable single sign on (SSO) integration on attached
+        clusters. SSO provides a centralized system to securely connect the attached clusters to the
+        centralized authority hosted on the managed cluster.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">dex-k8s-authenticator</code>: A helper web application that integrates with
+          one or more Dex identity services and provides a unified web UI for managing one or more
+          clusters. For more information, see <a class="xref" href="https://github.com/mintel/dex-k8s-authenticator" rel="external noopener" target="_blank">Dex K8 Authenticator</a>.</li>
+<li class="li"><code class="ph codeph no-translate">dex</code>: An identity service that leverages openID connect (OIDC) to
+          provide authentication for other applications. For more information, see <a class="xref" href="https://dexidp.io/docs/" rel="external noopener" target="_blank">Dex</a>.</li>
+<li class="li"><code class="ph codeph no-translate">kube-oidc-proxy</code>: A proxy that consistently authenticates the managed
+          Kubernetes clusters on multi-cloud using openID connect (OIDC). For more information, see
+            <a class="xref" href="https://github.com/jetstack/kube-oidc-proxy" rel="external noopener" target="_blank">Kube-OIDC-Proxy</a>.</li>
+<li class="li"><code class="ph codeph no-translate">traefik-forward-auth</code> and <code class="ph codeph no-translate">traefik-forward-auth-mgmt</code>:
+          Installs a forward authentication service from Nutanix that provides Google OAuth based
+          authentication for Traefik. For more information, see <a class="xref" href="https://github.com/thomseddon/traefik-forward-auth" rel="external noopener" target="_blank">Traefik ForwardAuth</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 5. </span><span class="title">SSO</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__131">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__132">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__133">Internal</th>
+<th class="entry" id="platform-apps-c__entry__134">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__135">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__131">Dex K8s Authenticator<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__132">dex-k8s-authenticator</td>
+<td class="entry" headers="platform-apps-c__entry__133">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__134">
+<ul class="ul">
+<li class="li">dex</li>
+<li class="li">kommander</li>
+<li class="li">traefik</li>
+</ul>
+</td>
+<td class="entry" headers="platform-apps-c__entry__135">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__131">Dex<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__132">dex</td>
+<td class="entry" headers="platform-apps-c__entry__133">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__134">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__135">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__131">Kube OIDC Proxy<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__132">kube-oidc-proxy</td>
+<td class="entry" headers="platform-apps-c__entry__133">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__134">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__135">
+<ul class="ul">
+<li class="li">cert-manager</li>
+<li class="li">traefik</li>
+</ul>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__131">Traefik ForwardAuth<p class="p">[Only applicable for managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__132">traefik-forward-auth</td>
+<td class="entry" headers="platform-apps-c__entry__133">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__134">traefik</td>
+<td class="entry" headers="platform-apps-c__entry__135">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__131">Traefik ForwardAuth Mgmt<p class="p">[Only applicable for management
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__132">traefik-forward-auth-mgmt</td>
+<td class="entry" headers="platform-apps-c__entry__133">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__134">
+<ul class="ul">
+<li class="li">dex</li>
+<li class="li">kommander</li>
+<li class="li">traefik</li>
+</ul>
+</td>
+<td class="entry" headers="platform-apps-c__entry__135">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Backup</h2>
+<p class="p">A platform application that assists you securely back up and restore your environment.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">velero</code>: An open source tool to safely back up and restore Kubernetes
+          cluster resources, perform disaster recovery, and migrate resources and persistent volumes
+          across Kubernetes cluster. For more information, see <a class="xref" href="https://velero.io/" rel="external noopener" target="_blank">Velero</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 6. </span><span class="title">Backup</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__161">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__162">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__163">Internal</th>
+<th class="entry" id="platform-apps-c__entry__164">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__165">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__161">Velero<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__162">velero</td>
+<td class="entry" headers="platform-apps-c__entry__163">No</td>
+<td class="entry" headers="platform-apps-c__entry__164">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__165">
+<ul class="ul">
+<li class="li">rook-ceph-cluster</li>
+<li class="li">Velero is an optional dependency. You can override the configuration to remove
+                    the dependency, as needed.</li>
+</ul>
+</td>
+</tr>
+</tbody></table>
+<p class="p">Review the resource requirements of workspace platform application and ensure that the
+        attached clusters have sufficient resources. For more information, see <a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a></p>
+<p class="p">Platform applications are bundled and tested as a single unit. You must deploy or upgrade
+        the entire bundle in one operation per workspace. As a result, all clusters within a
+        workspace run the same set and version of the deployed platform applications.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Service Mesh</h2>
+<p class="p">Enables service mesh deployment on clusters to manage microservices in cloud-native
+        applications. Service mesh offers several benefits, including:</p>
+<ul class="ul">
+<li class="li">Observability into communication</li>
+<li class="li">Secure connections</li>
+<li class="li">Automated retries and back-off for failed requests</li>
+</ul>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">istio-helm</code>: Addresses the challenges faced with distributed or
+          microservices architecture. For more information, see <a class="xref" href="https://istio.io/latest/about/service-mesh/" rel="external noopener" target="_blank">Istio</a>.</li>
+<li class="li"><code class="ph codeph no-translate">jaeger</code>: A distributed tracing system used for monitoring and
+          troubleshooting microservices-based distributed systems. For more information, see <a class="xref" href="https://www.jaegertracing.io/" rel="external noopener" target="_blank">Jaeger</a>.</li>
+<li class="li"><code class="ph codeph no-translate">kiali</code>: A management console for an Istio-based service mesh that
+          provides dashboards, observability tools, and enables you to operate your service with
+          robust configuration and validation. For more information, see <a class="xref" href="https://kiali.io/" rel="external noopener" target="_blank">Kiali</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 7. </span><span class="title">Service Mesh</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__171">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__172">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__173">Internal</th>
+<th class="entry" id="platform-apps-c__entry__174">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__175">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__171">Istio Helm<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__172">istio-helm</td>
+<td class="entry" headers="platform-apps-c__entry__173">No</td>
+<td class="entry" headers="platform-apps-c__entry__174">kube-prometheus-stack</td>
+<td class="entry" headers="platform-apps-c__entry__175">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__171">Jaeger<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__172">jaeger</td>
+<td class="entry" headers="platform-apps-c__entry__173">No</td>
+<td class="entry" headers="platform-apps-c__entry__174">istio</td>
+<td class="entry" headers="platform-apps-c__entry__175">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__171">Kiali<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__172">kiali</td>
+<td class="entry" headers="platform-apps-c__entry__173">No</td>
+<td class="entry" headers="platform-apps-c__entry__174">istio </td>
+<td class="entry" headers="platform-apps-c__entry__175">jaeger <p class="p">(optional for monitoring purposes)</p></td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) AI Navigator</h2>
+<p class="p">Coupled with the AI Navigator, it analyses the data of your cluster to include live
+        information on queries made through the AI Navigator chatbot.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">ai-navigator-info-api</code>: A chatbot with advanced artificial intelligence
+          used for seamless Kubernetes cluster management and NKP environment optimization. The AI
+          Navigator application is enabled by default and included in the AI Navigator.</li>
+<li class="li"><code class="ph codeph no-translate">ai-navigator-cluster-info-agent</code>: Includes the cluster information agent
+          and API service. The AI Navigator Cluster Info Agent collects information about the <span class="ph no-translate">NKP</span> cluster and sends it to the AI
+          Navigator service.</li>
+<li class="li"><code class="ph codeph no-translate">ai-navigator-rag</code>: A component that provides <span class="ph no-translate">NKP</span> AI Navigator with documentation and
+          interfaces it with an external large language models (LLM).</li>
+</ul>
+<p class="p">For more information, see <a class="xref" href="top-ai-navigator-c.html" title="Introduction to the Nutanix Kubernetes Platform (NKP) chatbot, AI Navigator.">AI Navigator</a>.</p>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 8. </span><span class="title"><span class="ph no-translate">NKP</span> AI Navigator</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__191">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__192">APP ID </th>
+<th class="entry" id="platform-apps-c__entry__193">Internal</th>
+<th class="entry" id="platform-apps-c__entry__194">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__195">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__191">AI Navigator App<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__192">ai-navigator-app</td>
+<td class="entry" headers="platform-apps-c__entry__193">No</td>
+<td class="entry" headers="platform-apps-c__entry__194">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__195">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__191">AI Navigator Cluster Info Agent<p class="p">[Only applicable for management
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__192">ai-navigator-cluster-info-agent</td>
+<td class="entry" headers="platform-apps-c__entry__193">No</td>
+<td class="entry" headers="platform-apps-c__entry__194">cloudnative-pg </td>
+<td class="entry" headers="platform-apps-c__entry__195">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__191">AI Navigator RAG<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__192">ai-navigator-rag</td>
+<td class="entry" headers="platform-apps-c__entry__193">No</td>
+<td class="entry" headers="platform-apps-c__entry__194">cloudnative-pg</td>
+<td class="entry" headers="platform-apps-c__entry__195">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle"><span class="ph" id="platform-apps-c__product_name_short_nkp_insights"><span class="ph no-translate">NKP</span> Insights</span></h2>
+<p class="p">Analyses the health of your health, detects current and future anomalies, and creates
+        alerts that offer root cause analysis and recommended solutions.</p>
+<ul class="ul">
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">nkp-insights</code>: Also known as <span class="ph no-translate">NKP</span> Insights engine that collects
+            events and metrics from your cluster and applies rule-based heuristics to detect
+            potential anomalies of across different levels of severity.</p>
+</li>
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">nkp-insights-management</code>: Also known as <span class="ph no-translate">NKP</span> Insights Management that collects
+            anomaly alerts from one or more clusters and displays root cause analysis and
+            recommended solutions in the UI.</p>
+</li>
+</ul>
+<p class="p">For more information, see <a class="xref" href="top-nutanix-kubernetes-insights-c.html">Nutanix Kubernetes Platform Insights Guide</a>.</p>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 9. </span><span class="title">NKP Insights</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__211">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__212">APP ID</th>
+<th class="entry" id="platform-apps-c__entry__213">Internal</th>
+<th class="entry" id="platform-apps-c__entry__214">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__215">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__211">NKP Insights<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__212">nkp-insights</td>
+<td class="entry" headers="platform-apps-c__entry__213">No</td>
+<td class="entry" headers="platform-apps-c__entry__214">
+<ul class="ul">
+<li class="li">kube-prometheus-stack</li>
+<li class="li">cloudnative-pg</li>
+</ul>
+</td>
+<td class="entry" headers="platform-apps-c__entry__215">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__211">NKP Insights Management<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__212">nkp-insights-management</td>
+<td class="entry" headers="platform-apps-c__entry__213">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__214">kubefed</td>
+<td class="entry" headers="platform-apps-c__entry__215">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">General</h2>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">cloudnative-pg</code>: A comprehensive open source platform designed to
+          seamlessly manage PostgreSQL databases within Kubernetes environments. For more
+          information, see <a class="xref" href="https://cloudnative-pg.io" rel="external noopener" target="_blank">CloudNativePG</a>.</li>
+<li class="li"><code class="ph codeph no-translate">cosi-driver-nutanix</code>: An interface that seamlessly manage provisioning
+          of object storage resources on Nutanix platforms within Kubernetes environments adhering
+          to COSI standard. For more information, see <a class="xref" href="https://github.com/nutanix-cloud-native/cosi-driver-nutanix" rel="external noopener" target="_blank">COSI Driver Nutanix</a>.</li>
+<li class="li"><code class="ph codeph no-translate">harbor</code>: A cloud native registry used for storing, signing, and scanning
+          container images. For more information, see <a class="xref" href="https://goharbor.io/docs" rel="external noopener" target="_blank">Harbor</a>.</li>
+<li class="li"><code class="ph codeph no-translate">knative</code>: A Kubernetes-based platform to build, deploy, and manage
+          modern serverless workloads. For more information, see <a class="xref" href="https://knative.dev/docs/" rel="external noopener" target="_blank">Knative Technical
+            Overview</a>.</li>
+<li class="li"><code class="ph codeph no-translate">nvidia-gpu-operator</code>: The NVIDIA GPU Operator manages the NVIDIA GPU
+          resources in Kubernetes cluster and automates tasks related to bootstrapping the GPU
+          nodes. For more information, see <a class="xref" href="https://catalog.ngc.nvidia.com/orgs/nvidia/containers/gpu-operator" rel="external noopener" target="_blank">NVIDIA GPU Operator</a>.</li>
+<li class="li"><code class="ph codeph no-translate">vgpu-token-operator</code>: A Kubernetes native way to handle VGPU tokens and
+          license validation. For more information, see <a class="xref" href="https://github.com/nutanix-cloud-native/vgpu-token-operator" rel="external noopener" target="_blank">vGPU Token Operator</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 10. </span><span class="title">General</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__226">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__227">APP ID </th>
+<th class="entry" id="platform-apps-c__entry__228">Internal</th>
+<th class="entry" id="platform-apps-c__entry__229">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__230">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">CloudNativePG<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">cloudnative-pg</td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">COSI Driver Nutanix<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">cosi-driver-nutanix</td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">Harbor<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">harbor</td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">cloudnative-pg</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">Knative<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">knative</td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">istio</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">NVIDIA GPU Operator<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">nvidia-gpu-operator </td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__226">vGPU Token Operator<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__227">vgpu-token-operator</td>
+<td class="entry" headers="platform-apps-c__entry__228">No</td>
+<td class="entry" headers="platform-apps-c__entry__229">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__230">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Tools</h2>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">external-dns</code>: ExternalDNS synchronizes the exposed Kubernetes services
+          and ingresses with the DNS providers. For more information, see <a class="xref" href="https://github.com/kubernetes-sigs/external-dns" rel="external noopener" target="_blank">External DNS</a>.</li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 11. </span><span class="title">Tools</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__261">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__262">APP ID </th>
+<th class="entry" id="platform-apps-c__entry__263">Internal</th>
+<th class="entry" id="platform-apps-c__entry__264">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__265">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__261">External DNS<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__262">external-dns</td>
+<td class="entry" headers="platform-apps-c__entry__263">No</td>
+<td class="entry" headers="platform-apps-c__entry__264">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__265">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Networking</h2>
+<p class="p">Interna apps: - Need category, definition, and reference links for the following:</p>
+<ul class="ul">
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">cilium-hubble-relay-traefik</code>: Exposes the Cilium Hubble Relay gRPC
+            service through Traefik with TLS passthrough enabled, since Hubble Relay handles mTLS
+            termination.</p>
+</li>
+<li class="li"><code class="ph codeph no-translate">gateway-api-crds</code>: Gateway API is an interface that defines a set of
+          Kubernetes resources and models service networking in Kubernetes. For more information,
+          see <a class="xref" href="https://gateway-api.sigs.k8s.io/" rel="external noopener" target="_blank">Gateway
+            API</a>.</li>
+<li class="li"><code class="ph codeph no-translate">kubetunnel</code>: Enables access to the API server of a remote cluster
+          without ingress by establishing a secure tunnel. For more information, see <a class="xref" href="top-cluster-attachment-with-networkin-restrictions-t.html">Cluster Attachment with Networking Restrictions</a></li>
+</ul>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 12. </span><span class="title">Networking</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__271">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__272">APP ID </th>
+<th class="entry" id="platform-apps-c__entry__273">Internal</th>
+<th class="entry" id="platform-apps-c__entry__274">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__275">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__271">Cilium Hubble Relay Traefik<p class="p">[Applicable for both management and managed
+                  clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__272">cilium-hubble-relay-traefik</td>
+<td class="entry" headers="platform-apps-c__entry__273">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__274">traefik</td>
+<td class="entry" headers="platform-apps-c__entry__275">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__271">Gateway API CRDs<p class="p">[Applicable for both management and managed
+                clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__272">gateway-api-crds</td>
+<td class="entry" headers="platform-apps-c__entry__273">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__274">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__275">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__271">Kubetunnel<p class="p">[Applicable for both management and managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__272">kubetunnel</td>
+<td class="entry" headers="platform-apps-c__entry__273">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__274">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__275">N/A</td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle"><span class="ph no-translate">NKP</span> Pulse</h2>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">nkp-pulse-management</code>: An application or component within <span class="ph no-translate">NKP</span> that automatically sends telemetry
+          data to improve diagnostics and product performance. <span class="ph no-translate">NKP</span> Pulse management simplifies
+          Kubernetes lifecycle management by provisioning, scaling, and upgrades across hybrid and
+          multi-cloud environments.</li>
+<li class="li"><code class="ph codeph no-translate">nkp-pulse-workspace</code>: An application or component within <span class="ph no-translate">NKP</span> that handles pulse telemetry and
+          potentially integrates with the pulse workspace.</li>
+</ul>
+<p class="p">For more information, see <a class="xref" href="top-pulse-telemetry-in-nkp-c.html" title="Pulse telemetry collects data to improve and optimize Nutanix Kubernetes Platform (NKP). When you enable Pulse, you share data about your application usage with Nutanix. The information collected helps Nutanix understand how you are using NKP to help us improve the product.">Pulse Telemetry in NKP</a>.</p>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 13. </span><span class="title"><span class="ph no-translate">NKP</span> Pulse</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="platform-apps-c__entry__291">Platform Application</th>
+<th class="entry" id="platform-apps-c__entry__292">APP ID </th>
+<th class="entry" id="platform-apps-c__entry__293">Internal</th>
+<th class="entry" id="platform-apps-c__entry__294">Required Dependency</th>
+<th class="entry" id="platform-apps-c__entry__295">Optional Dependency</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__291">NKP Pulse Management<p class="p">[Only applicable for management clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__292">nkp-pulse-management</td>
+<td class="entry" headers="platform-apps-c__entry__293">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__294">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__295">N/A</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="platform-apps-c__entry__291">NKP Pulse Workspace<p class="p">[Only applicable for managed clusters]</p></td>
+<td class="entry" headers="platform-apps-c__entry__292">nkp-pulse-workspace</td>
+<td class="entry" headers="platform-apps-c__entry__293">Yes</td>
+<td class="entry" headers="platform-apps-c__entry__294">N/A</td>
+<td class="entry" headers="platform-apps-c__entry__295">N/A</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

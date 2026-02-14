@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAPI Concepts and Terms</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / NKP Concepts and Terms</div>
+    <h1>CAPI Concepts and Terms</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) uses ClusterAPI (CAPI) technology to
+      create and manage the life cycle of Kubernetes Clusters. A basic understanding of CAPI
+      concepts and terms helps understand how to install and maintain <span class="ph no-translate">NKP</span>. You can find a deeper discussion of the
+      architecture in the ClusterAPI Book (<a class="xref" href="https://cluster-api.sigs.k8s.io/user/concepts.html" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/user/concepts.html</a>).</p>
+<p class="p">CAPI makes use of a bootstrap cluster for provisioning and managing clusters. A bootstrap
+      cluster handles the following actions:</p>
+<ul class="ul" id="nkp_capi_concepts_c__ol_vqj_sj2_kbc">
+<li class="li">Generating the cluster certificates if they are not otherwise specified.</li>
+<li class="li">Initializing the control plane and managing the creation of other nodes until it is
+        complete.</li>
+<li class="li">Joining control plane and worker nodes to the cluster.</li>
+<li class="li">Installing and configuring the networking plugin (CNI), Container Storage Interface (CSI)
+        volume provisioners, cluster Autoscaler, and core Kubernetes components.</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">BootstrapData</span></p>
+<p class="p">BootstrapData is machine or node role-specific data, such as cloud initialization data, used
+      to bootstrap a “machine” onto a node.</p>
+<p class="p">For customers using <span class="ph no-translate">NKP</span> for multi-cluster
+      management, a management cluster manages the life cycle of workload clusters. As the
+      management cluster, <span class="ph no-translate">NKP</span> works with
+      bootstrap and infrastructure providers and maintains cluster resources such as bootstrap
+      configurations and templates. If you are working with only one cluster, Kommander will provide
+      you with add-on (platform application) management for that cluster but not others.</p>
+<p class="p"><span class="ph uicontrol no-translate">Managed Cluster</span></p>
+<p class="p">A managed cluster is a Kubernetes cluster whose life cycle is managed by a management
+      cluster. It provides the platform to deploy, execute, and run workloads.</p>
+<p class="p">These additional concepts are essential for understanding the upgrade. They are part of a
+      collection of Custom Resource Definitions (CRDs) that extend the Kubernetes API.</p>
+<p class="p"><span class="ph uicontrol no-translate">ClusterResourceSet</span></p>
+<p class="p">A ClusterResourceSet Kubernetes cluster created by CAPI is functionally minimal. Crucial
+      components like CSI and CNI are not in the default cluster spec. A ClusterResourceSet is a
+      custom resource definition (CRD) that can be used to group and deploy core cluster components
+      after the installation of the Kubernetes cluster.</p>
+<p class="p">When you create a bootstrap cluster, you can find all the components in the default
+      namespace, and we move them to the managed cluster while making the cluster self-managed.</p>
+<p class="p"><span class="ph uicontrol no-translate">Machine</span></p>
+<p class="p">A machine is a declarative specification for a platform or infrastructure component that
+      hosts a Kubernetes node as a bare metal server or a VM. CAPI uses provider-specific
+      controllers to provision and install new hosts that register as nodes. When you update a
+      machine spec other than for specific values, such as annotations, status, and labels, the
+      controller deletes the host and creates a new one that conforms to the latest spec. This is
+      called machine immutability. If you delete a machine, the controller deletes the
+      infrastructure and the node. Provider-specific information is not portable between
+      providers.</p>
+<p class="p"><span class="ph uicontrol no-translate">MachineDeployments</span></p>
+<p class="p">Within CAPI, you use declarative MachineDeployments to handle changes to machines by
+      replacing them like a core Kubernetes Deployment replaces Pods. MachineDeployments reconcile
+      changes to machine specs by rolling out changes to two MachineSets (similar to a ReplicaSet),
+      both the old and the newly updated.</p>
+<p class="p"><span class="ph uicontrol no-translate">MachineHealthCheck</span></p>
+<p class="p">A MachineHealthCheck (MHC) identifies unhealthy node conditions and initiates remediation for
+      nodes owned by a MachineSet.</p>
+<p class="p">In a MachineHealthCheck, the default value of <code class="ph codeph no-translate">maxunhealthy</code> is set to 40%.
+      You can customize this value as per your requirements for self-healing. For more information,
+      see <a class="xref" href="top-customize-maxunhealthy-t.html" title="In a MachineHealthCheck (MHC) resource, you can customize the value of spec.maxUnhealthy as per your requirements for self-healing.">Configuring Self-healing</a>.</p>
+<section class="section" id="nkp_capi_concepts_c__section_wlv_rk2_kbc"><h2 class="title sectiontitle">Related Information</h2>
+<p class="p">For information on related topics or procedures, see:</p>
+<ul class="ul">
+<li class="li">ClusterAPI Book: <a class="xref" href="https://cluster-api.sigs.k8s.io/user/concepts.html" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/user/concepts.html</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with Nutanix Objects: Preparing your Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with Nutanix Objects Bucket</div>
+    <h1>Velero with Nutanix Objects: Preparing your Environment</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Ensure you have installed Velero (included in the default <span class="ph">NKP</span> installation).</li>
+<li class="li">Ensure you have installed the Velero CLI. For more information, see <a class="xref" href="top-velero-installation-using-cli-c.html">Velero Installation Using CLI</a>.</li>
+<li class="li">Ensure you have created an S3 bucket with <span class="ph no-translate">Nutanix Objects</span> and configured access.
+                    For more information, <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-create-configure-buckets-t.html" rel="external noopener" target="_blank">https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-create-configure-buckets-t.html</a>.<div class="note note note_note" id="velero_with_nutanix_prep_environment_t__note_agd_wj2_ddc"><span class="note__title">Note:</span> This is an S3-compliant bucket, and many configuration
+                        parameters use the S3 style.</div></li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variables.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">BUCKET</code> environment variable to the name of the
+                            <span class="ph no-translate">Nutanix Objects</span> bucket you want to use as backup storage.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="velero_with_nutanix_prep_environment_t__codeblock_eft_332_ddc"><code>export BUCKET=&lt;nutanix-objects-bucket-name&gt;</code></pre></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to
+                            the name of the workspace’s namespace. Replace
+                                <code class="ph codeph no-translate">&lt;workspace_namespace&gt;</code> with the name of the
+                            target workspace.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="velero_with_nutanix_prep_environment_t__codeblock_mgh_h32_ddc"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre></div>
+<div class="itemgroup info">This can be the kommander namespace for the Management cluster or any
+                            other additional workspace namespace for attached or managed clusters.
+                            To list all available workspace namespaces, use the <code class="ph codeph no-translate">kubectl get
+                                kommandercluster -A</code> command.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">To point to the correct kubeconfig, set the
+                                <code class="ph codeph no-translate">CLUSTER_NAME</code> environment variable. Replace
+                                <code class="ph codeph no-translate">&lt;target_cluster&gt;</code> with the cluster name where you
+                            want to set up Velero.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="velero_with_nutanix_prep_environment_t__codeblock_rnj_rj2_ddc"><code>export CLUSTER_NAME=&lt;target_cluster&gt;</code></pre></div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Prepare your <span class="ph no-translate">Nutanix Objects</span> bucket credentials.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="velero_with_nutanix_prep_environment_t__note_iys_gdh_ddc"><span class="note__title">Note:</span> If you use different credentials to access the
+                        BackupStorageLocation (BSL), you can create multiple secrets, enabling the
+                        creation of more than one BSL. The secret ties together the BSLs using the
+                            <code class="ph codeph no-translate">AWS_PROFILE</code> field.</div>
+</div>
+<div class="itemgroup info">For more information on generating Access Keys, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-generate-access-key-t.html" rel="external noopener" target="_blank">https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-generate-access-key-t.html</a></div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a secret on the cluster where you install and configure Velero
+                            by referencing the file created in the previous step. This can be the
+                            Management, Managed, or an Attached cluster.</span>
+<div class="itemgroup info"><div class="note important note_important"><span class="note__title">Important:</span> Create this secret on the cluster where you
+                                deploy Velero. If you are an <span class="ph no-translate">NKP</span> Pro license
+                                user with multiple workload clusters attached to a Workspace, create
+                                this secret in each cluster before updating the AppDeployment using
+                                the overrides. For more information, see <a class="xref" href="top-velero-with-nutanix-configure-t.html" title="Customize Velero to allow a non-default backup location configuration.">Velero with Nutanix: Configuring Velero to use Nutanix Objects Bucket as Default BSL</a>.</div>In this
+                            example, the secret’s name is
+                                <code class="ph codeph no-translate">velero-nutanix-credentials</code>, and the profile's name
+                            is <code class="ph codeph no-translate">ntnx-object-nkp</code>. <div class="note tip note_tip"><span class="note__title">Tip:</span> Use the same name
+                                for <code class="ph codeph no-translate">AWS_PROFILE BUCKET</code> and
+                                    <code class="ph codeph no-translate">BSL_NAME</code> in the next step.</div></div>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate"><code>export NUTANIX_OBJECTS_SECRET=velero-nutanix-credentials
+export AWS_PROFILE=ntnx-object-nkp
+export NUTANIX_OBJECTS_ACCESS_KEY_ID=&lt;nutanix-objets-access-key&gt;
+export NUTANIX_OBJECTS_SECRET_ACCESS_KEY=&lt;nutanix-objets-secret-Key&gt;
+
+kubectl --kubeconfig=${CLUSTER_NAME}.conf apply -f - &lt;&lt;EOF 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ${NUTANIX_OBJECTS_SECRET}
+  namespace: ${WORKSPACE_NAMESPACE}  
+type: Opaque
+stringData:
+  aws: |
+    [${AWS_PROFILE}]
+    aws_access_key_id = ${NUTANIX_OBJECTS_ACCESS_KEY_ID}
+    aws_secret_access_key = ${NUTANIX_OBJECTS_SECRET_ACCESS_KEY}
+EOF</code></pre></div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

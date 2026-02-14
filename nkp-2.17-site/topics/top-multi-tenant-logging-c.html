@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Tenant Logging</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging</div>
+    <h1>Multi-Tenant Logging</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Multi-tenant logging in Kommander is built on the <span class="ph no-translate">NKP</span> Logging architecture. Multi-tenant
+      logging uses the same components as the base logging architecture:</p>
+<ul class="ul">
+<li class="li">BanzaiCloud logging-operator</li>
+<li class="li">Grafana Loki</li>
+<li class="li">Grafana</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<p class="p">You must perform the <a class="xref" href="top-workspace-level-logging-c.html" title="How to enable Workspace-level Logging for use with NKP.">Workspace-level Logging</a> procedures as a
+        prerequisite to enable multi-tenant logging at the Project level as well.</p>
+</div>
+<p class="p">Access to log data is done at the namespace level through the use of Projects within
+      Kommander, as shown in the diagram:</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Multi-tenant Logging Architecture</span>
+<a data-featherlight="../images/multi-tenant-logging-architecture.png" href="../images/multi-tenant-logging-architecture.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Multi-tenant Logging Architecture" height="100%" src="../images/multi-tenant-logging-architecture.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">Each Project namespace has a logging-operator, “Flow” that sends its pod logs to its own Loki
+      server. A custom controller deploys corresponding Loki and Grafana servers in each namespace,
+      and defines a logging-operator Flow in each namespace that forwards its pod logs to its
+      respective Loki server. There is a corresponding Grafana server for visualizations for each
+      namespace.</p>
+<p class="p">For the convenience of cluster Administrators, a cluster-scoped Loki/Grafana instance pair is
+      deployed with a corresponding Logging-operator <code class="ph codeph no-translate">ClusterFlow</code> that directs pod
+      logs from all namespaces to the pair. A cluster Administrator can grant access either to none
+      of the logs, or to all logs collected from all pods in a given namespace. Assigning teams to
+      specific namespaces enables the team members to see only the logs for the namespaces they
+      own.</p>
+<p class="p">As with any endpoint, if an Ingress controller is in use in the environment, take care that
+      the ingress rules do not supersede the RBAC permissions and thus prevent access to the
+      logs.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Cluster Administrators will need to monitor and adjust resource usage to prevent
+      operational difficulties or excessive use on a per namespace basis.</div>
+</div>
+</body>
+</html>

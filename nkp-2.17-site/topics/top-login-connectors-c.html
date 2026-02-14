@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login Connectors</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security</div>
+    <h1>Login Connectors</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Kommander uses Dex to provide OpenID Connect single sign-on (SSO) to the cluster. Dex can be
+      configured to use multiple connectors, including GitHub, LDAP, and SAML 2.0. The <a class="xref" href="https://dexidp.io/docs/connectors/" rel="external noopener" target="_blank">Dex Connector
+        documentation</a> describes how to configure different connectors. You can add the
+      configuration as the values field in the Dex application. An example Dex configuration
+      provided to the Kommander CLI’s <code class="ph codeph no-translate">install</code> command is similar to this:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  dex:
+    values: |
+      config:
+        connectors:
+        - type: oidc
+          id: google
+          name: Google
+          config:
+            issuer: https://accounts.google.com/o/oauth2/v2/auth
+            clientID: YOUR_CLIENT_ID
+            clientSecret: YOUR_CLIENT_SECRET
+            redirectURI: https://NKP_CLUSTER_DOMAIN/dex/callback
+            scopes:
+            - openid
+            - profile
+            - email
+            insecureSkipEmailVerified: true
+            insecureEnableGroups: true
+            userIDKey: email
+            userNameKey: email
+[...]</code></pre>
+</div>
+</body>
+</html>

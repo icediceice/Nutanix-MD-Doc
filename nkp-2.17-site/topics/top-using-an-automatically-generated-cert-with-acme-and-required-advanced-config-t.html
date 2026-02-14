@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using an Automatically-generated Certificate with ACME and Required Advanced Configuration</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / Configuring the Kommander Installation with a Custom Domain and Certificate / Certificate Configuration Options</div>
+    <h1>Using an Automatically-generated Certificate with ACME and Required Advanced Configuration</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">If you require additional configuration options like DNS solver, EAB, among others,
+        create a <code class="ph codeph no-translate">ClusterIssuer</code> with the required configurations before you run the
+        installation of Kommander. The <code class="ph codeph no-translate">cert-manager</code> automatically issues a trusted
+        certificate for the configured custom domain, and takes care of renewing the certificate
+        before expiration.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For more information on the <code class="ph codeph no-translate">ClusterIssuer</code>, other objects, and where
+                to store them, see <a class="xref" href="top-advanced-config-clusterissuer-c.html" title="When you enable ACME to understand the basic concepts for certificate configuration. by default NKP generates an ACME-supported certificate with an HTTP01 solver that is provided by Let’s Encrypt.">Advanced Configuration: ClusterIssuer</a> and <a class="xref" href="top-certificate-issuer-and-kommandercluster-concepts-c.html" title="If you set up an advanced configuration of your custom domain, ensure you understand the following concepts.">Certificate Issuer and KommanderCluster Concepts</a>. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ClusterIssuer</code> and store it in the target cluster. It
+                    must be called <code class="ph codeph no-translate">kommander-acme-issuer:</code></span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">If you require an HTTP solver, adapt the following example with the
+                            properties required for your certificate and run the command: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: kommander-acme-issuer # This part is important
+spec:
+  acme:
+    email: &lt;your_email&gt;
+    server: &lt;https://acme.server.example&gt;
+    skipTLSVerify: true
+    privateKeySecretRef:
+      name: kommander-acme-issuer-account # Set this to &lt;name&gt;-account
+    solvers:
+    - http01:
+        ingress:
+          ingressTemplate:
+            metadata:
+              annotations:
+                kubernetes.io/ingress.class: kommander-traefik
+                "traefik.ingress.kubernetes.io/router.priority": "2147483647"
+EOF</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The values <code class="ph codeph no-translate">kommander-acme-issuer</code>,
+                                    <code class="ph codeph no-translate">kommander-acme-issuer-account</code> and,
+                                    <code class="ph codeph no-translate">"traefik.ingress.kubernetes.io/router.priority":
+                                    "2147483647"</code> are not placeholders and must be filled
+                                out exactly as in the example.</div>
+</div>
+<div class="itemgroup info">In on-premises environments, replace the annotation in the previous
+                            example with<code class="ph codeph no-translate"> traefik.ingress.kubernetes.io/router.tls:
+                                "true"</code>. </div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">If you require a DNS solver, adapt the following example with the
+                            properties required for your certificate and run the command: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: kommander-acme-issuer # This part is important
+spec:
+  acme:
+    email: &lt;your_email&gt;
+    server: &lt;https://acme.server.example&gt;
+    privateKeySecretRef:
+      name: kommander-acme-issuer-account # Set this to &lt;name&gt;-account
+    solvers:
+      - dns01:
+          route53:
+            region: us-east-1
+            role: arn:aws:iam::YYYYYYYYYYYY:role/dns-manager
+EOF</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The values <code class="ph codeph no-translate">kommander-acme-issuer</code>,
+                                    <code class="ph codeph no-translate">and kommander-acme-issuer-account</code> are not
+                                placeholders and must be filled out exactly as in the
+                                example.</div>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) If you require External Account Bindings to link your ACME account
+                    to an external database, see <a class="xref" href="https://cert-manager.io/docs/configuration/acme/#external-account-bindings" rel="external noopener" target="_blank">https://cert-manager.io/docs/configuration/acme/#external-account-bindings</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional): Create a DNS record by setting up the external-dns service. For
+                    more information, <a class="xref" href="top-dns-record-creation-with-external-dns-c.html" title="This section describes how to use external-dns to maintain your DNS records">DNS Record Creation with External DNS</a>.
+                    This way, the <code class="ph codeph no-translate">external-dns</code> will take care of pointing the DNS
+                    record to the ingress of the cluster automatically.</span>
+<div class="itemgroup info">You can also manually create a DNS record , that maps your domain name or IP
+                    address to the cluster ingress. If you choose to create a DNS record manually,
+                    finish installing the Kommander component, and then manually create a DNS record
+                    that points to the load balancer address.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Open the Kommander Installer Configuration File or
+                        <code class="ph codeph no-translate">kommander.yaml</code> file.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">If you do not have the <code class="ph codeph no-translate">kommander.yaml</code> file, initialize
+                            the configuration file, so you can edit it in the following steps. </span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Initialize this file only ONCE, otherwise you will
+                                overwrite previous customizations.</div>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">If you have initialized the configuration file already, open the
+                                <code class="ph codeph no-translate"> kommander.yaml</code> with the editor of your
+                            choice.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In that file, configure the cluster to use your custom domain.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>[...]
+clusterHostname: &lt;mycluster.example.com&gt;
+[...]</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enable ACME by configuring the issuer’s server and your e-mail.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>[...]
+acme:
+  email: &lt;your_email&gt;
+  server: &lt;your_server&gt;
+[...]</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the configuration file to install Kommander.</span>
+<div class="itemgroup info">See <a class="xref" href="top-kommander-customizations-c.html" title="You can customize the Kommander component of DKP during initial installation or after deployment using the Nutanix Kubernetes® Platform (NKP) CLI.">Kommander Customizations</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

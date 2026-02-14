@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Advanced Options for Nutanix Image Builder</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder / Building a Custom Image with Nutanix</div>
+    <h1>Advanced Options for Nutanix Image Builder</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This section details Advanced options to use the Nutanix Image Builder.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>The Nutanix Image Builder (NIB) provides several advanced flags for advanced use
+            cases, debugging, and custom workflows. These flags are not shown in the standard
+            `--help` output but can be used for specific scenarios.<p class="p">To create an OS image with
+                hidden and advanced flags, follow these steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph">NKP</span></span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a workspace directory for building the OS image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORK_DIRECTORY=<var class="keyword varname no-translate">/path/to/workspace</var></code></pre>
+<p class="p">Replace <code class="ph codeph no-translate">/path/to/workspace</code> with the path to the workspace
+                        directory. The directory must already exist. The Nutanix Image Builder uses
+                        this directory as the workspace for building the OS image.</p>
+<p class="p">This command is used in the following scenarios:</p>
+<ul class="ul">
+<li class="li">To control where temporary build files are stored</li>
+<li class="li">To debug build issues</li>
+<li class="li">To customize build workflows</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Enable dry-run mode:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export DRY_RUN=true</code></pre>
+<p class="p">When set to <code class="ph codeph no-translate">true</code>, the build process runs without creating
+                        artifacts, or deletes them after creating.</p>
+<p class="p">This command is used in the following scenarios:</p>
+<ul class="ul">
+<li class="li">Validating configurations before the actual build</li>
+<li class="li">To test override files</li>
+<li class="li">To verify the environment setup</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Enable debug mode:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export DEBUG=true</code></pre>
+<p class="p">When set to <code class="ph codeph no-translate">true</code>, NIB runs in debug mode. The user is
+                        prompted after each step while building the image.</p>
+<p class="p">This command is used in the following scenarios:</p>
+<ul class="ul">
+<li class="li">To troubleshoot build failures</li>
+<li class="li">To understand the build process step-by-step</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"> (Optional) Specify override YAML files:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export OVERRIDES=<var class="keyword varname no-translate">custom-override.yaml,another-override.yaml</var></code></pre>
+<p class="p"> Replace <code class="ph codeph no-translate">custom-override.yaml,another-override.yaml</code> with a
+                        comma-separated list of override YAML files to customize the build
+                        process.</p>
+<p class="p">This command is used in the following scenarios:</p>
+<ul class="ul">
+<li class="li">To customize your system configuration</li>
+<li class="li">To add custom packages</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> To use custom-overrides, contact Nutanix support.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Add an additional name suffix to the OS image name:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export EXTRA_BUILD_NAME=<var class="keyword varname no-translate">-custom</var></code></pre>
+<p class="p" dir="ltr">Replace <var class="keyword varname no-translate">-custom</var> with the additional name suffix
+                        to add to the OS image name.</p>
+<p class="p">This command is used in the following scenarios:</p>
+<ul class="ul">
+<li class="li">To tag images with custom identifiers</li>
+<li class="li">To distinguish between different build variants</li>
+<li class="li">To track different versions</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an <span class="ph">NKP</span> compatible OS
+                    image with hidden and advanced flags:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix ${OS_TYPE} \
+      --cluster ${NUTANIX_CLUSTER} \
+      --endpoint ${NUTANIX_ENDPOINT} \
+      --subnet ${SUBNET} \
+      --source-image ${SOURCE_IMAGE} \
+      ${DRY_RUN:+--dry-run} \
+      ${DEBUG:+--debug} \
+      ${OVERRIDES:+--overrides ${OVERRIDES}} \
+      ${EXTRA_BUILD_NAME:+--extra-build-name ${EXTRA_BUILD_NAME}} \
+</code></pre>
+<p class="p">The NKP CLI command creates an NKP compatible OS image with the hidden and
+                        advanced flags that you configured using environment variables.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure all the required environment variables from the <a class="xref" href="top-nib-building-customized-image-t.html" title="You can build your own customized image based on your requirements.">Building a Custom Image with Nutanix</a> procedure are set before
+                        running this command (e.g., <code class="ph codeph no-translate">OS_TYPE</code>,
+                            <code class="ph codeph no-translate">NUTANIX_CLUSTER</code>, <code class="ph codeph no-translate">NUTANIX_ENDPOINT</code>,
+                            <code class="ph codeph no-translate">SUBNET</code>, <code class="ph codeph no-translate">SOURCE_IMAGE</code>).</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

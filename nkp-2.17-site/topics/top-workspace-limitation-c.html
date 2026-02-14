@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Limitation for Workspace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Access Control</div>
+    <h1>Limitation for Workspace</h1>
+  </header>
+<div class="body conbody">
+<p class="p">During the inheritance of the Project Role, when granting users access to a workspace, you
+      must manually grant access to the projects within that workspace. Each project is created with
+      a set of admin, edit, or view roles, and you can choose to add <code class="ph codeph no-translate">RoleBinding</code> to
+      each group or user of the workspace for one of these project roles. Usually, these are
+      prefixed with one of the roles <code class="ph codeph no-translate">kommander-project-(admin/edit/view)</code>. </p>
+<p class="p">This is an example of RoleBinding that grants the <cite class="cite">Kommander Project Admin</cite> role
+      access for the project namespace to the engineering group:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: workspace-admin-project1-admin
+  namespace: &lt;my-project-namespace-xxxxx&gt;
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: &lt;kommander-project-admin-xxxxx&gt;
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: oidc:engineering
+EOF</code></pre>
+</div>
+</body>
+</html>

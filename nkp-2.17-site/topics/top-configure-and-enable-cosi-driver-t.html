@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring and Enabling COSI Driver for Nutanix in an NKP Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI / Deploying Harbor on a Management Cluster</div>
+    <h1>Configuring and Enabling COSI Driver for Nutanix in an NKP Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic provides the instructions to configure the COSI Driver for Nutanix on an
+            <span class="ph no-translate">NKP</span> cluster to enable seamless
+        integration with Nutanix Object Storage. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To configure the COSI Driver for Nutanix on an <span class="ph no-translate">NKP</span> cluster, follow these
+                steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">Configure Nutanix Object Storage in <span class="ph no-translate">Prism Central</span>, if not configured
+                    already.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Enable Objects in Nutanix Marketplace. </span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-enable-objects-t.html" rel="external noopener" target="_blank">Enabling Objects</a>.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create an Object Store from <span class="ph no-translate">Prism Central</span>.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Objects-v5_0:top-object-store-deployment-t.html" rel="external noopener" target="_blank">Creating or Deploying an Object Store
+                                on Prism Central</a>.</div>
+</li>
+</ol>
+</li><li class="li step">
+<span class="ph cmd">Configure the COSI Driver for Nutanix in the <span class="ph no-translate">NKP</span> UI. </span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Log in to the <span class="ph">NKP</span>
+                            Management Cluster UI.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Management Cluster Workspace</span> from the
+                            dropdown menu.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">On the left navigation page, select <span class="ph uicontrol no-translate">Applications</span>
+                            as the storage provider.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Search for <span class="ph uicontrol no-translate">COSI Driver for Nutanix</span>. </span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Select the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon on
+                            the application card and click <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Enable Workspace Platform Application</span>
+                            dialog box, enter the following details:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Prism Central</span> Endpoint</span>: Enter the PC
+                                    endpoint URL as
+                                        <code class="ph codeph no-translate">https://&lt;PRISM_CENTRAL_IP&gt;:9440</code></li>
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Prism Central</span> Username</span>: Enter the PC
+                                    administrator username.</li>
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Prism Central</span> Password</span>: Enter the PC
+                                    administrator password.</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Enable TLS Validation</span>: You can provide
+                                        the <span class="ph no-translate">Prism Central</span> CA (Certificate Authority) certificate.
+                                        This is a recommended but optional step. This certificate is
+                                        used to validate the TLS connection and ensure secure
+                                        communication between the NKP Cluster and <span class="ph no-translate">Prism Central</span>.</p>
+<p class="p">To provide the certificate, select the <span class="ph uicontrol no-translate">Enable TLS
+                                            Validation</span> checkbox. Then, you can either
+                                        select the <span class="ph uicontrol no-translate">Upload File</span> button to
+                                        import the CA certificate, or paste the certificate into the
+                                        text field.</p>
+</li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Object Storage Endpoint</span>: Enter
+                                    the Nutanix Object Storage Endpoint URL:
+                                        <code class="ph codeph no-translate">http://&lt;nutanix-object-endpoint-ip/fqdn&gt;:&lt;port-number&gt;</code>
+                                    or
+                                        <code class="ph codeph no-translate">https://&lt;nutanix-object-endpoint-ip/fqdn&gt;:&lt;port-number&gt;</code><ul class="ul">
+<li class="li">The Nutanix Object Storage Endpoint URL is referred as
+                                                <span class="ph uicontrol no-translate">Public Network static IPs</span> in
+                                            <span class="ph no-translate">Nutanix Objects</span>.</li>
+<li class="li">If you do not enter a port number , then port 80 is
+                                            configured as the default port.</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Enable TLS Validation</span>: You can
+                                                provide the Nutanix Object Storage CA (Certificate
+                                                Authority) certificate. This is a recommended but
+                                                optional step. This certificate is used to validate
+                                                the TLS connection and ensure secure communication
+                                                between the NKP Cluster and Nutanix Object Storage
+                                                .</p>
+<p class="p">To provide the certificate, select the
+                                                  <span class="ph uicontrol no-translate">Enable TLS Validation</span>
+                                                checkbox. Then, you can either select the
+                                                  <span class="ph uicontrol no-translate">Upload File</span> button to
+                                                import the CA certificate, or paste the certificate
+                                                into the text field.</p>
+</li>
+</ul></li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Object Access Key</span>
+</li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Object Secret Key</span></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> TLS requires a secure connection. Please ensure the URL starts
+                                with <code class="ph codeph no-translate">https://</code> when you enable TLS.</div>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup stepresult">The <span class="ph uicontrol no-translate">COSI Driver for Nutanix</span> application
+                            is enabled.</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

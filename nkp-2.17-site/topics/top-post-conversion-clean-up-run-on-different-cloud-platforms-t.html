@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post Conversion: Cleaning Clusters Running on Different Cloud Platforms</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</div>
+    <h1>Post Conversion: Cleaning Clusters Running on Different Cloud Platforms</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">For a <span class="ph no-translate">NKP</span> Ultimate Management
+        cluster to manage a cluster hosted in another cloud provider, you must ensure the management
+        cluster has all the necessary permissions.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Prior to running these commands, you must ensure that the <span class="ph no-translate">NKP</span> Management Ultimate cluster
+                is configured with the necessary platform specific permissions to manage the
+                incoming CAPI objects that backs the infrastructure resources in the target cloud
+                platform. </p>
+<p class="p">For example, for the <span class="ph no-translate">NKP</span> Ultimate
+                Managed cluster to manage CAPI clusters in AWS, see <a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/iam-permissions.html" rel="external noopener" target="_blank">https://cluster-api-aws.sigs.k8s.io/topics/iam-permissions.html</a>.</p>
+<p class="p"><span class="ph no-translate">NKP</span> supports expanding your
+                platform in the following scenarios:</p>
+<p class="p">Prior to running these commands, you must ensure that the <span class="ph no-translate">NKP</span> Management Ultimate cluster
+                is configured with the necessary platform specific permissions to manage the
+                incoming CAPI objects that backs the infrastructure resources in the target cloud
+                platform.platform-specific permissions to manage the incoming CAPI objects that back </p>
+<p class="p">For example, for the <span class="ph no-translate">NKP</span> Ultimate
+                Managed cluster to manage CAPI clusters in AWS, refer to. </p>
+<p class="p"><span class="ph no-translate">NKP</span> supports expanding your
+                platform in the following scenarios:</p>
+<table class="table frame-bottom" id="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1"><span class="ph no-translate">NKP</span> Ultimate
+                                Management cluster host provider</th>
+<th class="entry" id="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2"><span class="ph no-translate">NKP</span> Ultimate
+                                Management cluster IAM permissions</th>
+<th class="entry" id="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3"><span class="ph no-translate">NKP</span> Pro
+                                cluster host provider</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1">AWS</td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/iam-permissions.html" rel="external noopener" target="_blank">https://cluster-api-aws.sigs.k8s.io/topics/iam-permissions.html</a></td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3">AWS, GCP, vSphere, Pre-provisioned</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1">GCP</td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://cloud.google.com/iam/docs/overview" rel="external noopener" target="_blank">https://cloud.google.com/iam/docs/overview</a></td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3">AWS, GCP, vSphere, Pre-provisioned</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1">vSphere</td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://docs.vmware.com/en/vRealize-Operations/Cloud/com.vmware.vcom.config.doc/GUID-F85638E3-937E-4E31-90D0-9D4A5E479292.html" rel="external noopener" target="_blank">https://docs.vmware.com/en/vRealize-Operations/Cloud/com.vmware.vcom.config.doc/GUID-F85638E3-937E-4E31-90D0-9D4A5E479292.html</a></td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3">AWS, GCP, vSphere, Pre-provisioned </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1">
+<p class="p">Azure</p>
+</td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://learn.microsoft.com/en-us/azure/active-directory/fundamentals/active-directory-ops-guide-iam" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/active-directory/fundamentals/active-directory-ops-guide-iam</a></td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3">Azure</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__1">Pre-provisioned </td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__2">NA</td>
+<td class="entry" headers="post-conversion-clean-up-run-on-different-cloud-latforms-t__table_tfk_kw5_v4__entry__3">AWS, GCP, vSphere, Pre-provisioned</td>
+</tr>
+</tbody></table>
+<p class="p">To move the CAPI resources:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Following the conversion into an <span class="ph no-translate">NKP</span> Ultimate managed cluster,
+                    run the following command to move the CAPI Objects.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp move capi-resources --from-kubeconfig &lt;essential_cluster_kubeconfig&gt; --to-kubeconfig &lt;ultimate_cluster_kubeconfig&gt; --to-namespace ${WORKSPACE_NAMESPACE}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the output looks similar to the following.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>✓ Moving cluster resources 
+You can now view resources in the moved cluster by using the --kubeconfig flag with kubectl. For example: kubectl --kubeconfig=&lt;ultimate_cluster_kubeconfig&gt; get nodes</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After moving the resources, run the following command to remove the CAPI
+                    controller manager deployments.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp delete capi-components --kubeconfig &lt;essential_cluster_kubeconfig&gt;</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

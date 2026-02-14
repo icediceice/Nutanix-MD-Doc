@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cost Monitoring</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts</div>
+    <h1>Cost Monitoring</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">OpenCost is an open source cost monitoring tool for cloud native environments.
+    OpenCost helps you to optimize resource usage for Kubernetes workloads. When you integrate
+    OpenCost with <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) Kommander, it provides cost monitoring
+    across all attached clusters. By default <span class="ph no-translate">NKP</span>
+    enables OpenCost in the management cluster and offers a unified view of Kubernetes resource
+    consumption across environments.</p>
+<p class="p">OpenCost integrates directly with the Kubernetes API and cloud billing APIs to provide
+      real-time visibility into Kubernetes spending and cost allocation. It continuously monitors
+      resource usage across clusters to:</p>
+<ul class="ul">
+<li class="li">Detect and prevent overspend caused by mis-configurations, bugs, or overlooked
+        workloads.</li>
+<li class="li">Understand the true cost of Kubernetes resources and improve utilization.</li>
+<li class="li">Reuse over-provisioning by aligning resource requests with actual usage.</li>
+</ul>
+<p class="p">For more information, see <a class="xref" href="https://opencost.io/" rel="external noopener" target="_blank">OpenCost</a>.</p>
+</div>
+</body>
+</html>

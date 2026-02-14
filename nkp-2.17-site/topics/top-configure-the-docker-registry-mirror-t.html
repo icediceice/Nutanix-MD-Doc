@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring the Docker Registry Mirror</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Creating a Managed vSphere Cluster Through the NKP UI / Advanced Configuration Parameters</div>
+    <h1>Configuring the Docker Registry Mirror</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">In this section, you configure a registry mirror for container images. The first time
+                you request an image from your local registry mirror, it pulls the image from a
+                public registry and stores it locally before handing it back to you. On subsequent
+                requests, the local registry mirror serves the image from its own storage.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Configure the image registry mirror.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Registry Mirror URL</span>: Enter the URL of a container
+                            registry to use as a registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Registry Mirror Username</span>: Enter the name of a
+                            user who can authenticate to the registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Registry Mirror Password</span>: Enter the password for
+                            the username in the previous entry.</li>
+<li class="li"><span class="ph uicontrol no-translate">Registry Mirror CA Cert</span>: Upload a certificate
+                            file or copy the CA certificate chain value into the provided field to
+                            use while communicating with the registry mirror using Transport Layer
+                            Security (TLS).<p class="p">This value is a trusted root certificate (or chain of
+                                certificates) that validates the SSL/TLS connection between clients
+                                and the registry mirror, ensuring secure and trustworthy
+                                communications.</p></li>
+</ul>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

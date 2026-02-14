@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring MIG for NVIDIA</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Configuring MIG for NVIDIA</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Multi-Instance-GPU (MIG) is a mode of operation for future NVIDIA GPUs that allows
+        you to partition a single GPU into a set of multiple MIG devices. Each device functions as a
+        mini-GPU with a fixed partition of memory and compute resources.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To configure MIG for NVIDIA, follow these steps:<div class="note note note_note"><span class="note__title">Note:</span>  Nutanix does not support MIG
+                profiles for vGPU-attached VMs. Remove the MIG vGPU profile from the VM and power it
+                on. For instructions on how to remove the profile, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-vm-update-acropolis-pc-t.html" rel="external noopener" target="_blank">Prism Central Infrastructure Guide: Updating a VM
+                    through Prism Central (AHV)</a>. Starting from <span class="ph no-translate">AOS</span> 7.3 and <span class="ph no-translate">AHV</span> 10.3, MIG profiles are not shown in the UI and ACLI
+                to prevent accidental assignments. MIG is only supported for VMs configured with GPU
+                as Passthrough.<p class="p">MIG is supported only on the following NVIDIA devices: H100, A100,
+                    and A30.</p></div></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the MIG strategy based on your GPU topology as follows:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Set the <code class="ph codeph no-translate">mig.strategy</code> to mixed when the MIG mode is not
+                            enabled on all GPUs in a node.</li>
+<li class="li">Set the <code class="ph codeph no-translate">mig.strategy</code> to single when you enable MIG mode
+                            on all GPUs in a node and configure each GPU with the same MIG device
+                            types.</li>
+<li class="li">For the management cluster, you can set the MIG strategy using one of
+                            the following methods:</li>
+</ul>
+</div>
+<ul class="ul choices">
+<li class="li choice">During the installation, modify the Kommander configuration file to
+                        include the configuration for <code class="ph codeph no-translate">nvidia-gpu-operator</code>
+                        application:
+                        <pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  nvidia-gpu-operator:
+    values: |
+      mig:
+        strategy: single</code></pre></li>
+<li class="li choice">After installation, modify the <code class="ph codeph no-translate">clusterPolicy</code> object for
+                        the <code class="ph codeph no-translate">nvidia-gpu-operator</code>.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the MIG profile for the GPU.</span>
+<div class="itemgroup info">
+<p class="p">For example, A30 GPU that supports the following MIG profiles is used:</p>
+<pre class="pre codeblock no-translate"><code>4 GPU instances @ 6GB each
+2 GPU instances @ 12GB each
+1 GPU instance @ 24GB</code></pre>
+</div>
+<div class="itemgroup info">To set the MIG profile, label the <code class="ph codeph no-translate">node ${NODE}</code> with the
+                    following
+                    profile:<pre class="pre codeblock no-translate"><code>kubectl label nodes ${NODE} nvidia.com/mig.config=all-1g.6gb --overwrite</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the node labels to confirm that the MIG configurations is applied to the
+                    GPU-enabled node.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get no -o json | jq .items[0].metadata.labels</code></pre>
+<pre class="pre codeblock no-translate"><code>"nvidia.com/mig.config": "all-1g.6gb",
+  "nvidia.com/mig.config.state": "success",
+  "nvidia.com/mig.strategy": "single"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Deploy a sample workload.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: cuda-vector-add
+spec:
+  restartPolicy: OnFailure
+  containers:
+      - name: cuda-vectoradd
+      image: "nvidia/samples:vectoradd-cuda11.2.1"
+      resources:
+        limits:
+          nvidia.com/gpu: 1
+
+  nodeSelector:
+    "nvidia.com/gpu.product": NVIDIA-A30-MIG-1g.6gb</code></pre>
+</div>
+<div class="itemgroup info">If the workload completes successfully, your GPU operates in MIG mode with the
+                    configured partitions.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

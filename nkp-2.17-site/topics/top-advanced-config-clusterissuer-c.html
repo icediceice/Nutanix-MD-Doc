@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Advanced Configuration: ClusterIssuer</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / Configuring the Kommander Installation with a Custom Domain and Certificate</div>
+    <h1>Advanced Configuration: ClusterIssuer</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">When you enable ACME to understand the basic concepts for certificate configuration.
+    by default <span class="ph no-translate">NKP</span> generates an ACME-supported
+    certificate with an HTTP01 solver that is provided by Let’s Encrypt.</p>
+<p class="p">For more information, see <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component, for Management or Pro clusters only.">Configuring the Kommander Installation with a Custom Domain and Certificate</a>.</p>
+<p class="p">Ensure you review <a class="xref" href="top-certificate-issuer-and-kommandercluster-concepts-c.html" title="If you set up an advanced configuration of your custom domain, ensure you understand the following concepts.">Certificate Issuer and KommanderCluster Concepts</a></p>
+<p class="p">You can also set up an advanced configuration for a Custom Domain and Certificate. In these
+      cases, the custom configuration cannot be done completely through the <code class="ph codeph no-translate">installer
+        config</code> file, but must be specified further in a <code class="ph codeph no-translate">ClusterIssuer</code>. For
+      more information, see <a class="xref" href="top-certificate-issuer-and-kommandercluster-concepts-c.html" title="If you set up an advanced configuration of your custom domain, ensure you understand the following concepts.">Certificate Issuer and KommanderCluster Concepts</a>.</p>
+<p class="p">Whether it is sufficient to establish the configuration of your custom certificate in the
+        <code class="ph codeph no-translate">installer config</code> file only or you require a <code class="ph codeph no-translate">ClusterIssuer</code>
+      to define further configuration options depends on the degree of customization. </p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you require a <code class="ph codeph no-translate">ClusterIssuer</code>, you must create it before
+      you run the Kommander installation.</div>
+<section class="section"><h2 class="title sectiontitle">When do You Need a ClusterIssuer?</h2>
+<p class="p">The configuration of the <code class="ph codeph no-translate">ClusterIssuer</code> resource depends on your <span class="ph no-translate">NKP</span>
+        landscape:</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Cluster Domain in the <span class="ph no-translate">NKP</span>
+          Landscape</span>
+<a data-featherlight="../images/custom-domains.png" href="../images/custom-domains.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Cluster Domain in the NKP Landscape" height="100%" src="../images/custom-domains.png" width="590"/></a><br/><br/>
+</figure>
+</section>
+<section class="section"><h2 class="title sectiontitle">How do You Configure a ClusterIssuer? </h2>
+<p class="p">You can set configurable fields in a <code class="ph codeph no-translate">ClusterIssuer</code>.</p>
+<p class="p">For more information on the available options, see the ACME section in <a class="xref" href="https://cert-manager.io/docs/configuration/acme/" rel="external noopener" target="_blank">https://cert-manager.io/docs/configuration/acme/</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Examples</h2>
+<p class="p">For configuration steps and examples, see <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component, for Management or Pro clusters only.">Configuring the Kommander Installation with a Custom Domain and Certificate</a>.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you need to make changes in the configuration of your domain or
+        certificate after you have installed <span class="ph no-translate">NKP</span>,
+        or if you want to set up a custom domain and certificate for Attached or Managed clusters ,
+        modify the <code class="ph codeph no-translate">ingress</code> in the <code class="ph codeph no-translate">KommanderCluster</code> object as shown
+        in the Custom domains and certificates configuration section.</div>
+</section>
+</div>
+</body>
+</html>

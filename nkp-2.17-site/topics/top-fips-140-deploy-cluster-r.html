@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Clusters in FIPS Mode</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / FIPS 140-3 Compliance</div>
+    <h1>Deploying Clusters in FIPS Mode</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">To create a cluster in FIPS mode, you must inform the bootstrap controllers about the
+    appropriate image repository and version tags of Kubernetes's official Nutanix FIPS
+    builds.</p>
+<table class="table frame-bottom" id="fips_140_deploy_cluster_r__table_tfk_kw5_v4"><caption></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__1">Component</th>
+<th class="entry" id="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__2">Repository</th>
+<th class="entry" id="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__3">Version</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__1">Kubernetes</td>
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://hub.docker.com/r/mesosphere/kube-apiserver/tags" rel="external noopener" target="_blank">docker.io/mesosphere</a></td>
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__3">v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0<p class="p">For more information, see
+                  <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a></p></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__1">etcd</td>
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__2"><a class="xref" href="https://hub.docker.com/r/mesosphere/etcd/tags" rel="external noopener" target="_blank">docker.io/mesosphere</a></td>
+<td class="entry" headers="fips_140_deploy_cluster_r__table_tfk_kw5_v4__entry__3"><var class="keyword varname no-translate">etcd-version</var>+fips.0<p class="p">For more information about the supported
+                etcd version, see <span class="ph no-translate">NKP</span> Release
+                Notes on the Nutanix Support Portal.</p></td>
+</tr>
+</tbody></table>
+<section class="section"><h2 class="title sectiontitle">AWS Example</h2>
+<p class="p">When creating a cluster, use the following command line options:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">--ami &lt;fips enabled AMI&gt; (AWS only)</code></li>
+<li class="li"><code class="ph codeph no-translate">--kubernetes-version &lt;version&gt;+fips.&lt;build&gt;</code></li>
+<li class="li"><code class="ph codeph no-translate">--etcd-version &lt;version&gt;+fips.&lt;build&gt; </code></li>
+<li class="li"><code class="ph codeph no-translate">--kubernetes-image-repository docker.io/mesosphere </code></li>
+<li class="li"><code class="ph codeph no-translate">--etcd-image-repository docker.io/mesosphere</code></li>
+</ul>
+<pre class="pre codeblock no-translate"><code>nkp create cluster aws --cluster-name myFipsCluster \
+--ami=ami-03dcaa75d45aca36f \
+--kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 \
+--kubernetes-image-repository=docker.io/mesosphere \
+--etcd-image-repository=docker.io/mesosphere \
+--etcd-version=<var class="keyword varname no-translate">etcd-version</var>+fips.0</code></pre>
+</section>
+<section class="section"><h2 class="title sectiontitle">vSphere Example</h2>
+<pre class="pre codeblock no-translate"><code>nkp create cluster vsphere \
+  --cluster-name ${CLUSTER_NAME} \
+  --network &lt;NETWORK_NAME&gt; \
+  --control-plane-endpoint-host &lt;xxx.yyy.zzz.000&gt; \
+  --data-center &lt;DATACENTER_NAME&gt; \
+  --data-store &lt;DATASTORE_NAME&gt; \
+  --folder &lt;FOLDER_NAME&gt; \
+  --server &lt;VCENTER_API_SERVER_URL&gt; \
+  --ssh-public-key-file &lt;SSH_PUBLIC_KEY_FILE&gt; \
+  --resource-pool &lt;RESOURE_POOL_NAME&gt; \
+  --vm-template &lt;TEMPLATE_NAME&gt; \
+  --self-managed \
+  --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 \
+  --kubernetes-image-repository=docker.io/mesosphere \
+  --etcd-image-repository=docker.io/mesosphere --etcd-version=<var class="keyword varname no-translate">etcd-version</var>+fips.0</code></pre>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restoring a Cluster from Backup</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Backup</div>
+    <h1>Restoring a Cluster from Backup</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When restoring a backup to the management cluster, you must adjust the configuration
+                to avoid restore errors.</p>
+<div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> When restoring a backup to a cluster, ensure that the backup was created from
+                    the same NKP version and from the same cluster. Restoring a backup from an older
+                    version or from another cluster results in an inoperable cluster.</div>
+</div>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before attempting to restore the cluster state using the Velero command-line
+                interface, verify that you meet the following requirements:</p>
+<ul class="ul">
+<li class="li">The backend storage, Rook Ceph Cluster, is still operational.</li>
+<li class="li">The Velero platform service in the cluster is still operational.</li>
+<li class="li">The Velero platform service is set to a <code class="ph codeph no-translate">restore-only-mode</code> to
+                    avoid having backups run while restoring.</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure that the specified <code class="ph codeph no-translate">ResourceQuota</code> is not configured on
+                    your cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n kommander delete resourcequota one-kommandercluster-per-kommander-workspace
+</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> <code class="ph codeph no-translate">ResourceQuota</code> is automatically restored from the
+                        backup.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Turn off the Workspace validation webhooks.</span>
+<div class="itemgroup info">
+<p class="p">Ensure that workspaces with preconfigured namespaces are restored. If the
+                        validation webhook named <code class="ph codeph no-translate">kommander-validating</code> is present,
+                        modify it by running the following command:</p>
+<pre class="pre codeblock no-translate"><code>kubectl patch validatingwebhookconfigurations kommander-validating \
+  --type json \
+  --patch '[
+    {
+      "op": "remove",
+      "path": "/webhooks/0/rules/3/operations/0"
+    }
+  ]'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) List the available backups:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">velero backup get</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Verify successful deployment of Velero:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">helm get values -n kommander velero</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Restore the cluster from the selected backup:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">velero restore create --from-backup</code></div>
+<div class="itemgroup info">
+<div class="note important note_important"><span class="note__title">Important:</span>
+<ul class="ul">
+<li class="li">If you are using read only backup storage, this command restores
+                                cluster data on demand from the selected snapshot.</li>
+<li class="li">When using the default Velero setup (without an external object
+                                store), describing the restore or viewing restore logs might return
+                                an error. This error is a known issue when restoring from an object
+                                store that is not accessible from outside your cluster. However, you
+                                can review the success of the backup restore by confirming the Phase
+                                is <code class="ph codeph no-translate">Completed</code> and by viewing the logs with the
+                                        command:<p class="p"><code class="ph codeph no-translate">kubectl logs -l name=velero -n kommander
+                                        --tail -1</code></p></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the <code class="ph codeph no-translate">ResourceQuota</code> named
+                        <code class="ph codeph no-translate">one-kommandercluster-per-kommander-workspace</code> is
+                    restored.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add the <code class="ph codeph no-translate">CREATE</code> webhook rule operation:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl patch validatingwebhookconfigurations kommander-validating \
+  --type json \
+  --patch '[
+    {
+      "op": "add",
+      "path": "/webhooks/0/rules/3/operations/0",
+      "value": "CREATE"
+    }
+  ]'</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

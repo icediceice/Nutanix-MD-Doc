@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding GPU Node Pool to an NKP Cluster Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Adding GPU Node Pool to an NKP Cluster Using the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can add a GPU passthrough or virtual GPU (vGPU) node pool to an existing <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) cluster that runs on <span class="ph no-translate">Nutanix AHV</span>
+        using an <span class="ph no-translate">NKP</span> CLI. It includes configuring
+        node pools with either GPU type, setting GPU counts, and selecting compatible VM images and
+        cluster resources.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before adding a GPU passthrough or vGPU node pool, ensure that you have met the
+                following requirements:</p>
+<ul class="ul">
+<li class="li">A Nutanix cluster with an NVIDIA GPU passthrough or vGPU.</li>
+<li class="li">You have the necessary permissions to create Kubernetes clusters.</li>
+</ul>
+<p class="p">To add a GPU passthrough or vGPU node pool to an existing <span class="ph no-translate">NKP</span> clusters using the CLI,
+                follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal where you can run the <span class="ph no-translate">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To create a node pool for GPU passthrough:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ nkp create nodepool nutanix \
+ -c ${<var class="keyword varname no-translate">NKP_CLUSTER_NAME</var>} \
+ --gpu-name "${<var class="keyword varname no-translate">GPU_NAME</var>}" \
+ --vm-image ${<var class="keyword varname no-translate">GPU_VM_IMAGE_NAME</var>} \
+ --prism-element-cluster ${<var class="keyword varname no-translate">PE_CLUSTER_WITH_GPU</var>} \
+ --subnets ${<var class="keyword varname no-translate">SUBNET_NAME</var>} \
+ --replicas=1 \
+ ${<var class="keyword varname no-translate">GPU_NODEPOOL_NAME</var>}</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Use the <code class="ph codeph no-translate">--gpu-count</code> flag to specify the number of GPUs
+                        attached per machine. The command fails when the required number of GPUs
+                        calculated using <code class="ph codeph no-translate">gpu-count</code>
+<code class="ph codeph no-translate">* replicas</code> are not present in your <span class="ph no-translate">Prism Element</span> cluster.
+                        By default the <code class="ph codeph no-translate">gpu-count</code> is set to 1.</div>
+</div>
+<div class="itemgroup stepresult">A node pool is created with one worker node in the node pool and one GPU
+                    passthrough attached to it.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To create a node pool vGPU:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create nodepool nutanix -c <var class="keyword varname no-translate">NKP-cluster-name</var> \
+  --vm-image <var class="keyword varname no-translate">vgpu-enabled-image-name</var> \ 
+  --subnets <var class="keyword varname no-translate">subnet-name</var> \
+  --prism-element-cluster <var class="keyword varname no-translate">PE-cluster-name</var> \
+  --gpu-name="NVIDIA A40-4C" <var class="keyword varname no-translate">GPU-nodepool-name</var></code></pre>
+</div>
+<div class="itemgroup stepresult">A node pool is created with one worker node in the node pool and one
+                    vGPU attached to it.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

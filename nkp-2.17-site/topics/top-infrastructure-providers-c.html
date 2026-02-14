@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Infrastructure Providers</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations</div>
+    <h1>Infrastructure Providers</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Infrastructure providers, such as Nutanix, AWS, Azure, and vSphere, provide the
+    infrastructure for your management clusters. You can include many accounts for a single
+    infrastructure provider. To automate cluster provisioning and cluster management in the <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) user interface, <span class="ph no-translate">NKP</span> requires authentication keys and
+    credentials for your preferred infrastructure provider.</p>
+<p class="p">Based on your licenses, <span class="ph no-translate">NKP</span> enables you to
+      provision and manage clusters from multiple infrastructure providers as follows:</p>
+<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span> Starter supports only Nutanix
+        Infrastructure. You cannot provision and manage clusters from multiple infrastructure
+        providers.</li>
+<li class="li"><span class="ph no-translate">NKP</span> Pro supports multi-cluster
+        environment, with a single management cluster and one or more attached or managed clusters
+        of the same infrastructure provider. </li>
+<li class="li"><span class="ph no-translate">NKP</span> Ultimate supports a multi-cluster
+        environment, with a single management cluster and one or more attached or managed clusters
+        of multiple infrastructure providers.</li>
+</ul>
+<p class="p">In <span class="ph no-translate">NKP</span>, you can create the following
+      infrastructure providers.</p>
+<ul class="ul">
+<li class="li">For Nutanix, see <a class="xref" href="top-create-nutanix-infra-provider-ui-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Starter, Pro, or Ultimate licenses, you can create Nutanix infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers only in NKP Pro and Ultimate license types. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">Configuring a Nutanix Infrastructure Provider in the UI</a></li>
+<li class="li">For AWS, see <a class="xref" href="top-config-aws-infra-provider-with-user-role-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create an AWS infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">Configuring an AWS Infrastructure Provider with a User Role</a></li>
+<li class="li">For Azure, <a class="xref" href="top-create-azure-infra-provider-ui-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create an Azure infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">Configuring an Azure Infrastructure Provider in the UI</a></li>
+<li class="li">For vSphere, see <a class="xref" href="top-create-vsphere-infras-provider-ui-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create a vSphere infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">Configuring a vSphere Infrastructure Provider in the UI</a></li>
+</ul>
+<p class="p">Infrastructure provider credentials are configured in each workspace. The name you assign
+      must be unique across all the other namespaces in your cluster.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DNS Record Creation with External DNS</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations</div>
+    <h1>DNS Record Creation with External DNS</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">This section describes how to use <code class="ph codeph no-translate">external-dns</code> to maintain your DNS
+    records</p>
+<p class="p">When you set up a custom domain, that is, Custom Domains and Certificates Configuration for
+      All Cluster Types for your cluster, you require a DNS record that maps the configured domain
+      or IP address to the cluster’s ingress. You can either create one manual or set up the
+        <code class="ph codeph no-translate">external-dns</code> service to manage your DNS record automatically. For more
+      information, see <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component.">Custom Domains and Certificates Configuration for All Cluster Types</a>.</p>
+<p class="p">If you choose to use <code class="ph codeph no-translate">external-dns</code> to maintain your DNS records, the
+        <code class="ph codeph no-translate">external-dns</code> will take care of pointing the DNS record to the ingress of
+      the cluster automatically.</p>
+<p class="p">Select one of the following options to configure the <code class="ph codeph no-translate">external-dns</code> service
+      for Management or Pro clusters or for Managed or Attached clusters.</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-configure-external-dns-with-cli-mngt-or-essential-cluster-t.html" title="This page contains information on how to configure an external-dns service to manage DNS records automatically in your Management or Pro cluster.">Configuring External DNS with the CLI: Management or Pro Cluster</a></li>
+<li class="li"><a class="xref" href="top-configure-external-dns-using-ui-t.html" title="Configure External DNS with the UI: All Clusters.">Configuring the External DNS Using the UI</a></li>
+<li class="li"><a class="xref" href="top-verify-your-external-dns-config-t.html" title="This page contains commands to verify that the external-dns service is functioning correctly.">Verifying Your External DNS Configuration</a></li>
+</ul>
+<p class="p">If you choose to create a DNS record manually, finish installing the Kommander component and
+      then manually create a DNS record that points to the load balancer address.</p>
+</div>
+</body>
+</html>

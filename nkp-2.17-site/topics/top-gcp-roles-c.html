@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP: Roles</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Google Cloud Platform (GCP) Infrastructure / GCP Prerequisites</div>
+    <h1>GCP: Roles</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Service accounts are a special type of Google account that grants permissions to virtual
+      machines instead of end users. The primary purpose of Service accounts is to ensure safe,
+      managed connections to APIs and Google Cloud services.</p>
+<p class="p">These roles are needed when creating an image using <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</p>
+<section class="section" id="gcp_roles_c__section_dw3_ttj_rbc"><h2 class="title sectiontitle">GCP Prerequisite Roles</h2>
+<p class="p">If you are creating your image on either a non-GCP instance or one that does not have the
+        required roles (<code class="ph codeph no-translate">Editor</code> role), you must either: </p>
+<ul class="ul" id="gcp_roles_c__ul_f3k_5tj_rbc">
+<li class="li">Create a GCP service account.</li>
+<li class="li">If you have already created a service account, retrieve the credentials for an existing
+          service account.</li>
+<li class="li">Export the static credentials that you will use to create the cluster using the command
+            <code class="ph codeph no-translate" id="gcp_roles_c__codeblock_wkn_vtj_rbc">export GCP_B64ENCODED_CREDENTIALS=$(base64 &lt;
+            "${GOOGLE_APPLICATION_CREDENTIALS}" | tr -d '\n')</code>.<div class="note note note_note" id="gcp_roles_c__note_wnh_xtj_rbc"><span class="note__title">Note:</span> To enhance security, rotate static credentials regularly.</div></li>
+</ul>
+</section>
+<section class="section" id="gcp_roles_c__section_qgk_f5j_rbc"><h2 class="title sectiontitle">Role Options</h2>
+<ul class="ul" id="gcp_roles_c__ul_irb_bvj_rbc">
+<li class="li">Either create a new GCP service account or retrieve credentials from an existing
+          one.</li>
+<li class="li">(Option 1) Create a GCP Service Account using the following <code class="ph codeph no-translate">gcloud</code>
+          commands:<pre class="pre codeblock no-translate"><code>export GCP_PROJECT=&lt;your GCP project ID&gt;
+export GCP_SERVICE_ACCOUNT_USER=&lt;some new service account user&gt;
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.gcloud/credentials.json"
+
+gcloud iam service-accounts create "$GCP_SERVICE_ACCOUNT_USER" --project=$GCP_PROJECT
+gcloud projects add-iam-policy-binding $GCP_PROJECT --member="serviceAccount:$GCP_SERVICE_ACCOUNT_USER@$GCP_PROJECT.iam.gserviceaccount.com" --role=roles/editor
+gcloud iam service-accounts keys create $GOOGLE_APPLICATION_CREDENTIALS --iam-account="$GCP_SERVICE_ACCOUNT_USER@$GCP_PROJECT.iam.gserviceaccount.com"</code></pre></li>
+<li class="li">(Option 2) Retrieve the credentials for an existing service account using the following
+            <code class="ph codeph no-translate">gcloud</code>
+          commands:<pre class="pre codeblock no-translate"><code>export GCP_PROJECT=&lt;your GCP project ID&gt;
+export GCP_SERVICE_ACCOUNT_USER=&lt;existing service account user&gt;
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.gcloud/credentials.json"
+
+gcloud iam service-accounts keys create $GOOGLE_APPLICATION_CREDENTIALS --iam-account="$GCP_SERVICE_ACCOUNT_USER@$GCP_PROJECT.iam.gserviceaccount.com"</code></pre></li>
+<li class="li">Export the static credentials you will use to create the cluster using the
+          command.<pre class="pre codeblock no-translate"><code>export GCP_B64ENCODED_CREDENTIALS=$(base64 &lt; "${GOOGLE_APPLICATION_CREDENTIALS}" | tr -d '\n')</code></pre></li>
+</ul>
+<p class="p">To create a <span class="ph uicontrol no-translate">GCP Service Account</span> with the <code class="ph codeph no-translate">Editor</code>
+        role, the user creating the GCP Service Account needs the <code class="ph codeph no-translate">Editor</code>,
+          <code class="ph codeph no-translate">RoleAdministrator</code>, and <code class="ph codeph no-translate">SecurityAdmin</code> roles. However,
+        those pre-defined roles grant more permissions than the minimum set needed to create a <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) cluster. Granting unnecessary
+        permissions can lead to potential security risks and should be avoided.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> For <span class="ph no-translate">NKP</span> cluster creation, a minimal
+        set of roles and permissions needed for the user creating the GCP Service Account is the
+          <code class="ph codeph no-translate">Editor</code> role plus the following additional permissions:<ul class="ul" id="gcp_roles_c__ul_yb4_l5j_rbc">
+<li class="li"><code class="ph codeph no-translate">compute.disks.setIamPolicy</code></li>
+<li class="li"><code class="ph codeph no-translate">compute.instances.setIamPolicy</code></li>
+<li class="li"><code class="ph codeph no-translate">iam.roles.create</code></li>
+<li class="li"><code class="ph codeph no-translate">iam.roles.delete</code></li>
+<li class="li"><code class="ph codeph no-translate">iam.roles.update</code></li>
+<li class="li"><code class="ph codeph no-translate">iam.serviceAccounts.setIamPolicy</code></li>
+<li class="li"><code class="ph codeph no-translate">resourcemanager.projects.setIamPolicy</code></li>
+</ul></div>
+<p class="p">For more information on GCP service accounts, see GCP’s documentation: </p>
+<ul class="ul" id="gcp_roles_c__ul_zb4_l5j_rbc">
+<li class="li">GCP service account: <a class="xref" href="https://cloud.google.com/iam/docs/service-account-overview" rel="external noopener" target="_blank">https://cloud.google.com/iam/docs/service-account-overview</a></li>
+<li class="li">Create service accounts: <a class="xref" href="https://cloud.google.com/iam/docs/creating-managing-service-accounts" rel="external noopener" target="_blank">https://cloud.google.com/iam/docs/creating-managing-service-accounts</a></li>
+<li class="li">Best practices for using service accounts: <a class="xref" href="https://cloud.google.com/iam/docs/best-practices-service-accounts" rel="external noopener" target="_blank">https://cloud.google.com/iam/docs/best-practices-service-accounts</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

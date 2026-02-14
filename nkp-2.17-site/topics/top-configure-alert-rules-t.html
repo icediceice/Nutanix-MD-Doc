@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Alert Rules</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Alerts Using AlertManager</div>
+    <h1>Configuring Alert Rules</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Use override <code class="ph codeph no-translate">ConfigMaps</code> to configure alert rules.</p>
+<p class="p">You can enable or disable the default alert rules by providing the desired
+                configuration in an overrides ConfigMap. For example, if you want to turn off the
+                default <code class="ph codeph no-translate">node</code> alert rules, follow these steps to define an overrides
+                ConfigMap:</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ol class="ol">
+<li class="li">Determine the name of the workspace where you want to perform the actions. You
+                    can use the <code class="ph codeph no-translate">nkp get workspaces</code> command to see the list of
+                    workspace names and their corresponding namespaces.</li>
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the name of
+                    the workspace’s namespace where the cluster is
+                    attached:<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre></li>
+</ol>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a file named <code class="ph codeph no-translate">kube-prometheus-stack-overrides.yaml</code> and
+                    paste the following YAML code into it to create the overrides ConfigMap.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-prometheus-stack-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+ values.yaml: |
+   ---
+   defaultRules:
+     rules:
+       node: false</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the following command to apply the YAML file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f kube-prometheus-stack-overrides.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the <code class="ph codeph no-translate">kube-prometheus-stack</code> AppDeployment to replace the
+                        <code class="ph codeph no-translate">spec.configOverrides.name</code> value with
+                        <code class="ph codeph no-translate">kube-prometheus-stack-overrides</code>. </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp edit appdeployment -n ${WORKSPACE_NAMESPACE} kube-prometheus-stack</code></pre>
+</div>
+<div class="itemgroup info">After your editing is complete, the AppDeployment resembles this
+                    example:<pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha2
+kind: AppDeployment
+metadata:
+  name: kube-prometheus-stack
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  appRef:
+    name: kube-prometheus-stack-<var class="keyword varname no-translate">your-kube-prometheus-stack-version</var>
+    kind: ClusterApp
+  configOverrides:
+    name: kube-prometheus-stack-overrides</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To disable all rules, create an overrides ConfigMap with this YAML code.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-prometheus-stack-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+ values.yaml: |
+   ---
+   defaultRules:
+     create: false</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Alert rules for the Velero platform service are turned off by default. You can
+                    enable them with the following overrides ConfigMap. They should be enabled only
+                    if the <code class="ph codeph no-translate">velero</code> platform service is enabled. If platform services
+                    are disabled, disable the alert rules to avoid alert misfires.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-prometheus-stack-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  values.yaml: |
+    ---
+    mesosphereResources:
+      rules:
+        velero: true</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To create a custom alert rule named <code class="ph codeph no-translate">my-rule-name</code>, create the
+                    overrides ConfigMap with this YAML code.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-prometheus-stack-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  values.yaml: |
+    ---
+    additionalPrometheusRulesMap:
+      my-rule-name:
+        groups:
+        - name: my_group
+          rules:
+          - record: my_record
+            expr: 100 * my_record</code></pre>
+</div>
+<div class="itemgroup stepresult">After you set up your alerts, you can manage each alert using the
+                    Prometheus web console to mute or unmute firing alerts, and perform other
+                    operations. For more information on configuring <code class="ph codeph no-translate">alertmanager</code>,
+                    see <a class="xref" href="https://prometheus.io/docs/alerting/latest/configuration/" rel="external noopener" target="_blank">https://prometheus.io/docs/alerting/latest/configuration/</a>.<p class="p">To access the Prometheus Alertmanager
+                        UI, browse to the landing page and then search for the Prometheus
+                        Alertmanager dashboard, for example
+                            <code class="ph codeph no-translate">https://&lt;CLUSTER_URL&gt;/dkp/alertmanager</code></p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

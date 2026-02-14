@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Gatekeeper</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / HTTP Proxy Configuration Considerations</div>
+    <h1>Enabling Gatekeeper</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Gatekeeper acts as a Kubernetes mutating webhook.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For more information, see <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#mutatingadmissionwebhook" rel="external noopener" target="_blank">MutatingAdmissionWebhook</a>.</p>
+<p class="p">You can use this to mutate the Pod resources with <code class="ph codeph no-translate">HTTP_PROXY</code>,
+                    <code class="ph codeph no-translate">HTTPS_PROXY</code> and <code class="ph codeph no-translate">NO_PROXY</code> environment
+                variables.</p>
+<p class="p">To enable Gatekeeper, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create (if necessary) or update the Kommander installation configuration file.
+                    If one does not already exist, then create it using the following
+                    commands.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --init &gt; kommander.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Append this <code class="ph codeph no-translate">apps</code> section to the
+                        <code class="ph codeph no-translate">kommander.yaml</code> file with the following values to enable
+                    Gatekeeper and configure it to add HTTP proxy settings to the pods.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Only pods created after applying this setting will be mutated. Also, this
+                        will only affect pods in the namespace with the
+                            <code class="ph codeph no-translate">"gatekeeper.d2iq.com/mutate=pod-proxy"</code> label.</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apps:
+  gatekeeper:
+    values: |
+      disableMutation: false
+      mutations:
+        enablePodProxy: true
+        podProxySettings:
+          noProxy: "127.0.0.1,192.168.0.0/16,10.0.0.0/16,10.96.0.0/12,169.254.169.254,169.254.0.0/24,localhost,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local,.svc.cluster.local.,logging-operator-logging-fluentd.kommander.svc.cluster.local,elb.amazonaws.com"
+          httpProxy: "http://proxy.company.com:3128"
+          httpsProxy: "http://proxy.company.com:3128"
+        excludeNamespacesFromProxy: []
+        namespaceSelectorForProxy:
+          "gatekeeper.d2iq.com/mutate": "pod-proxy"</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If you choose to keep the Kubecost application and its data running while
+                        upgrading Kommander to <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) 2.17, ensure that
+                        you include <code class="ph codeph no-translate">kubecost-prometheus-server.kommander</code> as a
+                        comma‑separated value for <code class="ph codeph no-translate">noProxy</code>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">kommander</code> and <code class="ph codeph no-translate">kommander-flux</code>
+                    namespaces, or the namespace where Kommander will be installed. Label the
+                    namespaces to activate the Gatekeeper mutation on them.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create namespace kommander
+kubectl label namespace kommander gatekeeper.d2iq.com/mutate=pod-proxy
+
+kubectl create namespace kommander-flux
+kubectl label namespace kommander-flux gatekeeper.d2iq.com/mutate=pod-proxy</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

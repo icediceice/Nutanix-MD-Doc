@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GPUs</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management</div>
+    <h1>GPUs</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) supports both GPU passthrough and virtual
+    GPU (vGPU) using the NVIDIA operator on Kommander. Kommander configures the container runtime to
+    run GPU containers using the NVIDIA GPU operator application, which installs all the necessary
+    components to turn on the NVIDIA GPU devices.</p>
+<p class="p"><span class="ph no-translate">NKP</span> supports the NVIDIA driver version
+      535.x. For more information, see <a class="xref" href="https://www.nvidia.com/Download/Find.aspx" rel="external noopener" target="_blank">NVIDIA Drivers</a>.</p>
+<ul class="ul">
+<li class="li"><strong class="ph b">NVIDIA GPU Passthrough</strong>: In <span class="ph no-translate">NKP</span>,
+        the nodes that use NVIDIA GPU passthrough are configured with
+          <samp class="ph msgph no-translate">nvidia-gpu-operator</samp> and NVIDIA drivers to support the container runtime.
+          <p class="p">For additional information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:ahv-gpu-passthrough-for-guest-vms-intro-c.html" rel="external noopener" target="_blank">Nutanix GPU Passthrough</a> and <a class="xref" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html" rel="external noopener" target="_blank">NVIDIA GPU Operator</a>. </p></li>
+<li class="li"><strong class="ph b">NVIDIA GRID Virtual GPU</strong>: NVIDIA Virtual GPU (vGPU) enables multiple virtual
+        machines (VMs) to have concurrent and direct access to a single physical GPU. It utilizes
+        the same NVIDIA GPU drivers deployed in non-virtualized operating systems, ensuring seamless
+        integration and compatibility. By sharing a single GPU among multiple workloads, NVIDIA vGPU
+        provides VMs with exceptional graphics and compute performance, application compatibility,
+        cost-efficiency and scalability.<p class="p">For more information, see  or <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=AHV-Admin-Guide:ahv-nvidia-grid-vgpu-support-on-ahv-c.html" rel="external noopener" target="_blank">NVIDIA GRID Virtual GPU</a>. </p></li>
+</ul>
+<section class="section">
+<p class="p"><span class="ph no-translate">NKP</span> does not support AMD GPUs. For
+        details about GPU in the AWS environment, see the advanced AWS section. </p>
+<p class="p">The following components provide NVIDIA GPU support on Kommander:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">libnvidia-container</code> and <code class="ph codeph no-translate">nvidia-container-runtime</code>: GPU
+          Support in Kommander depends on the containerd runtime. The components such as
+            <code class="ph codeph no-translate">libnvidia-container</code> and <code class="ph codeph no-translate">nvidia-container-runtime</code> fit
+          between <code class="ph codeph no-translate">containerd</code> and <code class="ph codeph no-translate">runc</code> to simplify the integration
+          of the GPU with the container runtime.</li>
+<li class="li"><a class="xref" href="https://github.com/NVIDIA/k8s-device-plugin" rel="external noopener" target="_blank">NVIDIA Device Plugin</a>: This Kubernetes device plugin enables GPU-enabled
+          containers to run on Kommander. It monitors the number of available GPUs on each node and
+          their health status.</li>
+<li class="li"><a class="xref" href="https://developer.nvidia.com/dcgm" rel="external noopener" target="_blank">NVIDIA
+            Data Center GPU Manager</a>: Contains a Prometheus exporter that provides NVIDIA GPU
+          metrics.</li>
+</ul>
+<p class="p">Kommander runs these components as daemon sets, simplifying the management and upgrade
+        across all GPU nodes. For more information, see <a class="xref" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/getting-started.html#chart-customization-options" rel="external noopener" target="_blank">Getting Started Guide</a>.</p>
+</section>
+</div>
+</body>
+</html>

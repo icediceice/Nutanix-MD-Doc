@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading a Zookeeper Image Reference in a Zookeeper Cluster Resource</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade Images used by Catalog Applications</div>
+    <h1>Upgrading a Zookeeper Image Reference in a Zookeeper Cluster Resource</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The <span class="ph no-translate">NKP</span> catalog includes an
+                updated Zookeeper 3.7.2 image, which does not contain CVEs present in earlier
+                versions. This image is hosted at
+                    <code class="ph codeph no-translate">ghcr.io/mesosphere/zookeeper:0.2.15-nkp</code>. To update an existing
+                Zookeeper cluster to use this image, perform the following steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure that your workloads that use this Zookeeper cluster are compatible with
+                    Zookeeper 3.7.2.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the spec.image.repository and spec.image.tag fields of each
+                    ZookeeperCluster custom resource to reference the new image. For example, you
+                    can usekubectl patch to upgrade the image in a ZookeeperCluster named zk-3 that
+                    has been manually created in a namespace ws-1 as follows.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl patch zookeepercluster -n ws-1 zk-3 --type='json' -p='[{"op": "replace", "path":
+ "/spec/image/repository", "value": "ghcr.io/mesosphere/zookeeper"}, {"op": "replace", "path":
+ "/spec/image/tag", "value": "0.2.15-nkp"}]'</code></pre>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>For more information, refer to Zookeeper Operator documentation: <a class="xref" href="https://github.com/pravega/zookeeper-operator/blob/master/README.md#trigger-the-upgrade-manually" rel="external noopener" target="_blank">https://github.com/pravega/zookeeper-operator/blob/master/README.md#trigger-the-upgrade-manually</a>.<p class="p"></p></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Air-gapped: Bootstrapping AWS Air-gapped</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Installation in an Air-gapped Environment</div>
+    <h1>AWS Air-gapped: Bootstrapping AWS Air-gapped</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"><span class="ph no-translate">NKP</span> deploys all cluster lifecycle
+                services to a bootstrap cluster, which deploys a managed cluster. When the workload
+                cluster is ready, move the cluster lifecycle services to the managed cluster, after
+                which the managed cluster manages its own lifecycle.</p>
+</section>
+<section class="section prereq prelreqs" id="bootstrap_gcp_t__prelreqs_bcr_kx2_wbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div></section>
+<section id="bootstrap_gcp_t__steps_uwr_b1k_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="bootstrap_gcp_t__steps_uwr_b1k_rbc"><li class="li step stepexpand">
+<span class="ph cmd">Assuming you have downloaded
+                            <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>,
+                    extract the tarball to a local directory:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>tar -xzvf dkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz &amp;&amp; cd nkp-<var class="keyword varname no-translate">nkp-version</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set an environment variable with your registry address with this command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export REGISTRY_URL="&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;"
+export REGISTRY_URL=&lt;ecr-registry-URI&gt;
+export REGISTRY_USERNAME=&lt;username&gt;
+export REGISTRY_PASSWORD=&lt;password&gt;
+export REGISTRY_CA=&lt;path to the cacert file on the bastion&gt;</code></pre>
+</div>
+<div class="itemgroup info"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing local registry
+                    accessible in the VPC that the new cluster nodes will be configured to use a
+                    mirror registry when pulling images.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> For ECR, the environment where you are running the <code class="ph codeph no-translate">nkp
+                            push</code> command must be authenticated with AWS in order to load
+                        your images into ECR.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Seed the registry by running the following command to load the air-gapped image
+                    bundle into your private registry:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp push bundle --bundle ./container-images/konvoy-image-bundle-v2.8.1.tar --to-registry=${REGISTRY_URL} --to-registry-username=${REGISTRY_USERNAME} --to-registry-password=${REGISTRY_PASSWORD}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Load the bootstrap container image on your bastion machine using Docker or
+                    Podman command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker load -i konvoy-bootstrap-image-v2.8.1.tar</code></pre>
+<pre class="pre codeblock no-translate"><code>podman load -i konvoy-bootstrap-image-v2.8.1.tar</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a bootstrap cluster using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create bootstrap --kubeconfig $HOME/.kube/config</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>
+</div>
+<div class="itemgroup info">
+<div class="p">To create a bootstrap cluster in a proxied environment (<a class="xref" href="top-configure-bootstrap-cluster-http-settings-c.html" title="When creating a bootstrap cluster, you must locate the device used to create the bootstrap in the same proxied environment in which the managed cluster will run. Nutanix does not recommend creating a bootstrap cluster from outside a proxied environment.">Bootstrap Cluster HTTP Proxy Settings</a>), in addition to any other
+            flags you need, run the following command.<pre class="pre codeblock no-translate"><code>  --http-proxy &lt;string&gt; \
+  --https-proxy &lt;string&gt; \
+  --no-proxy &lt;string&gt;</code></pre></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Refresh the credentials used by the AWS provider at any time, using
+                    the command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="bootstrap_gcp_t__codeblock_o4h_rdl_rbc"><code>nkp update bootstrap credentials aws</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

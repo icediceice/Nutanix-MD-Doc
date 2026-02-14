@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Object Locations and Explanations</div>
+    <h1>Kommander</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p">Kommander uses many individual applications to manage resources. The following explains the
+        process(es) that deploy them.</p>
+</section>
+<table class="table frame-bottom" id="ts_kommander_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Kommander Objects and the Resources they Manage</span></caption><colgroup><col style="width:34.96503496503497%"/><col style="width:65.03496503496503%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="ts_kommander_r__table_tfk_kw5_v4__entry__1">Kommander Object</th>
+<th class="entry" id="ts_kommander_r__table_tfk_kw5_v4__entry__2">Managed Resource</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate">kommander-applications</code>
+                repository</span>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Flux</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Deploys Flux from a set of Kubernetes manifest files.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Helm Repositories</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Applies the Helm Repository resources from this repository.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Applications Definitions</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Populate the management Git repository hosted by Gitea by copying the local
+                <code class="ph codeph no-translate">kommander-applications</code> repository provided via the
+                <code class="ph codeph no-translate">--kommander-applications-repository</code> flag.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">ChartMuseum</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">(Air-gapped Only) ChartMuseum stores the Helm Charts for Air-gapped
+              installations. In non-air-gapped installations, the charts are fetched from upstream
+              repositories, and ChartMuseum is not installed.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Gatekeeper</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Deploys Gatekeeper by applying the HelmRelease directly to the cluster.
+              AppDeployment adopts the HelmRelease.</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate">kommander-appmanagement</code></span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">AppManagement</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Deploys <code class="ph codeph no-translate">kommander-appmanagement</code> via applying the HelmRelease
+              directly to the cluster.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Core AppDeployments</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Creates AppDeployments for the core components: Flux,
+                <code class="ph codeph no-translate">kommander-appmanagement</code> , and ChartMuseum. These components were
+              previously deployed, but this creates the AppDeployments, which will eventually manage
+              the Applications.</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate">apps-kommander</code></span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Bootstrap Repository</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Creates the <code class="ph codeph no-translate">apps-kommander</code> Kubstomization, which deploys apps
+              into the <code class="ph codeph no-translate">kommander</code> Namespace on the Management Cluster. Commits
+              manifests and directories to the Management git repository to set up the Management
+              Cluster and the repository structure.</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate">kommander-ca</code></span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Root CA</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Creates Cert-manager custom resources: <code class="ph codeph no-translate">kommander-ca</code>
+              clusterIssuer, <code class="ph codeph no-translate">kommander-ca</code> Certificate, and a self-signed
+              ClusterIssuer. Then, waits for the <code class="ph codeph no-translate">kommander-ca</code> certificate to be
+              created and accessible.</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate"><code class="ph codeph no-translate">kommander</code>
+</code></span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Ingress Certificate</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Chart values are used to create the self-attached KommanderCluster with custom
+              domain/custom certificate settings. It also creates ACME resources(ClusterIssuer) as
+              defined in the installer configuration.</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1 ts_kommander_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate"><code class="ph codeph no-translate"><code class="ph codeph no-translate">kommander-vars</code></code></span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Flux Configuration</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Creates the management GitRepository object and commits it to Git as well as
+              encrypts and commits the Gitea credentials to Git. Flux populates the
+                <code class="ph codeph no-translate">kommander-vars</code> ConfigMap with substitution variables.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__1">Catalog Repository Loader</td>
+<td class="entry" headers="ts_kommander_r__table_tfk_kw5_v4__entry__2">Creates and commits the GitRepository objects to the management Git repository that are
+              defined in the installer config(catalog). These default catalo Git repositories are
+              then managed by a controller (DefaultCatalogGitRepository) which does things like:
+              Propagate the GitRepository objects to workspaces and projects based on
+              labels.</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

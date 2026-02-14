@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inspect Cluster for Issues</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Inspect Cluster for Issues</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">If you have issues during cluster creation, you can investigate those issues with
+    some of the following commands..</p>
+<p class="p"> You can investigate what is running and what has failed to try to resolve those issues
+      independently. </p>
+<section class="section" id="inspect_cluster_issues_c__section_nvb_yk2_3cc"><h2 class="title sectiontitle">Investigate Cluster Issues</h2>
+<p class="p">These commands can provide helpful information for troubleshooting.</p>
+<ul class="ul" id="inspect_cluster_issues_c__ul_an3_1l2_3cc">
+<li class="li">Check your pods to see if anything not running and investigate those pods. You can view
+          your pods by checking their status with the
+          command:<pre class="pre codeblock no-translate" id="inspect_cluster_issues_c__codeblock_lpm_1l2_3cc"><code>kubectl get pods -A</code></pre></li>
+<li class="li">You can check the logs in your cluster API pod of your cluster infrastructure provider
+          choice. The example below uses Nutanix infrastructure, so replace it with your
+          infrastructure.<pre class="pre codeblock no-translate" id="inspect_cluster_issues_c__codeblock_chg_kl2_3cc"><code>kubectl logs -l cluster.x-k8s.io/provider=infrastructure-nutanix --namespace capx-system --kubeconfig ${CLUSTER_NAME}.conf</code></pre></li>
+<li class="li">If you still have your bootstrap cluster running, you can check your CAPI logs from the
+          bootstrap with the command. The example below uses Nutanix infrastructure, so  replace it
+          with your CAPI driver and infra
+          name.<pre class="pre codeblock no-translate" id="inspect_cluster_issues_c__codeblock_mfd_nl2_3cc"><code>kubectl logs -l cluster.x-k8s.io/provider=infrastructure-nutanix --namespace capx-system --kubeconfig ${CLUSTER_NAME}-bootstrap.conf</code></pre></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

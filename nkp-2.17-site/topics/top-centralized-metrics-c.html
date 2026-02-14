@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Centralized Metrics</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts</div>
+    <h1>Centralized Metrics</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Managed and attached clusters, collects and presents metrics from all attached clusters
+      remotely using Thanos. You can visualize these metrics in Grafana using a set of provided
+      dashboards.</p>
+<p class="p">The Thanos Query (see <a class="xref" href="https://thanos.io/v0.5/components/query/#query" rel="external noopener" target="_blank">https://thanos.io/v0.5/components/query/#query</a>) component is installed on attached and managed clusters.
+      Thanos Query queries the Prometheus instances on the attached clusters, using a Thanos sidecar
+      running alongside each Prometheus container. Grafana is configured with Thanos Query as its
+      data source and comes with pre-installed dashboards for a global view of all attached
+      clusters. The <code class="ph codeph no-translate">Thanos Query</code> dashboard is also installed, by default, to
+      monitor the Thanos Query component.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Cluster metrics are read remotely from Kommander; they are not backed up. If an attached
+      cluster goes down, Kommander no longer collects or presents its metrics, including past
+      data.</div>
+<p class="p">You can access the centralized Grafana UI at:</p>
+<pre class="pre codeblock no-translate"><code>https://&lt;CLUSTER_URL&gt;/dkp/kommander/monitoring/grafana</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> This is a separate Grafana instance from the one installed on all attached clusters. It is
+      dedicated specifically to components related to centralized monitoring.</div>
+<p class="p">Optionally, if you want to access the Thanos Query UI (essentially the Prometheus UI), the UI
+      is accessible at:</p>
+<pre class="pre codeblock no-translate"><code>https://&lt;CLUSTER_URL&gt;/dkp/kommander/monitoring/query/</code></pre>
+<p class="p">You can also check that the attached cluster’s Thanos sidecars are successfully added to
+      Thanos Query by going to:</p>
+<pre class="pre codeblock no-translate"><code>https://&lt;CLUSTER_URL&gt;/dkp/kommander/monitoring/query/stores</code></pre>
+<p class="p">The preferred method to view the metrics for a specific cluster is to go directly to that
+      cluster’s Grafana UI.</p>
+</div>
+</body>
+</html>

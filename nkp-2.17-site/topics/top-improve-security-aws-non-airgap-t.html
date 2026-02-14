@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Non-Air-gapped: Enhancing Security in an AWS Non-air-gapped Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Installation in a Non-air-gapped Environment</div>
+    <h1>AWS Non-Air-gapped: Enhancing Security in an AWS Non-air-gapped Environment</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Non-air-gapped environments carry the risk of unauthorized access to the
+        Kubernetes API server. To prevent this risk, you must restrict access through a customized
+        security group. A customized security group allows only the IP addresses that you specify or
+        whitelist to access the Kubernetes API server. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To restrict access through a customized security group, you must create a security
+            group in AWS, then add the ID of the security group to the cluster configuration
+                file.<p class="p">To restrict access through a customized security group, follow these
+                steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In AWS, create a customized security group with ingress rules that allows only
+                    whitelisted IP addresses or ranges to access the load balancer over port
+                    6443.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/bring-your-own-aws-infrastructure#security-groups" rel="external noopener" target="_blank">Security Groups</a>. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a cluster file:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>nkp create cluster --cluster-name my-cluster --ami ami-abcdefg --dry-run -oyaml &gt; my-cluster.yaml</code></pre>A
+                    cluster configuration file named <code class="ph codeph no-translate">my-cluster.yaml</code> is
+                    created.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add the ID of the security group to the cluster configuration file
+                        <code class="ph codeph no-translate">my-cluster.yaml</code>:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Open the <code class="ph codeph no-translate">my-cluster.yaml</code> file.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Search for <code class="ph codeph no-translate">AWSCluster</code>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Replace the ID for the API server's load balancer with the ID of your
+                            custom security group ID.</span>
+<div class="itemgroup info">For example, you can create a customized security group and name it
+                                <code class="ph codeph no-translate">sg-0abcd1234efgh5678</code>. After you create the security
+                            group, open the <code class="ph codeph no-translate">my-cluster.yaml</code> file and assign the ID
+                            of the API server's load balancer as
+                                <code class="ph codeph no-translate">sg-0abcd1234efgh5678</code>.<pre class="pre codeblock no-translate"><code>apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
+kind: AWSCluster
+metadata:
+  name: my-cluster
+  namespace: default
+spec:
+  region: us-west-2
+  network:
+    securityGroupOverrides:
+      apiserver-lb: sg-0abcd1234efgh5678 # Replace with the custom security group ID for the API server load balancer </code></pre></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"> Save the edited file. </span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create -f my-cluster.yaml</code></pre>
+</div>
+</li>
+</ol>
+<div class="itemgroup stepresult">When you create a cluster using this configuration file, the custom
+                    security group for the API server’s load balancer ensures that only the
+                    whitelisted IPs can access the Kubernetes API server. Customized security groups
+                    add an extra layer of security by controlling the IP addresses that can access
+                    the cluster's API server.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

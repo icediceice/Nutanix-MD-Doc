@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Finalizing Attaching the Cluster Through the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment without Networking Restrictions / EKS Cluster Attachment</div>
+    <h1>EKS: Finalizing Attaching the Cluster Through the UI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Now that you have <code class="ph codeph no-translate">kubeconfig</code> file, go to the <span class="ph no-translate">NKP</span> UI and follow these steps
+                below:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the Dashboard page, select the <span class="ph uicontrol no-translate">Add Cluster</span> option in
+                    the <span class="ph uicontrol no-translate">Actions</span> dropdown menu at the top right.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Attach Cluster</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">No additional networking restrictions</span> card.
+                    Alternatively, if you must use network restrictions, follow the steps in <a class="xref" href="top-cluster-attachment-with-networkin-restrictions-t.html">Cluster Attachment with Networking Restrictions</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upload the <code class="ph codeph no-translate">kubeconfig</code> file you created in the previous section
+                    (or copy its contents) into the <span class="ph uicontrol no-translate">Cluster Configuration</span>
+                    section.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The <span class="ph uicontrol no-translate">Cluster Name</span> field automatically populates with the
+                    name of the cluster in the <code class="ph codeph no-translate">kubeconfig</code> file. You can edit this
+                    field using the name you want for your cluster.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add labels to classify your cluster as needed.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Create</span> to attach your cluster.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If a cluster has limited resources to deploy all the federated platform
+                        services, it will fail to stay attached to the <span class="ph no-translate">NKP</span> UI. If this happens,
+                        ensure your system has sufficient resources for all pods.</div>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Related Information</span>: </div>
+</li></ol></section>
+</div>
+</body>
+</html>

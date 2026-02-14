@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Manage Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure</div>
+    <h1>EKS: Manage Node Pools</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"></p>
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure that the <code class="ph codeph no-translate">KUBECONFIG</code> environment variable is set to the
+      self-managed cluster by running <code class="ph codeph no-translate">export
+        KUBECONFIG={SELF_MANAGED_AWS_CLUSTER}.conf</code>.</div>
+<p class="p">Node pools are part of a cluster and are managed as a group. They can be used to manage a
+      group of machines using common properties. New default clusters created by Konvoy contain one
+      node pool of worker nodes with the same configuration.</p>
+<p class="p">You can create additional node pools for specialized hardware or other configurations. For
+      example, suppose you want to tune your memory usage on a cluster where you need maximum memory
+      for some machines and minimal memory for others. In that case, you can create a new node pool
+      with those specific resource needs.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Konvoy implements node pools using Cluster API MachineDeployments.</div>
+</div>
+</body>
+</html>

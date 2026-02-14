@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Bundle with the New Trivy Database</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Configuration Anomalies / Trivy / Trivy Database Update in Air-Gapped and Non-Air-Gapped Environments</div>
+    <h1>Creating a Bundle with the New Trivy Database</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div><p class="p">Create an air-gapped Trivy bundle from the trivy-bundles public repository. For
+                more information about trivy-bundles, see <a class="xref" href="https://github.com/mesosphere/trivy-bundles" rel="external noopener" target="_blank">https://github.com/mesosphere/trivy-bundles</a>.</p> Starting on an internet-connected machine:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Clone the <span class="ph no-translate">NKP Insights</span> -
+                    Trivy Bundles repository to your local machine using the command <code class="ph codeph no-translate">git
+                        clone https://github.com/mesosphere/trivy-bundles.git</code></span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Specify the Trivy Version included in this version of <span class="ph no-translate">NKP Insights</span> using the
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export TRIVY_VERSION=<var class="keyword varname no-translate">&lt;trivy-version&gt;</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Build the air-gapped bundle using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>make create-airgapped-image-bundle</code></pre>
+</div>
+<div class="itemgroup info">In this example output, the bundle is called
+                        <code class="ph codeph no-translate">trivy-bundles-0.42.1-20230908T185308Z.tar.gz</code>.<pre class="pre codeblock no-translate"><code>Executing target: install-mindthegap
+Executing target: latest_image_tag
+[+] Building 7.3s (10/10) FINISHED                                                                                                                                                                                            docker:default
+ =&gt; [internal] load build definition from Dockerfile                                                                                                                                                                                    0.0s
+ =&gt; =&gt; transferring dockerfile: 534B                                                                                                                                                                                                    0.0s
+ =&gt; [internal] load .dockerignore                                                                                                                                                                                                       0.0s
+ =&gt; =&gt; transferring context: 2B                                                                                                                                                                                                         0.0s
+ =&gt; [internal] load metadata for docker.io/aquasec/trivy:0.42.1                                                                                                                                                                         0.3s
+ =&gt; [1/7] FROM docker.io/aquasec/trivy:0.42.1@sha256:49a0b08589b7577f3e21a7d479284c69dc4d27cbb86bd07ad36773f075581313                                                                                                                   0.0s
+ =&gt; CACHED [2/7] RUN mkdir /trivy_cache                                                                                                                                                                                                 0.0s
+ =&gt; CACHED [3/7] RUN chown 65532:65532 /trivy_cache                                                                                                                                                                                     0.0s
+ =&gt; [4/7] RUN echo 20230908T185308Z                                                                                                                                                                                                     0.3s
+ =&gt; [5/7] RUN trivy image --download-db-only --cache-dir /trivy_cache                                                                                                                                                                   4.5s
+ =&gt; [6/7] RUN ls -Rl /trivy_cache                                                                                                                                                                                                       0.3s
+ =&gt; exporting to image                                                                                                                                                                                                                  1.8s 
+ =&gt; =&gt; exporting layers                                                                                                                                                                                                                 1.8s 
+ =&gt; =&gt; writing image sha256:62f71725212e5b680a3cef771bcb312e931e05445c50632fa4495e216793c9cf                                                                                                                                            0.0s 
+ =&gt; =&gt; naming to docker.io/mesosphere/trivy-bundles:0.42.1-20230908T185308Z                                                                                                                                                             0.0s 
+Executing target: create-airgapped-image-bundle                                                                                                                                                                                              
+ ✓ Checking if output file already exists
+ ✓ Parsing image bundle config
+ ✓ Creating temporary directory
+ ✓ Starting temporary Docker registry
+ ✓ Pulling requested images [====================================&gt;1/1] (time elapsed 23s) 
+ ✓ Archiving images to trivy-bundles-0.42.1-20230908T185308Z.tar.gz</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Transfer the created bundle to the air-gapped bastion host or node you used to
+                    install <span class="ph no-translate">NKP</span>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

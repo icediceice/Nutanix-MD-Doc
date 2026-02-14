@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Downloading all Images for Air-gapped Pre-provisioned Deployments</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Installation Based on Your Environment / Installing Kommander in a Pre-provisioned Air-gapped Environment / Images Download into Your Registry: Air-gapped, Pre-provisioned Environments</div>
+    <h1>Downloading all Images for Air-gapped Pre-provisioned Deployments</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">If you are operating in an air-gapped environment, the local container registry
+        containing all the necessary installation images, including the Kommander images, is
+        required. See below for prerequisites to download and then how to push the necessary images
+        to this registry.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Download the <span class="ph no-translate">NKP</span> air-gapped
+                    Bundle for this release (that is.
+                            <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>&gt;_linux_amd64.tar.gz</code>)
+                    to load registry images as explained below. See <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Connectivity with clusters attaching to the management cluster is
+                    required.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Both management and attached clusters must be able to connect to the
+                            local registry.</li>
+<li class="li">The management cluster must be able to connect to all the attached
+                            cluster’s API servers.</li>
+<li class="li">The management cluster must be able to connect to any load balancers
+                            created for platform services on the management cluster.</li>
+</ul>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

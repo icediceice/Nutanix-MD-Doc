@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troubleshooting</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Application Troubleshooting / Applications Deployment CLI vs UI / Applications Deployment in a Workspace / Use Case Example</div>
+    <h1>Troubleshooting</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For up-to-date status on which clusters an application has been enabled, or what
+                configuration overrides have been applied to each cluster, </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Check the AppDeployment status using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get appdeployment</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the <code class="ph codeph no-translate">kubectl get appdeployment</code> command to get the entire YAML
+          object, including cluster config overrides that might be set on a cluster and the status
+          of the appdeployment.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate"><code>nkp get appdeployment --output yaml</code></pre>Example
+          output:<pre class="pre codeblock no-translate"><code>apiversion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:  
+  generation: 1  # this means there is only one instance of the application, must match with the number of instances you expect to see
+  name: kube-oidc-proxy  # APP ID of the application as displayed in the Release Notes
+  namespace: kommander # equal to the workspace namespace of the workspace where the app is deployed
+spec:  
+  appRef:    
+    kind: ClusterApp    
+    name: kube-oidc-proxy-0.3.2 # APP ID with the app version as displayed in the Release Notes
+  clusterConfigOverrides:  # present only for apps with custom configurations
+  - clusterSelector:   # present only for workspaces with several clusters    
+      matchLabels:        
+        kommander.d2iq.io/cluster-name: host-cluster  # cluster name where app is deployed  
+    configMapName: kube-oidc-proxy-host-cluster  # name of the ConfigMap file that contains the Overrides with the custom configuration for this specific cluster
+  clusterSelector:    
+    matchExpressions:    
+    - key: kommander.d2iq.io/cluster-name      
+      operator: In      
+      values:      
+      - host-cluster # cluster name where app is deployed
+status:  
+  clusters:  
+  - clusterConfigOverridesRef:      
+    name: kube-oidc-proxy-host-cluster # name of the ConfigMap file that contains the Overrides with the custom configuration for this specific cluster   
+  conditions:    
+  - status: "True" # must be True for app to be deployed successfully       
+    type: AppDeploymentEnabled    
+  name: host-cluster  
+observedGeneration: 1 </code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

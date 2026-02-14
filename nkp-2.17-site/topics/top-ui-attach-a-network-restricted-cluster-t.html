@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI: Attaching a Network-Restricted Cluster Using a Tunnel Through the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>UI: Attaching a Network-Restricted Cluster Using a Tunnel Through the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use the UI to attach a network-restricted cluster.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure you have reviewed and followed the steps in <a class="xref" href="top-prerequisite-for-a-tunneled-attachment-c.html">Prerequisites for a Tunneled Attachment</a>.</p>
+<p class="p">To attach a cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the Dashboard page, select the <span class="keyword apiname">Add Cluster</span> option in the
+                        <span class="ph uicontrol no-translate">Actions</span> dropdown menu at the top right.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Attach Cluster</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Cluster has networking restrictions</span> card to
+                    display the configuration page.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Establish the configuration parameters for the
+                        attachment</span>: Enter the Cluster Name of the cluster you’re
+                    attaching.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create additional new <span class="ph uicontrol no-translate">Labels</span> as needed.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the hostname that is the Ingress for the cluster from the
+                        <span class="ph uicontrol no-translate">Load Balancer Hostname </span>dropdown menu. The hostname
+                    must match the Kommander Host cluster to which you are attaching your existing
+                    cluster with network restrictions.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Specify the <span class="ph uicontrol no-translate">URL Path Prefix</span> for your Load Balancer
+                    Hostname. This URL path will serve as the prefix for the specific tunnel
+                    services you want to expose on the Kommander management cluster. If no value is
+                    specified, the value defaults to <code class="ph codeph no-translate">/nkp/tunnel</code>.</span>
+<div class="itemgroup info">Kommander uses Traefik ingress, which requires the explicit definition of
+                    strip prefix middleware as a Kubernetes API object, as opposed to a simple
+                    annotation. Kommander provides default middleware that supports creating tunnels
+                    only on the <code class="ph codeph no-translate">/nkp/tunnel URL</code> prefix. This is indicated by using
+                    the extra annotation, <code class="ph codeph no-translate">traefik.ingress.kubernetes.io/router.middlewares:
+                        kommander-stripprefixes-kubetunnel@kubernetescrd</code> as shown in the
+                    code sample that follows. If you want to expose a tunnel on a different URL
+                    prefix, you must manage your own middleware configuration.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional): Enter a value for the <span class="ph uicontrol no-translate">Hostname</span> field.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide a secret for your certificate in the <span class="ph uicontrol no-translate">Root CA
+                        Certificate</span> dropdown list.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">For environments where the Management cluster uses a publicly-signed CA
+                            (like ZeroSSL or Let’s Encrypt), select <span class="ph uicontrol no-translate">Use Publicly Trusted
+                                CA</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">If you manually created a secret in advance, select it from the
+                            dropdown list. </span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">For all other cases, select <span class="ph uicontrol no-translate">Create a new secret</span>.
+                            Then, run the following command on the Management cluster to obtain the
+                                <code class="ph codeph no-translate">caBundle</code> key: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get kommandercluster -n kommander host-cluster -o go-template='{{ .status.ingress.caBundle }}'</code></pre>
+</div>
+<div class="itemgroup info">Copy and paste the output into the <span class="ph uicontrol no-translate">Root CA
+                                Certificate</span> field.</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add any <span class="ph uicontrol no-translate">Extra Annotations</span> as needed.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">(Optional) Enable a Proxied Access</span>: Activate a proxied
+                    access to enable kubectl access and dashboard observability for the
+                    network-restricted cluster from the Management cluster. For more information,
+                    see <a class="xref" href="top-proxied-access-to-network-restricted-clusters-c.html">Proxied Access to Network-Restricted Clusters</a> .</span>
+<div class="itemgroup info">Select <span class="ph uicontrol no-translate">Show Advanced</span>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add a <span class="ph uicontrol no-translate">Cluster Proxy Domain</span>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">If you previously configured a domain wildcard for your cluster, a
+                                Cluster Proxy Domain is suggested automatically based on your
+                                cluster name. Replace the suggestion if you want to assign a
+                                different domain for the proxied cluster.</li>
+<li class="li">If you want to use the <code class="ph codeph no-translate">external-dns</code> service,
+                                specify a <span class="ph uicontrol no-translate">Cluster Proxy Domain</span> that is within
+                                the zones specified in the <code class="ph codeph no-translate">--domain-filter</code> argument
+                                of the external-dns deployment manifest stored on the
+                                    <span class="ph uicontrol no-translate">Management cluster</span>.<p class="p">For example, if the
+                                    filter is set to <code class="ph codeph no-translate">example.com</code>, a possible domain
+                                    for the <code class="ph codeph no-translate">TUNNEL_PROXY_EXTERNAL_DOMAIN</code> is
+                                        <code class="ph codeph no-translate">myclusterproxy.example.com</code>.</p></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Establish a DNS record and certificate configuration for the <span class="ph uicontrol no-translate">Cluster
+                        Proxy Domain</span>. You can choose between the default and a custom
+                    option.</span>
+<div class="itemgroup info">
+<table class="table frame-bottom" id="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__1"></th>
+<th class="entry" id="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__2">DNS record creation</th>
+<th class="entry" id="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__3">Certificate Management</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__1">Default settings: The <span class="ph uicontrol no-translate">Use default settings for
+                                            proxy-access domain Certificates and DNS</span>
+                                        checkbox is selected by default.</td>
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__2">Automatic, handled by
+                                        <code class="ph codeph no-translate">external-dns</code></td>
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__3">
+<p class="p">Automatic, handled by <code class="ph codeph no-translate">kommander-ca</code></p>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__1">Custom settings: <p class="p">Clear the <span class="ph uicontrol no-translate">Use default
+                                                settings for proxy-access domain Certificates and
+                                                DNS</span> checkbox.</p></td>
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__2">
+<p class="p">Manually create a DNS record. The record’s A/CNAME value
+                                            must point to the Management cluster’s Traefik IP
+                                            address, URL or domain.</p>
+<p class="p">OR </p>
+<p class="p">Enable <code class="ph codeph no-translate">external-dns</code> with an annotation
+                                            that points to the <span class="ph uicontrol no-translate">Cluster Proxy
+                                                Domain</span>.</p>
+</td>
+<td class="entry" headers="ui-attach-a-network-restricted_cluster-t__table_tfk_kw5_v4__entry__3">
+<p class="p">Select an existing <span class="ph uicontrol no-translate">TLS</span>
+                                            certificate.</p>
+<p class="p">OR </p>
+<p class="p">Select an existing <span class="ph uicontrol no-translate">Issuer</span> or
+                                                <span class="ph uicontrol no-translate">ClusterIssuer</span>.</p>
+</td>
+</tr>
+</tbody></table>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Save &amp; Generate kubeconfig</span> to generate a file
+                    required to finish attaching the cluster.</span>
+<div class="itemgroup stepresult">A new window appears with instructions on how to finalize attaching the
+                    cluster.</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-ui-finish-attach-the-existing-cluster-t.html" title="How to apply the kubeconfig file to create the network tunnel to attach a network-restricted cluster.">UI: Finishing Attaching the Existing Cluster</a>.</section>
+</div>
+</body>
+</html>

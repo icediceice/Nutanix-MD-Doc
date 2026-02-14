@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connecting Kommander to an IdP Using SAML</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security</div>
+    <h1>Connecting Kommander to an IdP Using SAML</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>Learn how to enforce policies using <code class="ph codeph no-translate">Gatekeeper</code> Gatekeeper is the
+            policy controller for Kubernetes, allowing organizations to enforce configurable
+            policies using the Open Policy Agent, a policy engine for Cloud Native environments
+            hosted by CNCF as a graduated-level project. This tutorial describes how to use
+            Gatekeeper to enforce policies by rejecting non-compliant resources. Specifically, this
+            tutorial describes two constraints as a way to use Gatekeeper as an alternative to Pod
+            Security Policies: Prevent the running of privileged pods, Prevent mounting host path
+            volumes</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Install <span class="ph no-translate">NKP</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure the IdP.</span>
+<div class="itemgroup info">Provide the issuer URL and the Assertion Consumer Service (ACS) or callback
+                    URL to your IdP. The issuer URL points to the authentication endpoint at the
+                    service provider (Dex), which issues a request towards the IdP via the user
+                        agent.<p class="p">The issuer URL follows this
+                        schema:</p><pre class="pre codeblock no-translate"><code>https://&lt;your-cluster-host&gt;/dex</code></pre><p class="p">The
+                        ACS URL points to the service provider (Dex) endpoint that receives SAML
+                        assertions issued by the IdP.</p><p class="p">The ACS or callback URL should look like
+                        this:</p><pre class="pre codeblock no-translate"><code>https://&lt;your-cluster-host&gt;/dex/callback</code></pre><p class="p">Depending
+                        on the IdP, you might be asked to provide the configuration in some form of
+                        an XML snippet. See the following example, making sure to replace
+                            <code class="ph codeph no-translate">&lt;your-cluster-host&gt;</code> with your
+                    URL:</p><pre class="pre codeblock no-translate"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://&lt;your-cluster-host&gt;/dex"&gt;
+    &lt;SPSSODescriptor AuthnRequestsSigned="false" WantAssertionsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol"&gt;
+        &lt;NameIDFormat&gt;urn:oasis:names:tc:SAML:2.0:nameid-format:persistent&lt;/NameIDFormat&gt;
+        &lt;AssertionConsumerService index="0" isDefault="true" Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://&lt;your-cluster-host&gt;/dex/callback" /&gt;
+    &lt;/SPSSODescriptor&gt;
+&lt;/EntityDescriptor&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Modify the <code class="ph codeph no-translate">dex</code> configuration.</span>
+<div class="itemgroup info">For this step, get the following from your IdP:<ul class="ul">
+<li class="li">single sign-on URL or SAML URL: <code class="ph codeph no-translate">ssoURL</code></li>
+<li class="li">base64 encoded, PEM encoded CA certificate: <code class="ph codeph no-translate">caData</code></li>
+<li class="li">username attribute name in SAML response:&gt;
+                            <code class="ph codeph no-translate">usernameAttr</code></li>
+<li class="li">email attribute name in SAML response: <code class="ph codeph no-translate">emailAttr</code></li>
+</ul></div>
+<div class="itemgroup info">From above, you need the following:<ul class="ul">
+<li class="li">issuer URL: <code class="ph codeph no-translate">entityIssuer</code></li>
+<li class="li">callback URL: <code class="ph codeph no-translate">redirectURI</code></li>
+</ul></div>
+<div class="itemgroup info">Ensure you base64 encode the contents of the PEM file. For example, the
+                    contents' prefix will result in this exact base64 prefix.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tC[...]</code></pre>
+</div>
+<div class="itemgroup info">You can add the configuration as values field in the <code class="ph codeph no-translate">dex</code>
+                    application. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Modify the <code class="ph codeph no-translate">traefik-foward-auth-mgmt</code> configuration and add a
+                    whitelist.</span>
+<div class="itemgroup info">This step is required to give a user access to the <span class="ph no-translate">NKP</span> UI. For each user, you
+                    must give access to Kubernetes resources (see <a class="xref" href="top-access-control-c.html">Access Control</a>) and add an entry in the <code class="ph codeph no-translate">whitelist</code>below.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+...
+  traefik-forward-auth-mgmt:
+    values: |
+      traefikForwardAuth:
+        allowedUser:
+          valueFrom:
+            secretKeyRef: null
+        whitelist:
+        - &lt; allowed email addresses &gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run <code class="ph codeph no-translate">kommander install --installer-config kommander.yaml</code> to
+                    deploy modified <code class="ph codeph no-translate">dex</code>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Visit <code class="ph codeph no-translate">https://&lt;your-cluster-host&gt;/nkp/kommander/dashboard</code>
+                    to login to the <span class="ph no-translate">NKP</span> UI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <code class="ph codeph no-translate">Launch Console</code> and follow the authentication steps to
+                    complete the procedure.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

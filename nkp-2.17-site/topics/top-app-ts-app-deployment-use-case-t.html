@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Use Case Example</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Application Troubleshooting / Applications Deployment CLI vs UI / Applications Deployment in a Workspace</div>
+    <h1>Use Case Example</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">As a user, I have multiple clusters in a Workspace. I want to allow an application
+                for some but not all clusters in that workspace. I also want to enable a custom
+                configuration.</p>
+<p class="p">To define which cluster should have an application deployed onto them, use the
+                AppDeployment’s <code class="ph codeph no-translate">spec.clusterSelector</code> field.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The user can edit the AppDeployment at anytime to add or remove clusters from the
+                spec.</div>
+<p class="p">Enable Workspace Applications for a subset of clusters and custom configurations for
+                each cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create an AppDeployment using the command to enable and disable clusters and
+                    set cluster config overrides per cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the code editor to edit the AppDeployment spec to directly:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Enable or disable clusters</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Add or remove cluster config overrides for clusters. using the
+                                <code class="ph codeph no-translate">nkp edit appdeployment APPDEPLOYMENT_NAME -n
+                                NAMESPACE</code> command.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate"><code>nkp edit appdeployment kube-oidc-proxy -n kommander</code></pre></div>
+</li>
+</ol>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> <code class="ph codeph no-translate">NAMESPACE</code> is the namespace in which the AppDeployment
+                        resides - this can be a Workspace or a Project Namespace. To list all
+                        available workspace namespaces, run <code class="ph codeph no-translate">kubectl get
+                        workspaces</code>.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

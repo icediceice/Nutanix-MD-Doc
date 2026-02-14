@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Known Limitations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AKS Infrastructure / AKS: Use of Nutanix Kubernetes Platform to Create an AKS Cluster</div>
+    <h1>AKS: Known Limitations</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Limitations for using <span class="ph no-translate">NKP</span> to create
+    a new Azure Kubernetes Service (AKS) cluster.</p>
+<p class="p">The following are known limitations:</p>
+<ul class="ul">
+<li class="li">The <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) version used to create a workload
+        cluster must match the <span class="ph no-translate">NKP</span> version used
+        to create a managed cluster.</li>
+<li class="li"><span class="ph no-translate">NKP</span> supports deploying one workload
+        cluster.</li>
+<li class="li"><span class="ph">NKP</span> generates a single node pool
+        deployed by default; adding additional node pools is supported.</li>
+<li class="li"><span class="ph no-translate">NKP</span> does not validate edits to cluster
+        objects.</li>
+</ul>
+</div>
+</body>
+</html>

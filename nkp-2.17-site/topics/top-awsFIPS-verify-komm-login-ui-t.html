@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS FIPS: Verifying your Installation and UI Log in</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options / AWS with FIPS Installation</div>
+    <h1>AWS FIPS: Verifying your Installation and UI Log in</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Verify Kommander Install and Log in to the Dashboard UI</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After you build the Konvoy cluster and you install Kommander, verify your
+                installation.  It waits for all applications to be ready by default. </p>
+<div class="note note note_note" id="verify_komm_login_ui_t__note_r4w_klb_4bc"><span class="note__title">Note:</span> If the Kommander installation fails or you wish to
+                reconfigure applications, you can rerun the install command to retry the
+                installation.</div>
+</section>
+<section id="verify_komm_login_ui_t__steps_f5q_fjb_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps" id="verify_komm_login_ui_t__steps_f5q_fjb_4bc"><div class="li step p">
+<span class="ph cmd">You can check the status of the installation using the command <code class="ph codeph no-translate" id="verify_komm_login_ui_t__codeblock_a5y_53b_4bc">kubectl -n kommander wait --for condition=Ready
+                        helmreleases --all --timeout 15m</code>.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="verify_komm_login_ui_t__note_k2f_w3b_4bc"><span class="note__title">Note:</span> If you prefer the CLI to not wait for all
+                        applications to become ready, you can set the <code class="ph codeph no-translate">--wait=false</code>
+                        flag.</div>
+<p class="p">The first wait for each of the helm charts to reach their
+                            <code class="ph codeph no-translate">Ready</code> condition, eventually resulting in an output
+                        resembling below:</p>
+<pre class="pre codeblock no-translate" id="verify_komm_login_ui_t__codeblock_m3m_cjb_4bc"><code>helmrelease.helm.toolkit.fluxcd.io/centralized-grafana condition met
+helmrelease.helm.toolkit.fluxcd.io/dex condition met
+helmrelease.helm.toolkit.fluxcd.io/dex-k8s-authenticator condition met
+helmrelease.helm.toolkit.fluxcd.io/fluent-bit condition met
+helmrelease.helm.toolkit.fluxcd.io/grafana-logging condition met
+helmrelease.helm.toolkit.fluxcd.io/grafana-loki condition met
+helmrelease.helm.toolkit.fluxcd.io/karma condition met
+helmrelease.helm.toolkit.fluxcd.io/kommander condition met
+helmrelease.helm.toolkit.fluxcd.io/kommander-appmanagement condition met
+helmrelease.helm.toolkit.fluxcd.io/kube-prometheus-stack condition met
+helmrelease.helm.toolkit.fluxcd.io/kubefed condition met
+helmrelease.helm.toolkit.fluxcd.io/kubernetes-dashboard condition met
+helmrelease.helm.toolkit.fluxcd.io/kubetunnel condition met
+helmrelease.helm.toolkit.fluxcd.io/logging-operator condition met
+helmrelease.helm.toolkit.fluxcd.io/logging-operator-logging condition met
+helmrelease.helm.toolkit.fluxcd.io/prometheus-adapter condition met
+helmrelease.helm.toolkit.fluxcd.io/prometheus-thanos-traefik condition met
+helmrelease.helm.toolkit.fluxcd.io/reloader condition met
+helmrelease.helm.toolkit.fluxcd.io/rook-ceph condition met
+helmrelease.helm.toolkit.fluxcd.io/rook-ceph-cluster condition met
+helmrelease.helm.toolkit.fluxcd.io/thanos condition met
+helmrelease.helm.toolkit.fluxcd.io/traefik condition met
+helmrelease.helm.toolkit.fluxcd.io/traefik-forward-auth-mgmt condition met
+helmrelease.helm.toolkit.fluxcd.io/velero condition met</code></pre>
+</div>
+</div></div></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_ot2_rjb_4bc">
+<h2 class="title topictitle2" id="ariaid-title2">Failed HelmReleases</h2>
+<div class="body taskbody">
+<section id="task_ot2_rjb_4bc__steps_yv4_5jb_4bc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ol steps" id="task_ot2_rjb_4bc__steps_yv4_5jb_4bc"><div class="li step p">
+<span class="ph cmd">If an application fails to deploy, check the status of a
+                            <code class="ph codeph no-translate">HelmRelease</code> using the command <code class="ph codeph no-translate" id="task_ot2_rjb_4bc__codeblock_vf2_xjb_4bc">kubectl -n kommander get helmrelease
+                            &lt;HELMRELEASE_NAME&gt;</code></span>
+<div class="itemgroup info">
+<p class="p">If you find any <code class="ph codeph no-translate">HelmReleases</code> in a “broken” release
+                            state, such as “exhausted” or “another rollback/release in progress”,
+                            trigger a reconciliation of the <code class="ph codeph no-translate">HelmRelease</code> using the
+                            commands <code class="ph codeph no-translate" id="task_ot2_rjb_4bc__codeblock_ck3_zjb_4bc">kubectl -n kommander patch
+                                helmrelease &lt;HELMRELEASE_NAME&gt; --type='json' -p='[{"op":
+                                "replace", "path": "/spec/suspend", "value": true}]' kubectl -n
+                                kommander patch helmrelease &lt;HELMRELEASE_NAME&gt; --type='json'
+                                -p='[{"op": "replace", "path": "/spec/suspend", "value":
+                                false}]'</code></p>
+</div>
+</div></div></section>
+</div>
+<article aria-labelledby="ariaid-title3" class="topic task nested2" id="task_o1c_ckb_4bc">
+<h3 class="title topictitle3" id="ariaid-title3">Log in to the UI</h3>
+<div class="body taskbody">
+<section id="task_o1c_ckb_4bc__steps_a2x_ckb_4bc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">Procedure</h4></div><ol class="ol steps" id="task_o1c_ckb_4bc__steps_a2x_ckb_4bc"><li class="li step stepexpand">
+<span class="ph cmd">By default, you can log in to the UI in Kommander with the credentials
+                            given using the command <code class="ph codeph no-translate" id="task_o1c_ckb_4bc__codeblock_if4_fkb_4bc">nkp open
+                                dashboard --kubeconfig=${CLUSTER_NAME}.conf</code>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve your credentials at any time using the command .</span>
+<div class="itemgroup info"><code class="ph codeph no-translate" id="task_o1c_ckb_4bc__codeblock_tbx_qlb_4bc">kubectl -n kommander get secret
+                                dkp-credentials -o go-template='Username:
+                                {{.data.username|base64decode}}{{ "\n"}}Password:
+                                {{.data.password|base64decode}}{{ "\n"}}'</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the URL used for accessing the UI using the command .</span>
+<div class="itemgroup info"><code class="ph codeph no-translate" id="task_o1c_ckb_4bc__codeblock_xw5_tlb_4bc">kubectl -n kommander get svc
+                                kommander-traefik -o go-template='https://{{with index
+                                .status.loadBalancer.ingress 0}}{{or .hostname
+                                .ip}}{{end}}/dkp/kommander/dashboard{{ "\n"}}'</code><p class="p">Only use
+                                these static credentials to access the UI for configuring an <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">external identity
+                                    provider</a>. Treat them as back up credentials rather than
+                                use them for normal access. </p></div>
+<ol class="ol substeps" id="task_o1c_ckb_4bc__substeps_br4_jmb_4bc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Rotate the password using the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o1c_ckb_4bc__codeblock_wrd_mmb_4bc"><code>nkp experimental rotate dashboard-password</code></pre>
+</div>
+<div class="itemgroup info">The output displays the new
+                                        password:<pre class="pre codeblock no-translate" id="task_o1c_ckb_4bc__codeblock_dkc_4mb_4bc"><code>Password: kqZ31lMBSCLcBjUKVwLJMQL2PxalipIzZw5Pjyw09wDqjWV3dz2wPSSBYi09JGJp</code></pre><p class="p">You
+                                        can perform the following operations on <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a>:</p><ul class="ul">
+<li class="li">Create an Identity Provider</li>
+<li class="li">Temporarily Disable an Identity Provider</li>
+<li class="li">Create Groups</li>
+</ul></div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+<article aria-labelledby="ariaid-title4" class="topic task nested3" id="task_dwf_bmb_4bc">
+<h4 class="title topictitle4" id="ariaid-title4">Dashboard UI Functions</h4>
+<div class="body taskbody">
+<section id="task_dwf_bmb_4bc__steps-unordered_kgn_bnb_4bc"><div class="tasklabel"><h5 class="sectiontitle tasklabel">Procedure</h5></div><div class="li stepsection">
+<p class="p">After installing Konvoy component and building a cluster as well as
+                                successfully installing Kommander and logging into the UI, you are
+                                now ready to customize configurations using the Day 2 Cluster
+                                Operations Management section of the documentation. The majority of
+                                this customization such as attaching clusters and deploying
+                                applications will take place in the dashboard or UI of <span class="ph no-translate">NKP</span>. The Day
+                                2 section allows you to manage cluster operations and their
+                                application workloads to optimize your organization’s
+                                productivity.</p>
+</div><div class="ul steps-unordered" id="task_dwf_bmb_4bc__steps-unordered_kgn_bnb_4bc"><div class="li step p">
+<span class="ph cmd">Continue to the <span class="ph no-translate">NKP</span> Dashboard.</span>
+</div></div></section>
+</div>
+</article>
+</article>
+</article>
+</body>
+</html>

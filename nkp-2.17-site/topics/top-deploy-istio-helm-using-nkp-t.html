@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Migrate Istio Operator to Istio Helm Using NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Istio as a Microservice</div>
+    <h1>Migrate Istio Operator to Istio Helm Using NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Migrate Operator based Istio to Istio Helm.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Follow these steps to migrate existing workloads and mesh configuration from
+                operator-based Istio to Helm-based Istio application on <span class="ph">NKP</span>:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Translate your Istio operator YAML into Helm values:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get IstioOperator &lt;name&gt; -o yaml &gt; istio.yaml</code></pre>
+<p class="p">Here is an example of the <code class="ph codeph no-translate">istio.yaml</code> spec field, if the
+                        install is performed using default configurations: </p>
+<pre class="pre codeblock no-translate"><code>spec:
+  components:
+    cni:
+      enabled: true
+      k8s:
+        priorityClassName: dkp-critical-priority
+      namespace: kube-system
+    ingressGateways:
+      k8s:
+        hpaSpec:
+          minReplicas: 2
+    pilot:
+      k8s:
+        hpaSpec:
+          minReplicas: 2
+        priorityClassName: dkp-critical-priority
+  hub: docker.io/istio
+  profile: default
+  tag: 1.23.6
+</code></pre>
+<p class="p">The individual components such as CNI, IngressGateways, and the pilot, would
+                        have their default, and global values. Overriden configurations would be
+                        displayed in the <code class="ph codeph no-translate">spec:components</code> field.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Deploy Istio-Helm and extract the default helm values for the helm based
+          Istio-Helm:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get -n ${WORKSPACE_NAMESPACE} configmaps istio-helm-1.23.6-config-defaults -o=jsonpath='{.data.values\.yaml}' &gt; istio-helm-values.yaml
+</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the resulting <code class="ph codeph no-translate">istio-helm-values.yaml</code> file.</span>
+<div class="itemgroup info">Here is an example of overriden configurations, if the replica count for the
+          existing ingress gateway has to be increased and  if you need to define an additional
+          ingress gateway:<pre class="pre codeblock no-translate"><code>gateway:
+    revision: "istio-helm"
+    - name: istio-helm-ingressgateway
+      autoscaling:
+        enabled: true
+        minReplicas: 3
+        maxReplicas: 3
+      labels:
+        istio: istio-helm-ingressgateway
+      service:
+        ports:
+
+    - name: istio-helm-tcp-ingressgateway
+      autoscaling:
+        enabled: true
+        minReplicas: 3
+        maxReplicas: 3
+      labels:
+        istio: istio-helm-tcp-ingressgateway
+      service:
+        ports:
+</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a ConfigMap manifest with the override values from
+                        <code class="ph codeph no-translate">istio-helm-values.yaml</code> file:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF &gt;istio-helm-config-overrides.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: istio-helm-config-overrides
+data:
+  values.yaml: |
+$(cat istio-helm-values.yaml | sed 's/^/    /g')
+EOF
+</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a Configmap from the manifest:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f istio-helm-config-overrides.yaml
+</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the istio-helm AppDeployment resource:</span>
+<div class="itemgroup info">To set the name of the <code class="ph codeph no-translate">spec.configOverrides.name</code> to the name
+                    of the created ConfigMap, use command below and deploy an application with a
+                    custom
+                    configuration:<pre class="pre codeblock no-translate"><code>nkp edit appdeployment -n ${WORKSPACE_NAMESPACE} istio-helm
+</code></pre>Here is an example of the AppDeployment resource after the
+                    change:<pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: istio-helm
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  appRef:
+    name: istio-helm-1.23.6
+    kind: ClusterApp
+  configOverrides:
+    name: istio-helm-config-overrides</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Re-label the namespaces and re-inject the workloads:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl label namespace &lt;ns&gt; istio.io/rev=istio-helm —overwrite
+kubectl rollout restart deployment -n &lt;ns&gt;
+</code></pre>Each target namespace must be labelled with the appropriate Istio
+                    revision to ensure the workloads are associated with the correct Istio control
+                    plane. This step is essential as Istio uses namespace labels to determine which
+                    revision of the sidecar injector must be applied. Without re-labeling, the
+                    existing workloads continue to use the old or default revision.</div>
+<div class="itemgroup info">If the revision was updated using config overrides, you must use the config
+                    override revision instead of the default <code class="ph codeph no-translate">istio-helm</code>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Deploy the new ingress gateways and re-apply the gateway manifests:</span>
+<div class="itemgroup info">Export existing Istio networking resources to ensure they are updated to
+                    reference the ingress gateways deployed. This step is essential to ensure the
+                    Gateway, VirtualService, DestinationRule, and ServiceEntry resources are bound
+                    to ingress gateways via labels. Without an update to these references, traffic
+                    continues to route through the old gateway
+                    instances.<pre class="pre codeblock no-translate"><code>kubectl get gateway,virtualservice,destinationrule,serviceentry -A -o yaml &gt; istio-networking-configs.yaml
+sed 's/istio: ingressgateway/istio: istio-helm-ingressgateway/g' \ istio-networking-configs.yaml &gt; istio2-networking-configs.yaml
+kubectl apply -f istio2-networking-configs.yaml
+</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Once the migration is successful, disable the istio operator.</span>
+<div class="itemgroup info">For detailed steps, see <a class="xref" href="top-istio-app-uninstall-t.html" title="Directions to ensure Istio is entirely uninstalled from a cluster.">Uninstalling Istio Operator</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

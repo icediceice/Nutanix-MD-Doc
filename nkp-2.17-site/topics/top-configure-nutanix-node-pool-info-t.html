@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Nutanix Node Pool Information</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Creating a Managed Nutanix Cluster Through the NKP UI</div>
+    <h1>Configuring Nutanix Node Pool Information</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You must configure node pool information for your control plane and worker nodes. The
+                form splits these information sets into two groups.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Provide the control plane node pool name and resource sizing information.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Prism Project</span>: Select Nutanix Prism
+                            Project. Selecting this will associate all the <span class="ph no-translate">NKP</span>  control plane
+                            node virtual machines to this project.</li>
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Nutanix AOS</span> Cluster</span>: <span class="ph no-translate">Nutanix AOS</span> cluster is used
+                            to host the control plane virtual machines. If a Nutanix Prism Project
+                            is chosen, only the <span class="ph no-translate">AOS</span> clusters linked to that project will be
+                            shown.</li>
+<li class="li"><span class="ph uicontrol no-translate">Subnet</span>: Subnet used for the control plane nodes.
+                            Subnet must be precreated in Nutanix <span class="ph no-translate">Prism Central</span>. If a Nutanix Prism
+                            project is chosen, only the subnets associated with the Nutanix Prism
+                            Project will be shown. At least one subnet must be selected.</li>
+<li class="li"><span class="ph uicontrol no-translate">OS Image</span>: Select an <span class="ph no-translate">NKP</span> compliant OS
+                            image uploaded in <span class="ph no-translate">Prism Central</span> for the Kubernetes control plane
+                            nodes.</li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Prism Categories</span>: Add additional Nutanix
+                            Prism Categories to the <span class="ph no-translate">NKP</span> control plane
+                            VMs. The categories must exist in <span class="ph no-translate">Prism Central</span>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Control Plane Endpoint IP</span> : Endpoint IP is used
+                            for the NKP Kubernetes API VIP.<div class="note note note_note" id="configure-node-pool-info-t__note_ezg_4px_pfc"><span class="note__title">Note:</span> This IP
+                                address should not belong to a DHCP range or Nutanix IPAM address
+                                pool.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Control plane Endpoint port</span> : Port used for <span class="ph no-translate">NKP</span> Kubernetes API
+                            server. By default the value is 6443.</li>
+<li class="li"><span class="ph uicontrol no-translate">Control plane Node Count</span> : This field corresponds
+                            to the amount of control plane nodes for the <span class="ph no-translate">NKP</span> cluster. The
+                            default value is 3, other options are 1 or 5.<div class="note caution note_caution" id="configure-node-pool-info-t__note_gjz_xqx_pfc"><span class="note__title">Caution:</span> Do not use a single-node control plane in a
+                                production cluster. Recommended is 3 or more.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">CPU per Node (vCPU)</span> : The amount of vCPUs per
+                            control plane node.</li>
+<li class="li"><span class="ph uicontrol no-translate">Memory per node (GiB)</span> : The amount of Memory per
+                            control plane node (in GiB).</li>
+<li class="li"><span class="ph uicontrol no-translate">Disk Size per node (GiB)</span> : The amount of disk
+                            size per control plane node (in GiB).</li>
+</ul>
+<div class="note note note_note" id="configure-node-pool-info-t__note_itt_f4m_bcc"><span class="note__title">Note:</span> When you select a project, <span class="ph no-translate">AOS</span> cluster, subnets, and
+                        images in the control plane section, these selections will automatically
+                        populate the worker node pool section. This eliminates the need to input the
+                        same information twice manually. However, if desired, you can modify these
+                        selections for the worker node pool.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the worker node pool name and resource sizing information.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Prism Project</span>: Select Nutanix Prism
+                            Project. Selecting this will associate all the <span class="ph no-translate">NKP</span> worker node
+                            virtual machines to this project.</li>
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Nutanix AOS</span> Cluster</span>: <span class="ph no-translate">Nutanix AOS</span> cluster is used
+                            to host the control plane virtual machines. If a Nutanix Prism Project
+                            is chosen, only the <span class="ph no-translate">AOS</span> clusters linked to that project will be
+                            shown.</li>
+<li class="li"><span class="ph uicontrol no-translate">Subnet</span>: Subnet used for the control plane nodes.
+                            Subnet must be precreated in Nutanix <span class="ph no-translate">Prism Central</span>. If a Nutanix Prism
+                            project is chosen, only the subnets associated with the Nutanix Prism
+                            Project will be shown. At least one subnet must be selected.</li>
+<li class="li"><span class="ph uicontrol no-translate">OS Image</span>: Select an <span class="ph no-translate">NKP</span> compliant OS
+                            image uploaded in <span class="ph no-translate">Prism Central</span> for the Kubernetes worker nodes.</li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Prism Categories</span>: Add additional Nutanix
+                            Prism Categories to the <span class="ph no-translate">NKP</span> worker node VMs.
+                            The categories must exist in <span class="ph no-translate">Prism Central</span>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Worker node Autoscaling</span>: Enable or disable worker
+                            node autoscaling. If enabled, <span class="ph no-translate">NKP</span> will
+                            automatically add or remove nodes based on workload demands. This is
+                            disabled by default.<ul class="ul" id="configure-node-pool-info-t__ul_sk5_1tx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">If worker node autoscaling is enabled</span> :
+                                        <ul class="ul" id="configure-node-pool-info-t__ul_ozf_ftx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">Minimum number of nodes</span>: Minimum
+                                            amount of worker nodes in the worker node pool.</li>
+<li class="li"><span class="ph uicontrol no-translate">Maximum number of nodes</span>: Maximum
+                                            amount of worker nodes in the worker node pool.</li>
+</ul></li>
+<li class="li"><span class="ph uicontrol no-translate">If worker node autoscaling is disabled:</span>:
+                                        <ul class="ul" id="configure-node-pool-info-t__ul_env_f5x_pfc">
+<li class="li"><span class="ph uicontrol no-translate">Worker node count:</span>: The amount of
+                                            worker nodes in the node pool.</li>
+</ul></li>
+</ul></li>
+<li class="li"><span class="ph uicontrol no-translate">CPU per Node (vCPU)</span>: The amount of vCPUs per
+                            worker node.</li>
+<li class="li"><span class="ph uicontrol no-translate">Memory per node (GiB)</span>: The amount of Memory per
+                            worker node (in GiB).</li>
+<li class="li"><span class="ph uicontrol no-translate">Disk Size per node (GiB)</span>: The amount of disk size
+                            per worker node (in GiB).</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the Storage information.</span>
+<div class="itemgroup info">
+<ul class="ul" id="configure-node-pool-info-t__ul_otj_3vx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">Hypervisor attached Volumes</span>: The hypervisor
+                            attached Nutanix Volume uses the hypervisor internal network for data
+                            traffic instead of external iSCSI connections. Enabled by default.</li>
+<li class="li"><span class="ph uicontrol no-translate">Nutanix Storage container</span>: The Storage container
+                            is used for the Nutanix Volumes. Nutanix Storage container must be
+                            pre-created in <span class="ph no-translate">Prism Central</span>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Reclaim Policy</span>: This field corresponds to the
+                            Reclaim policy for the persistent volumes. The allowed values are Retain
+                            and Delete. Default is Delete.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the Networking information.</span>
+<div class="itemgroup info">
+<ul class="ul" id="configure-node-pool-info-t__ul_whc_2wx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">Pod Network</span>: The Kubernetes Pod network CIDR to
+                            use in the cluster (Default is 192.168.0.0/16).<div class="note note note_note" id="configure-node-pool-info-t__note_tlt_3wx_pfc"><span class="note__title">Note:</span> Ensure the CIDRs do not overlap with your host
+                                subnets because they cannot be changed after cluster
+                                creation.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Service Network</span>: The Kubernetes Service CIDR to
+                            use in the cluster (Default is 10.96.0.0/12).<div class="note note note_note" id="configure-node-pool-info-t__note_dnh_mwx_pfc"><span class="note__title">Note:</span> Ensure the CIDRs do not overlap with your host subnets because they
+                                cannot be changed after cluster creation.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Service load balancer start IP</span>: Enter the first
+                            IP address in the private range you're allocating for load
+                                balancing.<div class="note note note_note" id="configure-node-pool-info-t__note_xs3_qwx_pfc"><span class="note__title">Note:</span> These IP addresses should not
+                                belong to a DHCP range or Nutanix IPAM address pool.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Service load balancer end IP</span>: Enter the last IP
+                            address in the private range you're allocating for load balancing.<div class="note note note_note" id="configure-node-pool-info-t__note_e55_xwx_pfc"><span class="note__title">Note:</span> These IP addresses should not belong to a DHCP
+                                range or Nutanix IPAM address pool.</div></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the Image registries information.</span>
+<div class="itemgroup info">
+<ul class="ul" id="configure-node-pool-info-t__ul_k51_bxx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">Image Registry Mirror</span>: Use an image registry
+                            mirror as a local copy of public registries. Defining a mirror registry
+                            is recommended if you have an air-gapped environment or want to avoid
+                            restrictions with firewalls.<ul class="ul" id="configure-node-pool-info-t__ul_lh2_2xx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">URL</span>: Enter the valid URL for the image
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Username</span>: Enter the Username for the
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Password</span>: Enter the password for the
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">CA certificate</span>: Enter the CA certificate
+                                    for the registry mirror. This is required in case of self-signed
+                                    certificates.</li>
+</ul></li>
+<li class="li"><span class="ph uicontrol no-translate">Private Registry</span>: Use a private image registry
+                            for your application images.<ul class="ul" id="configure-node-pool-info-t__ul_cb3_lxx_pfc">
+<li class="li"><span class="ph uicontrol no-translate">URL</span>: Enter the valid URL for the image
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Username</span>: Enter the Username for the
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">Password</span>: Enter the password for the
+                                    registry mirror.</li>
+<li class="li"><span class="ph uicontrol no-translate">CA certificate</span>: Enter the CA certificate
+                                    for the registry mirror. This is required in case of self-signed
+                                    certificates.</li>
+</ul></li>
+</ul>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

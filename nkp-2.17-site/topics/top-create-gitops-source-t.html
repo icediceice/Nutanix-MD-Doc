@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating the GitOps Source</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments / Continuous Deployment</div>
+    <h1>Creating the GitOps Source</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After the secret is created, you can view it in the <code class="ph codeph no-translate">Secrets</code> tab.
+        Configure the GitOps source accessed by the secret.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> If using an SSH secret, the SCM repository URL needs to be an SSH address. It does not
+                support SCP syntax. The URL format is
+                    <code class="ph codeph no-translate">ssh://user@host:port/org/repository</code>.</div>
+<p class="p">It takes a few moments for the GitOps Source to be reconciled and the manifests from
+                the SCM repository at the given path to be federated to attached clusters. After the
+                sync is complete, manifests from GitOps source are created in attached clusters.</p>
+<p class="p">After a GitOps Source is created, there are various commands that can be executed
+                from the CLI to check the various stages of syncing the manifests.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">On the management cluster, check your <code class="ph codeph no-translate">GitopsRepository</code> to
+                    ensure that the <code class="ph codeph no-translate">CD</code> manifests have been created
+                    successfully.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl describe gitopsrepositories.dispatch.d2iq.io -n&lt;PROJECT_NAMESPACE&gt; gitopsdemo</code></pre>
+<pre class="pre codeblock no-translate"><code>Name:         gitopsdemo
+Namespace:    &lt;PROJECT_NAMESPACE&gt;
+...
+Events:
+  Type    Reason               Age    From                        Message
+  ----    ------               ----   ----                        -------
+  Normal  ManifestSyncSuccess  1m7s  GitopsRepositoryController  manifests synced to bootstrap repo
+...</code></pre>
+</div>
+<div class="itemgroup info">On the attached cluster, check for your <code class="ph codeph no-translate">Kustomization</code> and
+                        <code class="ph codeph no-translate">GitRepository</code> resources. The <code class="ph codeph no-translate">status</code> field
+                    reflects the syncing of manifests.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get kustomizations.kustomize.toolkit.fluxcd.io -n&lt;PROJECT_NAMESPACE&gt; &lt;GITOPS_SOURCE_NAME&gt; -oyaml</code></pre>
+<pre class="pre codeblock no-translate"><code>...
+status:
+  conditions:
+  - reason: ReconciliationSucceeded
+    status: "True"
+    type: Ready
+    ...
+...</code></pre>
+</div>
+<div class="itemgroup info">Similarly, with <code class="ph codeph no-translate">GitRepository</code> resource.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get gitrepository.source.toolkit.fluxcd.io -n&lt;PROJECT_NAMESPACE&gt; &lt;GITOPS_SOURCE_NAME&gt; -oyaml</code></pre>
+<pre class="pre codeblock no-translate"><code>...
+status:
+  conditions:
+  - reason: GitOperationSucceed
+    status: "True"
+    type: Ready
+    ...
+...</code></pre>
+</div>
+<div class="itemgroup info">If there are errors creating the manifests, those events are populated in the
+                    status field of the <code class="ph codeph no-translate">GitopsRepository</code> resource on the management
+                    cluster, the <code class="ph codeph no-translate">GitRepository</code> and <code class="ph codeph no-translate">Kustomization</code>
+                    resources on the attached cluster(s), or both.</div>
+</div></div></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kommander Component Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Nutanix Kubernetes Platform Requirements</div>
+    <h1>Kommander Component Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the requirements for <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) Kommander component.</p>
+<p class="p">To install the Kommander component of <span class="ph no-translate">NKP</span>,
+      ensure that your environment meet the following prerequisites:</p>
+<ul class="ul">
+<li class="li"><strong class="ph b">All Non-air-gapped Environments</strong>: <p class="p">In a non-air-gapped environment, your
+          environment has two-way access to and from the internet. The following are the
+          prerequisites for installing <span class="ph no-translate">NKP</span> in a
+          non-air-gapped environment:</p><ul class="ul" id="prereq_install_c__ul_qwc_gns_pbc">
+<li class="li">The CLI version must match the <span class="ph no-translate">NKP</span>
+                        version that you plan to install.</li>
+<li class="li">Ensure that your cluster meets the resource requirements. For more information, see
+                            <a class="xref" href="top-mgmnt-cluster-app-req-c.html" title="Note the requirements for the Nutanix Kubernetes Platform (NKP) management cluster applications.">Management Cluster Application
+                            Requirements</a> and <a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace
+                            Platform Application Defaults and Resource Requirements</a>.</li>
+<li class="li">Ensure that a default <code class="ph codeph no-translate">StorageClass</code> is configured in your cluster. The
+            Konvoy component is responsible for configuring one. For more information, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>.</li>
+<li class="li">Ensure that you have a load balancer to route the external traffic.<p class="p">In the cloud
+                            environments, the cloud provider provides information about the external
+                            traffic. For on-premises and vSphere deployments, you can configure
+                            MetalLB or use virtual IP address. For more information, see <a class="xref" href="top-load-balancing-c.html">Load Balancing</a>.</p><div class="note note note_note"><span class="note__title">Note:</span> For more information on
+                            customizing your cluster domain or certificate, see <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component, for Management or Pro clusters only.">Configuring the Kommander Installation with a Custom Domain and Certificate</a>.</div></li>
+<li class="li">Ensure that your site firewall allows connection to <a class="xref" href="https://github.com/" rel="external noopener" target="_blank">GitHub</a>.</li>
+<li class="li"><strong class="ph b">For pre-provisioned on-premises environments</strong>: <ul class="ul" id="prereq_install_c__ul_v3y_vns_pbc">
+<li class="li">Ensure that your environment meet the storage requirements. <p class="p">For more
+                  information, see <a class="xref" href="top-storage-c.html">Storage</a>, <a class="xref" href="top-default-storage-providers-c.html">Default Storage Class</a>, and <a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a>.</p></li>
+<li class="li">Ensure that you add at least 40 GB of raw storage to the worker nodes of your
+                cluster.</li>
+</ul></li>
+</ul></li>
+<li class="li"><strong class="ph b">Additional Prerequisites for Air-gapped Environments Only</strong>:<p class="p">In an air-gapped
+                    environment, your environment is isolated from unsecured networks, such as the
+                    internet, and therefore requires additional considerations for installation. If
+                    you are installing in an air-gapped environment, configure the following
+                    additional prerequisites:</p><ul class="ul" id="prereq_install_c__ul_ig1_24s_pbc">
+<li class="li">To use a local registry containing all the required installation images,
+                        including the Kommander images in an air-gapped environment, download and
+                        extract the complete <span class="ph no-translate">NKP</span>
+                        air-gapped bundle to load your
+                            registry:<pre class="pre codeblock no-translate"><code>NKP-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code></pre><p class="p">For
+                            more information, see <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Registry Mirror Tools</a>.</p></li>
+<li class="li">Connectivity with the clusters attached to the management cluster:<ul class="ul" id="prereq_install_c__ul_jg1_24s_pbc">
+<li class="li">Both management and attached clusters must connect to the
+                                registry.</li>
+<li class="li">The management cluster must connect to the API servers of all the
+                                attached clusters.</li>
+<li class="li">The management cluster must connect to any load balancers created
+                                for platform services on the management cluster.</li>
+</ul></li>
+</ul><p class="p">For more information on customizing your cluster domain or certificate, see
+                        <a class="xref" href="top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html" title="Configure a custom domain and certificate during the installation of the Kommander component, for Management or Pro clusters only.">Configuring the Kommander Installation with a Custom Domain and Certificate</a>.</p></li>
+<li class="li"><strong class="ph b">For pre-provisioned environments</strong>: <ul class="ul" id="prereq_install_c__ul_mg1_24s_pbc">
+<li class="li">Ensure that your environment meet the storage requirements.</li>
+<li class="li">Ensure that you add at least 40 GB of raw storage to each of your cluster worker
+            nodes.</li>
+</ul></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Navigator Architecture Overview</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator</div>
+    <h1>AI Navigator Architecture Overview</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes the architecture integration of AI Navigator with NKP clusters and external
+    services to provide secure, authorized access to AI-driven insights.</p>
+<p class="p">This topic provides an overview of the AI Navigator architecture, detailing how it integrates
+      with Nutanix Kubernetes Platform (NKP) clusters and external services to deliver secure,
+      authorized access to AI-driven insights and cluster-specific information.</p>
+<section class="section" id="ai_nav_accept_user_agreement_c__section_cnz_qvm_jgc"><h2 class="title sectiontitle">Core Components of the AI Navigator Architecture</h2>
+<ul class="ul" id="ai_nav_accept_user_agreement_c__ul_exs_kwm_jgc">
+<li class="li"><strong class="ph b">AI Navigator App</strong>: <p class="p">Acts as the primary user-facing interface. It provides
+            access to AI-powered features and coordinates interactions between the various backend
+            services.</p></li>
+<li class="li"><strong class="ph b">AI Navigator RAG (optional)</strong>:<p class="p">The Retrieval-Augmented Generation (RAG) engine is
+            responsible for sourcing relevant documents, enriching queries with contextual
+            information, and interfacing with large language models (LLMs) to generate
+            responses.</p></li>
+<li class="li"><strong class="ph b">Cluster Info Agent (optional)</strong>:<p class="p">An auxiliary service that injects
+            cluster-specific data into user queries. This enriches the context for the RAG
+            component, enabling more accurate and relevant responses based on the target cluster’s
+            characteristics.</p></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Role with View Rights to Summary Cards</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Setup / Grant View Rights to Users Using the UI / Project-Based Access Control</div>
+    <h1>Creating a Role with View Rights to Summary Cards</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Admin task for creating a project-based role with view rights to <span class="ph no-translate">Nutanix Kubernetes Platform
+                  Insights</span> summary cards.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When assigned, this role allows users and user groups to view the summary table of
+                all <span class="ph no-translate">Nutanix Kubernetes Platform
+                  Insights</span> alerts for all
+                workspaces and projects.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Management Cluster Workspace</span>. The workspace
+                    selector is located at the top navigation bar.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Projects</span> in the sidebar menu. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select or create a Project for which you want to create a role.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Roles</span> tab and <span class="ph uicontrol no-translate">Create</span>
+                    Role.  </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span>
+                        Role</span>, as you are providing access to <span class="ph no-translate">NKP</span> UI resources, and add a
+                        <span class="ph uicontrol no-translate">Role Name</span></span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">+ Add Rule</span> in the <span class="ph uicontrol no-translate">Rules</span>
+                    section.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enter the following information:</span>
+<div class="itemgroup info">
+<table class="table frame-bottom" id="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4"><caption></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:66.66666666666666%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__1">Field</th>
+<th class="entry" id="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__2">Value</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__1">Resources</td>
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">insights</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__1">Resource Names</td>
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__2">[Leave this field empty]</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__1">API Groups</td>
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">dkp-insights.d2iq.io</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__1">Verbs</td>
+<td class="entry" headers="setup_workspace_role_with_summary_cards_t__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">get</code>, <code class="ph codeph no-translate">list</code> and
+                                            <code class="ph codeph no-translate">watch</code></td>
+</tr>
+</tbody></table>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Save</span> to exit the rule configuration window.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Save</span> again to create the new role.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Assign the roles you created to a user group as explained in <a class="xref" href="top-configure-workspace-role-bindings-t.html" title="Workspace Role Bindings grant access to specified Workspace Roles for a specified group of people.">Configuring Workspace Role Bindings</a>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> It will take a few minutes to create the resource.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

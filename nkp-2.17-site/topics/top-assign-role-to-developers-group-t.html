@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Assigning a Role to the Developers Group</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers / GitHub Identity Provider Configuration</div>
+    <h1>Assigning a Role to the Developers Group</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After defining a group, bind one or more roles to this group. This topic describes
+        how to bind the group to the View Only role.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph no-translate">NKP</span> UI, from the top
+                    menu bar, select <span class="ph uicontrol no-translate">Global</span> or the target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Cluster Role Bindings</span> tab and then select
+                        <span class="ph uicontrol no-translate">Add roles</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">View Only</span> role from the
+                        <span class="ph uicontrol no-translate">Roles</span> dropdown list and select
+                        <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup info">For more information on granting users access to Kommander paths on your
+                    cluster, see <a class="xref" href="top-access-to-kubernetes-and-kommander-resources-c.html">Access to Kubernetes and Kommander Resources</a>. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">At a minimum, add a read only path for access to all the Kommander Dashboard
+                    views: </span>
+<div class="itemgroup info">
+<table class="table frame-top"><caption><span class="table--title-label">Table 1. </span><span class="title">Kommander Dashboard Views</span></caption><colgroup><col style="width:25%"/><col style="width:25%"/><col style="width:25%"/><col style="width:25%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="assign-role-to-developers-group-t__entry__1">Dashboard</th>
+<th class="entry rowsep-1" id="assign-role-to-developers-group-t__entry__2">Role</th>
+<th class="entry rowsep-1" id="assign-role-to-developers-group-t__entry__3">Path</th>
+<th class="entry rowsep-1" id="assign-role-to-developers-group-t__entry__4">Access</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="assign-role-to-developers-group-t__entry__1">kommander-dashboard</td>
+<td class="entry rowsep-1" headers="assign-role-to-developers-group-t__entry__2">nkp-kommander-view</td>
+<td class="entry rowsep-1" headers="assign-role-to-developers-group-t__entry__3">/nkp/kommander/dashboard/*</td>
+<td class="entry rowsep-1" headers="assign-role-to-developers-group-t__entry__4">read</td>
+</tr>
+</tbody></table>
+</div>
+<div class="itemgroup info">When you check your attached clusters and login as a user from your matched
+                    groups, every resource, is listed. Do delete or edit them.</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Future Log In</span><p class="p">The first login will require you to
+                        authorize the GitHub account, so the administrator of the cluster will
+                        select the <span class="ph uicontrol no-translate">&lt;Authorize github-username&gt;</span> button on
+                        the page that follows the login. After setting up GitHub authorization,
+                        future login screens will have that as an option: <span class="ph uicontrol no-translate">&lt;Log in with
+                            github-auth&gt;</span> button.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

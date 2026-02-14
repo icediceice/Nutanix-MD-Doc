@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modifying Failure Domains in a Nutanix Kubernetes® Platform (NKP) Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Creating Nutanix Kubernetes® Platform (NKP) Clusters on Failure Domains</div>
+    <h1>Modifying Failure Domains in a Nutanix Kubernetes® Platform (NKP) Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"> After creating failure domain objects, you can add, remove, or replace them in the
+            <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) clusters for both control plane and
+        worker machine node pools. The failure domain objects prevent a single <span class="ph no-translate">Prism Element</span> cluster
+        failure from affecting the entire <span class="ph no-translate">NKP</span>
+        cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div> To add failure domains to the control plane and worker machine node pools, follow
+            these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="li stepsection"><span class="ph uicontrol no-translate">For Control Planes</span>:</div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Add a list of failure domain names to the <var class="keyword varname no-translate">clusterconfig</var>
+                    variable of the cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>clusterConfig.controlPlane.nutanix.failureDomains</code></pre>
+<ul class="ul">
+<li class="li">If the number of replicas is less than the number of failure domains,
+                                <span class="ph no-translate">NKP</span> uses the
+                            kubeadm control plane (KCP) round-robin approach and that leaves some
+                            failure domains remain unused.</li>
+<li class="li">If the number of replicas exceeds the number of failure domains, KCP
+                            utilizes the failure domains as evenly as possible.</li>
+<li class="li">When you add or remove an existing failure domain configuration on a
+                            running cluster, <span class="ph no-translate">NKP</span>
+                            rolls out new control plane nodes across the updated failure
+                            domains.</li>
+<li class="li"> If failure domains are set, you cannot specify cluster and subnet
+                            configuration in the control plane
+                            <code class="ph codeph no-translate">machineDetails</code>.<pre class="pre codeblock no-translate"><code>apiVersion: cluster.x-k8s.io/v1beta1 
+kind: Cluster 
+metadata: 
+  name: demo 
+  namespace: cluster-ns 
+  spec: 
+    ... 
+    topology: 
+      class: nutanix-quick-start 
+      controlPlane: 
+        replicas: 3 
+      variables: 
+        - name: clusterConfig 
+          value: 
+            controlPlane: 
+              nutanix: 
+                failureDomains: # list of strings
+                  - fd-1 
+                  - fd-2 
+                  - fd-3 
+                machineDetails: 
+                  bootType: uefi 
+                  image: 
+                    name: nkp-rocky-os-version-number-release-1.33.3-20250701150806.qcow2 
+                    type: name 
+                  memorySize: 8Gi 
+                  systemDiskSize: 80Gi 
+                  vcpuSockets: 4 
+                  vcpusPerSocket: 1</code></pre></li>
+</ul>
+</div>
+</li></ol><div class="li stepsection"><span class="ph uicontrol no-translate">For Worker Machine Node Pools</span>:</div><ol class="ol steps" start="2"><li class="li step stepexpand">
+<span class="ph cmd">Add the failure domain name for each worker machine node pool deployment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>topology.workers.machineDeployment[].failureDomain</code></pre>
+<p class="p">If failure domains are set, you cannot specify cluster and subnet settings in
+                        the worker node <code class="ph codeph no-translate">machineDetails</code>.</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  name: demo
+  namespace: cluster-ns
+spec:
+  ...
+  topology:
+    class: nutanix-quick-start
+    controlPlane:
+      replicas: 3
+    variables:
+      - name: clusterConfig
+        value: 
+          ...
+    workers:
+      machineDeployments:
+        - name: md-0
+          class: default-worker
+          replicas: 4
+          failureDomain: fd-3 # string, one failure domain 
+          variables:
+            overrides:
+          - name: workerConfig
+            value:
+              ...
+              nutanix:
+                machineDetails:
+                  bootType: uefi
+                  image:
+                    name: nkp-rocky-<var class="keyword varname no-translate">os-version-number</var>-release-1.33.3-20250701150806.qcow2
+                    type: name
+                  memorySize: 8Gi
+                  systemDiskSize: 80Gi
+                  vcpuSockets: 4
+                  vcpusPerSocket: 1</code></pre>
+<p class="p">For the supported operating system, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Apply the failure domain cluster resources in the target namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f &lt;cluster‑yaml&gt;</code></pre>
+<p class="p">For example, the cluster objects appears as follows:</p>
+<pre class="pre codeblock no-translate"><code>$ kubectl -n cluster-ns get cluster,nutanixcluster,machine,nutanixmachine</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">NKP</span>
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the workspace drop-down list, select your workspace.</span>
+<div class="itemgroup info">By default, <span class="ph no-translate">NKP</span> dashboard
+                    displays <span class="ph uicontrol no-translate">Global</span> workspace.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">View Details</span> in the cluster widget (management,
+                    managed, or attached clusters).</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="keyword wintitle no-translate">General Cluster Information</span> page, click the
+                        <span class="ph uicontrol no-translate">Configuration</span> tab.</span>
+<div class="itemgroup info">
+<p class="p">The <span class="ph uicontrol no-translate">Node Pools</span> table displays only the failure domain
+                        name.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> You cannot modify the node pools associated with a failure domain in the
+                        user interface.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

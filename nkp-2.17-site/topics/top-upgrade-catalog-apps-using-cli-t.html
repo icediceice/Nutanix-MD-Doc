@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading the Catalog Applications Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Workspace Catalog Application Upgrade</div>
+    <h1>Upgrading the Catalog Applications Using the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> The commands use the workspace name and not namespace.<p class="p">You can retrieve the
+                    workspace name by running the following
+                    command.</p><pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre><p class="p">To view a list of the
+                    deployed <code class="ph codeph no-translate">apps</code> to your workspace, run the following
+                command.</p><pre class="pre codeblock no-translate"><code>nkp get appdeployments --workspace=&lt;workspace-name&gt;</code></pre></div>
+<p class="p">Complete the upgrade prerequisites tasks. For more information, see <a class="xref" href="top-ug-nkp-prerequisites-c.html" title="This section details the prerequisites for Kommander and Konvoy components.">Upgrade: Prerequisites</a>.</p>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To upgrade an application from the CLI: </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">To see what app(s) and app versions are available to upgrade, run the following
+                    command.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> You can reference the app version by going into the app name (e.g.
+                            <code class="ph codeph no-translate">&lt;APP ID&gt;-&lt;APP VERSION&gt;</code>.</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get apps -n ${WORKSPACE_NAMESPACE}</code></pre>
+</div>
+<div class="itemgroup info">You can also use this command to display the apps and app versions, for
+                    example.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get apps -n ${WORKSPACE_NAMESPACE} -o jsonpath='{range .items[*]}{@.spec.appId}{"----"}{@.spec.version}{"\n"}{end}'</code></pre>
+</div>
+<div class="itemgroup info">This is an example of an output that displays the different application and
+                    application versions.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kafka-operator----0.20.0
+kafka-operator----0.20.2
+kafka-operator----0.23.0-dev.0
+kafka-operator----0.25.1
+zookeeper-operator----0.2.13
+zookeeper-operator----0.2.14
+zookeeper-operator----0.2.15</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run the following command to upgrade an application from the <span class="ph no-translate">NKP</span> CLI.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp upgrade catalogapp &lt;appdeployment-name&gt; --workspace=&lt;my-workspace-name&gt; --to-version=&lt;version.number&gt;</code></pre>
+</div>
+<div class="itemgroup info">The following command upgrades the Kafka Operator application, named
+                        <code class="ph codeph no-translate">kafka-operator-abc</code> in a workspace to version
+                        <code class="ph codeph no-translate">0.25.1</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp upgrade catalogapp kafka-operator-abc --workspace=my-workspace --to-version=0.25.1</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Platform applications cannot be upgraded on a one-off basis, and must be
+                        upgraded in a single process for each workspace. If you attempt to upgrade a
+                        platform application with these commands, you receive an error and the
+                        application is not upgraded.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

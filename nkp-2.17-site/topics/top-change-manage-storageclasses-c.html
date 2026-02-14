@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Change or Manage Multiple StorageClasses</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Storage</div>
+    <h1>Change or Manage Multiple StorageClasses</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The default <code class="ph codeph no-translate">StorageClass</code> provisioned with <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) is suitable for production but if your
+      workload has different requirements, you can create additional <code class="ph codeph no-translate">StorageClass</code>
+      types with specific configurations. You can change the default <code class="ph codeph no-translate">StorageClass</code>
+      by referring to the <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Change the default StorageClass</a> section in Kubernetes
+      web site.</p>
+<section class="section" id="change_manage_storageclasses_c__section_p1p_1nl_pbc"><h2 class="title sectiontitle">Driver Information</h2>
+<p class="p">Below is infrastructure provider CSI driver specifics.</p>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_zr2_tml_pbc"><h2 class="title sectiontitle">Amazon Elastic Block Store (EBS) CSI Driver</h2>
+<p class="p"><span class="ph no-translate">NKP</span> EBS default <code class="ph codeph no-translate">StorageClass</code>:</p>
+<pre class="pre codeblock no-translate" id="change_manage_storageclasses_c__codeblock_fqt_wml_pbc"><code>kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true" # This tells kubernetes to make this the default storage class
+  name: ebs-sc
+provisioner: ebs.csi.aws.com
+reclaimPolicy: Delete  # volumes are automatically reclaimed when no longer in use and PVCs are deleted
+volumeBindingMode: WaitForFirstConsumer #  Physical volumes will not be created until a pod is created that uses the PVC, required to use CSI's Topology feature
+parameters:
+  csi.storage.k8s.io/fstype: ext4
+  type: gp3 # General Purpose SSD</code></pre>
+<p class="p"><span class="ph no-translate">NKP</span> deploys with gp3 (general purpose SSDs) EBS volumes.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_qmd_yml_pbc">
+<li class="li">Driver documentation: <a class="xref" href="https://github.com/kubernetes-sigs/aws-ebs-csi-driver" rel="external noopener" target="_blank">aws-ebs-csi-driver</a></li>
+<li class="li">Volume types and pricing: <a class="xref" href="https://aws.amazon.com/ebs/features/" rel="external noopener" target="_blank">volume types</a></li>
+</ul>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_ajb_ttj_hcc"><h2 class="title sectiontitle">Nutanix CSI Driver</h2>
+<p class="p"><span class="ph no-translate">NKP</span> default storage class for Nutanix
+        supports dynamic provisioning of block volumes.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_kfd_k5j_hcc">
+<li class="li">Driver documentation: <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver-v3_0:csi-csi-driver-configuration-r.html" rel="external noopener" target="_blank">Nutanix CSI Driver Configuration</a></li>
+<li class="li">Nutanix Volumes documentation: <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver-v3_0:csi-csi-plugin-manage-storage-t.htmll" rel="external noopener" target="_blank">Nutanix Creating a Storage Class - Nutanix
+          Volumes</a></li>
+<li class="li">Hypervisor Attached Volumes documentation: <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver-v3_0:csi-csi-plugin-manage-hypervisor-attached-volume-t.html" rel="external noopener" target="_blank">Nutanix Creating a Storage Class - Hypervisor Attached
+            Volumes</a></li>
+</ul>
+<p class="p">The CLI and UI allow you to enable or disable Hypervisor Attached volumes. The selection
+        passes to the CSI driver's storage class. See <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver-v3_0:csi-csi-plugin-manage-hypervisor-attached-volume-t.html" rel="external noopener" target="_blank">Manage Hypervisor</a>.</p>
+<pre class="pre codeblock no-translate" id="change_manage_storageclasses_c__codeblock_gzt_3zj_hcc"><code>allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    name: default-hypervisorattached-storageclass
+parameters: 
+   csi.storage.k8s.io/fstype: file-system type
+   hypervisorAttached: ENABLED | DISABLED &lt;========== Enabled by Default
+   flashMode: ENABLED | DISABLED
+   storageContainer: storage-container-name
+   storageType: NutanixVolumes
+provisioner: csi.nutanix.com
+reclaimPolicy: Delete | Retain
+mountOptions:
+   -option1
+   -option2 </code></pre>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_xry_yml_pbc"><h2 class="title sectiontitle">Azure CSI Driver</h2>
+<p class="p"><span class="ph no-translate">NKP</span> deploys with StandardSSD_LRS for Azure Virtual Disks.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_g4l_gnl_pbc">
+<li class="li">Driver documentation: <a class="xref" href="https://github.com/kubernetes-sigs/azuredisk-csi-driver" rel="external noopener" target="_blank">azuredisk-csi-driver</a></li>
+<li class="li">Volume types and pricing: <a class="xref" href="https://learn.microsoft.com/en-us/azure/aks/azure-disk-csi" rel="external noopener" target="_blank">volume types</a></li>
+<li class="li">Specifics for Azure using Pre-provisioning can be found here: <a class="xref" href="top-nkp-preprov-infra-c.html" title="Configuration types for installing the Nutanix Kubernetes Platform (NKP) on a Pre-provisioned Infrastructure.">Pre-provisioned
+            Azure-only Configurations</a></li>
+</ul>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_tp1_3nl_pbc"><h2 class="title sectiontitle">vSphere CSI Driver</h2>
+<p class="p"><span class="ph no-translate">NKP</span> default storage class for vSphere supports dynamic provisioning and static provisioning
+        of block volumes.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_xw1_knl_pbc">
+<li class="li">Driver documentation: <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere-Container-Storage-Plug-in/index.html" rel="external noopener" target="_blank">VMware vSphere Container Storage Plug-in
+            Documentation</a></li>
+<li class="li">Specifics for using vSphere storage driver: <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere-Container-Storage-Plug-in/2.0/vmware-vsphere-csp-getting-started/GUID-5D144DA0-4806-4DEB-8819-10A1C42E38AB.html" rel="external noopener" target="_blank">Using vSphere Container Storage Plug-in</a></li>
+</ul>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_mc5_mnl_pbc"><h2 class="title sectiontitle">Pre-provisioned CSI Driver</h2>
+<p class="p">In a Pre-provisioned environment, <span class="ph no-translate">NKP</span>
+        will also deploy a CSI-compatible driver and configure a default StorageClass -
+          <code class="ph codeph no-translate">localvolumeprovisioner</code>. For more information, see <a class="xref" href="top-nkp-what-preprov-c.html">Pre-provisioned Infrastructure</a>.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_nz1_4nl_pbc">
+<li class="li">Driver documentation: <a class="xref" href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" rel="external noopener" target="_blank">local-static-provisioner</a></li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> uses
+          (<code class="ph codeph no-translate">localvolumeprovisioner</code>) as the default storage provider for a
+        pre-provisioned environment. However, <code class="ph codeph no-translate">localvolumeprovisioner</code> is not
+        suitable for production use. Use an alternate  compatible storage that is suitable for
+        production. See <a class="xref" href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" rel="external noopener" target="_blank">local-static-provisioner</a> and <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a>.</p>
+<p class="p">To disable the default that Konvoy deploys, set the default StorageClass
+          <code class="ph codeph no-translate">localvolumeprovisioner</code> as non-default. Then, set your newly created
+        StorageClass by following the steps in the Kubernetes documentation: See <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Change the default StorageClass</a>. You can choose from
+        any of the storage options available for Kubernetes and make your storage choice the default
+        storage. See <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Storage choice</a></p>
+<p class="p">Ceph can also be used as CSI storage. For information on how to use Rook Ceph, see  <a class="xref" href="top-rook-ceph-in-nkp-c.html">Rook Ceph in NKP</a>.</p>
+</section>
+<section class="section" id="change_manage_storageclasses_c__section_v2n_qnl_pbc"><h2 class="title sectiontitle">GCP CSI Driver</h2>
+<p class="p">This driver allows volumes backed by Google Cloud Filestore instances to be dynamically
+        created and mounted by workloads.</p>
+<ul class="ul" id="change_manage_storageclasses_c__ul_i53_rnl_pbc">
+<li class="li">Driver documentation: <a class="xref" href="https://github.com/kubernetes-sigs/gcp-filestore-csi-driver" rel="external noopener" target="_blank">gcp-filestore-csi-driver</a></li>
+<li class="li">Persistent volumes and dynamic provisioning: <a class="xref" href="https://cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes" rel="external noopener" target="_blank">volume types</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

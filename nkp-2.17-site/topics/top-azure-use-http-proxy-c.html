@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: HTTP Proxy</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure Cluster Creation Customization Choices</div>
+    <h1>Azure: HTTP Proxy</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When creating a <span class="ph no-translate">NKP</span> cluster in
+      environments that use an HTTP/HTTPS proxy, you must provide proxy details. The proxy values
+      are strings that list a set of proxy servers, URLs, or wildcard addresses that is specific to
+      your environment.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">--http-proxy</code></li>
+<li class="li"><code class="ph codeph no-translate">--https-proxy</code></li>
+<li class="li"><code class="ph codeph no-translate">--no-proxy</code></li>
+</ul>
+<p class="p">To create a proxied environment, you need to include flags at various action item points:</p>
+<ul class="ul">
+<li class="li">Bootstrap cluster</li>
+<li class="li">CAPI components</li>
+<li class="li">Cluster creation</li>
+<li class="li"><span class="ph no-translate">NKP</span> Kommander component</li>
+</ul>
+<p class="p">Create the bootstrap cluster and CAPI components using the appropriate commands, <code class="ph codeph no-translate">nkp
+        create bootstrap</code> and <code class="ph codeph no-translate">nkp create capi-components</code> respectively,
+      combined with the command line flags to include your HTTP/S proxy information.</p>
+<p class="p">You can also specify HTTP/S proxy information in an override file when using <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</p>
+<p class="p">Without these values provided as part of the relevant <code class="ph codeph no-translate">nkp create</code> command,
+      DKP cannot create the requisite parts of your new cluster correctly. This is true of both
+      management and managed clusters alike.</p>
+<p class="p">For full HTTP Proxy configuration, you need to specify proxy settings using all the details
+      in the <a class="xref" href="top-create-a-cluster-https-proxy-c.html">Cluster Creation with HTTP or HTTPS Proxy</a> section of the documentation
+      for:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-configure-bootstrap-cluster-http-settings-t.html" title="Steps used to create a bootstrap cluster with HTTP Proxy settings.">Creating a Bootstrap Cluster with HTTP Proxy Settings</a></li>
+<li class="li"><a class="xref" href="top-create-capi-http-settings-t.html" title="Creating CAPI components for an NKP cluster from the command line requires HTTP or HTTPS proxy information if your environment is proxied.">Creating CAPI Components with HTTP or HTTPS Proxy Settings</a></li>
+<li class="li"><a class="xref" href="top-create-a-cluster-https-proxy-c.html">Cluster Creation with HTTP or HTTPS Proxy</a></li>
+<li class="li"><a class="xref" href="top-configure-http-kommander-c.html">HTTP or HTTPS Proxy Configuration for the NKP Kommander Component</a></li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">HTTP Proxy Example</h2>
+<pre class="pre codeblock no-translate"><code>nkp create cluster azure \
+  --cluster-name ${CLUSTER_NAME} \
+  --control-plane-http-proxy="${CONTROL_PLANE_HTTP_PROXY}" \
+  --control-plane-https-proxy="${CONTROL_PLANE_HTTPS_PROXY}" \
+  --control-plane-no-proxy="${CONTROL_PLANE_NO_PROXY}" \
+  --worker-http-proxy="${WORKER_HTTP_PROXY}" \
+  --worker-https-proxy="${WORKER_HTTPS_PROXY}" \
+  --worker-no-proxy="${WORKER_NO_PROXY}"</code></pre>
+</section>
+</div>
+</body>
+</html>

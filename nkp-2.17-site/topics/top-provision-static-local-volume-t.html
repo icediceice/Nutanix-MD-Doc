@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Provisioning a Static Local Volume</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Storage</div>
+    <h1>Provisioning a Static Local Volume</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can provision a static local volume for a <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can choose from any of the storage options available for Kubernetes. To disable
+                the default that <span class="ph no-translate">NKP</span> deploys, set
+                the default StorageClass <code class="ph codeph no-translate">localvolumeprovisioner</code> to non-default.
+                Then, set the newly created StorageClass by following the steps in the Kubernetes
+                documentation (see <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Change the Default Storage Class</a>).</p>
+<p class="p">For the Pre-provisioned infrastructure, the <code class="ph codeph no-translate">localvolumeprovisioner</code>
+                component uses the local volume static provisioner to manage persistent volumes for
+                pre-allocated disks. For more information, see <a class="xref" href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" rel="external noopener" target="_blank">Local Static Provisioner</a>. The volume
+                static provisioner does this by watching the <code class="ph codeph no-translate">/mnt/disks</code> folder on
+                each host and creating persistent volumes in the
+                    <code class="ph codeph no-translate">localvolumeprovisioner</code> storage class for each disk it discovers
+                in this folder.</p>
+<p class="p">For additional <span class="ph no-translate">NKP</span> documentation
+                regarding StorageClass, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>.</p>
+<div class="note note note_note" id="provision_static_local_volume_t__note_v3c_j4l_pbc"><span class="note__title">Note:</span> When creating a pre-provisioned infrastructure cluster, <span class="ph no-translate">NKP</span> uses
+                    <code class="ph codeph no-translate">localvolumeprovisioner</code> as the default storage provider.
+                However, <code class="ph codeph no-translate">localvolumeprovisioner</code> is not suitable for production use.
+                Use Kubernetes CSI to check for compatible storage suitable for production. For more
+                information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Types of volumes</a>.</div>
+<p class="p">Before starting, verify the following:</p>
+<ul class="ul" id="provision_static_local_volume_t__ul_icf_l4l_pbc">
+<li class="li">You can access a Linux, macOS, or Windows computer with a supported OS
+                    version.</li>
+<li class="li">You have a provisioned <span class="ph no-translate">NKP</span>
+                    cluster that uses the <code class="ph codeph no-translate">localvolumeprovisioner</code> platform
+                    application but has not added any other <span class="ph no-translate">NKP</span> applications to the
+                    cluster yet.</li>
+</ul>
+<p class="p">This distinction between provisioning and deployment is important because some
+                applications depend on the storage class provided by the
+                    <code class="ph codeph no-translate">localvolumeprovisioner</code> component and can fail to start if not
+                configured.</p>
+<p class="p">To provision the cluster and a volume, perform the following steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a pre-provisioned cluster by following the steps outlined in the
+                    pre-provisioned infrastructure topic. </span>
+<div class="itemgroup info">As volumes are created or mounted on the nodes, the local volume provisioner
+                    detects each volume in the <code class="ph codeph no-translate">/mnt/disks</code> directory. It adds it as
+                    a persistent volume with the <code class="ph codeph no-translate">localvolumeprovisioner</code>
+                    StorageClass. For more information, see the documentation regarding Kubernetes
+                    Local Storage.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create at least one volume in <code class="ph codeph no-translate">/mnt/disks</code> on each host. </span>
+<div class="itemgroup info">For example, mount a <code class="ph codeph no-translate">tmpfs</code>
+                    volume.<pre class="pre codeblock no-translate" id="provision_static_local_volume_t__codeblock_ezw_v4l_pbc"><code>mkdir -p /mnt/disks/example-volume &amp;&amp; mount -t tmpfs example-volume /mnt/disks/example-volume</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the persistent volume by running the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="provision_static_local_volume_t__codeblock_pk1_y4l_pbc"><code>kubectl get pv</code></pre>
+<p class="p">The command displays output similar to the following:</p>
+<pre class="pre codeblock no-translate"><code>NAME                CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS      CLAIM   STORAGECLASS             REASON   AGE
+local-pv-4c7fc8ba   3986Mi     RWO            Delete           Available           localvolumeprovisioner            2s</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Claim the persistent volume using a PVC by running the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="provision_static_local_volume_t__codeblock_f3h_1pl_pbc"><code>cat &lt;&lt;EOF | kubectl create -f -
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: example-claim
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+  storageClassName: localvolumeprovisioner
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Reference the persistent volume claim in a pod by running the following
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="provision_static_local_volume_t__codeblock_pn2_cpl_pbc"><code>cat &lt;&lt;EOF | kubectl create -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-persistent-volume
+spec:
+  containers:
+    - name: frontend
+      image: nginx
+      volumeMounts:
+        - name: data
+          mountPath: "/var/www/html"
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: example-claim
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the persistent volume claim using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pvc</code></pre>
+<p class="p">The command displays output similar to the following:</p>
+<pre class="pre codeblock no-translate" id="provision_static_local_volume_t__codeblock_wfb_hpl_pbc"><code>NAME            STATUS   VOLUME              CAPACITY   ACCESS MODES   STORAGECLASS             AGE
+example-claim   Bound    local-pv-4c7fc8ba   3986Mi     RWO            localvolumeprovisioner   78s</code></pre>
+<p class="p">And you can also check the persistent volume:</p>
+<pre class="pre codeblock no-translate"><code>NAME                CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS      CLAIM                   STORAGECLASS             REASON   AGE
+local-pv-4c7fc8ba   3986Mi     RWO            Delete           Bound       default/example-claim   localvolumeprovisioner            15m</code></pre>
+</div>
+<div class="itemgroup info">Upon deletion of the persistent volume claim, the corresponding persistent
+                    volume resource uses the Delete reclaim policy, which removes all data on the
+                    volume.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

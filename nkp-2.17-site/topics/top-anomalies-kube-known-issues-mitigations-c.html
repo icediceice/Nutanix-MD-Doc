@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Known Issues and Mitigations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Configuration Anomalies / Kube-bench</div>
+    <h1>Known Issues and Mitigations</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><code class="ph codeph no-translate">kube-bench</code> analyses security-related aspects of your cluster and creates
+      alerts when your Kubernetes cluster is not compliant with the best practices established in
+      the CIS benchmark.</p>
+<p class="p">Some issue alerts relate to cluster elements created with Konvoy, NKP’s provisioning
+      tool.</p>
+<p class="p">For customers who require CIS Benchmark compliance, this page provides an overview of how to
+      mitigate these known alerts, or provide an explanation of why it is not feasible to address
+      the issue.</p>
+<ul class="ul">
+<li class="li">For issues that can be mitigated, create patch files with the mitigations, then create a
+        cluster kustomization that references these patch files, and, lastly, create a new cluster
+        based on the kustomization file as shown in <a class="xref" href="top-anomalies-kube-mitigate-with-custom-cluster-c.html">Mitigate Issues by Creating Custom Clusters</a>.</li>
+<li class="li">For issues that cannot be mitigated, see the <a class="xref" href="top-anomalies-kube-issues-cis-benchmark-c.html" title="This topic lists the CIS Benchmark Explanations.">List of CIS Benchmark Explanations</a>.</li>
+</ul>
+</div>
+</body>
+</html>

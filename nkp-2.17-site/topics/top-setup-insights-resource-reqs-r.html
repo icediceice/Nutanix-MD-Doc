@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Insights Resource Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Setup</div>
+    <h1>NKP Insights Resource Requirements</h1>
+  </header>
+<div class="body refbody">
+<table class="table frame-bottom" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Resources needed to run Nutanix Kubernetes Platform Insights</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1">Application Name</th>
+<th class="entry" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">Component Name</th>
+<th class="entry" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">Minimum Resources Suggested</th>
+<th class="entry" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4">Minimum Persistent Storage Required</th>
+<th class="entry" id="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5">Default PriorityClass</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1"><span class="ph no-translate">NKP Insights</span>
+              Management</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">nkp-insights-management</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">
+<p class="p">CPU: 100m</p>
+<p class="p">Memory: 128Mi</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5">NKP Critical (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1"><span class="ph no-translate">NKP Insights</span>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">nkp-insights-backend-deployment</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">
+<p class="p">CPU: 250m</p>
+<p class="p">Memory: 128Mi</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5">NKP Critical (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">nkp-insights-backend-reforwarder</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">
+<p class="p">CPU: 100m</p>
+<p class="p">Memory: 64Mi</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5"></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">nkp-insights-postgresql</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">
+<p class="p">CPU: 256Mi</p>
+<p class="p">Memory: 250m</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4">
+<p class="p"># of PVs: 1</p>
+<p class="p">PV Sizes: 8Gi</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5"></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__1"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__2">nkp-insights-resolution</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__3">
+<p class="p">CPU: 100m</p>
+<p class="p">Memory: 64Mi</p>
+</td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__4"></td>
+<td class="entry" headers="setup_insights_resource_reqs_r__table_tfk_kw5_v4__entry__5"></td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

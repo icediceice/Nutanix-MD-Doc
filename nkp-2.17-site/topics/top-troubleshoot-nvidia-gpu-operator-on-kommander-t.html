@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troubleshooting NVIDIA GPU Operator on Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Troubleshooting NVIDIA GPU Operator on Kommander</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Troubleshoot the NVIDIA GPU operator issues on Kommander by verifying GPU
+        availability, monitoring pod status, and reviewing toolkit configuration.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To troubleshoot the common errors with NVIDIA GPU Operator on Kommander, follow
+            these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Connect to your GPU-enabled nodes using SSH or similar and run
+                        <code class="ph codeph no-translate">nvidia-smi</code>.</span>
+<div class="itemgroup info">
+<p class="p">The output appears similar to the following:</p>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>  [ec2-user@ip-10-0-0-241 ~]$ nvidia-smi
+  Thu Nov  3 22:52:59 2022       
+  +-----------------------------------------------------------------------------+
+  | NVIDIA-SMI 535.261.03    Driver Version: 535.261.03    CUDA Version: 12.2.2     |
+  |-------------------------------+----------------------+----------------------+
+  | GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+  | Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+  |                               |                      |               MIG M. |
+  |===============================+======================+======================|
+  |   0  Tesla T4            On   | 00000000:00:1E.0 Off |                    0 |
+  | N/A   54C    P8    11W /  70W |      0MiB / 15109MiB |      0%      Default |
+  |                               |                      |                  N/A |
+  +-------------------------------+----------------------+----------------------+                                                                        
+  +-----------------------------------------------------------------------------+
+  | Processes:                                                                  |
+  |  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+  |        ID   ID                                                   Usage      |
+  |=============================================================================|
+  |  No running processes found                                                 |
+  +-----------------------------------------------------------------------------+</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If you misconfigure the toolkit version, NVIDIA pods enter in a bad state. </span>
+<div class="itemgroup info">
+<p class="p">For example,</p>
+<pre class="pre codeblock no-translate"><code>nvidia-container-toolkit-daemonset-jrqt2                          1/1     Running                 0             29s
+nvidia-dcgm-exporter-b4mww                                        0/1     Error                   1 (9s ago)    16s
+nvidia-dcgm-pqsz8                                                 0/1     CrashLoopBackOff        1 (13s ago)   27s
+nvidia-device-plugin-daemonset-7fkzr                              0/1     Init:0/1                0             14s
+nvidia-operator-validator-zxn4w                                   0/1     Init:CrashLoopBackOff   1 (7s ago)    11s</code></pre>
+</div>
+<div class="itemgroup info">To modify the toolkit version, follow these steps:</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Apply <code class="ph codeph no-translate">AppDeployment</code> for the
+                                <code class="ph codeph no-translate">nvidia-gpu-operator</code> application.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Provide the name of a <code class="ph codeph no-translate">ConfigMap</code> with the custom
+                            configuration in <code class="ph codeph no-translate">AppDeployment</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: nvidia-gpu-operator
+  namespace: kommander
+spec:
+  appRef:
+    kind: ClusterApp
+    name: nvidia-gpu-operator-25.3.1
+  configOverrides:
+    name: nvidia-gpu-operator-overrides
+EOF
+</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">ConfigMap</code> to provide custom configuration
+                            along with the default configuration, and set the version
+                            appropriately.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: kommander
+  name: nvidia-gpu-operator-overrides
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubuntu-20.04
+EOF</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If a node includes NVIDIA GPU and the <code class="ph codeph no-translate">nvidia-gpu-operator</code>
+                    application is enabled on the cluster, but the node still rejects the GPU
+                    workloads, it is possible that the nodes do not have the required label that
+                    indicates the NVIDIA GPU presence. </span>
+<div class="itemgroup info">By default, the GPU operator attempts to configure nodes with the following
+                    labels:</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>"feature.node.kubernetes.io/pci-10de.present": "true",
+	"feature.node.kubernetes.io/pci-0302_10de.present": "true",
+	"feature.node.kubernetes.io/pci-0300_10de.present": "true",</code></pre>
+<p class="p">The node feature discovery component applies these labels.</p>
+</div>
+<div class="itemgroup info">If the labels are not available in a node that contains an NVIDIA GPU,
+                    manually label the
+                    node:<pre class="pre codeblock no-translate"><code>kubectl label node ${NODE} feature.node.kubernetes.io/pci-0302_10de.present=true</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

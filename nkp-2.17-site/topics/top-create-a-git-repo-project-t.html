@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project: Creating a Git Repository</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Catalog Applications / Custom Project Applications / Projects: Git Repository Structure</div>
+    <h1>Project: Creating a Git Repository</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use the CLI to create the GitRepository resource and add a new repository to your
+        Project.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To create a Git repository in the Project namespace.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Refer to <a class="xref" href="top-install-kommander-in-air-gapped-env-t.html" title="Follow these steps to install the Kommander component of NKP in an air-gapped environment.">Installing Kommander in an Air-gapped Environment</a> setup
+                    instructions section, if you are running in air-gapped environment.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the name
+                    of your project's namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=&lt;project_namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Adapt the URL of your Git repository.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f - &lt;&lt;EOF
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: example-repo
+  namespace: ${PROJECT_NAMESPACE}
+spec:
+  interval: 1m0s
+  ref:
+    branch: &lt;your-target-branch-name&gt; # e.g., main
+  timeout: 20s
+  url: https://github.com/&lt;example-org&gt;/&lt;example-repo&gt;
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure the status of the <code class="ph codeph no-translate">GitRepository</code> signals a ready
+                    state.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get gitrepository example-repo -n ${PROJECT_NAMESPACE}</code></pre>
+</div>
+<div class="itemgroup info">The repository commit also displays the ready state.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME         URL                                                        READY   STATUS                                                              AGE
+example-repo https://github.com/example-org/example-repo                True    Fetched revision: master/6c54bd1722604bd03d25dcac7a31c44ff4e03c6a   11m</code></pre>
+</div>
+<div class="itemgroup info">For more information on the GitRepository resource fields and how to make Flux
+                    aware of credentials required to access a private Git repository, see the Flux
+                    documentation at <a class="xref" href="https://fluxcd.io/flux/components/source/gitrepositories/#secret-reference" rel="external noopener" target="_blank">https://fluxcd.io/flux/components/source/gitrepositories/#secret-reference</a>.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> To troubleshoot issues with adding the GitRepository, review the following
+                        logs:<pre class="pre codeblock no-translate"><code>kubectl -n kommander-flux logs -l app=source-controller
+[...]
+kubectl -n kommander-flux logs -l app=kustomize-controller
+[...]
+kubectl -n kommander-flux logs -l app=helm-controller
+[...]</code></pre></div>
+</div>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Flux: <a class="xref" href="https://fluxcd.io/" rel="external noopener" target="_blank">https://fluxcd.io/</a></li>
+<li class="li">Flux docs: <a class="xref" href="https://fluxcd.io/docs" rel="external noopener" target="_blank">https://fluxcd.io/docs</a></li>
+</ul>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

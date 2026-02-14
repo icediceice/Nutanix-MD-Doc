@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped: Prerequisites</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Installation in an Air-gapped Environment</div>
+    <h1>Pre-provisioned Air-gapped: Prerequisites</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Outlines how to fulfill the prerequisites for using pre-provisioned infrastructure
+        when using an air-gapped environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) in an air-gapped environment
+                requires a <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">local container registry</a> of
+                trusted images to enable production-level Kubernetes cluster management. In an
+                environment with access to the internet, you retrieve artifacts from specialized
+                repositories dedicated to them, such as Docker images contained in DockerHub and
+                Helm Charts that come from a dedicated Helm Chart repository. However, in an
+                air-gapped environment, you need:</p>
+</section>
+<section class="section prereq" id="pre_provAG_define_environ_t__prereq_hnn_z5f_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="pre_provAG_define_environ_t__ul_dft_z5f_sbc">
+<li class="li"><a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Local
+                        repositories</a> to store Helm charts, Docker images, and other
+                    artifacts. Tools such as ECR, jFrog, Harbor, and Nexus handle multiple types of
+                    artifacts in one local repository.</li>
+<li class="li">Bastion Host - If you have not set up a <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Bastion Host</a> yet, refer to that
+                    Documentation section.</li>
+<li class="li">The complete <span class="ph no-translate">NKP</span> air-gapped
+                    bundle, which contains all the <span class="ph no-translate">NKP</span> components needed for an
+                    air-gapped environment installation and also to use a local registry in a
+                    non-air-gapped environment: <a class="xref" href="top-nkp-custom-preprovAG-load-reg-t.html" title="Before creating an Air-gapped Kubernetes cluster, you must load the required images in a local registry for the Konvoy component.">Pre-provisioned Loading the Registry</a></li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Copy Air-gapped Artifacts onto Cluster Hosts</span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the Artifacts directory.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=<var class="keyword varname no-translate">Path to artifacts bundle directory</var></code></pre>Replace
+                        <code class="ph codeph no-translate">Path to artifacts bundle directory</code> with the path to the
+                    artifacts bundle directory. The artifacts directory contains the packages and
+                    artifacts required to configure the pre-provisioned host.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Download</a>
+<code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>,
+                    and extract the tar file to a local directory.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="pre_provAG_define_environ_t__codeblock_awv_yls_kbc"><code>tar -xzvf nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz -C ${ARTIFACTS_DIRECTORY}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the following environment variables, ensuring that all control plane and
+                    worker nodes are included.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="pre_provAG_define_environ_t__codeblock_olz_xwf_sbc"><code>export CONTROL_PLANE_1_ADDRESS="&lt;control-plane-address-1&gt;"
+export CONTROL_PLANE_2_ADDRESS="&lt;control-plane-address-2&gt;"
+export CONTROL_PLANE_3_ADDRESS="&lt;control-plane-address-3&gt;"
+export WORKER_1_ADDRESS="&lt;worker-address-1&gt;"
+export WORKER_2_ADDRESS="&lt;worker-address-2&gt;"
+export WORKER_3_ADDRESS="&lt;worker-address-3&gt;"
+export WORKER_4_ADDRESS="&lt;worker-address-4&gt;"
+export SSH_USER="&lt;ssh-user&gt;"
+export SSH_PRIVATE_KEY_FILE="&lt;private key file&gt;"</code></pre>
+<p class="p"><code class="ph codeph no-translate">SSH_PRIVATE_KEY_FILE</code> must be either the name of the SSH
+                        private key file in your working directory or an absolute path to the file
+                        in your user’s home directory.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create a FIPS-compliant image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre>
+<p class="p">The Nutanix Image Builder creates a FIPS-compliant OS image. For more
+                        information, see Supported Infrastructure Operating Systems.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Upload NVIDIA GPU drivers:</span>
+<div class="itemgroup info">
+<p class="p">Download the <a class="xref" href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/#runfile" rel="external noopener" target="_blank">NVIDIA runfile</a> for your NVIDIA
+                        driver version from the NVIDIA <a class="xref" href="https://download.nvidia.com/XFree86/Linux-x86_64/" rel="external noopener" target="_blank">download site</a>.</p>
+<pre class="pre codeblock no-translate"><code>export NVIDIA_RUNFILE=<var class="keyword varname no-translate">Path to NVIDIA driver runfile</var></code></pre>
+<p class="p">Replace <code class="ph codeph no-translate">Path to NVIDIA driver runfile</code> with the path to the
+                        NVIDIA driver runfile.</p>
+<p class="p">The Nutanix Image Builder uploads the NVIDIA driver runfile to the target
+                        host for GPU workload support.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a provider hint:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROVIDER=<var class="keyword varname no-translate">aws|azure|gcp|vsphere|nutanix</var></code></pre>
+<p class="p">Replace <code class="ph codeph no-translate">aws|azure|gcp|vsphere|nutanix</code> with the provider name
+                        when you install provider specific utilities.</p>
+<p class="p">This helps the image builder install the appropriate provider specific
+                        utilities on the host.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upload the artifacts onto cluster hosts with the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="pre_provAG_define_environ_t__codeblock_mhy_cxf_sbc"><code>nkp upload image-artifacts \
+--ssh-host ${CONTROL_PLANE_1_ADDRESS},${CONTROL_PLANE_2_ADDRESS},${CONTROL_PLANE_3_ADDRESS},{WORKER_1_ADDRESS},{WORKER_2_ADDRESS},{WORKER_3_ADDRESS},{WORKER_4_ADDRESS} \
+--ssh-username ${SSH_USER} \
+${SSH_PRIVATE_KEY_FILE:+--ssh-private-key-file ${SSH_PRIVATE_KEY_FILE}} \
+${SSH_PASSWORD:+--ssh-password ${SSH_PASSWORD}} \
+${SSH_PORT:+--ssh-port ${SSH_PORT}} \
+--artifacts-directory ${ARTIFACTS_DIRECTORY} \
+{NVIDIA_RUNFILE:+--nvidia-runfile ${NVIDIA_RUNFILE}} \
+${PROVIDER:+--provider ${PROVIDER}} \
+${FIPS_ENABLED:+--fips}</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AKS Installation Options</div>
+    <h1>AKS Installation</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) installation on Azure Kubernetes Service
+    (AKS).</p>
+<div class="p">If not already done, perform the following tasks in <a class="xref" href="top-get-started-nkp-t.html" title="At Nutanix, we partner with you throughout the entire cloud-native journey as follows:">Getting Started with NKP</a>.<ul class="ul">
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"><a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a></li>
+<li class="li"><a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+</ul></div>
+<p class="p">For additional custom YAML Ain't Markup Language (YAML) options, see <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+        Tools</a>. </p>
+<section class="section" id="aws_install_c__section_dqd_dy4_qbc"><h2 class="title sectiontitle"><span class="ph no-translate">NKP</span> Prerequisites</h2>
+<p class="p">Before starting the <span class="ph no-translate">NKP</span> installation,
+        verify that you have:</p>
+<ul class="ul" id="aws_install_c__ul_trz_2y4_qbc">
+<li class="li">A Management cluster with <span class="ph no-translate">NKP</span> and the
+          Kommander component installed.<div class="note note note_note" id="aws_install_c__note_as2_gy4_qbc"><span class="note__title">Note:</span> An AKS cluster cannot be a
+            Management or Pro cluster. Before installing <span class="ph no-translate">NKP</span> on your AKS cluster, ensure you
+            have a Management cluster with <span class="ph no-translate">NKP</span>
+            and the Kommander component installed, that handles the life cycle of your AKS
+            cluster.</div><ul class="ul" id="aws_install_c__ul_kqv_hy4_qbc">
+<li class="li">An x86_64-based Linux or macOS machine with a supported version of the <a class="xref" href="top-nkp-supported-OS-c.html">operating system</a>.</li>
+<li class="li">A <a class="xref" href="top-azure-create-mgmtcluster-t.html" title="Create an Azure Management Cluster in a non-air-gapped environment.">Self-managed Azure cluster</a>, if
+              you used the Day 1-Basic Installation for Azure instructions, your cluster was created
+              using <code class="ph codeph no-translate">--self-managed</code> flag and therefore is already a self-managed
+              cluster.</li>
+<li class="li">Download the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span></code><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">binary</a> for Linux, or macOS. To
+              check which version of <span class="ph no-translate">NKP</span> you
+              installed for compatibility reasons, run the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> version -h</code>
+              command.</li>
+<li class="li">Docker <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a> version 27.4.0.</li>
+<li class="li">kubectl <a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/tools/#kubectl</a> for interacting with the running cluster.</li>
+<li class="li">The Azure CLI <a class="xref" href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli" rel="external noopener" target="_blank">https://docs.microsoft.com/en-us/cli/azure/install-azure-cli</a>.</li>
+<li class="li">A valid Azure account used to sign in to the Azure CLI <a class="xref" href="https://docs.microsoft.com/en-us/cli/azure/authenticate-azure-cli?view=azure-cli-latest" rel="external noopener" target="_blank">https://docs.microsoft.com/en-us/cli/azure/authenticate-azure-cli?view=azure-cli-latest</a>.</li>
+<li class="li">All <a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Resource requirements</a>.</li>
+</ul></li>
+</ul>
+</section>
+<section class="section" id="aws_install_c__section_vgb_krp_4bc"><h2 class="title sectiontitle">AKS Prerequisites</h2>
+<p class="p">Before you begin using Konvoy with AKS, you must:</p>
+<ol class="ol" id="aws_install_c__ol_upp_rrp_4bc">
+<li class="li">Sign in to Azure using the command <code class="ph codeph no-translate">az login</code>. For
+          example:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_ckb_vr4_qbc"><code>[
+  {
+    "cloudName": "AzureCloud",
+    "homeTenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "id": "b1234567-abcd-11a1-a0a0-1234a5678b90",
+    "isDefault": true,
+    "managedByTenants": [],
+    "name": "Nutanix Developer Subscription",
+    "state": "Enabled",
+    "tenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "user": {
+      "name": "user@azuremesosphere.onmicrosoft.com",
+      "type": "user"
+    }
+  }
+]</code></pre></li>
+<li class="li">Create an Azure Service Principal (SP) by using the command.<div class="note note note_note"><span class="note__title">Note:</span> If an SP with the name
+            exists, this command will rotate the
+          password.</div><pre class="pre codeblock no-translate"><code>az ad sp create-for-rbac --role contributor --name "$(whoami)-konvoy" --scopes=/subscriptions/$(az account show --query id -o tsv)</code></pre></li>
+<li class="li">Set the Azure client secret environment variable using the command
+            <code class="ph codeph no-translate">AZURE_CLIENT_SECRET</code>. Example
+          output:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_rnf_5rp_4bc"><code>export AZURE_CLIENT_SECRET="&lt;azure_client_secret&gt;" # Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C
+export AZURE_CLIENT_ID="&lt;client_id&gt;"               # 7654321a-1a23-567b-b789-0987b6543a21
+export AZURE_TENANT_ID="&lt;tenant_id&gt;"               # a1234567-b132-1234-1a11-1234a5678b90
+export AZURE_SUBSCRIPTION_ID="&lt;subscription_id&gt;"   # b1234567-abcd-11a1-a0a0-1234a5678b90</code></pre></li>
+<li class="li">Base64 encodes the same environment
+          variables:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_r3j_xy4_qbc"><code>export AZURE_SUBSCRIPTION_ID_B64="$(echo -n "${AZURE_SUBSCRIPTION_ID}" | base64 | tr -d '\n')"
+export AZURE_TENANT_ID_B64="$(echo -n "${AZURE_TENANT_ID}" | base64 | tr -d '\n')"
+export AZURE_CLIENT_ID_B64="$(echo -n "${AZURE_CLIENT_ID}" | base64 | tr -d '\n')"
+export AZURE_CLIENT_SECRET_B64="$(echo -n "${AZURE_CLIENT_SECRET}" | base64 | tr -d '\n')"</code></pre></li>
+<li class="li">Check to see what version of Kubernetes is available in your region. When deploying with
+          AKS, you must pick a version of Kubernetes that is available in AKS and use that version
+          for subsequent steps. To find out the list of available Kubernetes versions in the Azure
+          Region you are using, run the following command, substituting
+            <code class="ph codeph no-translate">&lt;your-location&gt;</code> for the Azure region you're deploying to:<ol class="ol" id="aws_install_c__ol_adh_dz4_qbc" type="a">
+<li class="li">
+<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_mhx_yy4_qbc"><code>az aks get-versions -o table --location &lt;your-location&gt;</code></pre>
+</li>
+<li class="li">The output resembles the
+                following:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_qhl_2z4_qbc"><code>az aks get-versions -o table --location westus
+KubernetesVersion    Upgrades
+-------------------  ----------------------------------------
+1.27.6(preview)      None available 
+1.27.3(preview)      1.27.6(preview)
+1.27.1(preview)      1.27.3(preview)
+1.26.6               1.27.1(preview), 1.27.3(preview)
+1.26.3               1.26.6, 1.27.1(preview), 1.27.3(preview)
+1.25.11              1.26.3, 1.26.6
+1.25.6               1.25.11, 1.26.3, 1.26.6
+1.24.15              1.25.6, 1.25.11
+1.24.10              1.24.15, 1.25.6, 1.25.11</code></pre><div class="note note note_note"><span class="note__title">Note:</span> For more information
+                about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div></li>
+</ol></li>
+<li class="li">Choose a version of Kubernetes for installation from the list using the command
+            <code class="ph codeph no-translate">KubernetesVersion</code> The example shows the selected version is
+          1.30.0.<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_kct_fz4_qbc"><code>export KUBERNETES_VERSION=1.30.0</code></pre>For
+          the list of compatible supported Kubernetes versions, see <a class="xref" href="top-ug-nkp-compat-table-c.html" title="Links to NKP versions for Kubernetes, applications, and components.">Supported Kubernetes
+            Versions</a>.</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

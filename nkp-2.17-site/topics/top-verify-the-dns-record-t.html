@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verifying the DNS Record</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / DNS Record Creation with External DNS</div>
+    <h1>Verifying the DNS Record</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Verify that the <code class="ph codeph no-translate">external-dns</code> service has created a DNS
+        record.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> It can take a few minutes for the <code class="ph codeph no-translate">external-dns</code> service to create
+                a DNS record. The delay depends on your cloud provider.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable to the target cluster (where you enabled
+                        <code class="ph codeph no-translate">external-dns</code>) by exporting the <code class="ph codeph no-translate">kubeconfig</code>
+                    file in your terminal window or using the
+                        <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> as explained in <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Access and run the required image.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl run -it --image=nicolaka/netshoot --rm test-dns -- /bin/bash</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the image to check your domain and see the record.</span>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">&lt;mycluster.example.com&gt;</code> with the domain you
+                    assigned to your target cluster.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nslookup &lt;mycluster.example.com&gt;</code></pre>
+</div>
+<div class="itemgroup info">The output should look like this.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>Server:		192.168.178.1
+Address:	192.168.178.1#53
+
+Non-authoritative answer:
+Name:	&lt;mycluster.example.com&gt;
+Address: 134.568.789.12</code></pre>
+</div>
+<div class="itemgroup info">The <code class="ph codeph no-translate">external-dns</code> service is working, and the DNS provider
+                    recognizes the record created by the service. If the command displays an error,
+                    the configuration is failing on the end of the DNS provider.</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Troubleshooting</span>: If your deployment has not succeeded
+                    and the previous steps have not helped you identify the issue, you can also
+                    check the logs for the <code class="ph codeph no-translate">external-dns</code> deployment: <ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">Set the environment variable to the target cluster (where you
+                                    enabled <code class="ph codeph no-translate">external-dns</code>) by exporting the
+                                        <code class="ph codeph no-translate">kubeconfig</code>file in your terminal window or
+                                    using the <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> as
+                                    explained in <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</li>
+<li class="li">Verify the <code class="ph codeph no-translate">external-dns</code> logs: <p class="p">Replace
+                                            <code class="ph codeph no-translate">&lt;target_WORKSPACE_NAMESPACE&gt;</code> in the
+                                        namespace <code class="ph codeph no-translate">-n</code> flag with the target cluster’s
+                                        workspace
+                                        namespace.</p><pre class="pre codeblock no-translate"><code>kubectl logs -n kommander deployment/external-dns</code></pre><p class="p">The
+                                        output displays the pod’s logs for the
+                                            <code class="ph codeph no-translate">external-dns</code> deployment. Here is an
+                                        example: </p><pre class="pre codeblock no-translate"><code>...
+time="2023-07-04T06:56:35Z" level=info msg="Instantiating new Kubernetes client"
+time="2023-07-04T06:56:35Z" level=info msg="Using inCluster-config based on serviceaccount-token"
+time="2023-07-04T06:56:35Z" level=info msg="Created Kubernetes client https://10.96.0.1:443"
+time="2023-07-04T06:56:35Z" level=error msg="records retrieval failed: failed to list hosted zones: 
+...</code></pre></li>
+</ol>
+</li>
+</ul></div>
+</li></ol></section>
+</div>
+</body>
+</html>

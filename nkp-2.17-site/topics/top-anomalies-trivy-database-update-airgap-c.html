@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trivy Database Update in Air-Gapped and Non-Air-Gapped Environments</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Configuration Anomalies / Trivy</div>
+    <h1>Trivy Database Update in Air-Gapped and Non-Air-Gapped Environments</h1>
+  </header>
+<div class="body conbody">
+<p class="p">All Trivy versions include databases that are updated regularly.</p>
+<p class="p">In non-air-gapped environments, <span class="ph no-translate">NKP Insights</span> automatically updates the
+      Trivy database before each scheduled run (every two hours, by default) to support the latest
+      security updates.</p>
+<p class="p">In air-gapped environments, <span class="ph no-translate">NKP Insights</span> uses the Trivy database bundled with the <span class="ph no-translate">NKP</span> release, but you can manually update this
+      database as required.</p>
+<p class="p">This section shows you how to update the Trivy databases manually in your air-gapped
+      environments.</p>
+</div>
+</body>
+</html>

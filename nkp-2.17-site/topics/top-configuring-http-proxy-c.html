@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring an HTTP or HTTPS Proxy</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Configuring an HTTP or HTTPS Proxy</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment
+    where internet access requires going through a proxy.</p>
+<p class="p">When creating a <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) cluster in environments that use an HTTP
+      or HTTPS proxy, you must provide proxy details. The proxy values are strings that list a set
+      of proxy servers, URLs, or wildcard addresses specific to your environment.</p>
+<p class="p">When creating a <span class="ph no-translate">NKP</span> cluster in a proxied
+      environment, you need to specify proxy settings for the following:</p>
+<ul class="ul" id="configuring_http_proxy_c__ul_pcd_z2g_qbc">
+<li class="li">Bootstrap cluster</li>
+<li class="li">CAPI components</li>
+<li class="li"><span class="ph no-translate">NKP</span> Kommander component</li>
+</ul>
+<p class="p">When you create a <span class="ph no-translate">NKP</span> cluster through the
+        <code class="ph codeph no-translate">nkp create cluster</code> command, the bootstrap cluster and Cluster API (CAPI)
+      components are created for you automatically, and use the HTTP and HTTPS proxy settings you
+      specify in the <code class="ph codeph no-translate">nkp create cluster &lt;provider&gt;...</code> command through the flags
+        <code class="ph codeph no-translate">--http-proxy</code>, <code class="ph codeph no-translate">--https-proxy</code>, and
+        <code class="ph codeph no-translate">--no-proxy</code>.</p>
+<p class="p">You can also create the bootstrap cluster and CAPI components manually, using the appropriate
+      commands: <code class="ph codeph no-translate">nkp create bootstrap</code> and <code class="ph codeph no-translate">nkp create
+        capi-components</code> , respectively, combined with the command line flags as shown above
+      to include your HTTP or HTTPS proxy information.</p>
+<p class="p">You can also specify HTTP or HTTPS proxy information in an override file when using Nutanix
+      Image Builder (NIB).
+      .</p>
+<div class="p">Without these values provided as part of the relevant <code class="ph codeph no-translate">nkp create</code> command,
+        <span class="ph no-translate">NKP</span> cannot create the requisite parts of
+      your new cluster correctly. This is true of both management and managed clusters alike.<div class="note note note_note" id="configuring_http_proxy_c__note_szm_1fg_qbc"><span class="note__title">Note:</span> For <span class="ph no-translate">NKP</span>
+        installation, create the bootstrap cluster from within the same network where the new
+        cluster will run. Using a bootstrap cluster on a laptop with different proxy settings, for
+        example, or residing in a different network, can cause problems.</div></div>
+<p class="p">You can define HTTP or HTTPS proxy information as described in the following sections:</p>
+</div>
+</body>
+</html>

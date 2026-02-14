@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seeding the Registry for an Air-gapped Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations</div>
+    <h1>Seeding the Registry for an Air-gapped Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before creating an air-gapped Kubernetes cluster, you must load the required images
+                in a local registry for the Konvoy component. This registry must be accessible from
+                both the <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Creating a Bastion Host</a> and either the Amazon Elastic Compute
+                Cloud (Amazon EC2) instances (if deploying to Amazon Web Services (AWS)) or other
+                machines that will be created for the Kubernetes cluster.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you do not already have a local registry set up, see the <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Local Registry
+                    Tools</a> page for more information.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">If not already done in prerequisites, <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">download</a> the air-gapped bundle
+                            <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>,
+                    and extract the tarball to a local directory.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>tar -xzvf nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>&gt;_linux_amd64.tar.gz</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The directory structure after extraction can be accessed in subsequent steps
+                    using commands to access files from different directories. Change your directory
+                    to the <span class="ph no-translate">NKP</span>-<var class="keyword varname no-translate">&lt;version&gt;</var> directory for the bootstrap cluster
+                    example,</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cd nkp-<var class="keyword varname no-translate">nkp-version</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set an environment variable with your registry address and any other needed
+                    variables using this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export REGISTRY_URL="&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;"
+export REGISTRY_USERNAME=&lt;username&gt;
+export REGISTRY_PASSWORD=&lt;password&gt;
+export REGISTRY_CA=&lt;path to the cacert file on the bastion&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Execute the following command to load the air-gapped image bundle into your
+                    private registry using any relevant flags to apply the above variables.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp push bundle --bundle ./container-images/konvoy-image-bundle-<var class="keyword varname no-translate">nkp-version</var>.tar --to-registry=${REGISTRY_URL}
+ --to-registry-username=${REGISTRY_USERNAME} --to-registry-password=${REGISTRY_PASSWORD}</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">It may take some time to push all the images to your image registry,
+                                depending on the performance of the network between the machine you
+                                are running the script on and the registry.</li>
+<li class="li">To use Elastic Container Registry (ECR), set an environment variable
+                                with your registry address for
+                                <span class="ph uicontrol no-translate">ECR</span>:<pre class="pre codeblock no-translate"><code>export REGISTRY_URL=&lt;ecr-registry-URI&gt;</code></pre></li>
+</ul>
+</div>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing local registry
+                            accessible in the Virtual Private Cloud (VPC) that the new cluster nodes
+                            will be configured to use a mirror registry when pulling images.</li>
+<li class="li">The environment where you are running the <code class="ph codeph no-translate">nkp push</code>
+                            command must be authenticated with AWS in order to load your images into
+                            ECR.</li>
+</ul>
+<p class="p">You are now ready to create an air-gapped bootstrap cluster for a custom
+                        cluster for your <a class="xref" href="top-nkp-custom-install-c.html">infrastructure provider</a>or create an air-gapped
+                        cluster from the <a class="xref" href="top-basic-installs-infra-c.html">Day 1 - Basic Installs</a> section for your
+                        provider.</p>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Example directory structure after
+                        extraction:</span><span class="ph uicontrol no-translate">:</span><pre class="pre codeblock no-translate"><code>nkp-<var class="keyword varname no-translate">nkp-version</var>/
+├── application-charts
+│   ├── NOTICES.txt
+│   ├── nkp-catalog-applications-charts-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+│   ├── nkp-insights-charts-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+│   └── nkp-kommander-charts-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+├── application-repositories
+│   ├── nkp-catalog-applications-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+│   ├── nkp-insights-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+│   └── kommander-applications-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar.gz
+├── container-images
+│   ├── NOTICES.txt
+│   ├── nkp-catalog-applications-image-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar
+│   ├── nkp-insights-image-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar
+│   ├── kommander-image-bundle-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar
+│   └── konvoy-image-bundle-<var class="keyword varname no-translate">nkp-version</var>&gt;-rc.2.tar
+├── nkp
+├── kib
+│   ├── LICENSE
+│   ├── README.md
+│   ├── ansible
+│   ├── artifacts
+│   ├── goss
+│   ├── images
+│   ├── konvoy-image
+│   └── overrides
+├── konvoy-bootstrap-image-<var class="keyword varname no-translate">nkp-version</var>-rc.2.tar
+└── kubectl</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

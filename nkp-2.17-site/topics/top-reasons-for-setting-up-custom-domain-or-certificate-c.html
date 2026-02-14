@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reasons For Setting Up a Custom Domain or Certificate</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Custom Domains and Certificates Configuration for All Cluster Types</div>
+    <h1>Reasons For Setting Up a Custom Domain or Certificate</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Reasons For Setting Up a Custom Domain or Certificate. </p>
+<section class="section"><h2 class="title sectiontitle">Reasons for Using a Custom DNS Domain</h2>
+<p class="p"><span class="ph no-translate">NKP</span> supports the customization of domains to allow you to use your own domain or hostname
+        for your services. For example, you can set up your <span class="ph no-translate">NKP</span> UI or any of your clusters to be
+        accessible with your custom domain name instead of the domain provided by default.</p>
+<p class="p">To set up a custom domain (without a custom certificate), see <a class="xref" href="top-config-custom-domain-without-custom-cert-t.html" title="To configure Kommander to use a custom domain, the domain name must be provided in an installation config file.">Configuring a Custom Domain Without a Custom Certificate</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Reasons for Using a Custom Certificate</h2>
+<p class="p"><span class="ph no-translate">NKP</span>’s default CA identity supports the encryption of data exchange and traffic (between
+        your client and your environment’s server). To configure an additional security layer that
+        validates your environment’s server authenticity, <span class="ph no-translate">NKP</span> supports configuring a custom
+        certificate issued by a trusted Certificate Authority either directly in a Secret or managed
+        automatically using the ACME protocol (for example, Let’s Encrypt).</p>
+<p class="p">Changing the default certificate for any of your clusters can be helpful. For example, you
+        can adapt it to classify your <span class="ph no-translate">NKP</span> UI or
+        any other type of service as trusted (when accessing a service through a browser).</p>
+<p class="p">To set up a custom domain and certificate, refer to the following pages respectively: </p>
+<ul class="ul">
+<li class="li">Configure a custom domain and certificate as part of the cluster’s installation process.
+          This is only possible for your Management or Pro cluster. For more information, see <a class="xref" href="top-nkp-cluster-types-c.html">Cluster Types</a>.</li>
+<li class="li">Update your cluster’s current domain and certificate configuration as part of your
+          cluster management operations. For information, see <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>. You can do this for any cluster type in your
+          environment. </li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> Using Let’s Encrypt or other public ACME certificate authorities does not work in
+        air-gapped scenarios, as these services require connection to the Internet for their setup.
+        For air-gapped environments, you can either use self-signed certificates issued by the
+        cluster (the default configuration), or a certificate created manually using a trusted
+        Certificate Authority.</div>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Creating Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools / AWS: Manage Node Pools</div>
+    <h1>AWS: Creating Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Creating a node pool is useful when you need to run workloads that require machines
+        with specific resources, such as a GPU, additional memory, or specialized network or storage
+        hardware.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The first task is to prepare the environment.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable to the name you assigned this cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="create_aws_node_pools_t__codeblock_jqw_xzz_rbc"><code>export CLUSTER_NAME=aws-example</code></pre>
+<p class="p">See <a class="xref" href="top-aws-install-options-c.html">AWS Installation Options</a> for information on naming your
+                        cluster" is missing after the above command.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If your managed cluster is self-managed, as described in <a class="xref" href="top-aws-make-AGcluster-self-managed-t.html" title="How to make a Kubernetes cluster manage itself.">AWS Air-gapped: Making the Cluster Self-Managed</a>, configure
+                        <code class="ph codeph no-translate">kubectl</code> to use the kubeconfig for the cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="create_aws_node_pools_t__codeblock_dby_yzz_rbc"><code>export KUBECONFIG=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Define your node pool name.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="create_aws_node_pools_t__codeblock_upy_zzz_rbc"><code>export NODEPOOL_NAME=example</code></pre>
+</div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_usm_5mc_32c">
+<h2 class="title topictitle2" id="ariaid-title2">Creating an AWS Node Pool</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Availability zones (AZs) are isolated locations within datacenter regions where
+                    public cloud services originate and operate. Because all the nodes in a node
+                    pool are deployed in a single Availability Zone, you may wish to create
+                    additional node pools to ensure your cluster has nodes deployed in multiple
+                    Availability Zones.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> By default, the first Availability Zone in the region will be used for the
+                    Nodes in the node pool, set <code class="ph codeph no-translate">--availability-zone</code> to create the
+                    Nodes in a different Availability Zone.</div>
+</section>
+<section id="task_usm_5mc_32c__steps_jyr_b11_sbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ol steps" id="task_usm_5mc_32c__steps_jyr_b11_sbc"><div class="li step p">
+<span class="ph cmd">Create a new AWS node pool with 3 replicas using this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_usm_5mc_32c__codeblock_eb3_c11_sbc"><code>nkp create nodepool aws ${NODEPOOL_NAME} \
+    --cluster-name=${CLUSTER_NAME} \
+    --replicas=3</code></pre>
+<p class="p">This example uses default values for brevity. Use flags to define custom
+                            instance types, AMIs, and other properties.</p>
+<p class="p">Advanced users can use a combination of the <code class="ph codeph no-translate">--dry-run</code>
+                            and <code class="ph codeph no-translate">--output=yaml</code> or
+                                <code class="ph codeph no-translate">--output-directory=&lt;existing-directory&gt;</code> flags to
+                            get a complete set of node pool objects to modify locally or store in
+                            version control. </p>
+</div>
+<div class="itemgroup info">
+<p class="p">For more information regarding this flag or others, please refer to the
+                                <span class="ph no-translate">NKP</span> CLI Create
+                            section of the documentation for either cluster or nodepool and select
+                            your provider.</p>
+</div>
+</div></div></section>
+</div>
+</article>
+</body>
+</html>

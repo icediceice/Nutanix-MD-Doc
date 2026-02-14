@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transitioning from Kubecost to OpenCost in NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Cost Monitoring</div>
+    <h1>Transitioning from Kubecost to OpenCost in NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">In earlier versions of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>), clusters use Kubecost with an <span class="ph no-translate">NKP</span> Ultimate license enabled to monitor
+        costs for individual clusters. In NKP 2.17 and later, Kubecost is no longer available in the
+            <span class="ph no-translate">NKP</span> UI, and OpenCost is available as
+        the cost monitoring solution.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To transition existing clusters to use OpenCost, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the <span class="ph no-translate">NKP</span> Kommander
+                    and all the platform applications in the management cluster to <span class="ph no-translate">NKP</span> version 2.17.</span>
+<div class="itemgroup info">
+<p class="p">When you upgrade to <span class="ph no-translate">NKP</span>
+                        2.17, the default behavior of the <span class="ph no-translate">NKP</span> CLI is:</p>
+<ul class="ul">
+<li class="li">If no active, non‑trial Kubecost license is found, the <span class="ph no-translate">NKP</span> CLI uninstalls
+                            Kubecost from all clusters.</li>
+<li class="li">If an active Kubecost license is detected, the upgrade aborts
+                            automatically to prevent disruption.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To proceed with an upgrade when a valid Kubecost license exists, you must
+                    orphan all the Kubecost resources from <span class="ph no-translate">NKP</span> by adding the flags in the <code class="ph codeph no-translate">nkp upgrade kommander</code>
+                    command.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <cite class="cite">Preserving Kubecost Resources During
+                            Upgrade</cite> in <a class="xref" href="top-up-ultimate-mgmt-clust-app-kommander-r.html" title="This section provides command-line interface (CLI) examples of Kommander environment upgrades.">Upgrade Kommander Examples</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

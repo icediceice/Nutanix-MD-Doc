@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Deleting the Managed Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AKS Infrastructure / AKS: Deleting an AKS Cluster</div>
+    <h1>AKS: Deleting the Managed Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Steps to delete the AKS cluster and clean up your environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Context for the current task</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Delete the Kubernetes cluster and wait a few minutes.</span>
+<div class="itemgroup info">
+<p class="p">Before deleting the cluster, <span class="ph no-translate">NKP</span> deletes all Services of type LoadBalancer on
+                        the cluster. Deleting the Service deletes the Azure LoadBalancer that backs
+                        it. To skip this step, use the flag
+                            <code class="ph codeph no-translate">--delete-kubernetes-resources=false</code>.</p>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Do not skip this step; if <span class="ph no-translate">NKP</span> manages the Azure
+                        Network when <span class="ph no-translate">NKP</span> deletes
+                        the cluster, it also deletes the Network.</div>
+<pre class="pre codeblock no-translate"><code>nkp delete cluster --cluster-name=$<var class="keyword varname no-translate">CLUSTER_NAME</var> </code></pre>
+<pre class="pre codeblock no-translate"><code> ✓ Deleting Services with type LoadBalancer for Cluster default/aks-example
+ ✓ Deleting ClusterResourceSets for Cluster default/aks-example
+ ✓ Deleting cluster resources
+ ✓ Waiting for cluster to be fully deleted
+Deleted default/aks-example cluster</code></pre>
+</div>
+</div></div></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div> To view your dashboard and continue your customization, complete the Kommander
+            installation. For more information, see <a class="xref" href="top-kommander-install-based-on-env-c.html" title="This section provides installation instructions for the Kommander component of NKP according to your environment type.">Kommander Installation Based on Your Environment</a>. </section>
+</div>
+</body>
+</html>

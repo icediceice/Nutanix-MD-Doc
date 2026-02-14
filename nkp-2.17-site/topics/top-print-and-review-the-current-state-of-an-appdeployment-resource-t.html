@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Printing and Reviewing the Current State of an AppDeployment Resource</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications</div>
+    <h1>Printing and Reviewing the Current State of an AppDeployment Resource</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">If you want to know how the AppDeployment resource is currently configured, use the
+        commands below to print a table of the declared information. If the AppDeployment is
+        configured for several clusters in a workspace, a column will display a list of the
+        clusters.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can review all the AppDeployments in a workspace or a specific AppDeployments  of
+                an application in a workspace.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">You can run the following commands to review AppDeployments.</span>
+<ul class="ul choices">
+<li class="li choice"><span class="ph uicontrol no-translate">Review all <code class="ph codeph no-translate">AppDeployments</code> in a
+                            workspace</span>: To review the state of the AppDeployment resource
+                        for a specific workspace, run the <code class="ph codeph no-translate">get</code> command with the name
+                        of your workspace. Here's as
+                            example:<pre class="pre codeblock no-translate"><code>nkp get appdeployments -w kommander-workspace</code></pre><p class="p">The
+                            output displays a list of all your
+                        applications:</p><pre class="pre codeblock no-translate"><code>NAME APP CLUSTERS
+[...]
+kube-oidc-proxy                 kube-oidc-proxy-0.3.2           host-cluster
+kube-prometheus-stack           kube-prometheus-stack-46.8.0    host-cluster
+[...]</code></pre></li>
+<li class="li choice"><span class="ph uicontrol no-translate">Review a Specific <code class="ph codeph no-translate">AppDeployment</code> of an
+                            application in a workspace</span>: To review the state of a
+                        specific AppDeployment of an application, run the <code class="ph codeph no-translate">get</code>
+                        command with the name of the application and your workspace. Here's an
+                            example:<pre class="pre codeblock no-translate"><code>nkp get appdeployment kube-prometheus-stack -w kommander-workspace</code></pre><p class="p">The
+                            output is as follows:</p><pre class="pre codeblock no-translate"><code>NAME APP CLUSTERS
+kube-prometheus-stack kube-prometheus-stack-46.8.0 host-cluster</code></pre></li>
+</ul>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> For more information on how to <code class="ph codeph no-translate">create</code>, or
+                            <code class="ph codeph no-translate">get</code> an <code class="ph codeph no-translate">AppDeployment</code>, see the CLI
+                        documentation.</div>
+<p class="p"></p>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

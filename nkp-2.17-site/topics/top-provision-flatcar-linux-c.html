@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Provision Flatcar Linux OS</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Provision Flatcar Linux OS</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Flatcar default network interface name might require specifying. It is most likely to be
+                <code class="ph codeph no-translate">ens192</code> , which requires passing the parameter
+                <code class="ph codeph no-translate">--virtual-ip-interface ens192</code> to the <code class="ph codeph no-translate">nkp create cluster
+                aws</code> command. Otherwise, the cluster creation might fail because
+                <code class="ph codeph no-translate">kube-vip</code> can not configure the first control-plane virtual IP.</p>
+<p class="p"><span class="ph uicontrol no-translate">Flatcar Linux Example</span></p>
+<p class="p">These flags are also shown in context on the Create Cluster page for either air-gapped or
+      non-air-gapped environments:</p>
+<p class="p">Amazon Web Services (AWS) Example is shown; replace <code class="ph codeph no-translate">aws</code> with
+        <code class="ph codeph no-translate">vsphere</code> if required:</p>
+<pre class="pre codeblock no-translate" id="provision_flatcar_linux_c__codeblock_n2m_2rx_rbc"><code>nkp create cluster aws \
+    --cluster-name ${CLUSTER_NAME} \
+    --os-hint flatcar</code></pre>
+<div class="note note note_note" id="provision_flatcar_linux_c__note_jnn_jrx_rbc"><span class="note__title">Note:</span> For provisioning <span class="ph">Nutanix Kubernetes Platform</span>
+                (<span class="ph">NKP</span>) on Flatcar, <span class="ph">NKP</span> configures cluster nodes to use
+            Control Groups (cgroups) version 1. In versions before Flatcar 3033.3.x, a restart is
+            required to apply the changes to the kernel. <p class="p">Also note that once
+                    <span class="ph uicontrol no-translate">Ignition</span> runs, it is not available on reboot.</p><p class="p">For
+                more information on Flatcar usage, see:</p><ul class="ul">
+<li class="li">Flatcar documentation: <a class="xref" href="https://www.flatcar.org/docs/latest/container-runtimes/switching-to-unified-cgroups/#starting-new-nodes-with-legacy-cgroups" rel="external noopener" target="_blank">https://www.flatcar.org/docs/latest/container-runtimes/switching-to-unified-cgroups/#starting-new-nodes-with-legacy-cgroups</a></li>
+<li class="li">Control Groups version 1:<a class="xref" href="https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v1/cgroups.html#what-are-cgroups" rel="external noopener" target="_blank">https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v1/cgroups.html#what-are-cgroups</a></li>
+<li class="li">Ignition <a class="xref" href="https://www.flatcar.org/docs/latest/provisioning/ignition/#ignition-only-runs-once" rel="external noopener" target="_blank">https://www.flatcar.org/docs/latest/provisioning/ignition/#ignition-only-runs-once</a></li>
+</ul></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / NKP Insights Bring Your Own Storage (BYOS) to Insights​ / Using an external S3-compatible object storage provider</div>
+    <h1>Requirements</h1>
+  </header>
+<div class="body conbody">
+<div class="note important note_important"><span class="note__title">Important:</span> If you choose to use a third-party, enterprise-grade S3-compatible bucket
+      instead of Nutanix Object Storage for NKP Insights, do not disable the Nutanix COSI driver
+      unless you have confirmed that it is not being used by any other applications, such as Harbor.
+      Disabling the COSI driver while it is still in use may lead to service disruptions or
+      unexpected behavior.</div>
+<p class="p">If the COSI driver is confirmed to be unused by any application, it is safe to disable it to
+      reduce resource consumption and simplify the deployment.</p>
+<p class="p">The following are required for using <span class="ph no-translate">Nutanix Kubernetes Platform
+                  Insights</span> with your storage: </p>
+<ul class="ul">
+<li class="li">The bucket needs to be manually created, and the following user policies need to be
+        enabled:<pre class="pre codeblock no-translate"><code>s3:DeleteObject
+s3:DeleteObjectVersion
+s3:GetBucketLocation
+s3:GetObject
+s3:ListBucket
+s3:ListMultipartUploadParts
+s3:PutObject
+s3:PutLifecycleConfiguration
+</code></pre></li>
+<li class="li">Additionally, the following conditions have to be met:<ul class="ul">
+<li class="li">At least 1GB of storage</li>
+<li class="li">TTL is set to a value of “n days” per S3 spec example: 7 Days. Insights will set TTL
+            to this value on initialization, which fails if it can not be set.</li>
+<li class="li">It is assumed the storage is hosted in the same cluster with fast networking
+            access.</li>
+<li class="li">The bandwidth usage is ~100Mb over the course of a day</li>
+<li class="li">Latency and speed must be &lt;10 ms and &gt;1Gbs</li>
+</ul></li>
+</ul>
+</div>
+</body>
+</html>

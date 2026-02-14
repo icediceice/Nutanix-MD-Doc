@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the Custom Application Using the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Custom Applications / Custom Application from the Workspace Catalog</div>
+    <h1>Enabling the Custom Application Using the UI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To enabling the custom application using the UI:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the sidebar menu to browse the available applications from your configured
+                    repositories, select <span class="ph uicontrol no-translate">Applications</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the three dot button on the required application tile and click
+                        <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If available, select a version from the dropdown list. </span>
+<div class="itemgroup info">This dropdown list will only be visible if there is more than one
+                    version.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) If you want to override the default configuration values, copy your
+                    customized values into the text editor under <span class="ph uicontrol no-translate">Workspace
+                        Configuration</span> or upload your YAML file that contains the
+                    values.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>someField: someValue</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Confirm the details are correct, and then click
+                    <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup info">
+<p class="p">For all applications, you must provide a display name and an ID which is
+                        automatically generated based on what you enter for the display name, unless
+                        or until you edit the ID directly. The ID must be compliant with Kubernetes
+                        DNS subdomain name validation rules. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names" rel="external noopener" target="_blank">DNS Subdomain Names</a> section in the
+                        Kubernetes documentation.</p>
+</div>
+<div class="itemgroup info">Alternately, you can use the CLI to enable your catalog applications.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

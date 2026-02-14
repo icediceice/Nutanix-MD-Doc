@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling a Cluster-scoped Application</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Applications / Cluster-scoped Application Configuration from the NKP UI</div>
+    <h1>Enabling a Cluster-scoped Application</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure that you’ve provisioned or attached clusters in one of the following
+                environments:</p>
+<ul class="ul">
+<li class="li">Amazon Web Services (AWS): <a class="xref" href="top-aws-create-new-AGcluster-t.html" title="Create an AWS Cluster in an air-gapped environment.">AWS Air-gapped: Creating a New Cluster</a></li>
+<li class="li">Amazon Elastic Kubernetes Service (EKS):<a class="xref" href="top-eks-infra-create-cluster-ui-c.html" title="Provision a cluster from the Nutanix Kubernetes Platform (NKP) UI.">EKS: Creating an EKS Cluster from the UI</a></li>
+<li class="li">Microsoft Azure:<a class="xref" href="top-create-a-managed-azure-cluster-through-nkp-ui-t.html" title="NKP UI allows you to provision an Azure cluster from your browser.">Creating a Managed Azure Cluster Through the NKP UI</a></li>
+</ul>
+<p class="p">For more information, see the current list of Catalog and Platform Applications:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-workspace-catalog-apps-c.html" title="Catalog applications are any third-party or open source applications that appear in the Catalog. These applications are deployed to be used for customer workloads. Nutanix provides Workspace Catalog Applications for use in your environment.">Workspace Catalog Applications</a></li>
+<li class="li"><a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a></li>
+</ul>
+<p class="p">Navigate to the workspace containing the clusters you want to deploy to by selecting
+                the appropriate workspace name from the dropdown list at the top of the <span class="ph no-translate">NKP</span> dashboard.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the left navigation pane, find the application you want to deploy to the
+                    cluster, and select <span class="ph uicontrol no-translate">Applications</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon in the
+                    desired application’s tile and select <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> You can also access the <span class="ph uicontrol no-translate">Application Enablement </span> by
+                        selecting the triple dot vertical icon &gt; <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">View</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Details</span></span>. Then, select <span class="ph uicontrol no-translate">Enable</span> from the
+                        application’s details page.</div>
+</div>
+<div class="itemgroup stepresult"> The <span class="ph uicontrol no-translate">Application Enablement </span> page
+                    appears.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the cluster(s) that you want to deploy the application to. </span>
+<div class="itemgroup info">The available clusters are sorted by <span class="ph uicontrol no-translate">Name</span>,
+                        <span class="ph uicontrol no-translate">Type</span>, <span class="ph uicontrol no-translate">Provider</span> and any
+                        <span class="ph uicontrol no-translate">Labels</span> that you added.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the lower-right of the <span class="ph uicontrol no-translate">Application Enablement</span> page,
+                    deploy the application to the clusters by selecting
+                        <span class="ph uicontrol no-translate">Enable</span>. </span>
+<div class="itemgroup stepresult">You are automatically redirected to either the
+                        <span class="ph uicontrol no-translate">Applications</span> or <span class="ph uicontrol no-translate">View Details </span>
+                    page. <p class="p">To view the application enabled in your chosen cluster, navigate to the
+                            <span class="ph uicontrol no-translate">Clusters</span> page on the left navigation bar. The
+                        application appears in the <span class="ph uicontrol no-translate">Applications</span> pane of the
+                        appropriate cluster.</p><div class="note note note_note"><span class="note__title">Note:</span> Once you enable an application at the
+                        workspace level, <span class="ph no-translate">NKP</span>
+                        automatically enables that app on any other cluster you create or
+                        attach.</div></div>
+</li></ol></section>
+</div>
+</body>
+</html>

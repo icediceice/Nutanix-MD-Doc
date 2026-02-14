@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preflight Checks</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Creating the Nutanix Kubernetes Platform Management Cluster</div>
+    <h1>Preflight Checks</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Before creating a cluster, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) performs a series of preflight checks to
+    prevent common issues with cluster creation.</p>
+<div class="p">Preflight checks on the Nutanix infrastructure:<div class="note note note_note"><span class="note__title">Note:</span> When <span class="ph no-translate">NKP</span> creates a cluster, it generates
+        multiple Kubernetes resources, including secrets that store credentials. The preflight
+        checks use these secrets, and so you must create the secrets before creating a cluster. The
+          <span class="ph no-translate">NKP</span> CLI automates creating the secrets
+        and ensures that the resources are created in the correct order. If you use a different
+        client such as <code class="ph codeph no-translate">kubectl</code>, ensure that you create the secrets
+      first.</div></div>
+<ul class="ul">
+<li class="li">Verifies that <span class="ph no-translate">Prism Central</span> is reachable and the credentials provided are valid. <p class="p">The
+          credentials are stored in their secret.</p></li>
+<li class="li">Verifies that the VM image is present in <span class="ph no-translate">Prism Central</span>.</li>
+<li class="li">Verifies that the Kubernetes cluster version is part of the VM image name. For example,
+        Kubernetes version 1.33.2.</li>
+<li class="li">If you configure Container Storage Interface (CSI), <span class="ph no-translate">NKP</span> verifies that the storage containers
+        specified in the configuration exist in <span class="ph no-translate">Prism Central</span>.<p class="p">The Nutanix CSI driver uses storage
+          containers to provision persistent volumes (PV).</p></li>
+</ul>
+<p class="p">Preflight checks on the local registry:</p>
+<ul class="ul">
+<li class="li">Verifies that the local registry is reachable and the credentials provided are
+          valid.<p class="p">The credentials are stored in their secret.</p></li>
+</ul>
+</div>
+</body>
+</html>

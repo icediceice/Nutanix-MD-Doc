@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Creating an Image</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Azure Installation Options</div>
+    <h1>Azure: Creating an Image</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Learn how to build a custom image for use with <span class="ph no-translate">NKP</span>.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This procedure describes how to use the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>
+                (NIB) to create a <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">Cluster API</a> compliant Azure Virtual Machine (VM) Image.
+                NIB uses  to specify base images and container images to use in your new Azure
+                Virtual Machine (VM) Image. </p>
+<div class="note note note_note"><span class="note__title">Note:</span> The default Azure image is not recommended for use in production. We suggest using
+                NIB for Azure to build the image to take advantage of enhanced cluster operations.
+                For more options, see <a class="xref" href="top-nib-building-customized-image-azure-t.html" title="You can build your own customized image with Azure based on your requirements.">Building a Custom Image with Azure</a>.<p class="p">For more information regarding using the image in creating clusters, see
+                        <a class="xref" href="top-azure-custom-create-cluster-t.html" title="Create an Azure cluster in a non-air-gapped environment.">Azure: Creating a Cluster</a>.</p></div>
+</section>
+<section class="section prereq" id="aws_create_an_image__prereq_ofb_wwr_5bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div><ul class="ul" id="aws_create_an_image__ul_tyf_ywr_5bc">
+<li class="li">Download the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> bundle for your version
+                    of <span class="ph">NKP</span>.</li>
+<li class="li">Check the <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</li>
+<li class="li">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a> for your
+                    Provider.</li>
+<li class="li">Create a working <code class="ph codeph no-translate">Docker</code> setup.</li>
+</ul><span class="ph uicontrol no-translate">Extract the KIB Bundle</span><p class="p">Extract the bundle and
+                    <code class="ph codeph no-translate">cd</code> into the extracted
+                    <code class="ph codeph no-translate">konvoy-image-bundle-$VERSION_$OS</code> folder. The bundled version of
+                    <code class="ph codeph no-translate">konvoy-image</code> contains an embedded <code class="ph codeph no-translate">docker</code> image
+                that contains all the requirements for the building.</p><div class="note note note_note"><span class="note__title">Note:</span> The
+                    <code class="ph codeph no-translate">konvoy-image</code> binary and all supporting folders are also
+                extracted. When extracted, <code class="ph codeph no-translate">konvoy-image</code> bind mounts the current
+                working directory (<code class="ph codeph no-translate">${PWD}</code>) into the container to be
+                    used.</div><p class="p"><span class="ph uicontrol no-translate">Build the Image</span></p></section>
+<section id="aws_create_an_image__steps_bhv_qy3_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps" id="aws_create_an_image__steps_bhv_qy3_4bc"><div class="li step p">
+<span class="ph cmd">Run the <code class="ph codeph no-translate">konvoy-image</code> command to build and validate the
+                    image.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="aws_create_an_image__codeblock_xlq_j54_qbc"><code>konvoy-image build azure --client-id ${AZURE_CLIENT_ID} --tenant-id ${AZURE_TENANT_ID} --overrides override-source-image.yaml images/azure/ubuntu-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre><p class="p">By
+                        default, the image builder builds in the <code class="ph codeph no-translate">westus2</code> location.
+                        To specify another location, set the <code class="ph codeph no-translate">--location</code> flag (shown
+                        in the example below is how to change the location to
+                            <code class="ph codeph no-translate">eastus</code>):</p><pre class="pre codeblock no-translate" id="aws_create_an_image__codeblock_zrp_n54_qbc"><code>konvoy-image build azure --client-id ${AZURE_CLIENT_ID} --tenant-id ${AZURE_TENANT_ID} --location eastus --overrides override-source-image.yaml images/azure/centos-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre>When
+                    the command is complete, the image id is printed and written to the
+                        <code class="ph codeph no-translate">./packer.pkr.hcl</code> file. This file has an
+                        <code class="ph codeph no-translate">artifact_id</code> field whose value provides the name of the
+                    image. Then, specify this image ID when creating the cluster.</div>
+</div></div></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_ccs_tz3_4bc">
+<h2 class="title topictitle2" id="ariaid-title2">Image Gallery</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">By default Nutanix Image Builder will create a Resource Group, Gallery, and Image
+                    Name to store the resulting image in. </p>
+</section>
+<section id="task_ccs_tz3_4bc__steps-unordered_x2d_554_qbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ul steps-unordered" id="task_ccs_tz3_4bc__steps-unordered_x2d_554_qbc"><div class="li step p">
+<span class="ph cmd">To specify a specific Resource Group, Gallery, or Image Name flags might be
+                        specified: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_eng_v54_qbc"><code>--gallery-image-locations string     a list of locations to publish the image (default same as location)
+--gallery-image-name string          the gallery image name to publish the image to
+--gallery-image-offer string         the gallery image offer to set (default "nkp")
+--gallery-image-publisher string     the gallery image publisher to set (default "nkp")
+--gallery-image-sku string           the gallery image sku to set
+--gallery-name string                the gallery name to publish the image in (default "nkp")
+--resource-group string              the resource group to create the image in (default "nkp")</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">When creating your cluster, you will then add this flag during the create
+                            process for your custom image: </p>
+<pre class="pre codeblock no-translate"><code>--compute-gallery-id "&lt;Managed Image Shared Image Gallery Id&gt;"</code></pre>
+<p class="p">The SKU and Image Name will default to the values found in the image
+                            YAML.</p>
+</div>
+<div class="itemgroup info">For more customization options, see <a class="xref" href="top-nib-building-customized-image-azure-t.html" title="You can build your own customized image with Azure based on your requirements.">Building a Custom Image with Azure</a>.</div>
+</div></div></section>
+</div>
+</article>
+</body>
+</html>

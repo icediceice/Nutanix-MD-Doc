@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Azure Installation Options</div>
+    <h1>Azure Installation</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This installation provides instructions on how to install <span class="ph">NKP</span> in an Azure non-air-gapped
+      environment.</p>
+<p class="p">Remember, there are always more options for custom YAML in the <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+        Tools</a> section, but this will get you operating with basic features.</p>
+<div class="p">If not already done, perform the following tasks in <a class="xref" href="top-get-started-nkp-t.html" title="At Nutanix, we partner with you throughout the entire cloud-native journey as follows:">Getting Started with NKP</a>.<ul class="ul">
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"><a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a></li>
+<li class="li"><a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+</ul></div>
+<section class="section" id="aws_install_c__section_vgb_krp_4bc"><h2 class="title sectiontitle">Azure Prerequisites</h2>
+<p class="p">Before you begin using Konvoy with Azure, you must:</p>
+<ol class="ol" id="aws_install_c__ol_upp_rrp_4bc">
+<li class="li">Sign in to
+          Azure:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_e4t_fr4_qbc"><code>az login</code></pre><pre class="pre codeblock no-translate" id="aws_install_c__codeblock_ckb_vr4_qbc"><code>[
+  {
+    "cloudName": "AzureCloud",
+    "homeTenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "id": "b1234567-abcd-11a1-a0a0-1234a5678b90",
+    "isDefault": true,
+    "managedByTenants": [],
+    "name": "Nutanix Developer Subscription",
+    "state": "Enabled",
+    "tenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "user": {
+      "name": "user@azuremesosphere.onmicrosoft.com",
+      "type": "user"
+    }
+  }
+]</code></pre></li>
+<li class="li">Create an Azure Service Principal (SP) by running the following commands:<ol class="ol" id="aws_install_c__ol_t4l_nr4_qbc" type="a">
+<li class="li">If you have more than one Azure account, run this command to identify your
+              account:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_chl_4r4_qbc"><code>echo $(az account show --query id -o tsv)</code></pre></li>
+<li class="li">Run this command to ensure you are pointing to the correct Azure subscription
+              ID:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_gqw_pr4_qbc"><code>az account set --subscription "Nutanix Developer Subscription"</code></pre></li>
+<li class="li">If an SP with the name exists, this command rotates the
+                password:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_dxf_rr4_qbc"><code>az ad sp create-for-rbac --role contributor --name "$(whoami)-konvoy" --scopes=/subscriptions/$(az account show --query id -o tsv) --query "{ client_id: appId, client_secret: password, tenant_id: tenant }"</code></pre><p class="p">Output:</p><pre class="pre codeblock no-translate" id="aws_install_c__codeblock_gk1_5r4_qbc"><code>{
+  "client_id": "7654321a-1a23-567b-b789-0987b6543a21",
+  "client_secret": "Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C",
+  "tenant_id": "a1234567-b132-1234-1a11-1234a5678b90"
+}</code></pre></li>
+</ol></li>
+<li class="li">Set the <code class="ph codeph no-translate">AZURE_CLIENT_SECRET</code> environment
+          variable:<pre class="pre codeblock no-translate" id="aws_install_c__codeblock_rnf_5rp_4bc"><code>export AZURE_CLIENT_SECRET="&lt;azure_client_secret&gt;" # Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C
+export AZURE_CLIENT_ID="&lt;client_id&gt;"               # 7654321a-1a23-567b-b789-0987b6543a21
+export AZURE_TENANT_ID="&lt;tenant_id&gt;"               # a1234567-b132-1234-1a11-1234a5678b90
+export AZURE_SUBSCRIPTION_ID="&lt;subscription_id&gt;"   # b1234567-abcd-11a1-a0a0-1234a5678b90</code></pre></li>
+<li class="li">
+<p class="p">Ensure you have an override file to configure specific attributes of your Azure
+            image.</p>
+</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Exploring Your Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure</div>
+    <h1>EKS: Exploring Your Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Interact with your Kubernetes cluster using CLI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This section describes how to use the command line to interact with your Kubernetes
+                cluster.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Create a managed cluster as described in <a class="xref" href="top-eks-infra-create-cluster-cli-t.html" title="You can create a managed EKS cluster using the Nutanix Kubernetes® Platform (NKP) CLI.">Create a New Cluster</a>.<p class="p">To explore
+                the new Kubernets cluster, follow these steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Get the kubeconfig file for the managed cluster:</span>
+<div class="itemgroup info">When the managed cluster is created, the cluster life cycle services generate
+                    a kubeconfig file for the managed cluster and write it to a
+                        <code class="ph codeph no-translate">Secret</code>. The kubeconfig file is scoped to the cluster
+                    administrator.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Nutanix support is unable to recover forgotten credentials.
+                        Prevent Kommander UI lockouts with the following best practices.<ul class="ul">
+<li class="li">Backup the kubeconfig file.</li>
+<li class="li">Save your credentials.</li>
+<li class="li">Configure an IDP (identity provider) instead of using a username and
+                                password credentials. </li>
+</ul></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the nodes using the <code class="ph codeph no-translate">kubectl --kubeconfig=${CLUSTER_NAME}.conf get
+                        nodes</code> command.</span>
+<div class="itemgroup info">Example
+                        output:<pre class="pre codeblock no-translate"><code>NAME                                         STATUS   ROLES    AGE   VERSION
+ip-10-0-122-211.us-west-2.compute.internal   Ready    &lt;none&gt;   35m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;-eks-ba74326
+ip-10-0-127-74.us-west-2.compute.internal    Ready    &lt;none&gt;   35m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;-eks-ba74326
+ip-10-0-71-155.us-west-2.compute.internal    Ready    &lt;none&gt;   35m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;-eks-ba74326
+ip-10-0-93-47.us-west-2.compute.internal     Ready    &lt;none&gt;   35m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;-eks-ba74326</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The
+                        Status may take a few minutes to move to <code class="ph codeph no-translate">Ready</code> while the
+                        Pod network is deployed. The node status will change to
+                            <code class="ph codeph no-translate">Ready</code> soon after the <code class="ph codeph no-translate">calico-node</code>
+                        DaemonSet Pods are Ready.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the Pods using the <code class="ph codeph no-translate">kubectl --kubeconfig=${CLUSTER_NAME}.conf get
+                        --all-namespaces pods</code> command.</span>
+<div class="itemgroup info">
+<p class="p">Output:</p>
+<pre class="pre codeblock no-translate"><code>NAMESPACE                NAME                                            READY   STATUS     RESTARTS      AGE
+calico-system            calico-kube-controllers-7d6749878f-ccsx9        1/1     Running    0             34m
+calico-system            calico-node-2r6l8                               1/1     Running    0             34m
+calico-system            calico-node-5pdlb                               1/1     Running    0             34m
+calico-system            calico-node-n24hh                               1/1     Running    0             34m
+calico-system            calico-node-qrh7p                               1/1     Running    0             34m
+calico-system            calico-typha-7bbcb87696-7pk45                   1/1     Running    0             34m
+calico-system            calico-typha-7bbcb87696-t4c8r                   1/1     Running    0             34m
+calico-system            csi-node-driver-bz48k                           2/2     Running    0             34m
+calico-system            csi-node-driver-k5mmk                           2/2     Running    0             34m
+calico-system            csi-node-driver-nvcck                           2/2     Running    0             34m
+calico-system            csi-node-driver-x4xnh                           2/2     Running    0             34m
+kube-system              aws-node-2xp86                                  1/1     Running    0             35m
+kube-system              aws-node-5f2kx                                  1/1     Running    0             35m
+kube-system              aws-node-6lzm7                                  1/1     Running    0             35m
+kube-system              aws-node-pz8c6                                  1/1     Running    0             35m
+kube-system              cluster-autoscaler-789d86b489-sz9x2             0/1     Init:0/1   0             36m
+kube-system              coredns-57ff979f67-pk5cg                        1/1     Running    0             75m
+kube-system              coredns-57ff979f67-sf2j9                        1/1     Running    0             75m
+kube-system              ebs-csi-controller-5f6bd5d6dc-bplwm             6/6     Running    0             36m
+kube-system              ebs-csi-controller-5f6bd5d6dc-dpjt7             6/6     Running    0             36m
+kube-system              ebs-csi-node-7hmm5                              3/3     Running    0             35m
+kube-system              ebs-csi-node-l4vfh                              3/3     Running    0             35m
+kube-system              ebs-csi-node-mfr7c                              3/3     Running    0             35m
+kube-system              ebs-csi-node-v8krq                              3/3     Running    0             35m
+kube-system              kube-proxy-7fc5x                                1/1     Running    0             35m
+kube-system              kube-proxy-vvkmk                                1/1     Running    0             35m
+kube-system              kube-proxy-x6hcc                                1/1     Running    0             35m
+kube-system              kube-proxy-x8frb                                1/1     Running    0             35m
+kube-system              snapshot-controller-8ff89f489-4cfxv             1/1     Running    0             36m
+kube-system              snapshot-controller-8ff89f489-78gg8             1/1     Running    0             36m
+node-feature-discovery   node-feature-discovery-master-7d5985467-52fcn   1/1     Running    0             36m
+node-feature-discovery   node-feature-discovery-worker-88hr7             1/1     Running    0             34m
+node-feature-discovery   node-feature-discovery-worker-h95nq             1/1     Running    0             35m
+node-feature-discovery   node-feature-discovery-worker-lfghg             1/1     Running    0             34m
+node-feature-discovery   node-feature-discovery-worker-prc8p             1/1     Running    0             35m
+tigera-operator          tigera-operator-6dcd98c8ff-k97hq                1/1     Running    0             36m</code></pre>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-eks-infra-attach-c.html">EKS: Attaching an Existing Cluster to the Management Cluster</a></section>
+</div>
+</body>
+</html>

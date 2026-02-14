@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Custom Image with Nutanix</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Building a Custom Image with Nutanix</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can build your own customized image based on your requirements.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Ensure that you meet the following prerequisites:<ul class="ul">
+<li class="li">For container runtime, you must install a recent version of Docker or
+                    Podman.</li>
+<li class="li">For <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) CLI, ensure that your
+                    environment is on Linux or macOS with AMD64.</li>
+<li class="li">Export Nutanix <span class="ph no-translate">Prism Central</span> credentials such as
+                        <var class="keyword varname no-translate">NUTANIX_USERNAME</var> and <var class="keyword varname no-translate">NUTANIX_PASSWORD</var>
+                    as environment variables.</li>
+<li class="li">Ensure that you subscribe to one of the <span class="ph">NKP</span> licenses such as Pro and
+                    Ultimate. Custom images are not supported on the <span class="ph">NKP</span> Starter license</li>
+<li class="li">Base OS image can be built from ISO or cloud image. If using ISO, ensure the
+                    minimum prerequisites are met. </li>
+<li class="li">Following are the minimum requirements for the base OS image:<ul class="ul">
+<li class="li">The source image must be in <samp class="ph msgph no-translate">qcow2</samp> or <samp class="ph msgph no-translate">.img</samp>
+                            format</li>
+<li class="li">The default user must have sudo privileges</li>
+<li class="li">Ensure that you install and enable the SSH server</li>
+<li class="li">Ensure that you install and configure cloud-init</li>
+<li class="li">Ensure that you install Python version 3.x and it is accessible</li>
+<li class="li">Ensure at least 20 GB of disk space on the root file system is
+                            available</li>
+<li class="li">Image must use UEFI Boot type</li>
+<li class="li">Ensure that no existing Kubernetes components are present</li>
+</ul><p class="p">For more information on the supported operating system, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p></li>
+<li class="li">Following are the additional prerequisites for creating a Nutanix image builder
+                    (NIB) image:<ul class="ul">
+<li class="li">Ensure that there is a network connectivity (DHCP or static)</li>
+<li class="li">Verify DNS resolution is working</li>
+<li class="li">Ensure remote repositories are accessible over network, if not
+                            air-gapped</li>
+</ul></li>
+<li class="li">Import the base OS image to <span class="ph no-translate">Prism Central</span>. <p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-image-import-pc-t.html" rel="external noopener" target="_blank">Importing Images to Prism Central</a>
+                        in <cite class="cite"><span class="ph no-translate">Prism Central</span> Infrastructure Guide</cite>.</p><div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">You cannot use out of the box (OOTB) images downloaded from Nutanix
+                                Support Portal or already created NIB images as a baseOS image.</li>
+</ul>
+</div></li>
+</ul></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a custom OS image, you can use the <code class="ph codeph no-translate">nkp create image
+                nutanix</code> command with required flags, or follow the comprehensive procedure
+            below to configure all options using the environment variables:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required only for air-gapped Environment): Run the following command:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>docker load --input <var class="keyword varname no-translate">path_to_nkp-image-builder_tar_file</var></code></pre>Replace
+                        <var class="keyword varname no-translate">path_to_nkp-image-builder_tar_file</var> with the path to the
+                    NKP Image Builder container image tarball. <div class="note note note_note"><span class="note__title">Note:</span> This step is only required for
+                        air-gapped environments. The container image is included in the NKP
+                        air-gapped bundle downloaded from the Nutanix portal.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the operating system:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export OS_TYPE=Operating System Type</code></pre>For more
+                    information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the <span class="ph no-translate">Prism Central</span> endpoint, and optionally the <span class="ph no-translate">Prism Central</span> custom
+                    port:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NUTANIX_ENDPOINT=<var class="keyword varname no-translate">URL of Prism Central Endpoint</var>
+export NUTANIX_PORT=<var class="keyword varname no-translate">Custom Prism Central port</var></code></pre>
+<ul class="ul">
+<li class="li">
+<p class="p">Replace <var class="keyword varname no-translate">URL of Prism Central Endpoint</var> with the URL
+                                of <span class="ph no-translate">Prism Central</span> endpoint.</p>
+<p class="p">By default, the NKP CLI uses the standard port for <span class="ph no-translate">Prism Central</span>. Use
+                                the <code class="ph codeph no-translate">NUTANIX PORT</code> variable if your <span class="ph no-translate">Prism Central</span>
+                                uses a non-standard port.</p>
+<p class="p">The NKP CLI uses the <span class="ph no-translate">Prism Central</span> API to create the OS image, and
+                                this API is hosted at the <span class="ph no-translate">Prism Central</span> endpoint.</p>
+<p class="p">The endpoint must be in one of three formats:</p>
+<ul class="ul">
+<li class="li">host</li>
+<li class="li">host:port</li>
+<li class="li">A valid URL: For example, https://host:port</li>
+</ul>
+</li>
+<li class="li">
+<p class="p">Replace <var class="keyword varname no-translate">Prism Central port</var> with the custom port
+                                number for <span class="ph no-translate">Prism Central</span>. The default value is 9440.</p>
+</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the <span class="ph no-translate">Prism Central</span> credentials:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export NUTANIX_USER=<var class="keyword varname no-translate">Prism Central Username</var>
+export NUTANIX_PASSWORD=<var class="keyword varname no-translate">Prism Central Password</var></code></pre>Replace<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">Prism Central Username</var> with the <span class="ph no-translate">Prism Central</span> username.</li>
+<li class="li"><var class="keyword varname no-translate">Prism Central Password</var> with the <span class="ph no-translate">Prism Central</span> password.</li>
+</ul><p class="p">The NKP CLI needs a username and password to access <span class="ph no-translate">Prism Central</span> if authentication is required.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Access an HTTPS <span class="ph no-translate">Prism Central</span> endpoint without a trusted Certificate
+                    Authority (CA) certificate:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export INSECURE=true</code></pre>
+<p class="p">The NKP CLI can only verify server certificates signed by a trusted CA.
+                        Ensure that you allow insecure access to the <span class="ph no-translate">Prism Central</span> endpoint if the
+                        <span class="ph no-translate">Prism Central</span> server certificate is not signed by a trusted CA certificate,
+                        and use HTTPS to access the endpoint.</p>
+<p class="p">If the <span class="ph no-translate">Prism Central</span> endpoint uses a self-signed CA certificate, the CA
+                        certificate is untrusted.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the name of a <span class="ph no-translate">Prism Element</span> cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NUTANIX_CLUSTER=<var class="keyword varname no-translate">Name of Prism Central Cluster</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">Name of Prism Central Cluster</var> with the name of the
+                            <span class="ph no-translate">Prism Element</span> cluster.</p>
+<p class="p">The system creates the VM for building the OS image in the <span class="ph no-translate">Prism Element</span>
+                        cluster.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the name of a subnet associated with the <span class="ph no-translate">Prism Element</span> cluster</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SUBNET=<var class="keyword varname no-translate">Subnet name or UUID</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">Subnet name or UUID</var> with the name or UUID of the
+                        subnet.</p>
+<p class="p">The VM used for building the OS image is assigned an IP address from this
+                        subnet.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure that the subnet is in the <span class="ph no-translate">Prism Element</span> cluster that you selected
+                        in the previous step.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose a base source image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SOURCE_IMAGE=<var class="keyword varname no-translate">Base Image name or UUID or URL</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">Base Image name or UUID or URL</var> with the name,
+                        UUID, or URL of the base source image.</p>
+<p class="p">The Nutanix Image Builder uses this base image to create the NKP compatible
+                        OS image.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> For RHEL-8.10, you must provide a source image using this variable.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create a FIPS-compliant image:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre>The Nutanix Image Builder
+                    creates a FIPS-compliant OS image. For more information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Create a package bundle:</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph">NKP</span> requires Operating
+                        System packages to be available in the base image. These packages are
+                        available in the package repositories accessible over the internet. As
+                        air-gapped environments are restricted from accessing these package
+                        repositories, you must first create a package bundle where the repositories
+                        can be accessed. Then, transfer this bundle to an air-gapped environment to
+                        build the OS image in an air-gapped environment.</p>
+<p class="p">Download the <span class="ph">NKP</span> air-gapped
+                        bundle from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix portal</a>. For more
+                        information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. This air-gapped bundle
+                        contains the <span class="ph">NKP</span> artifacts
+                        to build the image. Run the following command in an environment with
+                        internet access to fetch and add the operating system packages, to create a
+                        package bundle for NKP.</p>
+<pre class="pre codeblock no-translate"><code>nkp create package-bundle ${OS_TYPE} --artifacts-directory <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var>
+${FIPS_ENABLED:+--fips}</code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var> with the path to the
+                        artifacts bundle directory.</p>
+<p class="p">The package bundle contains all the necessary packages and artifacts required
+                        to build an NKP compatible OS image in an air-gapped environment.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Set the artifacts directory:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=Path to artifacts bundle directory</code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">Path to artifacts bundle directory</var> with the path
+                        to the artifacts bundle directory.</p>
+<p class="p">The artifacts directory contains the packages and artifacts required to build
+                        the OS image.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Configure a bastion host for air-gapped environments:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export BASTION_HOST=IP or hostname of bastion VM
+export BASTION_USERNAME=SSH user on bastion
+export BASTION_PRIVATE_KEY_FILE=Path to SSH private key file</code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">IP or hostname of bastion VM</var> with the IP address or
+                            hostname of the bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">SSH user on bastion</var> with the SSH username on the
+                            bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">Path to SSH private key file</var> with the location of the
+                            SSH private key file.</li>
+</ul><p class="p">In an air-gapped environment, the <span class="ph">NKP</span> CLI uses a bastion
+                        host to access the VM that builds the OS image.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create an image for GPU workloads:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export GPU_NAME=<var class="keyword varname no-translate">Name of GPU attached to the cluster</var></code></pre>Replace
+                        <var class="keyword varname no-translate">Name of GPU attached to the cluster</var> with the name of the
+                        GPU.<p class="p">The Nutanix Image Builder installs the necessary GPU drivers in the
+                        OS image. </p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create an image for vGPU workloads:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export GPU_NAME=<var class="keyword varname no-translate">Name of GPU attached to the cluster</var>
+export VGPU_RUNFILE=<var class="keyword varname no-translate">Path to vGPU driver runfile</var></code></pre><p class="p">Replace:</p><ul class="ul">
+<li class="li"><var class="keyword varname no-translate">Name of GPU attached to the cluster</var> with the name of
+                            the GPU.</li>
+<li class="li"><var class="keyword varname no-translate">Path to vGPU driver runfile</var> with the path to the vGPU
+                            driver runfile.</li>
+</ul>The Nutanix Image Builder installs the necessary vGPU drivers in the OS
+                    image.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Provide container image bundles for air-gapped environments:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export IMAGE_BUNDLE=./nkp-${nkp-version}/container-images/konvoy-image-bundle-${nkp-version}.tar</code></pre>
+</div>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">nkp-version</code> with the NKP version at your site.</div>
+<div class="itemgroup info">
+<p class="p">The <code class="ph codeph no-translate">--bundle</code> flag is used in an air-gapped environment where
+                        the container image needs to be pre-loaded into the OS image. NKP provides a
+                        bundle that contains all the necessary container images required to
+                        bootstrap an NKP cluster. Multiple bundles can be provided as a
+                        comma-separated list. Each file must be in <code class="ph codeph no-translate">.tar</code> format.</p>
+<p class="p">The Nutanix Image Builder loads these container image bundles into the OS
+                        image during the build process.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run <span class="ph">NKP</span> CLI to create an
+                    image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix ${OS_TYPE} \
+      --cluster ${NUTANIX_CLUSTER} \
+      --endpoint ${NUTANIX_ENDPOINT} \
+      --subnet ${SUBNET} \
+      --source-image ${SOURCE_IMAGE} \
+      ${ARTIFACTS_DIRECTORY:+--artifacts-directory ${ARTIFACTS_DIRECTORY}} \
+      ${GPU_NAME:+--gpu-name ${GPU_NAME}} \
+      ${VGPU_RUNFILE:+--vgpu-runfile ${VGPU_RUNFILE}} \
+      ${FIPS_ENABLED:+--fips} \
+      ${NUTANIX_PORT:+--port ${NUTANIX_PORT}}
+      ${INSECURE:+--insecure} \
+      ${IMAGE_BUNDLE:+--bundle ${IMAGE_BUNDLE}} \
+      ${BASTION_HOST:+--bastion-host ${BASTION_HOST}} \
+      ${BASTION_USERNAME:+--bastion-username ${BASTION_USERNAME}} \
+      ${BASTION_PRIVATE_KEY_FILE:+--bastion-private-key-file ${BASTION_PRIVATE_KEY_FILE}} \
+</code></pre>
+<p class="p">The NKP CLI command creates an NKP compatible OS image with the configuration
+                        and environment variables that you exported.</p>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<div class="p">To view all the flags and their usage, use the
+                command:<pre class="pre codeblock no-translate"><code>nkp create image nutanix --help</code></pre></div>
+<p class="p">For information on creating a cluster, see <a class="xref" href="top-nutanix-custom-create-mgmtcluster-t.html" title="Create a Nutanix Kubernetes Platform (NKP) management cluster in a non-air-gapped and air-gapped environment using the NKP default settings.">Creating the Nutanix Kubernetes Platform Management Cluster</a>.</p>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Cluster IAM Policies and Roles</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / EKS Installation Options</div>
+    <h1>EKS: Cluster IAM Policies and Roles</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">You can create IAM policies and instance profiles to manage cluster access in <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>. The control plane and worker nodes
+        of a cluster use the IAM role defined through the AWS CloudFormation stack for EKS. The
+        CloudFormation stack also includes additional permissions to delegate access roles to other
+        users.</p>
+<section class="section" id="eks_cluster_iam_policies_roles_c__section_hwm_yrl_pbc"><h2 class="title sectiontitle">Prerequisites from AWS:</h2>
+<p class="p">Before you begin, ensure that you meet the following AWS prerequisites:</p>
+<ul class="ul" id="eks_cluster_iam_policies_roles_c__ul_pj4_zrl_pbc">
+<li class="li">The user you delegate from your role must have a minimum set of permissions. For
+                    more information, see <a class="xref" href="top-aws-prereq-permissions-c.html">User Roles and
+                        Instance Profiles</a>.</li>
+<li class="li">Create an IAM policy for the clusters in your AWS account. For more information,
+                    see <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">AWS: Cluster Identity and Access Management Policies and Roles</a>.</li>
+</ul>
+</section>
+<section class="section" id="eks_cluster_iam_policies_roles_c__section_mcp_gsl_pbc"><h2 class="title sectiontitle">EKS IAM Artifacts</h2>
+<p class="p"><span class="ph uicontrol no-translate">Policies</span>:</p>
+<ul class="ul" id="eks_cluster_iam_policies_roles_c__ul_pxg_3sl_pbc">
+<li class="li"><code class="ph codeph no-translate">controllers-eks.cluster-api-provider-aws.sigs.k8s.io</code>: Defines
+                    the actions required by the managed cluster to create and modify EKS clusters in
+                    the AWS account of the user. This role is attached to the existing
+                        <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code>.</li>
+<li class="li"><code class="ph codeph no-translate">eks-nodes.cluster-api-provider-aws.sigs.k8s.io</code>: Defines the
+                    actions required by the worker nodes of the EKS managed cluster. This role is
+                    attached to the existing
+                        <code class="ph codeph no-translate">nodes.cluster-api-provider-aws.sigs.k8s.io</code>.</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Roles</span>:</p>
+<ul class="ul" id="eks_cluster_iam_policies_roles_c__ul_qtt_ksl_pbc">
+<li class="li"><code class="ph codeph no-translate">eks-controlplane.cluster-api-provider-aws.sigs.k8s.io</code> - A role
+                    that is associated with EKS cluster control planes.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> Configure the cluster identity and access management (IAM) policies and roles for
+                Kubernetes on AWS. After you configure, the cluster API provider for AWS (CAPA)
+                automatically creates and configures
+                    <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code> and
+                    <code class="ph codeph no-translate">nodes.cluster-api-provider-aws.sigs.k8s.io</code> roles. For more
+                information, see <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">AWS: Cluster Identity and Access Management Policies and Roles</a>.</div>
+<ul class="ul">
+<li class="li">The following CloudFormation stack defines the IAM policies and roles required
+          to set up Amazon EKS
+            clusters:<pre class="pre codeblock no-translate" id="eks_cluster_iam_policies_roles_c__codeblock_cbj_msl_pbc"><code>AWSTemplateFormatVersion: 2010-09-09
+Parameters:
+  existingControlPlaneRole:
+    Type: CommaDelimitedList
+    Description: 'Names of existing Control Plane Role you want to add to the newly created EKS Managed Policy for AWS cluster API controllers'
+    Default: control-plane.cluster-api-provider-aws.sigs.k8s.io
+  existingNodeRole:
+    Type: CommaDelimitedList
+    Description: 'ARN of existing node IAM Role to attach the managed policy to'
+    Default: nodes.cluster-api-provider-aws.sigs.k8s.io
+Resources:
+  AWSIAMManagedPolicyControllersEKS:
+    Properties:
+      Description: For the Kubernetes Cluster API Provider AWS Controllers
+      ManagedPolicyName: controllers-eks.cluster-api-provider-aws.sigs.k8s.io
+      PolicyDocument:
+        Statement:
+          - Action:
+              - 'ssm:GetParameter'
+            Effect: Allow
+            Resource:
+              - 'arn:*:ssm:*:*:parameter/aws/service/eks/optimized-ami/*'
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:*:iam::*:role/aws-service-role/eks.amazonaws.com/AWSServiceRoleForAmazonEKS
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks-nodegroup.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:*:iam::*:role/aws-service-role/eks-nodegroup.amazonaws.com/AWSServiceRoleForAmazonEKSNodegroup
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks-fargate.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:aws:iam::*:role/aws-service-role/eks-fargate-pods.amazonaws.com/AWSServiceRoleForAmazonEKSForFargate
+          - Action:
+              - 'iam:GetRole'
+              - 'iam:ListAttachedRolePolicies'
+            Effect: Allow
+            Resource:
+              - 'arn:*:iam::*:role/*'
+          - Action:
+              - 'iam:GetPolicy'
+            Effect: Allow
+            Resource:
+              - 'arn:aws:iam::aws:policy/AmazonEKSClusterPolicy'
+          - Action:
+              - 'eks:DescribeCluster'
+              - 'eks:ListClusters'
+              - 'eks:CreateCluster'
+              - 'eks:TagResource'
+              - 'eks:UpdateClusterVersion'
+              - 'eks:DeleteCluster'
+              - 'eks:UpdateClusterConfig'
+              - 'eks:UntagResource'
+              - 'eks:UpdateNodegroupVersion'
+              - 'eks:DescribeNodegroup'
+              - 'eks:DeleteNodegroup'
+              - 'eks:UpdateNodegroupConfig'
+              - 'eks:CreateNodegroup'
+              - 'eks:AssociateEncryptionConfig'
+              - 'eks:ListIdentityProviderConfigs'
+              - 'eks:AssociateIdentityProviderConfig'
+              - 'eks:DescribeIdentityProviderConfig'
+              - 'eks:DisassociateIdentityProviderConfig'
+            Effect: Allow
+            Resource:
+              - 'arn:*:eks:*:*:cluster/*'
+              - 'arn:*:eks:*:*:nodegroup/*/*/*'
+          - Action:
+              - 'ec2:AssociateVpcCidrBlock'
+              - 'ec2:DisassociateVpcCidrBlock'
+              - 'eks:ListAddons'
+              - 'eks:CreateAddon'
+              - 'eks:DescribeAddonVersions'
+              - 'eks:DescribeAddon'
+              - 'eks:DeleteAddon'
+              - 'eks:UpdateAddon'
+              - 'eks:TagResource'
+              - 'eks:DescribeFargateProfile'
+              - 'eks:CreateFargateProfile'
+              - 'eks:DeleteFargateProfile'
+            Effect: Allow
+            Resource:
+              - '*'
+          - Action:
+              - 'iam:PassRole'
+            Condition:
+              StringEquals:
+                'iam:PassedToService': eks.amazonaws.com
+            Effect: Allow
+            Resource:
+              - '*'
+          - Action:
+              - 'kms:CreateGrant'
+              - 'kms:DescribeKey'
+            Condition:
+              'ForAnyValue:StringLike':
+                'kms:ResourceAliases': alias/cluster-api-provider-aws-*
+            Effect: Allow
+            Resource:
+              - '*'
+        Version: 2012-10-17
+      Roles: !Ref existingControlPlaneRole
+    Type: 'AWS::IAM::ManagedPolicy'
+  AWSIAMManagedEKSNodesPolicy:
+    Properties:
+      Description: Additional Policies to nodes role to work for EKS
+      ManagedPolicyName: eks-nodes.cluster-api-provider-aws.sigs.k8s.io
+      PolicyDocument:
+        Statement:
+          - Action:
+              - "ec2:AssignPrivateIpAddresses"
+              - "ec2:AttachNetworkInterface"
+              - "ec2:CreateNetworkInterface"
+              - "ec2:DeleteNetworkInterface"
+              - "ec2:DescribeInstances"
+              - "ec2:DescribeTags"
+              - "ec2:DescribeNetworkInterfaces"
+              - "ec2:DescribeInstanceTypes"
+              - "ec2:DetachNetworkInterface"
+              - "ec2:ModifyNetworkInterfaceAttribute"
+              - "ec2:UnassignPrivateIpAddresses"
+            Effect: Allow
+            Resource:
+              - '*'
+          - Action:
+              - ec2:CreateTags
+            Effect: Allow
+            Resource:
+              - arn:aws:ec2:*:*:network-interface/*
+          - Action:
+              - "ec2:DescribeInstances"
+              - "ec2:DescribeInstanceTypes"
+              - "ec2:DescribeRouteTables"
+              - "ec2:DescribeSecurityGroups"
+              - "ec2:DescribeSubnets"
+              - "ec2:DescribeVolumes"
+              - "ec2:DescribeVolumesModifications"
+              - "ec2:DescribeVpcs"
+              - "eks:DescribeCluster"
+            Effect: Allow
+            Resource:
+              - '*'
+        Version: 2012-10-17
+      Roles: !Ref existingNodeRole
+    Type: 'AWS::IAM::ManagedPolicy'
+  AWSIAMManagedPolicyALBController:
+    Type: 'AWS::IAM::ManagedPolicy'
+    Properties:
+      Description: IAM policy for AWS Load Balancer Controller (ALB/NLB)
+      ManagedPolicyName: alb-controller.cluster-api-provider-aws.sigs.k8s.io
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - iam:CreateServiceLinkedRole
+            Resource: "*"
+            Condition:
+              StringEquals:
+                iam:AWSServiceName: elasticloadbalancing.amazonaws.com
+          - Effect: Allow
+            Action:
+              - ec2:DescribeAccountAttributes
+              - ec2:DescribeAddresses
+              - ec2:DescribeAvailabilityZones
+              - ec2:DescribeInternetGateways
+              - ec2:DescribeVpcs
+              - ec2:DescribeVpcPeeringConnections
+              - ec2:DescribeSubnets
+              - ec2:DescribeSecurityGroups
+              - ec2:DescribeInstances
+              - ec2:DescribeNetworkInterfaces
+              - ec2:DescribeTags
+              - ec2:GetCoipPoolUsage
+              - ec2:DescribeCoipPools
+              - ec2:GetSecurityGroupsForVpc
+              - ec2:DescribeIpamPools
+              - ec2:DescribeRouteTables
+              - elasticloadbalancing:DescribeLoadBalancers
+              - elasticloadbalancing:DescribeLoadBalancerAttributes
+              - elasticloadbalancing:DescribeListeners
+              - elasticloadbalancing:DescribeListenerCertificates
+              - elasticloadbalancing:DescribeSSLPolicies
+              - elasticloadbalancing:DescribeRules
+              - elasticloadbalancing:DescribeTargetGroups
+              - elasticloadbalancing:DescribeTargetGroupAttributes
+              - elasticloadbalancing:DescribeTargetHealth
+              - elasticloadbalancing:DescribeTags
+              - elasticloadbalancing:DescribeTrustStores
+              - elasticloadbalancing:DescribeListenerAttributes
+              - elasticloadbalancing:DescribeCapacityReservation
+            Resource: "*"
+          - Effect: Allow
+            Action:
+              - cognito-idp:DescribeUserPoolClient
+              - acm:ListCertificates
+              - acm:DescribeCertificate
+              - iam:ListServerCertificates
+              - iam:GetServerCertificate
+              - waf-regional:GetWebACL
+              - waf-regional:GetWebACLForResource
+              - waf-regional:AssociateWebACL
+              - waf-regional:DisassociateWebACL
+              - wafv2:GetWebACL
+              - wafv2:GetWebACLForResource
+              - wafv2:AssociateWebACL
+              - wafv2:DisassociateWebACL
+              - shield:GetSubscriptionState
+              - shield:DescribeProtection
+              - shield:CreateProtection
+              - shield:DeleteProtection
+            Resource: "*"
+          - Effect: Allow
+            Action:
+              - ec2:AuthorizeSecurityGroupIngress
+              - ec2:RevokeSecurityGroupIngress
+            Resource: "*"
+          - Effect: Allow
+            Action:
+              - ec2:CreateSecurityGroup
+            Resource: "*"
+          - Effect: Allow
+            Action:
+              - ec2:CreateTags
+            Resource: arn:aws:ec2:*:*:security-group/*
+            Condition:
+              StringEquals:
+                ec2:CreateAction: CreateSecurityGroup
+              Null:
+                aws:RequestTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - ec2:CreateTags
+              - ec2:DeleteTags
+            Resource: arn:aws:ec2:*:*:security-group/*
+            Condition:
+              Null:
+                aws:RequestTag/elbv2.k8s.aws/cluster: "true"
+                aws:ResourceTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - ec2:AuthorizeSecurityGroupIngress
+              - ec2:RevokeSecurityGroupIngress
+              - ec2:DeleteSecurityGroup
+            Resource: "*"
+            Condition:
+              Null:
+                aws:ResourceTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:CreateLoadBalancer
+              - elasticloadbalancing:CreateTargetGroup
+            Resource: "*"
+            Condition:
+              Null:
+                aws:RequestTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:CreateListener
+              - elasticloadbalancing:DeleteListener
+              - elasticloadbalancing:CreateRule
+              - elasticloadbalancing:DeleteRule
+            Resource: "*"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:AddTags
+              - elasticloadbalancing:RemoveTags
+            Resource:
+              - arn:aws:elasticloadbalancing:*:*:targetgroup/*/*
+              - arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*
+              - arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*
+            Condition:
+              Null:
+                aws:RequestTag/elbv2.k8s.aws/cluster: "true"
+                aws:ResourceTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:AddTags
+              - elasticloadbalancing:RemoveTags
+            Resource:
+              - arn:aws:elasticloadbalancing:*:*:listener/net/*/*/*
+              - arn:aws:elasticloadbalancing:*:*:listener/app/*/*/*
+              - arn:aws:elasticloadbalancing:*:*:listener-rule/net/*/*/*
+              - arn:aws:elasticloadbalancing:*:*:listener-rule/app/*/*/*
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:ModifyLoadBalancerAttributes
+              - elasticloadbalancing:SetIpAddressType
+              - elasticloadbalancing:SetSecurityGroups
+              - elasticloadbalancing:SetSubnets
+              - elasticloadbalancing:DeleteLoadBalancer
+              - elasticloadbalancing:ModifyTargetGroup
+              - elasticloadbalancing:ModifyTargetGroupAttributes
+              - elasticloadbalancing:DeleteTargetGroup
+              - elasticloadbalancing:ModifyListenerAttributes
+              - elasticloadbalancing:ModifyCapacityReservation
+              - elasticloadbalancing:ModifyIpPools
+            Resource: "*"
+            Condition:
+              Null:
+                aws:ResourceTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:AddTags
+            Resource:
+              - arn:aws:elasticloadbalancing:*:*:targetgroup/*/*
+              - arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*/*
+              - arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*/*
+            Condition:
+              StringEquals:
+                elasticloadbalancing:CreateAction:
+                  - CreateTargetGroup
+                  - CreateLoadBalancer
+              Null:
+                aws:RequestTag/elbv2.k8s.aws/cluster: "false"
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:RegisterTargets
+              - elasticloadbalancing:DeregisterTargets
+            Resource: arn:aws:elasticloadbalancing:*:*:targetgroup/*/*
+          - Effect: Allow
+            Action:
+              - elasticloadbalancing:SetWebAcl
+              - elasticloadbalancing:ModifyListener
+              - elasticloadbalancing:AddListenerCertificates
+              - elasticloadbalancing:RemoveListenerCertificates
+              - elasticloadbalancing:ModifyRule
+              - elasticloadbalancing:SetRulePriorities
+            Resource: "*"
+      Roles: !Ref existingNodeRole
+  AWSIAMRoleEKSControlPlane:
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action:
+              - 'sts:AssumeRole'
+            Effect: Allow
+            Principal:
+              Service:
+                - eks.amazonaws.com
+        Version: 2012-10-17
+      ManagedPolicyArns:
+        - 'arn:aws:iam::aws:policy/AmazonEKSClusterPolicy'
+      RoleName: eks-controlplane.cluster-api-provider-aws.sigs.k8s.io
+    Type: 'AWS::IAM::Role'
+</code></pre><p class="p">For more information, see <a class="xref" href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html" rel="external noopener" target="_blank">CloudFormation stack</a>.</p><p class="p">To create the
+            resources in the CloudFormation stack, copy its contents into a file and replace
+              <code class="ph codeph no-translate">MYFILENAME.yaml</code> and <code class="ph codeph no-translate">MYSTACKNAME</code> with the intended
+            values:</p><pre class="pre codeblock no-translate"><code> aws cloudformation create-stack --template-body=file://MYFILENAME.yaml --stack-name=MYSTACKNAME --capabilities  CAPABILITY_NAMED_IAM</code></pre></li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Add EKS CSI Policy</h2>
+<p class="p">AWS CloudFormation does not support attaching an existing IAM Policy to an existing
+                IAM Role. Add the necessary IAM policy to your worker instance profile using the
+                    <code class="ph codeph no-translate">aws</code> CLI:</p>
+<pre class="pre codeblock no-translate"><code>aws iam attach-role-policy --role-name nodes.cluster-api-provider-aws.sigs.k8s.io --policy-arn arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy</code></pre>
+<p class="p">In other infrastructures, the next step is to create a custom image. However, AWS EKS
+                best practices discourage this approach. The Amazon EKS Optimized AMI is the
+                recommended way to deploy containers on EKS. Customizing the image can disrupt
+                autoscaling and security capabilities of EKS. Therefore, proceed directly to
+                creating your EKS cluster. For more information, see <a class="xref" href="https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-amis.html" rel="external noopener" target="_blank">Amazon EKS Optimized AMI</a>.</p>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying a Sample Application from NKP GitOps</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments</div>
+    <h1>Deploying a Sample Application from NKP GitOps</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use this procedure to deploy a sample <code class="ph codeph no-translate">podinfo</code> application from <span class="ph no-translate">NKP</span>
+        Ultimate GitOps. </p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Install NKP: For more information, see <a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+<li class="li">
+<p class="p">Github account and personal access token. For more information, see <a class="xref" href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" rel="external noopener" target="_blank">Managing your personal access
+                            tokens</a></p>
+</li>
+<li class="li">Add cluster to Kommander: For more information, see <a class="xref" href="top-kubernetes-cluster-attachment-c.html" title="Attach an existing Kubernetes cluster using kubeconfig">Attaching an Existing Kubernetes Cluster</a></li>
+<li class="li">Setup Workspace and Projects: For more information, see <a class="xref" href="top-workspaces-c.html" title="Allow teams or tenants to manage their own clusters using workspaces. Workspaces are a logical grouping of clusters that maintain a similar configuration, with certain configurations automatically federated to those clusters. Workspaces give you the flexibility to represent your organization in a way that makes sense for your teams or tenants. For example, you can create workspaces to separate clusters according to departments, products, or business functions.">Workspaces</a>.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> This procedure was run on an AWS cluster with <span class="ph no-translate">NKP</span> installed.</div>
+<p class="p">Follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure you are on the <span class="ph uicontrol no-translate">Default Workspace</span> (or other
+                    workspace you have access to) so that you can create a project.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a project, as described in <a class="xref" href="top-projects-c.html">Projects</a>. In the
+                    working example, we name the project <span class="ph uicontrol no-translate">pod-info</span>. When you
+                    create a namespace, Kommander appends five alphanumeric characters. You can opt
+                    to select a target cluster for this project from one of the available attached
+                    clusters, and then this <span class="ph uicontrol no-translate">(pod-info-xxxxx)</span> is the namespace
+                    used for deployments under the project.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">[Optional] Create a secret in order to pull from the repository, for private
+                    repositories. </span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Select the Secrets tab and set up your secret according to the <a class="xref" href="top-continuous-deployment-c.html" title="After installing Kommander and configuring your project and its clusters, navigate to the Continuous Deployment (CD) tab under your Project.">Continuous Deployment</a> documentation.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Add a <span class="ph uicontrol no-translate">key</span> and <span class="ph uicontrol no-translate">value</span> pair
+                            for the GitHub personal access token and then select
+                                <span class="ph uicontrol no-translate">Create</span>.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the secret <code class="ph codeph no-translate">podinfo-secret</code> is created on the
+                    project namespace in the managed or attached cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get secrets -n pod-info-xt2sz --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<pre class="pre codeblock no-translate"><code>NAME                         TYPE                                  DATA   AGE
+default-token-k685t          kubernetes.io/service-account-token   3      94m
+pod-info-xt2sz-token-p9k5z   kubernetes.io/service-account-token   3      94m
+podinfo-secret               Opaque                                1      1s
+tls-root-ca                  Opaque                                1      93m</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select your project and then select the <span class="ph uicontrol no-translate">CD</span> tab. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the Create GitOps Source dialog box, enter the following fields :</span>
+<div class="itemgroup info">
+<ol class="ol" type="a">
+<li class="li">Enter the <span class="keyword wintitle no-translate">ID(name)</span>. For example,
+                                podinfo-source.<div class="note note note_note"><span class="note__title">Note:</span> Ensure that the name is unique within the
+                                project. You cannot modify the name once it is saved.</div></li>
+<li class="li">Enter the <span class="keyword wintitle no-translate">Repository URL</span>. For example,
+                            https://github.com/stefanprodan/podinfo</li>
+<li class="li">Select the <span class="keyword wintitle no-translate">Git Ref Type</span> as <strong class="ph b">Branch</strong> from the
+                            drop down list. Also, provide the <span class="keyword wintitle no-translate">Branch Name</span> as
+                                <strong class="ph b">master</strong>.<div class="note note note_note"><span class="note__title">Note:</span> If you do not enter a value, the Git reference
+                                uses the default branch for the repository.</div></li>
+<li class="li">The <span class="keyword wintitle no-translate">Path</span> value must contain where the manifests are
+                            located. In this example, we use ./kustomize as the Path value.</li>
+<li class="li">Enter the <span class="keyword wintitle no-translate">Primary Git Secret</span> (which is
+                                <span class="ph uicontrol no-translate">podinfo-secret</span>) to access the private
+                            repositories that you created in the previous step. This can be
+                            disregarded for public repositories.</li>
+</ol>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Do the following.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Verify the status of <code class="ph codeph no-translate">gitrepository</code> creation with this
+                            command (on the attached or managed cluster), and if
+                                <span class="ph uicontrol no-translate">READY</span> is marked as
+                                <span class="ph uicontrol no-translate">True</span>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get gitrepository -A --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<pre class="pre codeblock no-translate"><code>NAMESPACE        NAME           URL                                                    	   AGE    READY   STATUS
+kommander-flux   management    	https://git-operator-git.git-operator-system.svc/repositories/kommander/kommander.svc/kommander/kommander.git   134m   True    stored artifact for revision 'main/4fbee486076778c85e14f3196e49b8766e50e6ce'
+pod-info-xt2sz   podinfo-source	https://github.com/stefanprodan/podinfo                    116m   True    stored artifact for revision 'master/b3b00fe35424a45d373bf4c7214178bc36fd7872'</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the <code class="ph codeph no-translate">Kustomization</code> with this command below (on the
+                    attached or managed cluster), and if <span class="ph uicontrol no-translate">READY</span> is marked as
+                        <span class="ph uicontrol no-translate">True</span>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get kustomizations -n pod-info-xt2sz --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<pre class="pre codeblock no-translate"><code>NAME              	  AGE    READY    STATUS
+originalpodinfo       10m    True     Applied revision: master/b3b00fe35424a45d373bf4c7214178bc36fd7872
+podinfo-source        113m   True     Applied revision: master/b3b00fe35424a45d373bf4c7214178bc36fd7872
+project               116m   True     Applied revision: main/4fbee486076778c85e14f3196e49b8766e50e6ce
+project-tls-root-ca   117m   True     Applied revision: main/4fbee486076778c85e14f3196e49b8766e50e6ce</code></pre>
+</div>
+<div class="itemgroup info">Note the <pre class="pre codeblock no-translate"><code>port</code></pre> so that you can use to verify if the app
+                    is deployed correctly (on the attached or managed cluster).</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get deployments,services -n pod-info-xt2sz --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<pre class="pre codeblock no-translate"><code>NAME                      READY    UP-TO-DATE    AVAILABLE    AGE
+deployment.apps/podinfo   2/2      2             2            118m
+
+NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/podinfo   ClusterIP   10.99.239.120   &lt;none&gt;        9898/TCP,9999/TCP   118m</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Port forward the <span class="ph uicontrol no-translate">podinfo</span> service (port
+                        <span class="ph uicontrol no-translate">9898</span>) to verify (on the attached or managed cluster): </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl port-forward svc/podinfo -n pod-info-xt2sz 9898:9898 --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<pre class="pre codeblock no-translate"><code>Forwarding from 127.0.0.1:9898 -&gt; 9898
+Forwarding from [::1]:9898 -&gt; 9898
+Handling connection for 9898
+Handling connection for 9898
+Handling connection for 9898</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Open a browser and type in <span class="ph uicontrol no-translate">localhost:9898</span>. A successful
+                    deployment of the podinfo app gives you this page.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

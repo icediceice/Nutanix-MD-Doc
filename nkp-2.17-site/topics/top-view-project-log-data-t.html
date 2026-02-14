@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Viewing Project Log Data</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Multi-Tenant Logging</div>
+    <h1>Viewing Project Log Data</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to view the project log data within multi-tenant logging.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can only view the log data for a Project to which you have been granted
+                access.</p>
+<p class="p">To access Project Grafana’s UI:</p>
+<p class="p">Run the following commands on the management cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Determine the namespace of the workspace that your project is in. You can use
+                    the <code class="ph codeph no-translate">nkp get workspaces</code> command to see the list of workspace
+                    names and their corresponding namespaces.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre>
+<p class="p">Copy the value under the <code class="ph codeph no-translate">NAMESPACE</code> column for your
+                        workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;WORKSPACE_NAMESPACE&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Execute the following command to get the namespace of your project.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get projects -n ${WORKSPACE_NAMESPACE}</code></pre>
+</div>
+<div class="itemgroup info">And copy the value under the <code class="ph codeph no-translate">PROJECT NAMESPACE</code> column for
+                    your project. This might NOT be identical to the Display Name of the
+                        <code class="ph codeph no-translate">Project</code>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the <code class="ph codeph no-translate">PROJECT_NAMESPACE</code> variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=&lt;PROJECT_NAMESPACE&gt;</code></pre>
+</div>
+<div class="itemgroup info">Run the following commands on the attached cluster to access the Grafana
+                    UI.</div>
+<div class="itemgroup info">Ensure you switch to the correct context or <code class="ph codeph no-translate">kubeconfig</code> of the
+                    attached cluster for the following <code class="ph codeph no-translate">kubectl</code> commands. For more
+                    information, see <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Get the Grafana URL.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get ingress -n ${PROJECT_NAMESPACE} ${PROJECT_NAMESPACE}-project-grafana-logging -o go-template='https://{{with index .status.loadBalancer.ingress 0}}{{or .hostname .ip}}{{end}}{{with index .spec.rules 0}}{{with index .http.paths 0}}{{.path }}{{end}}{{end}}{{"\n"}}'</code></pre>
+</div>
+<div class="itemgroup info">To view logs in Grafana:<ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">Go to the Explore
+                                    tab:<pre class="pre codeblock no-translate"><code>kubectl get ingress -n ${PROJECT_NAMESPACE} ${PROJECT_NAMESPACE}-project-grafana-logging -o go-template='https://{{with index .status.loadBalancer.ingress 0}}{{or .hostname .ip}}{{end}}{{with index .spec.rules 0}}{{with index .http.paths 0}}{{.path }}{{end}}{{end}}/explore{{"\n"}}'</code></pre></li>
+<li class="li">You might be prompted to log on using the SSO flow. <p class="p">For more
+                                        information, see <a class="xref" href="top-authentication-c.html" title="OpenID Connect is an extension of the OAuth2 authentication protocol. As required by OAuth2, the client must be registered with Dex. Do this by passing the name of the application and a callback/redirect URI. These handle the processing of the OpenID token after the user authenticates successfully. After registration, Dex returns a client_id and a secret. Authentication requests use these between the client and Dex to identify the client.">Authentication</a> and
+                                        Authorization.</p></li>
+<li class="li">At the top of the page, change the data source to
+                                        <code class="ph codeph no-translate">Loki</code>.</li>
+</ol>
+<p class="p">For more on how to use the interface to view and query logs, see
+                                    <a class="xref" href="https://grafana.com/docs/grafana/v7.5/datasources/loki/" rel="external noopener" target="_blank">https://grafana.com/docs/grafana/v7.5/datasources/loki/</a>.</p>
+</li>
+</ul></div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Cert-Manager and Traefik must be deployed in the attached
+                        cluster to be able to access the Grafana UI. These are deployed by default
+                        on the workspace.</div>
+</div>
+<div class="itemgroup info">You can configure the workspace policy to restrict access to the Project
+                    logging Grafana UI. For more information, see <a class="xref" href="top-logging-cluster-operations-c.html">Logging</a>.</div>
+<div class="itemgroup info">Each Grafana instance in a Project has a unique URL at the cluster level.
+                    Consider creating a <code class="ph codeph no-translate">WorkspaceRoleBinding</code> that maps to a
+                        <code class="ph codeph no-translate">ClusterRoleBinding</code>, on attached cluster(s), for each
+                    Project level Grafana instance. For example, If you have a group named
+                        <code class="ph codeph no-translate">sample-group</code> and two projects named
+                        <code class="ph codeph no-translate">first-project</code> and <code class="ph codeph no-translate">second-project</code> in
+                        <code class="ph codeph no-translate">sample-workspace</code> workspace, then the Role Bindings will
+                    look similar.<p class="p">Select the correct role bindings for each group for a project at
+                        the workspace level.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

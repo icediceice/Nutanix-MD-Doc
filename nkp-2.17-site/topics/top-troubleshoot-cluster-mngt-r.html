@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troubleshooting: Cluster Management</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</div>
+    <h1>Troubleshooting: Cluster Management</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc"></p>
+<section class="section"><h2 class="title sectiontitle">Verify the Conversion Status of your Cluster</h2>
+<p class="p">When an error or failure occurs when converting a <span class="ph no-translate">NKP</span> Pro cluster to a <span class="ph no-translate">NKP</span> Ultimate
+        Managed cluster, <span class="ph no-translate">NKP</span> automatically keeps retrying the cluster’s conversion and attachment
+        process. You do not need to trigger it manually. </p>
+<p class="p">If the state does not improve after a while, here are some ways in which you can check or
+        troubleshoot the failed conversion: </p>
+<div class="note note note_note"><span class="note__title">Note:</span> Run the following commands in the Management cluster. For general guidelines on how to
+        set the context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+<ol class="ol">
+<li class="li">Export the environment variable for the workspace
+          namespace.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre></li>
+<li class="li">To verify that the conversion is successful, check the <code class="ph codeph no-translate">KommanderCluster</code>
+            object:<pre class="pre codeblock no-translate"><code>kubectl wait --for=condition=AttachmentCompleted kommandercluster &lt;cluster name&gt; -n ${WORKSPACE_NAMESPACE} --timeout 30m</code></pre><p class="p">The
+            following output appears if the conversion is
+          successful.</p><pre class="pre codeblock no-translate"><code>kommandercluster.kommander.mesosphere.io/&lt;cluster name&gt; condition met</code></pre></li>
+<li class="li">If the condition is not met yet, you can observe the conversion process.</li>
+<li class="li">Export the environment variable for the workspace
+          namespace:<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre></li>
+<li class="li">Print the state of your cluster’s <code class="ph codeph no-translate">KommanderCluster</code> object through the
+          CLI and observe the cluster conversion
+          process,<pre class="pre codeblock no-translate"><code>kubectl get kommandercluster -n ${WORKSPACE_NAMESPACE} &lt;essential_cluster_name&gt; -o go-template='{{range .status.conditions }}type: {{.type}} {{"\n"}}status: {{.status}} {{"\n"}}reason: {{.reason}} {{"\n"}}lastTxTime: {{.lastTransitionTime}} {{"\n"}}message: {{.message}} {{"\n\n"}}{{end}}'</code></pre></li>
+<li class="li">The output looks similar to this.<pre class="pre codeblock no-translate"><code>type: IngressAddressReady 
+status: False 
+reason: IngressServiceNotFound 
+lastTxTime: 2023-02-24T14:58:18Z 
+message: Ingress service object was not found in the cluster 
+
+type: IngressCertificateReady 
+status: True 
+reason: Ready 
+lastTxTime: 2023-02-24T14:49:09Z 
+message: Certificate is up to date and has not expired 
+
+type: CAPIResourceMoved 
+status: True 
+reason: Succeeded 
+lastTxTime: 2023-02-24T14:50:56Z 
+message: Moved CAPI resources from the attached cluster to management cluster 
+
+type: PreAttachmentCleanup 
+status: True 
+reason: Succeeded 
+lastTxTime: 2023-02-24T14:54:47Z 
+message: pre-attach cleanup succeeded 
+
+# [...] </code></pre></li>
+</ol>
+</section>
+<section class="section"><h2 class="title sectiontitle">Errors Related to CAPI Resources</h2>
+<p class="p">Failed Condition Reason: <code class="ph codeph no-translate">FailedToIdentifyCAPIResources</code></p>
+<p class="p">kubeconfigRef points to the wrong secret. Verify the <code class="ph codeph no-translate">KommanderCluster</code>
+        object of both your Pro and Ultimate clusters. The
+          <code class="ph codeph no-translate">spec.kubeconfigRef.name</code> of each object should point to a valid
+          <code class="ph codeph no-translate">kubeconfig</code> secret.</p>
+<ol class="ol">
+<li class="li">Download the referenced <code class="ph codeph no-translate">kubeconfig</code> to your local machine:
+          <pre class="pre codeblock no-translate"><code>kubectl get secret -n &lt;WORKSPACE_NAMESPACE&gt; &lt;cluster_name&gt;-kubeconfig -o jsonpath='{.data.value}' | base64 --decode &gt; &lt;cluster_name&gt;-kubeconfig</code></pre></li>
+<li class="li">Verify if the <code class="ph codeph no-translate">kubeconfig</code> is
+          valid:<pre class="pre codeblock no-translate"><code>kubectl get namespaces -A --kubeconfig &lt;cluster_name&gt;-kubeconfig</code></pre></li>
+<li class="li">Verify the output of the previous command: <ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">No errors in Ouput</span>: If your output shows no errors, the error
+              message is not related to a <code class="ph codeph no-translate">kubeconfig</code>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Errors in Output</span>: If the output shows an error, delete the
+                <code class="ph codeph no-translate">KommanderCluster</code> object through
+                CLI:<pre class="pre codeblock no-translate"><code>kubectl delete kommandercluster -n &lt;WORKSPACE_NAMESPACE&gt; &lt;WRONG_KOMMANDER_CLUSTER&gt;</code></pre><p class="p">At
+                this particular stage and in the context of converting your cluster, deleting your
+                  <code class="ph codeph no-translate">KommanderCluster</code> will not affect your environment. However, DO
+                NOT delete your <code class="ph codeph no-translate">KommanderCluster</code> in other scenarios, as it detaches
+                the referenced cluster from the Management cluster.</p><p class="p">Finally, restart the
+                cluster conversion process with the UI. For more information, see <a class="xref" href="top-convert-essential-cluster-into-a-managed-cluster-using-ui-t.html" title="Instructions on how you can convert a Pro Cluster to a Managed cluster with no Networking Restrictions with the NKP UI.">Converting a Pro Cluster Into a Managed Cluster Using the UI</a>.</p></li>
+</ul></li>
+</ol>
+<p class="p">The pro cluster has more than one instance of
+          <code class="ph codeph no-translate">v1beta1/clusters.cluster.x-k8s.io</code></p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Nutanix does not support converting Pro clusters that contain the Cluster
+        API resources of more than one cluster. </div>
+<p class="p">Ensure your Pro cluster only contains its own CAPI resources and does not contain the
+        CAPI resources of other clusters. </p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Restoring Backup and Retrying Cluster Expansion</h2>
+<p class="p">When an error or failure occurs when converting a <span class="ph no-translate">NKP</span> Pro cluster to a <span class="ph no-translate">NKP</span> Ultimate
+        Managed cluster, <span class="ph no-translate">NKP</span> automatically keeps retrying the cluster’s conversion and attachment
+        process. You do not need to trigger it manually. </p>
+<p class="p">If you must interrupt the expansion process to restore your cluster and retry the expansion
+        procedure, follow these instructions:</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Restoring Your Cluster</h2>
+<p class="p"><span class="ph uicontrol no-translate">Prerequisites:</span> You have backed up your cluster. The cluster
+        expansion you attempted was not successful.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Switch between <span class="ph no-translate">NKP</span>
+        Ultimate Management and <span class="ph no-translate">NKP</span> Pro clusters
+        for the following commands. For general guidelines on how to set the context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+<ol class="ol">
+<li class="li">Delete the <code class="ph codeph no-translate">KommanderCluster</code> object on the <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Ultimate
+            Management</span> cluster:
+          <pre class="pre codeblock no-translate"><code>kubectl -n &lt;WORKSPACE_NAMESPACE&gt; delete kommandercluster &lt;KOMMANDER_CLUSTER_NAME&gt; --wait=false</code></pre></li>
+<li class="li">Disable the Flux controllers on the <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Pro</span> cluster to
+          interrupt the expansion process:
+          <pre class="pre codeblock no-translate"><code>kubectl -n kommander-flux delete deployment -l app.kubernetes.io/instance=kommander-flux</code></pre></li>
+<li class="li">Delete the <code class="ph codeph no-translate">kube-federation-system</code> namespace on the <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span>
+            Pro</span>
+          cluster:<pre class="pre codeblock no-translate"><code>kubectl get ns kube-federation-system -o json | jq '.spec.finalizers = []' | kubectl replace --raw "/api/v1/namespaces/kube-federation-system/finalize" -f -</code></pre></li>
+<li class="li">Restore your cluster’s configuration on the <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Pro</span>cluster:
+          <pre class="pre codeblock no-translate"><code>velero restore create pre-expansion --from-backup pre-expansion --existing-resource-policy update --wait --namespace kommander</code></pre></li>
+</ol>
+</section>
+<section class="section"><h2 class="title sectiontitle">Moving the Cluster’s CAPI Resources</h2>
+<p class="p">Because the backup created does not include CAPI resources, you will also have to move them
+        back to the <span class="ph no-translate">NKP</span> Pro cluster. </p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Ensure you replace <code class="ph codeph no-translate">&lt;CAPI_CLUSTER_NAME&gt;</code> with the name
+        of the <span class="ph no-translate">NKP</span> Pro cluster you were converting in the current workflow. If you
+        accidentally provide the CAPI cluster name of another Managed cluster, the command will move
+        the CAPI resources of the incorrect cluster to the <span class="ph no-translate">NKP</span> Pro cluster.</div>
+<ol class="ol">
+<li class="li">Retrieve your Managed cluster’s kubeconfig and write it to the
+            <code class="ph codeph no-translate">&lt;pro.conf&gt;</code>
+          file:<pre class="pre codeblock no-translate"><code>KUBECONFIG=management.conf ./nkp get kubeconfig -n &lt;WORKSPACE_NAMESPACE&gt; -c &lt;CAPI_CLUSTER_NAME&gt; &gt; pro.conf</code></pre></li>
+<li class="li">Move your CAPI resources back to the <span class="ph no-translate">NKP</span> Pro cluster:
+          <pre class="pre codeblock no-translate"><code>nkp move capi-resources --from-kubeconfig management.conf --to-kubeconfig &lt;pro.conf&gt; -n &lt;WORKSPACE_NAMESPACE&gt; --to-namespace default</code></pre></li>
+</ol>
+</section>
+<section class="section"><h2 class="title sectiontitle">Verifying the Restore Process and Retrying the Expansion</h2>
+<ol class="ol">
+<li class="li">Verify that you successfully restored your
+            cluster:<pre class="pre codeblock no-translate"><code>velero restore describe pre-expansion --namespace kommander</code></pre><p class="p">The
+            output looks similar to this:</p><pre class="pre codeblock no-translate"><code>Name:         pre-expansion
+Namespace:    kommander
+Labels:       &lt;none&gt;
+Annotations:  &lt;none&gt;
+
+Phase:                       Completed
+Total items to be restored:  2411
+Items restored:              2411
+
+...</code></pre></li>
+<li class="li">Retry the Expansion Process.</li>
+</ol>
+<p class="p">Run the cluster expansion again, as described in <a class="xref" href="top-platform-expansion-conversion-of-nkp-essential-cluster-to-nkp-enterprise-managed-cluster-c.html">Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</a>.</p>
+</section>
+</div>
+</body>
+</html>

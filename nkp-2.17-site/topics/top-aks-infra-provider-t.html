@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Creating an Infrastructure Provider</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AKS Infrastructure / AKS: Creating a Cluster Through UI</div>
+    <h1>AKS: Creating an Infrastructure Provider</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To hold your AKS credentials, create an AKS infrastructure provider.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before provisioning a cluster through the UI, create an Azure Kubernetes Service
+                (AKS) infrastructure provider to hold your AKS credentials:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the Azure command line.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>az login</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an Azure Service Principal (SP) by running the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>az ad sp create-for-rbac --role contributor --name "$(whoami)-konvoy" --scopes=/subscriptions/$(az account show --query id -o tsv)</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Infrastructure Providers</span> from the Dashboard
+                    menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Add Infrastructure Provider</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose a workspace. If you are already in a workspace, the provider is
+                    automatically created in that workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Microsoft Azure</span>. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add a <span class="ph uicontrol no-translate">Name</span> for your Infrastructure Provider. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Take the ID output from the log in command above and put it into the
+                        <span class="ph uicontrol no-translate">Subscription ID</span> field. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Take the tenant used in Step 2 and put it into the <span class="ph uicontrol no-translate">Tenant
+                        ID</span> field. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Take the appId used in Step 2 and put it into the <span class="ph uicontrol no-translate">Client
+                        ID</span> field. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Take the password used in Step 2 and put it into the <span class="ph uicontrol no-translate">Client
+                        Secret</span> field. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

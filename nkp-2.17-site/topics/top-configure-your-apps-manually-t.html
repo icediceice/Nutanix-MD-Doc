@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Your Application Manually</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / HTTP Proxy Configuration Considerations</div>
+    <h1>Configuring Your Application Manually</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> If Gatekeeper is not installed and you need to use an HTTP proxy, you must
+                manually configure your applications.</div>
+<p class="p">In this example, the environment variables are set for a container in a Pod.</p>
+<p class="p">For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/#define-an-environment-variable-for-a-container" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/#define-an-environment-variable-for-a-container</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Some applications follow the convention of <code class="ph codeph no-translate">HTTP_PROXY</code>,
+                        <code class="ph codeph no-translate">HTTPS_PROXY</code>, and <code class="ph codeph no-translate">NO_PROXY</code> environment
+                    variables.</span>
+</div></div></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>Select your environment, and finish your Kommander Installation using one of the
+            following: <ul class="ul">
+<li class="li"><a class="xref" href="top-install-kommander-in-air-gapped-env-t.html" title="Follow these steps to install the Kommander component of NKP in an air-gapped environment.">Installing Kommander in an Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-non-air-gapped-env-t.html" title="Install the Kommander components of NKP non-air-gapped environments.">Installing Kommander in a Non-Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-small-env-t.html" title="You can install the Kommander component of NKP on a small, single-cluster environment with smaller memory, storage, and CPU requirements for testing and demo purposes. This topic describes methods for installing Kommander in these environments.">Installing Kommander in a Small Environment</a></li>
+</ul></section>
+</div>
+</body>
+</html>

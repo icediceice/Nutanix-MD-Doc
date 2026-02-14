@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Platform Application Configuration Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Platform Applications</div>
+    <h1>Project Platform Application Configuration Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Project Platform Application Descriptions and Resource Requirements</p>
+<p class="p">Platform applications require more resources than solely deploying or attaching clusters into
+      a project. Your cluster must have sufficient resources when deploying or attaching to ensure
+      that the applications are installed successfully.</p>
+<p class="p">The following table describes all the platform applications that are available to the
+      clusters in a project, minimum resource and persistent storage requirements, and whether they
+      are enabled by default.</p>
+<table class="table frame-bottom" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Project Platform Application Configuration Requirements</span></caption><colgroup><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/><col style="width:20%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__1">Name</th>
+<th class="entry" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__2">Minimum Resources Suggested</th>
+<th class="entry" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__3">Minimum Persistent Storage Required</th>
+<th class="entry" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__4">Deployed by Default</th>
+<th class="entry" id="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__5">Default PriorityClass </th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__1">project-grafana-logging</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__2">
+<p class="p">cpu: 200m</p>
+<p class="p">memory: 100Mi</p>
+</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__3"> </td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__4">No</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__5"><span class="ph no-translate">NKP</span> Critical (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__1">project-grafana-loki</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__2"> </td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__3">
+<p class="p"># of PVs: 3</p>
+<p class="p">PV sizes: 10Gi x 3 (total: 30Gi)</p>
+</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__4">No</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__5"><span class="ph no-translate">NKP</span> Critical (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__1">project-logging</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__2"> </td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__3"> </td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__4">No</td>
+<td class="entry" headers="project-platform-app-config-requirements-c__table_tfk_kw5_v4__entry__5"><span class="ph no-translate">NKP</span> Critical (100002000)</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

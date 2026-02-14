@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ingress</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking</div>
+    <h1>Ingress</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Traefik Ingress Controller.</p>
+<p class="p">Kubernetes Ingress resources expose HTTP and HTTPS routes from outside the cluster to
+      services within the cluster. In Kommander, the Traefik Ingress controller is installed by
+      default and provides access to the <span class="ph no-translate">NKP</span>
+      UI.</p>
+<p class="p">An Ingress performs the following:</p>
+<ul class="ul">
+<li class="li">Gives Services externally-reachable URLs</li>
+<li class="li">Load balances traffic</li>
+<li class="li">Terminates SSL/TLS sessions</li>
+<li class="li">Offers name-based virtual hosting</li>
+</ul>
+<p class="p">An Ingress controller fulfills the Ingress with a load balancer.</p>
+<p class="p">A cluster can have multiple Ingress controllers.
+      </p>
+<section class="section"><h2 class="title sectiontitle">Traefik</h2>
+<p class="p">Traefik is a modern HTTP reverse proxy and load balancer that deploys microservices with
+        ease. Kommander currently installs Traefik by default on every cluster. Traefik creates a
+        service of type <code class="ph codeph no-translate">LoadBalancer</code>. In the cloud, the cloud provider creates the
+        appropriate load balancer. In an on-premises deployment, by default, it uses MetalLB.</p>
+<p class="p">Traefik listens to the Kubernetes API and automatically generates and updates the routes
+        without any further configuration or intervention so that the Services selected by the
+        Ingress resources are connected to the outside world. Further, Traefik supports a rich set
+        of functionality such as Name-based routing, Path-based routing, Traffic splitting, etc.</p>
+<p class="p">Major features highlighted in the Traefik documentation:</p>
+<ul class="ul">
+<li class="li">Continuously updates its configuration (No restarts!)</li>
+<li class="li">Supports multiple load balancing algorithms</li>
+<li class="li">Provides HTTPS to your microservices</li>
+<li class="li">Circuit breakers, retry</li>
+<li class="li">A clean web UI</li>
+<li class="li">Websocket, HTTP/2, GRPC ready</li>
+<li class="li">Provides metrics (Rest, Prometheus, Datadog, StatsD, InfluxDB)</li>
+<li class="li">Keeps access logs (JSON, CLF)</li>
+<li class="li">Exposes a Rest API</li>
+<li class="li">Packaged as a single binary file (made with go) and available as a docker image</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Related Information</span>: For information on related topics or
+        procedures, see the following:</p>
+<ul class="ul">
+<li class="li">List of Ingress controllers: <a class="xref" href="https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/</a></li>
+<li class="li">Traefik Migration Guide: <a class="xref" href="https://doc.traefik.io/traefik/migration/v2-to-v3/" rel="external noopener" target="_blank">https://doc.traefik.io/traefik/migration/v2-to-v3/</a></li>
+<li class="li"><a class="xref" href="top-configure-ingress-for-load-balancing-t.html" title="Learn how to configure Ingress settings for load balancing (layer-7).">Configuring Ingress for Load Balancing</a></li>
+<li class="li"><a class="xref" href="top-load-balancing-c.html">Load Balancing</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

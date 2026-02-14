@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Setting PriorityClasses in NKP Applications</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications</div>
+    <h1>Setting PriorityClasses in NKP Applications</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">In <span class="ph no-translate">NKP</span>, your workloads can be
+        prioritized to ensure that your critical components stay running in any situation.
+        PriorityClasses can be set for any application in <span class="ph no-translate">NKP</span>, including Platform Applications,
+        Catalog applications, and even your own Custom Applications.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div><p class="p">By default, the PriorityClasses of Platform Applications are set by <span class="ph no-translate">NKP</span>. </p><p class="p">For more information
+                about the default PriorityClasses for <span class="ph no-translate">NKP</span> applications, see the
+                following pages:</p><ul class="ul">
+<li class="li"><a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a></li>
+<li class="li"><a class="xref" href="top-mgmnt-cluster-app-req-c.html" title="Note the requirements for the Nutanix Kubernetes Platform (NKP) management cluster applications.">Nutanix Kubernetes Platform Management Cluster Application Requirements</a></li>
+<li class="li"><a class="xref" href="top-project-platform-app-config-requirements-c.html" title="Project Platform Application Descriptions and Resource Requirements">Project Platform Application Configuration Requirements</a></li>
+</ul><p class="p"> This topic provides instructions on how to override the default PriorityClass
+                of any application in <span class="ph no-translate">NKP</span> to a
+                different one.</p><span class="ph no-translate">NKP</span> Priority
+            Classes: The PriorityClasses that are available in <span class="ph no-translate">NKP</span> are as follows:</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 1. </span><span class="title">PriorityClasses</span></caption><colgroup><col style="width:19.047619047619047%"/><col style="width:28.57142857142857%"/><col style="width:19.047619047619047%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="setting-priority-classes-in-nkp-apps-t__entry__1">Class</th>
+<th class="entry" id="setting-priority-classes-in-nkp-apps-t__entry__2">Value Name</th>
+<th class="entry" id="setting-priority-classes-in-nkp-apps-t__entry__3">Value</th>
+<th class="entry" id="setting-priority-classes-in-nkp-apps-t__entry__4">Description</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__1"><span class="ph no-translate">NKP</span> High </td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__2"><code class="ph codeph no-translate">nkp-high-priority</code></td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__3">100001000</td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__4">This is the PriorityClass that is used for high priority <span class="ph no-translate">NKP</span>
+                                workloads.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__1"><span class="ph no-translate">NKP</span> Critical </td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__2"><code class="ph codeph no-translate">nkp-critical-priority</code></td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__3">100002000</td>
+<td class="entry" headers="setting-priority-classes-in-nkp-apps-t__entry__4">This is the highest PriorityClass that is used for critical
+                                priority <span class="ph no-translate">NKP</span>
+                                workloads.</td>
+</tr>
+</tbody></table>
+<ol class="ol">
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the name of
+                    the workspace’s namespace where the cluster is attached:<code class="ph codeph no-translate"> xport
+                        WORKSPACE_NAMESPACE=&lt;your_workspace_namespace&gt;</code>.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;your_workspace_namespace&gt;</code></pre></li>
+<li class="li">You are now able to copy the following commands without having to replace the
+                    placeholder with your workspace namespace every time you run a command.</li>
+</ol>
+<p class="p">Follow these steps. </p>
+<div class="note note note_note"><span class="note__title">Note:</span> Keep in mind that the overrides for each application appears differently and is
+                dependent on how the application’s helm chart values are configured. <p class="p">For more
+                    information about the helm chart values used in the <span class="ph no-translate">NKP</span>, see <span class="ph no-translate">NKP</span> Release Notes on the
+                    Nutanix Support Portal.</p><p class="p">Generally speaking, performing a search for the
+                        <code class="ph codeph no-translate">priorityClassName</code> field allows you to find out how you can
+                    set the PriorityClass for a component. </p><p class="p">In the example below which uses
+                    the helm chart values in Grafana Loki, the referenced
+                        <code class="ph codeph no-translate">priorityClassName</code> field is nested under the
+                        <code class="ph codeph no-translate">ingester</code> component. The PriorityClass can be set for
+                    several other components, including <code class="ph codeph no-translate">distributor</code>,
+                        <code class="ph codeph no-translate">ruler</code>, and on a <code class="ph codeph no-translate">global</code> level. </p></div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ConfigMap</code> with custom PriorityClass configuration
+                    values for Grafana Loki. </span>
+<div class="itemgroup info">The following example sets the PriorityClass of ingester component to the <span class="ph no-translate">NKP</span> critical priority
+                    class.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: grafana-loki-overrides
+data:
+  values.yaml: |
+    ingester:
+      priorityClassName: nkp-critical-priority
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the <code class="ph codeph no-translate">grafana-loki</code> AppDeployment to set the value of
+                        <code class="ph codeph no-translate">spec.configOverrides.name</code> to
+                        <code class="ph codeph no-translate">grafana-loki-overrides</code>. </span>
+<div class="itemgroup info">After your editing is complete, the AppDeployment resembles this
+                    example.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: grafana-loki
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  appRef:
+    name: grafana-loki-0.69.16
+    kind: ClusterApp
+  configOverrides:
+    name: grafana-loki-overrides</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">It will take a few minutes to reconcile but you can check the ingester pod’s
+                    PriorityClass after reconciling.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods -n ${WORKSPACE_NAMESPACE} -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priorityClassName,PRIORITY:.spec.priority |grep ingester</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">The results appears as follows::</p>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME                                                              PRIORITY                  PRIORITY
+grafana-loki-loki-distributed-ingester-0                          nkp-critical-priority     100002000</code></pre>
+</div>
+<div class="itemgroup info">For more information about PriorityClasses, see <a class="xref" href="https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

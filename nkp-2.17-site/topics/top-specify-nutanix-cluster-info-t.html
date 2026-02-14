@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Specifying Nutanix Cluster Information</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Creating a Managed Nutanix Cluster Through the NKP UI</div>
+    <h1>Specifying Nutanix Cluster Information</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">In the section of the provisioning form, you give the cluster a name and provide some
+                basic information:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In the selected workspace Dashboard, select the <span class="ph uicontrol no-translate">Add Cluster
+                    </span>button at the top right to display the Add Cluster page.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Create Cluster</span> card.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide these cluster details in the form: </span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Cluster Name</span>: A valid Kubernetes name for the
+                            cluster.</li>
+<li class="li"><span class="ph uicontrol no-translate">Add Labels</span>: Add any required Labels the cluster
+                            needs for your environment by selecting the <code class="ph codeph no-translate">+ Add Label</code>
+                                link.<p class="p">Adding a cluster label might add the cluster to NKP
+                                projects.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Infrastructure Provider</span>: This field's value
+                            corresponds to the Nutanix infrastructure provider you created.</li>
+<li class="li"><span class="ph uicontrol no-translate">Kubernetes Version</span>: Select a supported version of
+                            Kubernetes for this version of <span class="ph no-translate">NKP</span>.</li>
+<li class="li"><span class="ph uicontrol no-translate">SSH Username</span>: This field corresponds to the name
+                            of the SSH user to create or use. Leaving this field blank creates the
+                            default user name 'konvoy' for the specified SSH public key.</li>
+<li class="li"><span class="ph uicontrol no-translate">SSH Public Key</span>: Paste the SSH public key that
+                            specifies the user's authorized key.</li>
+</ul>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

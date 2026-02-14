@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Creating an AWS Infrastructure Provider</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure / EKS: Creating an EKS Cluster from the UI</div>
+    <h1>EKS: Creating an AWS Infrastructure Provider</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Provision an EKS cluster from the <span class="ph no-translate">Nutanix Kubernetes Platform</span>
+            (<span class="ph no-translate">NKP</span>)  UI by first creating an AWS
+        infrastructure provider to store your AWS or EKS credentials, then configure and deploy the
+        cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create an AWS infrastructure provider to store your AWS or EKS credentials,
+            follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Get the AWS RoleARN:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>aws iam get-role --role-name &lt;role-name&gt; --query 'Role.[RoleName, Arn]' --output text</code></pre>
+<p class="p">For more information, see <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">AWS: Minimal Permissions and Role to Create Clusters</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the Dashboard menu, select <span class="ph uicontrol no-translate">Infrastructure
+                    Providers</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Add Infrastructure Provider</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose a workspace.</span>
+<div class="itemgroup info">
+<p class="p">If you are already in a workspace, <span class="ph no-translate">NKP</span> automatically creates
+                        the infrastructure provider in that workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Amazon Web Services</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enter a <span class="ph uicontrol no-translate">Name</span> for your infrastructure provider and add
+                    the <span class="ph uicontrol no-translate">Role ARN</span> that you generated.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> You can use static credentials, but it is not recommended
+                        because it is less secure.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

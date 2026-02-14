@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Scaling Down Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-Provisioned Management Tools / Manage Pre-provisioned Node Pools</div>
+    <h1>Pre-provisioned: Scaling Down Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">While running Cluster Autoscaler, you can manually scale your node pools up or down
+        when you need finite control over your environment. This sections covers the prerequisites
+        and procedure you need to scale-up or scale-down nodes in an existing <span class="ph no-translate">NKP</span> cluster.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Run this command on your worker nodes.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_g3s_d1h_sbc"><code>kubectl scale machinedeployment &lt;machinedeployment-name&gt; --replicas &lt;new number&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">For control plane nodes, execute the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_vky_21h_sbc"><code>kubectl scale kubeadmcontrolplane ${CLUSTER_NAME}-control-plane --replicas &lt;new number&gt;</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">Additional Notes for Scaling Down</span></p>
+<p class="p">Machines can get stuck in the provisioning stage when you scale down. You can
+                        utilize a delete operation to clear the stale machine deployment:</p>
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_w42_31h_sbc"><code>kubectl delete machine ${CLUSTER_NAME}-control-plane-&lt;hash&gt;</code></pre>
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_bxb_j1h_sbc"><code>kubectl delete machine &lt;machinedeployment-name&gt;-&lt;hash&gt;</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

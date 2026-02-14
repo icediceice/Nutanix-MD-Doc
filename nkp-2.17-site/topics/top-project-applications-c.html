@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Applications</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects</div>
+    <h1>Project Applications</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">This section documents the applications and application types that you can utilize
+    with <span class="ph no-translate">NKP</span>.</p>
+<p class="p">Application types are:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-workspace-catalog-apps-c.html" title="Catalog applications are any third-party or open source applications that appear in the Catalog. These applications are deployed to be used for customer workloads. Nutanix provides Workspace Catalog Applications for use in your environment.">Workspace Catalog Applications</a> that are either pre-packaged applications
+        from the Nutanix Application Catalog or custom applications that you maintain for your teams
+        or organization.<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span>
+<a class="xref" href="top-applications-c.html" title="This section includes information on the applications you can deploy in NKP. When installing NKP, an AppDeployment resource is created for each enabled Platform Application.">Applications</a> are applications that are provided by Nutanix and
+            added to the Catalog.</li>
+<li class="li"><a class="xref" href="top-custom-apps-c.html" title="Custom applications are third-party applications you have added to the NKP Catalog. Custom applications are not provided in the NKP Application Catalog.">Custom Applications</a> are applications integrated into Kommander.</li>
+</ul></li>
+<li class="li"><a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a></li>
+</ul>
+<p class="p">When deploying and upgrading applications, platform applications come as a bundle; they are
+      tested as a single unit and you must deploy or upgrade them in a single process, for each
+      workspace. This means all clusters in a workspace have the same set and versions of platform
+      applications deployed. Whereas catalog applications are individual, so you can deploy and
+      upgrade them individually, for each project.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading Nutanix Clusters Using Multiple VM Images</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade the Management and Workload Clusters on Nutanix Infrastructure</div>
+    <h1>Upgrading Nutanix Clusters Using Multiple VM Images</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can upgrade clusters deployed on <span class="ph no-translate">Nutanix AHV</span> using the <code class="ph codeph no-translate">upgrade cluster
+            nutanix</code> command. Some clusters use different VM images for the control plane
+        and workers. In that case, multiple VM image names are required.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before upgrading any Nutanix cluster:</p>
+<ol class="ol">
+<li class="li">Create a VM image.<p class="p">The image must match the Kubernetes version of the new <span class="ph no-translate">NKP</span> release. If you use
+                        the pre-built image, then use the image that is included with the new <span class="ph no-translate">NKP</span> release. If you want
+                        to create your own image, then use the same <code class="ph codeph no-translate">nkp</code> executable
+                        to run the <code class="ph codeph no-translate">upgrade cluster nutanix</code> command. </p><p class="p">For more
+                        information, see <a class="xref" href="top-nutanix_image_builder-c.html" rel="external noopener" target="_blank">Nutanix Image Builder</a>.</p></li>
+<li class="li">Upgrade the management cluster before upgrading any managed cluster.<p class="p">Every
+                            <span class="ph no-translate">NKP</span> release updates
+                        the software that manages the clusters. This software is updated when you
+                        upgrade the management cluster.</p></li>
+<li class="li">Your <code class="ph codeph no-translate">KUBECONFIG</code> environment variable references the
+                        <code class="ph codeph no-translate">kubeconfig</code> for the management cluster.</li>
+</ol>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To upgrade a Nutanix cluster using multiple VM images, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Gather the names of the worker node pools for a cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get nodepools \
+    --cluster-name ${CLUSTER_NAME} -n ${WORKLOAD_CLUSTER_NAMESPACE}
+</code></pre>
+<pre class="pre codeblock no-translate"><code>NODEPOOL               DESIRED               READY               KUBERNETES VERSION
+md-0                   5                     5                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+other                  3                     3                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To reference the worker pool names later, store them in environment
+                    variables.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKER_POOL_1_NAME=md-0
+export WORKER_POOL_2_NAME=other
+</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run the upgrade command to reference the worker pools.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp upgrade cluster nutanix \
+    --cluster-name ${CLUSTER_NAME} \
+    -n ${WORKLOAD_CLUSTER_NAMESPACE} \
+    --control-plane-vm-image ${CONTROL_PLANE_VM_IMAGE_NAME} \
+    --worker-vm-images ${WORKER_POOL_1_NAME}=${WORKER_POOL_1_VM_IMAGE_NAME},${WORKER_POOL_2_NAME}=${WORKER_POOL_2_VM_IMAGE_NAME}</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

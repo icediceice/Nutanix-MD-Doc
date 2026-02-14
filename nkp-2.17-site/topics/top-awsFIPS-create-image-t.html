@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS FIPS: Creating an Image</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options / AWS with FIPS Installation</div>
+    <h1>AWS FIPS: Creating an Image</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Learn how to build a custom AMI for use with <span class="ph no-translate">NKP</span>.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This procedure describes how to use the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>
+                (NIB) to create a <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">Cluster API</a> compliant Amazon Machine Image (AMI). NIB
+                uses variable overrides to specify base image and container images to use in your
+                new AMI. </p>
+<p class="p">AMI images contain configuration information and software to create a specific,
+                pre-configured, operating environment. For example, you can create an AMI image of
+                your current computer system settings and software. The AMI image can then be
+                replicated and distributed, creating your computer system for other users. You can
+                use overrides files to customize some of the components installed on your machine
+                image. For example, having the FIPS versions of the Kubernetes components installed
+                by NIB.</p>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The prerequisites to use Nutanix Image Builder are:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">Download the NIB bundle for your version of <span class="ph">NKP</span> prefixed with
+                        <code class="ph codeph no-translate">konvoy-image-bundle</code> for your OS.</span>
+</li><li class="li step">
+<span class="ph cmd">Check the<a class="xref" href="top-nkp-supported-OS-c.html"> Supported Infrastructure
+                        Operating Systems</a></span>
+</li><li class="li step">
+<span class="ph cmd">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a> for your
+                    Provider.</span>
+</li><li class="li step">
+<span class="ph cmd">Create a working registry.</span>
+<ul class="ul choices" id="aws_create_an_image__choices_qp1_p3j_4bc">
+<li class="li choice">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+<li class="li choice">Docker container engine version 27.4.0 installed for Linux or MacOS. For
+                        more information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+</ul>
+</li><li class="li step">
+<span class="ph cmd">Ensure you have met the minimal set of permissions from the <a class="xref" href="https://image-builder.sigs.k8s.io/capi/providers/aws.html#required-permissions-to-build-the-aws-amis" rel="external noopener" target="_blank">AWS Image Builder Book</a>.</span>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_a1m_ly3_4bc">
+<h2 class="title topictitle2" id="ariaid-title2">Extract the NIB Bundle</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">If not done previously during Nutanix Image Builder download in Prerequisites,
+                    extract the bundle and <code class="ph codeph no-translate">cd</code> into the extracted
+                        <code class="ph codeph no-translate">konvoy-image-bundle-$VERSION</code> folder. Otherwise, proceed to
+                    Build the Image below.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> In previous <span class="ph no-translate">NKP</span> releases, AMI images provided by the upstream CAPA project were used if you
+                    did not specify an AMI. However, the upstream images are not recommended for
+                    production and may not always be available. Therefore, <span class="ph">NKP</span> now requires you to
+                    specify an AMI when creating a cluster. To create an AMI, use <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</div>
+<p class="p">In previous <span class="ph no-translate">NKP</span> releases, the distro package bundles were included in the
+                    downloaded air-gapped bundle. Currently, that air-gapped bundle contains the
+                    following artifacts with the exception of the distro packages:</p>
+<ul class="ul" id="task_a1m_ly3_4bc__ul_hbf_fjj_4bc">
+<li class="li"><span class="ph no-translate">NKP</span> Kubernetes packages</li>
+<li class="li">Python packages (provided by upstream)</li>
+<li class="li">Containerd tarball</li>
+</ul>
+</section>
+<section id="task_a1m_ly3_4bc__steps_bhv_qy3_4bc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_a1m_ly3_4bc__steps_bhv_qy3_4bc"><li class="li step stepexpand">
+<span class="ph cmd"><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a><code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>
+                        , and extract the tarball to a local directory</span>
+<div class="itemgroup info">For
+                        example:<pre class="pre codeblock no-translate" id="task_a1m_ly3_4bc__codeblock_ohk_jjj_4bc"><code>tar -xzvf nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz &amp;&amp; cd nkp-<var class="keyword varname no-translate">nkp-version</var>/nib</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You will need to fetch the distro packages as well as other artifacts. By
+                        fetching the distro packages from distro repositories, you get the latest
+                        security fixes available at machine image build time.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In your download location, there is a bundles directory with all the steps
+                        to create an OS package bundle for a particular OS. To create it, run the
+                        new <span class="ph no-translate">NKP</span> command <code class="ph codeph no-translate">create-package-bundle</code>. This builds an OS
+                        bundle using the Kubernetes version defined in
+                            <code class="ph codeph no-translate">ansible/group_vars/all/defaults.yaml</code>. Example
+                        command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_a1m_ly3_4bc__codeblock_hzf_njj_4bc"><code>./konvoy-image create-package-bundle --os redhat-<var class="keyword varname no-translate">OS-version</var> --output-directory=artifacts</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Use `--fips` flag to build images for Federal Information Processing
+                        Standards (FIPS).</li>
+<li class="li">Export your RedHat subscription manager credentials for Red Hat Enterprise
+                        Linux (RHEL) OS.<p class="p">Example
+                        command:</p><pre class="pre codeblock no-translate"><code>export RHSM_ACTIVATION_KEY="-ci"
+export RHSM_ORG_ID="1232131"</code></pre>or
+                        <pre class="pre codeblock no-translate"><code>export RHSM_USER=""
+export RHSM_PASS=""</code></pre></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Follow the instructions below to build an AMI.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="task_a1m_ly3_4bc__note_mmj_bkj_4bc"><span class="note__title">Note:</span> The <code class="ph codeph no-translate">konvoy-image</code> binary and all
+                            supporting folders are also extracted. When run,
+                                <code class="ph codeph no-translate">konvoy-image</code> bind mounts the current working
+                            directory (<code class="ph codeph no-translate">${PWD}</code>) into the container to be
+                            used.</div>
+<p class="p">Set the environment variables for <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html" rel="external noopener" target="_blank">AWS access</a>. The following
+                            variables must be set using your credentials including required IAM:</p>
+<pre class="pre codeblock no-translate" id="task_a1m_ly3_4bc__codeblock_sp5_vjj_4bc"><code>export AWS_ACCESS_KEY_ID
+export AWS_SECRET_ACCESS_KEY
+export AWS_DEFAULT_REGION</code></pre>
+<p class="p">If you have an override file to configure specific attributes of your AMI
+                            file, add it to the override file.
+                            .</p>
+</div>
+</li></ol></section>
+</div>
+<article aria-labelledby="ariaid-title3" class="topic task nested2" id="task_vrd_yfj_wdc">
+<h3 class="title topictitle3" id="ariaid-title3">Non-air-gapped Environment Create  FIPS-140 Images</h3>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h4 class="sectiontitle tasklabel">About this task</h4></div>
+<p class="p">NIB can produce images containing FIPS-140 compliant binaries. Use the
+                            <code class="ph codeph no-translate">fips.yaml</code> override file provided with the image
+                        bundles.</p>
+<p class="p">You can also find these override files in the Nutanix Image Builder
+                        repository.</p>
+<p class="p">A non-air-gapped example of override file use is the command below, which
+                        produces a FIPS-compliant image on RHEL <var class="keyword varname no-translate">OS-version</var> for
+                        AWS:</p>
+</section>
+<section><div class="tasklabel"><h4 class="sectiontitle tasklabel">Procedure</h4></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Replace <code class="ph codeph no-translate">ami</code> with your infrastructure
+                            provisioner.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>konvoy-image build --overrides overrides/fips.yaml images/ami/rhel-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre>
+</div>
+<div class="itemgroup info">To use a local registry even in a non-air-gapped environment, download
+                            and extract the bundle. <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a> the Complete
+                                <span class="ph no-translate">NKP</span> Air-gapped
+                            Bundle for this release (that is.
+                                    <code class="ph codeph no-translate">nkp-air-gapped-bundle_&lt;<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>)
+                            to load registry</div>
+<div class="itemgroup info">To view the complete set of instructions, see Load the
+                            Registry.</div>
+</div></div></section>
+</div>
+</article>
+<article aria-labelledby="ariaid-title4" class="topic task nested2" id="task_ccs_tz3_4bc">
+<h3 class="title topictitle3" id="ariaid-title4">Build the Image</h3>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h4 class="sectiontitle tasklabel">About this task</h4></div>
+<p class="p">Depending on which version of NKP you are running, steps and flags will be
+                        different. To deploy in a region where CAPI images are not provided, you
+                        need to use NIB to create your own image for the region. For a list of
+                        supported AWS regions, refer to the <a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/images/built-amis.html" rel="external noopener" target="_blank">Published AMI </a>information from
+                        AWS.</p>
+</section>
+<section id="task_ccs_tz3_4bc__steps_mrp_wz3_4bc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">Procedure</h4></div><div class="ol steps" id="task_ccs_tz3_4bc__steps_mrp_wz3_4bc"><div class="li step p">
+<span class="ph cmd">Run the <code class="ph codeph no-translate">konvoy-image</code> command to build and validate the
+                            image.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_ryb_tkj_4bc"><code>konvoy-image build aws images/ami/rhel-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre>
+</div>
+<ol class="ol substeps" id="task_ccs_tz3_4bc__substeps_dhn_5kj_4bc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">By default, it builds in the <code class="ph codeph no-translate">us-west-2</code> region.
+                                    to specify another region set the <code class="ph codeph no-translate">--region</code> flag
+                                    as shown in the command below.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_dfn_xkj_4bc"><code>konvoy-image build aws --region us-east-1 images/ami/rhel-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre>
+<div class="note note note_note" id="task_ccs_tz3_4bc__note_cwb_zkj_4bc"><span class="note__title">Note:</span> Ensure you have named the correct
+                                        AMI image <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/images/ami" rel="external noopener" target="_blank">YAML file for your
+                                            OS</a> in the <code class="ph codeph no-translate">konvoy-image build</code>
+                                        command.</div>
+</div>
+</li>
+</ol>
+</div></div></section>
+<section class="section postreq" id="task_ccs_tz3_4bc__postreq_w1v_clj_4bc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">What to do next</h4></div>After NIB provisions the image successfully, the
+                        <code class="ph codeph no-translate">ami</code><p class="p"> id is printed and written to the
+                            <code class="ph codeph no-translate">packer.pkr.hcl</code> (Packer config) file. This file has an
+                            <code class="ph codeph no-translate">artifact_id</code> field whose value provides the name of the
+                        AMI ID as shown in the example below. That is the <code class="ph codeph no-translate">ami</code> you
+                        use in the <code class="ph codeph no-translate"><span class="ph">NKP</span>
+                            create cluster</code>
+                    command.</p><pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_lqq_flj_4bc"><code>{
+  "builds": [
+    {
+      "name": "nib_image",
+      "builder_type": "amazon-ebs",
+      "build_time": 1698086886,
+      "files": null,
+      "artifact_id": "us-west-2:ami-04b8dfef8bd33a016",
+      "packer_run_uuid": "80f8296c-e975-d394-45f9-49ef2ccc6e05",
+      "custom_data": {
+        "containerd_version": "",
+        "distribution": "RHEL",
+        "distribution_version": "<var class="keyword varname no-translate">OS-version</var>",
+        "kubernetes_cni_version": "",
+        "kubernetes_version": "<var class="keyword varname no-translate">kubernetes-version</var>"
+      }
+    }
+  ],
+  "last_run_uuid": "80f8296c-e975-d394-45f9-49ef2ccc6e05"
+}</code></pre></section>
+<section class="section postreq closereqs" id="task_ccs_tz3_4bc__closereqs_ltk_llj_4bc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">What to do next</h4></div>
+<ol class="ol reqconds" id="task_ccs_tz3_4bc__reqconds_mtk_llj_4bc">
+<li class="li reqcond">To use a custom AMI when creating your cluster, you must create
+                            that AMI using NIB first. Then perform the export and name the custom
+                            AMI for use in the command <code class="ph codeph no-translate">nkp create
+                                cluster</code>:<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_i22_rlj_4bc"><code>export AWS_AMI_ID=ami-&lt;ami-id-here&gt;</code></pre><div class="note note note_note" id="task_ccs_tz3_4bc__note_tss_slj_4bc"><span class="note__title">Note:</span> Inside the sections for either Non-air-gapped
+                                or Air-gapped cluster creation, you will find the instructions for
+                                how to apply custom images.</div></li>
+</ol>
+</section>
+</div>
+</article>
+</article>
+</body>
+</html>

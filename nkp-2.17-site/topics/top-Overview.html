@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Kubernetes® Platform Overview</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a></div>
+    <h1>Nutanix Kubernetes® Platform Overview</h1>
+  </header>
+<div class="body conbody">
+<p class="p">As the leading independent Kubernetes®  Management Platform in production, the <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) provides a holistic approach and a
+      complete set of enterprise-grade technologies, services, training, and support to build and
+      run applications in production at scale. Built around the open-source Cluster API, the new
+      version of <span class="ph no-translate">NKP</span> becomes the single,
+      centralized point of control for an organization’s application infrastructure, empowering
+      organizations to more easily deploy, manage, and scale Kubernetes workloads in the production
+      environments.</p>
+<table class="table frame-bottom" id="nconcept_t12_rhg_j2c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Features and Benefits</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Features</th>
+<th class="entry" id="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Benefits</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Container Orchestration</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Leverage an industry standard distribution of open-source Kubernetes for cluster
+              and container management.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Application Management and Deployment</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Deploy applications and services within Kubernetes clusters with <a class="xref" href="https://helm.sh/" rel="external noopener" target="_blank">Helm</a>.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Observability</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Gain deep insight into your Kubernetes clusters and applications with open source
+              metrics leveraging Prometheus, and <a class="xref" href="https://grafana.com/docs/" rel="external noopener" target="_blank">Grafana</a>.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Cluster API</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Automate cluster lifecycle management using <a class="xref" href="top-nkp-capi-concepts-c.html">CAPI Concepts and Terms</a> to simplify the provisioning, upgrading, and operating many Kubernetes clusters
+              across a wide range of distributions and virtual and physical environments.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Cluster Autoscaling</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Save operational costs by automatically scaling down (<a class="xref" href="top-aws-cluster-autoscaler-t.html" title="This page explains how to configure Autoscaler for node pools.">AWS: Configuring AWS Cluster Autoscaler</a>) capacity when it’s not needed and adding
+              capability when there is greater demand, with CAPI enabled autoscaling groups.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Logging</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Collect and analyze logs and metrics (<a class="xref" href="top-logging-cluster-operations-c.html">Logging</a>) to ensure optimal performance and
+              troubleshooting with <a class="xref" href="top-grafana-dashboards-c.html">Grafana Dashboards</a>, Loki, and <a class="xref" href="top-fluent-bit-c.html" title="Fluent Bit is the NKP choice of open-source log collection and forwarding tool.">Fluent Bit</a>. </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Cloud-Native Scale Testing</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Extensive integration and workload testing at massive scale with a wide range of
+              workloads to ensure real-world preparedness.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Networking and Routing</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Easily automate and expose application endpoints (<a class="xref" href="top-networking-c.html" title="Configure and manage networking stack for the Konvoy clusters deployed through Nutanix Kubernetes® Platform (NKP).">Networking</a>) with Cilium, Calico, <a class="xref" href="top-traefik-forward-authentication-in-nkp-tfa-c.html" title="Traefik-Forward-Authentication (TFA) is a vital component in NKP. It handles authentication and authorization of web (HTTP) requests and how users can access the NKP UI. Regardless of the authentication method you choose (user and password, SSO, 2FA, etc.), TFA is a component that authorizes HTTP clients to enter your environment.">Traefik-Forward-Authentication in NKP (TFA)</a>, and CoreDNS.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Fine-Grained Cluster </td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Upgrades reduce operational overhead with non-disruptive patching or parallel
+              worker node upgrades. See (<a class="xref" href="top-ug-nkp-c.html" title="Describe upgrade prerequisites and paths for upgrading your air-gapped and non-air-gapped environments to the current NKP version that is compatible with the latest Kubernetes version.">Upgrade NKP</a>).</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Backup and Recovery</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Ensure business continuity and disaster recovery (<a class="xref" href="top-backup-and-restore-c.html">Backup and Restore</a>) with <a class="xref" href="https://velero.io/docs/main/" rel="external noopener" target="_blank">Velero</a>.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Declarative Automated Installer With Day 2 Platform Services</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Accelerate time-to-production on any infrastructure (<a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>) with consistency and reliability with the
+              required <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a> needed for <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">Operate in <a class="xref" href="top-aws-AGinstall-c.html">AWS Air-gapped Installation</a></td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Leverage declarative APIs to optimize cluster resources for cost, resilience, and
+              performance.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__1">End-to-End Support</td>
+<td class="entry" headers="nconcept_t12_rhg_j2c__table_tfk_kw5_v4__entry__2">Enterprise-grade support and services for both Kubernetes and its supported
+              platform applications. </td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

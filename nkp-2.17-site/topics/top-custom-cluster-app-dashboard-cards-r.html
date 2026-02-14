@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Cluster Application Dashboard Cards</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Custom Cluster Application Dashboard Cards</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p">You can add custom application dashboard cards to the cluster detail page’s Applications
+        section by creating a <code class="ph codeph no-translate">ConfigMap</code> on the cluster. The
+          <code class="ph codeph no-translate">ConfigMap</code> must have a <code class="ph codeph no-translate">kommander.d2iq.io/application</code>
+        label applied through the CLI and must contain both <code class="ph codeph no-translate">name</code> and
+          <code class="ph codeph no-translate">dashboardLink</code> data keys to be displayed. Upon creation of the
+          <code class="ph codeph no-translate">ConfigMap</code>, the <span class="ph no-translate">NKP</span> UI
+        displays a card corresponding to the data provided in the <code class="ph codeph no-translate">ConfigMap</code>. Custom
+        application cards have a Kubernetes icon and can link to a service running in the cluster or
+        use an absolute URL to link to any accessible URL.</p>
+<p class="p"><span class="ph uicontrol no-translate">ConfigMap Example</span></p>
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "my-app"
+  namespace: "app-namespace"
+  labels:
+    "kommander.d2iq.io/application": "my-app"
+data:
+  name: "My Application"
+  dashboardLink: "/path/to/app"</code></pre>
+</section>
+<table class="table frame-bottom" id="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1">Key</th>
+<th class="entry" id="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">Description</th>
+<th class="entry" id="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3">Required</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">metadata.labels."kommander.d2iq.io/application"</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">The application name (ID).</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3">X</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">data.name</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">The display name that describes the application and displays on the custom
+              application card in the UI.</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3">X</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">data.dashboardLink</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">The link to the application. This can be an absolute link,
+                <code class="ph codeph no-translate">https://www.d2iq.com</code> or a relative link,
+                <code class="ph codeph no-translate">/nkp/kommander/dashboard.</code> If you use a relative link, the link is
+              built using the cluster’s path as the base of the URL to the application.</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3">X</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">data.docsLink</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">Link to documentation about the application. This is displayed on the application
+              card but is omitted if it is not present.</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">data.category</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">Category with which to group the custom application. If not provided, the
+              application is grouped under the category, “None.”</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__1"><code class="ph codeph no-translate">data.version</code></td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__2">A version string for the application. If not provided, “N/A” is displayed on the
+              application card in the UI.</td>
+<td class="entry" headers="custom-cluster-app-dashboard-cards-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+</tbody></table>
+<section class="section">
+<p class="p">Use a command similar to this to create a new custom application
+        <code class="ph codeph no-translate">ConfigMap</code>:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "my-app"
+  namespace: "default"
+  labels:
+    "kommander.d2iq.io/application": "my-app"
+data:
+  name: "My Application"
+  dashboardLink: "/path/to/app"
+EOF</code></pre>
+</section>
+</div>
+</body>
+</html>

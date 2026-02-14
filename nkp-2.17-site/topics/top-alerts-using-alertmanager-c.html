@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alerts Using AlertManager</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts</div>
+    <h1>Alerts Using AlertManager</h1>
+  </header>
+<div class="body conbody">
+<p class="p">To keep your clusters and applications healthy and drive productivity forward, you need to
+      stay informed of all events occurring in your cluster. <span class="ph no-translate">NKP</span> helps you to stay informed of these
+      events by using the <code class="ph codeph no-translate">alertmanager</code> of the
+        <code class="ph codeph no-translate">kube-prometheus-stack</code>.</p>
+<p class="p">Kommander is configured with pre-defined alerts to monitor four specific events. You receive
+      alerts related to:</p>
+<ul class="ul">
+<li class="li">State of your nodes</li>
+<li class="li">System services managing the Kubernetes cluster</li>
+<li class="li">Resource events from specific system services</li>
+<li class="li">Prometheus expressions exceeding some pre-defined thresholds</li>
+</ul>
+<p class="p">Some examples of the alerts currently available are:</p>
+<ul class="ul">
+<li class="li">CPUThrottlingHigh</li>
+<li class="li">TargetDown</li>
+<li class="li">KubeletNotReady</li>
+<li class="li">KubeAPIDown</li>
+<li class="li">CoreDNSDown</li>
+<li class="li">KubeVersionMismatch</li>
+</ul>
+<p class="p">For a complete list with all the pre-defined alerts on GitHub, see <a class="xref" href="https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack/templates/prometheus/rules-1.14" rel="external noopener" target="_blank">https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack/templates/prometheus/rules-1.14</a>.</p>
+</div>
+</body>
+</html>

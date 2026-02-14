@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kommander Resource Locations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Object Locations and Explanations</div>
+    <h1>Kommander Resource Locations</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Installation happens in many steps, with coordination between various components and
+      applications. This section describes the process and locations for multiple repositories.
+      After installing the Konvoy components of <span class="ph no-translate">NKP</span> using the <span class="ph no-translate">NKP</span> CLI, install the
+      Kommander component, by completing the following tasks. </p>
+<p class="p"><span class="ph uicontrol no-translate">Kommander Installation Part I:</span></p>
+<ol class="ol">
+<li class="li"><span class="ph uicontrol no-translate">Base</span> - Deploys base resources required, including Kommander and
+          <code class="ph codeph no-translate">kommander flux</code> namespaces.</li>
+<li class="li"><span class="ph uicontrol no-translate">Flux</span> - Deploys Flux from a set of Kubernetes manifest files in the
+          <code class="ph codeph no-translate">kommander-applications</code> repository (deployments, etc).</li>
+<li class="li"><span class="ph uicontrol no-translate">Root CA</span> - Creates Cert-manager custom resources:
+          <code class="ph codeph no-translate">kommander-ca</code> clusterIssuer, <code class="ph codeph no-translate">kommander-ca</code> Certificate,
+        and a self-signed ClusterIssuer. Then, it waits for the <code class="ph codeph no-translate">kommander-ca</code>
+        Certificate to be created and accessible.</li>
+<li class="li"><span class="ph uicontrol no-translate">ChartMuseum</span> - Installs via the Helm library. The ChartMuseum Helm
+        Release is created but will reconcile when the Git repository is created and populated. This
+        is because ChartMuseum is being stored in the GitRepository. The installer will also set the
+        helmRepositoryURL in the internal installer configuration to be used during the Helm
+        repository installation in the next step.</li>
+<li class="li"><span class="ph uicontrol no-translate">Helm Repositories</span> - Applies the Helm Repository resources from the
+          <code class="ph codeph no-translate">kommander-applications</code> repository <a class="xref" href="https://github.com/mesosphere/kommander-applications/tree/main/common/helm-repositories" rel="external noopener" target="_blank">https://github.com/mesosphere/kommander-applications/tree/main/common/helm-repositories</a>.
+        If the helmRepositoryURL were set in the previous step, it would be applied via a
+        substitution variable when the Helm Repository objects are applied. EX:
+        “${helmMirrorURL:=https://kubernetes.github.io/dashboardx`}”</li>
+<li class="li"><span class="ph uicontrol no-translate">Ingress Certificate</span> - Sets <code class="ph codeph no-translate">kommander</code> chart values
+        to create the self-attached KommanderCluster with custom domain/custom certificate settings.
+        It also creates ACME resources (ClusterIssuer) as defined in the installer
+        configuration.</li>
+<li class="li"><span class="ph uicontrol no-translate">Applications Definitions</span> - Populates the management Git repository
+        by copying the local kommander-applications repository provided via the
+          <code class="ph codeph no-translate">--kommander-applications-repository</code> flag.</li>
+<li class="li"><span class="ph uicontrol no-translate">Bootstrap Repository</span> - Commits manifests and directories to the
+        Management git repository to set up the Management Cluster and the repository structure. It
+        also creates the <code class="ph codeph no-translate">apps-kommander</code> kustomization, which deploys apps into the
+          <code class="ph codeph no-translate">kommander</code> namespace on the Management Cluster.</li>
+<li class="li"><span class="ph uicontrol no-translate">Age</span> - Create an Age Encryption section for SOPs encryption and add
+        the Age recipient(public) key to git.</li>
+<li class="li"><span class="ph uicontrol no-translate">Flux Configuration</span> - Populates the <code class="ph codeph no-translate">kommander-vars
+        </code>ConfigMap with substitution variables as well as creates the management
+        GitRepository object and commits it to Git</li>
+<li class="li"><span class="ph uicontrol no-translate">Gatekeeper</span> Deploys Gatekeeper by applying the HelmRelease directly
+        to the cluster. AppDeployment adopts the HelmRelease.</li>
+<li class="li"><span class="ph uicontrol no-translate">AppManagement </span> - Deploys <code class="ph codeph no-translate">kommander-appmanagement</code>
+        via applying the HelmRelease directly to the cluster.</li>
+<li class="li"><span class="ph uicontrol no-translate">Core AppDeployments</span> - Creates AppDeployments for the core
+        components: Flux, <code class="ph codeph no-translate">kommander-appmanagement</code> and ChartMuseum. These components
+        were previously deployed, but this creates the AppDeployments, which will eventually manage
+        the Applications.</li>
+<li class="li"><span class="ph uicontrol no-translate">Optional AppDeployments</span> - Creates all the AppDeployments for the
+        applications defined in the installer configuration.</li>
+<li class="li"><span class="ph uicontrol no-translate">Catalog Repository Loader</span> - Creates and commits the GitRepository
+        objects to the management Git repository defined in the installer config (catalog). These default
+        catalog Git repositories are then managed by a controller (DefaultCatalogGitRepository),
+        which propagates the GitRepository objects to workspaces and projects based on labels.</li>
+</ol>
+<div class="note note note_note"><span class="note__title">Note:</span> The <span class="ph no-translate">NKP</span> Release Notes on the Nutanix
+      Support Portal contains the current version information for Applications.</div>
+<p class="p"><span class="ph uicontrol no-translate">Kommander Installation Part II:</span></p>
+<p class="p">This part of the installation deals with Kommander the Controller and Helm Charts.</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Kommander Installation Diagram</span>
+<a data-featherlight="../images/ts-kommander-install-workflow.png" href="../images/ts-kommander-install-workflow.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Kommander Installation Workflow Diagram" height="100%" src="../images/ts-kommander-install-workflow.png" width="590"/></a><br/><br/>
+</figure>
+</div>
+</body>
+</html>

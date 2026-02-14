@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preparing a Local Registry Mirror</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</div>
+    <h1>Preparing a Local Registry Mirror</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Prepare a local registry mirror and push images to it for deploying the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>If your site does not have a local registry set up, ensure that you configure one
+            before proceeding. For more information, see the <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Local Registry Tools</a>.</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note important note_important"><span class="note__title">Important:</span> This procedure is required for an air-gapped environment that
+                does not use an internal registry mirror. It is optional for a non-air-gapped
+                environment, however it can increase stability and security. You can also use a
+                registry mirror with a self-signed registry CA certificate in the non-air-gapped
+                environment.</div>
+<p class="p">In a non-air-gapped environment, <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) downloads artifacts from
+                sources on the internet. For example, NKP downloads container images from container
+                registries. In an air-gapped environment, NKP downloads these artifacts from sources
+                within the environment. For example, NKP downloads container images from a registry
+                reachable on the local network. The registry must be reachable from the bastion,
+                where the NKP CLI runs, and from every machine in the Kubernetes cluster.</p>
+<p class="p">To prepare a local registry, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to the <span class="ph no-translate">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the registry mirror URL.</span>
+<div class="itemgroup info">
+<p class="p">The registry address includes the scheme, the host, port, and optional
+                        path:</p>
+<pre class="pre codeblock no-translate" id="preparing_the_registry_nkp_t__codeblock_vky_v1v_lbc"><code>export REGISTRY_MIRROR_URL="https://<var class="keyword varname no-translate">registry-mirror-host</var>:<var class="keyword varname no-translate">registry-mirror-port</var>"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Provide the registry mirror username and password.</span>
+<div class="itemgroup info">If the registry mirror requires a username and password, provide the username
+                    and password:<pre class="pre codeblock no-translate"><code>export REGISTRY_MIRROR_USERNAME=&lt;username&gt;
+export REGISTRY_MIRROR_PASSWORD=&lt;password&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Access the registry without a trusted CA certificate:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Export the environment variables:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export REGISTRY_MIRROR_CA=<var class="keyword varname no-translate">Path to store the downloaded CA certificate</var>
+export REGISTRY_MIRROR_ADDRESS=<var class="keyword varname no-translate">Registry address</var>
+export REGISTRY_MIRROR_PORT=<var class="keyword varname no-translate">Registry port</var></code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">Path to store the downloaded CA certificate</var>
+                                    with the path to store the downloaded CA certificate.</li>
+<li class="li"><var class="keyword varname no-translate">Registry address</var> with the host of the
+                                    registry URL.</li>
+<li class="li"><var class="keyword varname no-translate">Registry port</var> with the port of the registry
+                                    URL.</li>
+</ul></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Download the CA certificate:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>openssl s_client \
+    -showcerts \
+    -connect $REGISTRY_MIRROR_ADDRESS:$REGISTRY_MIRROR_PORT \
+    &lt;/dev/null | \
+openssl x509 \
+    -outform PEM \
+    &gt; $REGISTRY_MIRROR_CA</code></pre>If your registry CA certificate is
+                            self-signed, it might be a untrusted certificate.</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

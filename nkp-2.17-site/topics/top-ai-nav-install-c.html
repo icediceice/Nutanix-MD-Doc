@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing AI Navigator</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator Installation and Upgrades</div>
+    <h1>Installing AI Navigator</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes how to install AI Navigator.</p>
+<p class="p">When installing this version of <span class="ph no-translate">NKP</span> for
+      the first time, you have a choice as to whether you install AI Navigator. </p>
+<p class="p">To install the chatbot application, perform the installation according to the procedures for
+      your chosen infrastructure provider, and <span class="ph no-translate">NKP</span> installs AI Navigator by default for the Pro or Ultimate license tier.</p>
+<section class="section" id="ai_nav_install_c__section_ahd_bbn_jgc"><h2 class="title sectiontitle">AI Navigator supports two main deployment scenarios:</h2>
+<ul class="ul" id="ai_nav_install_c__ul_uhz_dbn_jgc">
+<li class="li"><strong class="ph b">Default Installation</strong>:<p class="p">The application is deployed on an NKP Management Cluster
+            and integrates with the Nutanix-managed Azure OpenAI Service through an external AI
+            Navigator RAG service.</p><figure class="fig fignone" id="ai_nav_install_c__fig_pjv_gn1_mgc"><span class="figcap"><span class="fig--title-label">Figure. </span>AI Navigator Architecture with Azure OpenAI via Nutanix</span>
+<a data-featherlight="../images/ai-navigator-architecture-with-azure-openai-via-nutanix.png" href="../images/ai-navigator-architecture-with-azure-openai-via-nutanix.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Architecture diagram of AI Navigator on NKP Management Cluster integrated with Azure OpenAI via external RAG service." height="100%" src="../images/ai-navigator-architecture-with-azure-openai-via-nutanix.png" width="590"/></a><br/><br/>
+</figure></li>
+<li class="li"><strong class="ph b">Customer Azure OpenAI Service</strong>:<p class="p">The AI Navigator RAG component can optionally be
+            deployed locally as a Catalog App within the customer’s management cluster. This
+            deployment model facilitates customers to leverage their own instance of Azure OpenAI
+            Service, providing greater control over data residency, compliance, and cost
+            optimization. </p><p class="p">In this configuration, the overall system architecture remains
+            largely consistent. However, the RAG component is configured to query the
+            customer-specified language model endpoint rather than the default Nutanix-managed
+            service. This flexibility supports a bring-your-own-model (BYOM) approach, allowing
+            organizations to tailor the AI capabilities to their specific operational and governance
+            requirements</p><figure class="fig fignone" id="ai_nav_install_c__fig_esb_yr1_mgc"><span class="figcap"><span class="fig--title-label">Figure. </span>AI Navigator Architecture with Customer Managed Azure OpenAI</span>
+<a data-featherlight="../images/ai-navigator-architecture-with-customer-managed-azure-openai.png" href="../images/ai-navigator-architecture-with-customer-managed-azure-openai.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Architecture diagram of AI Navigator with customer-managed Azure OpenAI integration." height="100%" src="../images/ai-navigator-architecture-with-customer-managed-azure-openai.png" width="590"/></a><br/><br/>
+</figure></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Kubernetes Platform Insights Overview</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide</div>
+    <h1>Nutanix Kubernetes Platform Insights Overview</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform
+                  Insights</span> (<span class="ph no-translate">NKP Insights</span>) is a predictive analytics
+      solution that detects current and future anomalies in workload configurations or Kubernetes
+      clusters that can or could occur. </p>
+<p class="p">It consists of two components:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">NKP Insights</span>
+          Management</span> runs on the <span class="ph no-translate">NKP</span>
+        Management cluster.</li>
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">NKP Insights</span>
+          Engine</span> runs on each Attached or Managed Kubernetes cluster or on the <span class="ph no-translate">NKP</span> Management cluster for <span class="ph no-translate">NKP</span> Pro (single-cluster environments)
+        customers.</li>
+</ul>
+<p class="p">When the <span class="ph no-translate">NKP Insights</span> engine detects
+      an anomaly, it sends an insight alert to <span class="ph no-translate">NKP</span> Management and displays a summary in the Insights Alert table.</p>
+<p class="p">An Insight alert details corresponding to an insight alert provide the anomaly description,
+      root cause analysis, and recommended steps to resolve the anomaly at a much lower Mean Time To
+      Repair (MTTR) in a Management Cluster and Managed or Attached Clusters. This maximizes your
+      production environment uptime and saves you time and money.</p>
+<p class="p"><span class="ph no-translate">NKP Insights</span> assists Kubernetes
+      Administrators or Application Owners with routine tasks such as:</p>
+<ul class="ul">
+<li class="li">Resolving common anomalies</li>
+<li class="li">Checking security issues</li>
+<li class="li">Verifying whether workloads follow best practices</li>
+</ul>
+<p class="p">Access the <span class="ph no-translate">NKP Insights</span> Alert table by
+      selecting <span class="ph uicontrol no-translate">Insights</span> from the left-side navigation menu.</p>
+<p class="p">You must explicitly enable the <span class="ph no-translate">NKP Insights</span> Engine to explicitly allow
+      the <span class="ph no-translate">NKP</span> to Insights Engine on each Attached
+      cluster or Management cluster. The <a class="xref" href="top-setup-insights-setup-config-c.html" title="NKP Insights monitors and alerts on NKP clusters, with setup ensuring deployment, integrations, and reliability.">NKP Insights Setup and Configuration</a> section
+      contains instructions for configuring these components.</p>
+</div>
+</body>
+</html>

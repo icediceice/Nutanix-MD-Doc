@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere: Create the Four Roles</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / vSphere Installation Options / vSphere Prerequisites: All Installation Types / vSphere Roles</div>
+    <h1>vSphere: Create the Four Roles</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">The following four Roles need to be created for proper <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>)  access to the required Resource(s)
+        on the correct level of vCenter and resource pools. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Set your roles to contain the permissions shown in the permissions directory tree
+                under each role. Set the four roles - <code class="ph codeph no-translate">nkp-vcenter</code>,
+                    <code class="ph codeph no-translate">nkp-datacenter</code>, <code class="ph codeph no-translate">nkp-k8srole</code>,
+                    <code class="ph codeph no-translate">nkp-readonly</code> in the steps below.</p>
+<p class="p"><span class="ph uicontrol no-translate">Open vCenter:</span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">nkp-vcenter</code> - This root-level permissions role applies to the
+                    Resource.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">
+<ol class="ol" id="vsphere_create_four_roles_t__ol_idl_byt_pbc" type="a">
+<li class="li"><code class="ph codeph no-translate">vcenter root</code><ol class="ol" id="vsphere_create_four_roles_t__ol_jdl_byt_pbc" type="i">
+<li class="li">Resource: View</li>
+<li class="li">Cns: Searchable</li>
+<li class="li">Profile-driven storage: Profile-driven storage view</li>
+<li class="li">Network - Session: ValidateSession</li>
+</ol></li>
+</ol>
+</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">nkp-datacenter</code> This role allows CAPV to create resources and
+                    assign networks. It is the most extensive permissions, but is only assigned on
+                    folder, resource pool, data store and network level so it can easily be
+                    separated from other environments. It applies to the Resources.</span>
+<div class="itemgroup info">
+<ul class="ul" id="vsphere_create_four_roles_t__ul_gsg_hyt_pbc">
+<li class="li">Do not propagate them because it gives the user view privileges on all
+                            folders and resource pools:<ol class="ol" id="vsphere_create_four_roles_t__ol_hsg_hyt_pbc" type="a">
+<li class="li">datacenter</li>
+<li class="li">cluster</li>
+<li class="li">esx host 1</li>
+<li class="li">esx host 2</li>
+</ol></li>
+</ul>
+</div>
+<div class="itemgroup info">
+<table class="table frame-top" id="vsphere_create_four_roles_t__table_sgm_kvt_pbc"><caption></caption><colgroup><col/><col/><col/></colgroup><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" colspan="3"><span class="ph uicontrol no-translate">Resource</span></td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3"><span class="ph uicontrol no-translate">Data
+                                            Center</span> Data Center</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3"><span class="ph uicontrol no-translate">Cluster</span></td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3"><span class="ph uicontrol no-translate">ESX Host
+                                            1</span></td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3"><span class="ph uicontrol no-translate">ESX Host
+                                            2</span></td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+</tbody></table>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">nkp-k8srole</code> - This role allows CAPV to create resources and
+                    assign networks. It is the most extensive permissions, but is only assigned on
+                    folder, resource pool, data store and network level so it can easily be
+                    separated from other environments. It applies to the Resources.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">
+<p class="p">This role can be propagated to other Resources if desired.</p>
+<ol class="ol" id="vsphere_create_four_roles_t__ol_zyp_nxt_pbc" type="a">
+<li class="li"><code class="ph codeph no-translate">resource pool</code></li>
+<li class="li"><code class="ph codeph no-translate">nkp folder</code></li>
+<li class="li"><code class="ph codeph no-translate">nkp data store</code></li>
+<li class="li"><code class="ph codeph no-translate">network</code></li>
+</ol>
+</li>
+</ul>
+<table class="table frame-top" id="vsphere_create_four_roles_t__table_j4m_1zt_pbc"><caption></caption><colgroup><col/><col/><col/></colgroup><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Resource</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Datastore</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Allocate space </td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Browse</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Delete File</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">File Management</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Update Virtual Machine File</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Update Virtual Machine Data</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Global</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Set Custom Field</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Network</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Assign network</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Resource</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Assign vApp to Pool</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Assign VM to Pool</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Scheduled Task</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Create</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Delete</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Edit</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Run</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">Session</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">ValidateSession</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Storage Profile</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Storage Views</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">View</td>
+</tr>
+</tbody></table>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">nkp-readonly</code> - This optional role allows the role to clone
+                    from templates in other folders and data stores, but not have write access. It
+                    applies to the Resources.</span>
+<ol class="ol substeps" id="vsphere_create_four_roles_t__substeps_f5k_fzt_pbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">templates folder</code></span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">templates data store</code></span>
+<div class="itemgroup info">
+<table class="table frame-top" id="vsphere_create_four_roles_t__table_urd_mzt_pbc"><caption></caption><colgroup><col/><col/><col/></colgroup><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Datastore</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">View </td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Folder</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">View</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">vApp</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Clone</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Export</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Provisioning</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Clone </td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X</td>
+<td class="entry rowsep-1">Clone template</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Deploy template</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

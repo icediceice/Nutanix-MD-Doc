@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Specifying the Cluster Resources and Network Information</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Creating a Managed vSphere Cluster Through the NKP UI</div>
+    <h1>Specifying the Cluster Resources and Network Information</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This section of the form identifies resources already present in your VMware vCenter
+                configuration. Refer to your vCenter configuration to find the necessary values.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Provide the following values for the <span class="ph uicontrol no-translate">Resources</span> that are
+                    specific to vSphere.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Datacenter</span>: Select an existing data center
+                                name.<p class="p">The datacenter is the top level organizational unit in
+                                vSphere.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Datastore</span>: Enter a valid vSphere datastore
+                                name.<p class="p">Datastores in vSphere are storage resources that provide
+                                storage infrastructure for virtual machines within a datacenter.
+                                They are a subset of datacenter resources, with each datastore being
+                                associated with a specific datacenter.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Folder</span>: Enter a valid, existing folder name, or
+                            leave it blank to use the vSphere root folder.<p class="p">When provisioning a
+                                Kubernetes cluster on vSphere using Cluster API and
+                                    <code class="ph codeph no-translate">clusterctl</code>, vSphere uses the folder parameter
+                                to specify the vSphere folder where it creates and manages the
+                                virtual machines for the Kubernetes cluster. Specifying the folder
+                                helps maintain an organized inventory of your virtual machines and
+                                other resources in your vSphere environment.</p></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enter the values for the network information in the lower half of this
+                    section.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Network</span>: Enter an existing network name you want
+                            the new cluster to use.<p class="p">You need to create required network resources,
+                                such as port groups or distributed port groups, in the vSphere
+                                Client or using the vSphere API before you use <span class="ph no-translate">NKP</span> to create a new
+                                cluster.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Resource Pool</span>: Enter the name of a logical
+                            resource pool for the cluster’s resources.<p class="p">In vSphere, resource pools
+                                are a logical abstraction that allows you to allocate and manage
+                                computing resources, such as CPU and memory, for a group of virtual
+                                machines. Use resource pools only when needed, as they can add
+                                complexity to your environment.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Virtual Machine Template</span>: Enter the name of the
+                            virtual machine template to use for the managed cluster's virtual
+                                machines.<p class="p">In vSphere, a virtual machine (VM) template is a
+                                pre-configured virtual machine that you can use to create new
+                                virtual machines with identical configurations quickly. The template
+                                contains the basic configuration settings for the VM, such as the
+                                operating system, installed software, and hardware
+                                configurations.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Storage Policy</span>: Enter the name of a valid vSphere
+                            storage policy. This field is optional.<p class="p">A storage policy in vSphere
+                                specifies the storage requirements for virtual machine disks and
+                                files. It consists of a rule set that defines the storage
+                                capabilities required, tags to identify them, profiles that collect
+                                settings and requirements, and storage requirements that include
+                                storage performance, capacity, redundancy, and other attributes
+                                necessary for the virtual machine to function properly. By creating
+                                and applying a storage policy to a specific datastore or group of
+                                datastores, you can ensure that virtual machines using that
+                                datastore meet the specified storage requirements.</p></li>
+</ul>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Built-in Virtual IP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Cluster Creation Customization Choices</div>
+    <h1>Pre-provisioned: Built-in Virtual IP</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Nutanix recommends using an external load balancer for the control plane endpoint but provide
+      a built-in virtual IP when an external load balancer is unavailable. If an external load
+      balancer is unavailable, use the built-in virtual IP. </p>
+<p class="p">The virtual IP is not a load balancer; it does not distribute request load among the control
+      plane machines. However, if the machine receiving requests does not respond to them, the
+      virtual IP automatically moves to another machine. The built-in virtual IP uses the kube-vip
+      project. To use the virtual IP, add these flags to the <code class="ph codeph no-translate">create cluster</code>
+      command:</p>
+<table class="table"><caption><span class="table--title-label">Table 1. </span><span class="title">Create Cluster Flags</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="preprov_built_in_virtual_ip_c__entry__1">Virtual IP Configuration</th>
+<th class="entry" id="preprov_built_in_virtual_ip_c__entry__2">Flag</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="preprov_built_in_virtual_ip_c__entry__1">Network interface to use for Virtual IP. It must exist on all control plane
+              machines.</td>
+<td class="entry" headers="preprov_built_in_virtual_ip_c__entry__2">--virtual-ip-interface string</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="preprov_built_in_virtual_ip_c__entry__1">IPv4 address. Reserved for use by the cluster.</td>
+<td class="entry" headers="preprov_built_in_virtual_ip_c__entry__2">--control-plane-endpoint string</td>
+</tr>
+</tbody></table>
+<p class="p"><span class="ph uicontrol no-translate">Virtual IP Example</span></p>
+<pre class="pre codeblock no-translate" id="preprov_built_in_virtual_ip_c__codeblock_g2s_w3g_sbc"><code>nkp create cluster preprovisioned \
+    --cluster-name ${CLUSTER_NAME} \
+    --control-plane-endpoint-host 196.168.1.10 \
+    --virtual-ip-interface eth1
+    --pre-provisioned-inventory-file preprovisioned_inventory.yaml 
+    --ssh-private-key-file &lt;path-to-ssh-private-key&gt; 
+    --self-managed</code></pre>
+<p class="p">For more information on kube-vip, see <a class="xref" href="https://kube-vip.io/" rel="external noopener" target="_blank">https://kube-vip.io/</a></p>
+</div>
+</body>
+</html>

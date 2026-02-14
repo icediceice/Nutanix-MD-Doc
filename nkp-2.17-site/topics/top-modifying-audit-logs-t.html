@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modifying Audit Logs</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / Control Plane Configuration</div>
+    <h1>Modifying Audit Logs</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Modify control plane audit logs.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To modify the control plane option, get the appropriate <code class="ph codeph no-translate">cluster-api</code>
+        objects that describe the cluster by running the following command:</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The following example uses AWS, but can be used for <code class="ph codeph no-translate">gcp</code>,
+          <code class="ph codeph no-translate">azure</code>, <code class="ph codeph no-translate">preprovisioned</code>, and <code class="ph codeph no-translate">vsphere</code>
+        clusters.<pre class="pre codeblock no-translate"><code>nkp create cluster aws -c {MY_CLUSTER_NAME} -o yaml --dry-run &gt;&gt; {MY_CLUSTER_NAME}.yaml </code></pre></div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">When you open <code class="ph codeph no-translate">{MY_CLUSTER_NAME}.yaml</code> with your favorite text editor,
+          look for the <code class="ph codeph no-translate">KubeadmControlPlane</code> object for your cluster. For
+          example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: my-cluster-control-plane
+  namespace: default
+spec:
+  kubeadmConfigSpec:
+    clusterConfiguration:
+      apiServer:
+        extraArgs:
+          audit-log-maxage: "30"
+          audit-log-maxbackup: "10"
+          audit-log-maxsize: "100"
+          audit-log-path: /var/log/audit/kube-apiserver-audit.log
+          audit-policy-file: /etc/kubernetes/audit-policy/apiserver-audit-policy.yaml
+          cloud-provider: aws
+          encryption-provider-config: /etc/kubernetes/pki/encryption-config.yaml
+        extraVolumes:
+        - hostPath: /etc/kubernetes/audit-policy/
+          mountPath: /etc/kubernetes/audit-policy/
+          name: audit-policy
+        - hostPath: /var/log/kubernetes/audit
+          mountPath: /var/log/audit/
+          name: audit-logs
+      controllerManager:
+        extraArgs:
+          cloud-provider: aws
+          configure-cloud-routes: "false"
+      dns: {}
+      etcd:
+        local:
+          imageTag: 3.5.7
+      networking: {}
+      scheduler: {}
+    files:
+    - content: |
+        # Taken from https://github.com/kubernetes/kubernetes/blob/master/cluster/gce/gci/configure-helper.sh
+        # Recommended in Kubernetes docs
+        apiVersion: audit.k8s.io/v1
+        kind: Policy
+        rules:
+          # The following requests were manually identified as high-volume and low-risk,
+          # so drop them.
+          - level: None
+            users: ["system:kube-proxy"]
+            verbs: ["watch"]
+            resources:
+              - group: "" # core
+                resources: ["endpoints", "services", "services/status"]
+          - level: None
+            # Ingress controller reads 'configmaps/ingress-uid' through the unsecured port.
+            # TODO(#46983): Change this to the ingress controller service account.
+            users: ["system:unsecured"]
+            namespaces: ["kube-system"]
+            verbs: ["get"]
+            resources:
+              - group: "" # core
+                resources: ["configmaps"]
+          - level: None
+            users: ["kubelet"] # legacy kubelet identity
+            verbs: ["get"]
+            resources:
+              - group: "" # core
+                resources: ["nodes", "nodes/status"]
+          - level: None
+            userGroups: ["system:nodes"]
+            verbs: ["get"]
+            resources:
+              - group: "" # core
+                resources: ["nodes", "nodes/status"]
+          - level: None
+            users:
+              - system:kube-controller-manager
+              - system:kube-scheduler
+              - system:serviceaccount:kube-system:endpoint-controller
+            verbs: ["get", "update"]
+            namespaces: ["kube-system"]
+            resources:
+              - group: "" # core
+                resources: ["endpoints"]
+          - level: None
+            users: ["system:apiserver"]
+            verbs: ["get"]
+            resources:
+              - group: "" # core
+                resources: ["namespaces", "namespaces/status", "namespaces/finalize"]
+          - level: None
+            users: ["cluster-autoscaler"]
+            verbs: ["get", "update"]
+            namespaces: ["kube-system"]
+            resources:
+              - group: "" # core
+                resources: ["configmaps", "endpoints"]
+          # Don't log HPA fetching metrics.
+          - level: None
+            users:
+              - system:kube-controller-manager
+            verbs: ["get", "list"]
+            resources:
+              - group: "metrics.k8s.io"
+          # Don't log these read-only URLs.
+          - level: None
+            nonResourceURLs:
+              - /healthz*
+              - /version
+              - /swagger*
+          # Don't log events requests.
+          - level: None
+            resources:
+              - group: "" # core
+                resources: ["events"]
+          # node and pod status calls from nodes are high-volume and can be large, don't log responses for expected updates from nodes
+          - level: Request
+            users: ["kubelet", "system:node-problem-detector", "system:serviceaccount:kube-system:node-problem-detector"]
+            verbs: ["update","patch"]
+            resources:
+              - group: "" # core
+                resources: ["nodes/status", "pods/status"]
+            omitStages:
+              - "RequestReceived"
+          - level: Request
+            userGroups: ["system:nodes"]
+            verbs: ["update","patch"]
+            resources:
+              - group: "" # core
+                resources: ["nodes/status", "pods/status"]
+            omitStages:
+              - "RequestReceived"
+          # deletecollection calls can be large, don't log responses for expected namespace deletions
+          - level: Request
+            users: ["system:serviceaccount:kube-system:namespace-controller"]
+            verbs: ["deletecollection"]
+            omitStages:
+              - "RequestReceived"
+          # Secrets, ConfigMaps, and TokenReviews can contain sensitive &amp; binary data,
+          # so only log at the Metadata level.
+          - level: Metadata
+            resources:
+              - group: "" # core
+                resources: ["secrets", "configmaps"]
+              - group: authentication.k8s.io
+                resources: ["tokenreviews"]
+            omitStages:
+              - "RequestReceived"
+          # Get responses can be large; skip them.
+          - level: Request
+            verbs: ["get", "list", "watch"]
+            resources:
+              - group: "" # core
+              - group: "admissionregistration.k8s.io"
+              - group: "apiextensions.k8s.io"
+              - group: "apiregistration.k8s.io"
+              - group: "apps"
+              - group: "authentication.k8s.io"
+              - group: "authorization.k8s.io"
+              - group: "autoscaling"
+              - group: "batch"
+              - group: "certificates.k8s.io"
+              - group: "extensions"
+              - group: "metrics.k8s.io"
+              - group: "networking.k8s.io"
+              - group: "node.k8s.io"
+              - group: "policy"
+              - group: "rbac.authorization.k8s.io"
+              - group: "scheduling.k8s.io"
+              - group: "settings.k8s.io"
+              - group: "storage.k8s.io"
+            omitStages:
+              - "RequestReceived"
+          # Default level for known APIs
+          - level: RequestResponse
+            resources:
+              - group: "" # core
+              - group: "admissionregistration.k8s.io"
+              - group: "apiextensions.k8s.io"
+              - group: "apiregistration.k8s.io"
+              - group: "apps"
+              - group: "authentication.k8s.io"
+              - group: "authorization.k8s.io"
+              - group: "autoscaling"
+              - group: "batch"
+              - group: "certificates.k8s.io"
+              - group: "extensions"
+              - group: "metrics.k8s.io"
+              - group: "networking.k8s.io"
+              - group: "node.k8s.io"
+              - group: "policy"
+              - group: "rbac.authorization.k8s.io"
+              - group: "scheduling.k8s.io"
+              - group: "settings.k8s.io"
+              - group: "storage.k8s.io"
+            omitStages:
+              - "RequestReceived"
+          # Default level for all other requests.
+          - level: Metadata
+            omitStages:
+              - "RequestReceived"
+      path: /etc/kubernetes/audit-policy/apiserver-audit-policy.yaml
+      permissions: "0600"
+    - content: |
+        #!/bin/bash
+        # CAPI does not expose an API to modify KubeProxyConfiguration
+        # this is a workaround to use a script with preKubeadmCommand to modify the kubeadm config files
+        # https://github.com/kubernetes-sigs/cluster-api/issues/4512
+        for i in $(ls /run/kubeadm/ | grep 'kubeadm.yaml\|kubeadm-join-config.yaml'); do
+          cat &lt;&lt;EOF&gt;&gt; "/run/kubeadm//$i"
+        ---
+        kind: KubeProxyConfiguration
+        apiVersion: kubeproxy.config.k8s.io/v1alpha1
+        metricsBindAddress: "0.0.0.0:10249"
+        EOF
+        done
+      path: /run/kubeadm/konvoy-set-kube-proxy-configuration.sh
+      permissions: "0700"
+    - content: |
+        [metrics]
+          address = "0.0.0.0:1338"
+          grpc_histogram = false
+      path: /etc/containerd/conf.d/konvoy-metrics.toml
+      permissions: "0644"
+    - content: |
+        #!/bin/bash
+        systemctl restart containerd
+
+        SECONDS=0
+        until crictl info
+        do
+          if (( SECONDS &gt; 60 ))
+          then
+             echo "Containerd is not running. Giving up..."
+             exit 1
+          fi
+          echo "Containerd is not running yet. Waiting..."
+          sleep 5
+        done
+      path: /run/konvoy/restart-containerd-and-wait.sh
+      permissions: "0700"
+    - contentFrom:
+        secret:
+          key: value
+          name: my-cluster-etcd-encryption-config
+      owner: root:root
+      path: /etc/kubernetes/pki/encryption-config.yaml
+      permissions: "0640"
+    format: cloud-config
+    initConfiguration:
+      localAPIEndpoint: {}
+      nodeRegistration:
+        kubeletExtraArgs:
+          cloud-provider: aws
+        name: '{{ ds.meta_data.local_hostname }}'
+    joinConfiguration:
+      discovery: {}
+      nodeRegistration:
+        kubeletExtraArgs:
+          cloud-provider: aws
+        name: '{{ ds.meta_data.local_hostname }}'
+    preKubeadmCommands:
+    - systemctl daemon-reload
+    - /run/konvoy/restart-containerd-and-wait.sh
+    - /run/kubeadm/konvoy-set-kube-proxy-configuration.sh
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: AWSMachineTemplate
+      name: my-cluster-control-plane
+      namespace: default
+    metadata: {}
+  replicas: 3
+  rolloutStrategy:
+    rollingUpdate:
+      maxSurge: 1
+    type: RollingUpdate
+  version: <var class="keyword varname no-translate">kubernetes-version</var></code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If you use the previous example as-is, update the Kubernetes version number on the
+            final line. For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Now, you can configure the fields below for the log backend. The log backend will write
+          audit events to a file in JSON format <a class="xref" href="https://jsonlines.org/" rel="external noopener" target="_blank">https://jsonlines.org/</a>. You can configure the log audit backend using the
+            <code class="ph codeph no-translate">kube-apiserver</code> flags shown in the example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>audit-log-maxage
+audit-log-maxbackup
+audit-log-maxsize
+audit-log-path</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> For more information, see upstream documentation at <a class="xref" href="https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/#log-backend" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/#log-backend</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After modifying the values appropriately, you can create the cluster by running the
+            <code class="ph codeph no-translate">kubectl create -f {MY_CLUSTER_NAME}.yaml</code> command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create -f {MY_CLUSTER_NAME}.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Once the cluster is created, users can get the corresponding kubeconfig for the cluster
+          by running the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get kubeconfig -c {MY_CLUSTER_NAME} &gt;&gt; {MY_CLUSTER_NAME}.conf </code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

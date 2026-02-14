@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Renewing the Control Plane Certificate Using Cluster API Method</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Certificate Renewal</div>
+    <h1>Renewing the Control Plane Certificate Using Cluster API Method</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) enables automated renewal of the
+        certificate on the control plane nodes before it expires. The control plane certificate
+        renewal process uses cluster API (CAPI) and applies to all infrastructure providers except
+        Amazon Elastic Kubernetes Services (EKS) and Azure Kubernetes Services (AKS).</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To configure an automated renewal of control plane certificates using CAPI in a new
+                <span class="ph no-translate">NKP</span> cluster or in an existing
+            control plane node, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">If you are creating a <span class="ph no-translate">NKP</span>
+                    cluster, follow these steps:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a <span class="ph no-translate">NKP</span>
+                            cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster <var class="keyword varname no-translate">infrastructure-provider</var></code></pre>
+<p class="p">By default, <span class="ph no-translate">NKP</span>
+                                sets the control plane certificate expiry to 180 days.</p>
+<p class="p">The supported infrastructure providers are Nutanix, AWS, Azure, GCP,
+                                Pre-provisioned, and vSphere.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) Set the automated renewal interval for the control plane
+                            certificate.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster <var class="keyword varname no-translate">infrastructure-provider</var> --control-plane-renew-certificates-before=50
+</code></pre>
+<p class="p">The <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> flag
+                                indicates the number of days before expiry when the control plane
+                                certificate renews automatically.</p>
+<p class="p">For example, a
+                                    <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> value
+                                of 50 indicates that the certificate automatically renews 50 days
+                                before expiration.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) Disable the automated renewal of control plane certificate
+                            on a newly created <span class="ph no-translate">NKP</span> cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster <var class="keyword varname no-translate">infrastructure-provider</var> --control-plane-renew-certificates-before=0
+</code></pre>
+<p class="p">A <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> value of 0
+                                disables the automated renewal of control plane certificate.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you disable the automated renewal of control plane certificate,
+                                you must manually renew the certificate to prevent cluster
+                                inaccessibility due to expired certificate. For more information,
+                                see <a class="xref" href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000008jJJ0AY" rel="external noopener" target="_blank">KB 19301</a>.</div>
+</div>
+</li>
+</ol>
+</li><li class="li step">
+<span class="ph cmd">To enable automated renewal of control plane certificate on an existing <span class="ph no-translate">NKP</span> cluster, follow these
+                    steps:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Update an existing control plane node pool in the <span class="ph no-translate">NKP</span> cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp update controlplane <var class="keyword varname no-translate">infrastructure-provider</var> --control-plane-renew-certificates-before=50
+</code></pre>
+<p class="p">The supported infrastructure providers are Nutanix, AWS, Azure, GCP,
+                                Pre-provisioned, and vSphere.</p>
+<p class="p">The <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> flag
+                                indicates the number of days before expiry when the control plane
+                                certificate renews automatically.</p>
+<p class="p">For example, a
+                                    <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> value
+                                of 50 indicates that the certificate automatically renews 50 days
+                                before expiration.</p>
+<p class="p">To modify the automated renew interval of control plane certificate,
+                                update the <code class="ph codeph no-translate">control-plane-renew-certificates-before</code>
+                                flag value as necessary.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) Disable the automated renewal of control plane certificate
+                            on an existing <span class="ph no-translate">NKP</span>
+                            cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp update controlplane <var class="keyword varname no-translate">infrastructure-provider</var> --control-plane-renew-certificates-before=0
+</code></pre>
+<p class="p">A <code class="ph codeph no-translate">control-plane-renew-certificates-before</code> value of 0
+                                disables the automated renewal of control plane certificate.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you disable the automated renewal of control plane certificate,
+                                you must manually renew the certificate to prevent cluster
+                                inaccessibility due to expired certificate. For more information,
+                                see <a class="xref" href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000008jJJ0AY" rel="external noopener" target="_blank">KB 19301</a>.</div>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

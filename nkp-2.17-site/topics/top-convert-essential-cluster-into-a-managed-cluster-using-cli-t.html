@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Converting a Pro Cluster Into a Managed Cluster Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</div>
+    <h1>Converting a Pro Cluster Into a Managed Cluster Using the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Instructions on how you can convert an <span class="ph no-translate">NKP</span> Pro Cluster to an <span class="ph no-translate">NKP</span> Ultimate Managed Cluster with no
+        Networking Restrictions through the CLI. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span>
+<p class="p"><code class="ph codeph no-translate">Ingress</code> that contains <a class="xref" href="top-traefik-forward-authentication-in-nkp-tfa-c.html" title="Traefik-Forward-Authentication (TFA) is a vital component in NKP. It handles authentication and authorization of web (HTTP) requests and how users can access the NKP UI. Regardless of the authentication method you choose (user and password, SSO, 2FA, etc.), TFA is a component that authorizes HTTP clients to enter your environment.">Traefik-Forward-Authentication in NKP (TFA)</a> configuration
+                    will not be available during the expansion process, therefore, your <span class="ph no-translate">NKP</span> Pro cluster will not be
+                    accessible externally for several minutes. Access from within the cluster
+                    through Kubernetes service hostname (for example,
+                    http://SERVICE_NAME.NAMESPACE:PORT) is not affected.</p>
+<p class="p">For more information, see <a class="xref" href="top-prereq-general-prereq-for-your-cluster-conversion-c.html#prereq-general-prereq-for-your-cluster-conversion-c__downtime_considerations">Downtime Considerations</a>.</p>
+</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Run the following command in the <span class="ph no-translate">NKP</span> Ultimate cluster.</span>
+<div class="itemgroup info">The cluster name and kubeconfig are from the cluster you are attaching and
+                    want to convert to initiate the process of turning an <span class="ph no-translate">NKP</span> Pro cluster into an <span class="ph no-translate">NKP</span> Ultimate Managed cluster.
+                    The workspace is the workspace name you want the attached cluster to go
+                    into.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp attach cluster --name &lt;pro-cluster-name&gt; --attached-kubeconfig &lt;kubeconfig-file-of-pro-cluster&gt; --workspace &lt;workspace-name&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the conversion.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Run the following commands in the Management cluster. For
+                        general guidelines on setting the context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Export the environment variable for the workspace namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">To verify that the conversion is successful, check the
+                                <code class="ph codeph no-translate">KommanderCluster</code> object.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl wait --for=condition=AttachmentCompleted kommandercluster &lt;cluster name&gt; -n ${WORKSPACE_NAMESPACE} --timeout 30m</code></pre>
+</div>
+<div class="itemgroup info">The following output appears if the conversion is successful.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kommandercluster.kommander.mesosphere.io/&lt;cluster name&gt; condition met</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> After conversion, all Platform Applications will be in the
+                                Kommander Namespace in the Managed Cluster.</div>
+</div>
+</li>
+</ol>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><a class="xref" href="top-post-conversion-clean-up-cluster-autoscaler-config-t.html" title="Follow the steps on this page to ensure that the Cluster Autoscaler is able to function properly after turning your NKP Pro cluster into an NKP Ultimate Managed cluster.">Post Conversion: Cleaning Up Cluster Autoscaler Configuration</a></section>
+</div>
+</body>
+</html>

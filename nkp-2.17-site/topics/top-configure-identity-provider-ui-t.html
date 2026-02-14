@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring an Identity Provider Through the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers</div>
+    <h1>Configuring an Identity Provider Through the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can configure an identity provider through the UI.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p"><span class="ph uicontrol no-translate">Limit Access</span></p>
+<ul class="ul">
+<li class="li">
+<p class="p">The GitHub provider allows you to specify any of the organizations and teams
+                        are eligible for access.</p>
+</li>
+<li class="li">
+<p class="p">The LDAP provider allows you to configure search filters for either users or
+                        groups.</p>
+</li>
+<li class="li">
+<p class="p">The OIDC provider cannot limit users based on identity.</p>
+</li>
+<li class="li">
+<p class="p">The SAML provider allows users to log in using a single sign-on (SSO)
+                        profile. </p>
+</li>
+</ul>
+<p class="p">To configure an identity provider:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log into the Kommander UI. See <a class="xref" href="top-komm-login-ui-t.html" title="Log in to the UI Dashboard. After you build the Konvoy cluster and install Kommander, verify your installation. The cluster waits for all the applications to be ready by default.">Pre-provisioned: Logging In To the UI</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the dropdown list, select the <span class="ph uicontrol no-translate">Global</span>
+                    workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Administration</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Identity Providers.</span></span></span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Identity Providers</span> tab.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Add Identity Provider</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select an identity provider.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">target workspace</span> for the identity provider
+                    and complete the fields with the relevant details. </span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> You can configure an identity provider globally for your entire
+                        organization using the<span class="ph uicontrol no-translate">All Workspaces</span> option or per
+                        workspace, enabling multi-tenancy. </div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

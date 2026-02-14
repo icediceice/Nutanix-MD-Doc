@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace Platform Application Defaults and Resource Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</div>
+    <h1>Workspace Platform Application Defaults and Resource Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the resource requirements for the workspace platform applications available within
+      <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>).</p>
+<p class="p">This section lists the workspace platform applications that are available within <span class="ph no-translate">NKP</span>. Some of these applications are deployed
+      by default upon attachment. You need to manually install other applications through the CLI
+      under cluster operations. For more information, see <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform
+        Applications</a>.</p>
+<p class="p">Workspace platform applications require more resources than solely deploying or attaching
+      clusters to a workspace. Therefore, your cluster must have sufficient resources available
+      during deployment or attachment to ensure the successful installation of platform
+      services.</p>
+<p class="p">The following table describes all the workspace platform applications available to the
+      clusters within a workspace. It includes minimum resource requirements, deployment
+      information, and their default PriorityClasses.</p>
+<table class="table frame-bottom" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Available Workspace Platform Applications</span></caption><colgroup><col style="width:15.384615384615385%"/><col style="width:15.384615384615385%"/><col style="width:11.538461538461538%"/><col style="width:19.230769230769234%"/><col style="width:19.230769230769234%"/><col style="width:19.230769230769234%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1"><span class="ph uicontrol no-translate">Common Name</span></th>
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate">Application ID </span>
+</th>
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3"><span class="ph uicontrol no-translate">Deployed by Default</span></th>
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4"><span class="ph uicontrol no-translate">Minimum Resources</span></th>
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5"><span class="ph uicontrol no-translate">Minimum Persistent Storage</span></th>
+<th class="entry" id="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph uicontrol no-translate">Default PriorityClass</span></th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Cert Manager</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">cert-manager</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 10m</p>
+<p class="p">memory: 32Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6">system-cluster-critical (2000000000) </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">External DNS</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">external-dns</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4"></td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Fluent Bit</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">fluent-bit</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 350m</p>
+<p class="p">memory: 350Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Gatekeeper</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">gatekeeper</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 300m</p>
+<p class="p">memory: 768Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6">system-cluster-critical (2000000000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Grafana</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">grafana-logging</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 200m</p>
+<p class="p">memory: 100Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Loki</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">grafana-loki</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">
+<p class="p"># of PVs: 8</p>
+<p class="p">PV sizes: 10Gi x 8 (total: 80Gi)</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Istio</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">istio</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 1270m</p>
+<p class="p">memory: 4500Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Jaeger</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">jaeger</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Kiali</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">kiali</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 20m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Knative</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">knative</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 610m</p>
+<p class="p">memory: 400Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Kube OIDC Proxy</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">kube-oidc-proxy</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Kube Prometheus Stack</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">kube-prometheus-stack</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 1300m</p>
+<p class="p">memory: 4300Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">
+<p class="p"># of PVs: 1</p>
+<p class="p">PV sizes: 100Gi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">OpenCost</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">OpenCost</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 700m</p>
+<p class="p">memory: 1700Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">
+<p class="p"># of PVs: 3</p>
+<p class="p">PV sizes: 2Gi, 32Gi, 32Gi (total: 66Gi)</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Kubernetes Dashboard</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">kubernetes-dashboard</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 250m</p>
+<p class="p">memory: 300Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Logging Operator</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">logging-operator</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 350m * # of nodes + 600m</p>
+<p class="p">memory: 228Mi + 350Mi * # of nodes</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">
+<p class="p"># of PVs: 1</p>
+<p class="p">PV sizes: 10Gi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">NVIDIA GPU Operator</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">nvidia-gpu-operator</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6">system-cluster-critical (2000000000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Prometheus Adapter</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">prometheus-adapter</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 1000m</p>
+<p class="p">memory: 1000Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Reloader</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">reloader</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> High (100001000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Rook Ceph</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">rook-ceph</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6">system-cluster-critical (2000000000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Rook Ceph Cluster </td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">rook-ceph-cluster </td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes </td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu 2500m </p>
+<p class="p">mem 8Gi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">
+<p class="p"># of PVs: 4</p>
+<p class="p">PV sizes: 40Gi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6">
+<p class="p"><span class="ph no-translate">NKP</span> Critical (100002000)</p>
+<p class="p">system-cluster-critical (2000000000)</p>
+<p class="p">system-node-critical </p>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Traefik</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">traefik</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">cpu: 500m</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Traefik ForwardAuth</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">traefik-forward-auth</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">Yes</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 100m</p>
+<p class="p">memory: 128Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__1">Velero</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__2">velero</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__3">No</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__4">
+<p class="p">cpu: 1000m</p>
+<p class="p">memory: 1024Mi</p>
+</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__5">Not applicable</td>
+<td class="entry" headers="workspace_platform_app_defaults_resource_req_c__table_tfk_kw5_v4__entry__6"><span class="ph no-translate">NKP</span> Critical
+              (100002000)</td>
+</tr>
+</tbody></table>
+<ul class="ul" id="workspace_platform_app_defaults_resource_req_c__ul_ljl_3js_pbc">
+<li class="li">Currently, <span class="ph no-translate">NKP</span> only supports a single
+        deployment of <code class="ph codeph no-translate">cert-manager</code> for each cluster. Therefore, you cannot install
+          <code class="ph codeph no-translate">cert-manager</code> on Konvoy managed clusters or clusters with pre-installed
+        cert-manager.</li>
+<li class="li"><span class="ph no-translate">NKP</span> supports only a single deployment
+        of <code class="ph codeph no-translate">traefik</code> per cluster.</li>
+<li class="li"><span class="ph no-translate">NKP</span> automatically manages the
+        deployment of <code class="ph codeph no-translate">traefik-forward-auth</code> and <code class="ph codeph no-translate">kube-oidc-proxy</code>
+        when you attach clusters to the workspace. <p class="p">The <span class="ph no-translate">NKP</span> user interface does not display these
+          workspace platform applications.</p></li>
+<li class="li">You need to enable the workspace platform applications in <span class="ph no-translate">NKP</span> and then deploy them to the attached
+        clusters. <p class="p">Ensure successful deployment and verification of the applications enabled
+          through the CLI. For more information, see <a class="xref" href="top-deployment-of-catalog-apps-in-workspaces-c.html" title="Deploy applications to attached clusters using the CLI. This topic describes how to use the CLI to deploy a workspace catalog application to attached clusters within a workspace.">Deployment of Catalog Applications in Workspaces</a>.</p></li>
+</ul>
+<p class="p">For more information on application versions, see <span class="ph no-translate">NKP</span> Release Notes on the Nutanix Support
+      Portal.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Air-gapped: Air-gapped Environment Variables</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Installation in an Air-gapped Environment</div>
+    <h1>AWS Air-gapped: Air-gapped Environment Variables</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When using an existing air-gapped infrastructure, <span class="ph no-translate">NKP</span> does not create, modify, or delete any
+      AWS resources.</p>
+<p class="p">AWS Resources:</p>
+<ul class="ul">
+<li class="li">Internet Gateways</li>
+<li class="li">NAT Gateways</li>
+<li class="li">Routing tables</li>
+<li class="li">Subnets</li>
+<li class="li">VPC</li>
+<li class="li">VPC Endpoints (for subnets without NAT Gateways)</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> An AWS subnet has Network ACLs that can control traffic in and out of the subnet. <span class="ph no-translate">NKP</span> does not modify the Network ACLs of an
+      existing subnet. <span class="ph no-translate">NKP</span> uses Security Groups
+      to control traffic. If a Network ACL denies traffic that is allowed by <span class="ph no-translate">NKP</span>-managed Security Groups, the cluster may
+      not work correctly.</div>
+<p class="p">Export variables for the existing infrastructure details:</p>
+<pre class="pre codeblock no-translate"><code>export AWS_VPC_ID=&lt;vpc-...&gt;
+export AWS_SUBNET_IDS=&lt;subnet-...,subnet-...,subnet-...&gt;
+export AWS_ADDITIONAL_SECURITY_GROUPS=&lt;sg-...&gt;
+export AWS_AMI_ID=&lt;ami-...&gt;</code></pre>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">AWS_VPC_ID</code>: the VPC ID where the cluster will be created. The VPC
+        requires the following AWS VPC Endpoints to be already present:<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">ec2</code> - <code class="ph codeph no-translate">com.amazonaws.{region}.ec2</code></li>
+<li class="li"><code class="ph codeph no-translate">elasticloadbalancing</code> -
+              <code class="ph codeph no-translate">com.amazonaws.{region}.elasticloadbalancing</code></li>
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">secretsmanager</code> -
+                <code class="ph codeph no-translate">com.amazonaws.{region}.secretsmanager</code></p>
+</li>
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">autoscaling</code> -
+              <code class="ph codeph no-translate">com.amazonaws.{region}.autoscaling</code></p>
+</li>
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">ecr</code> - <code class="ph codeph no-translate">com.amazonaws.{region}.ecr.api</code> -
+                <code class="ph codeph no-translate">(authentication)</code></p>
+</li>
+<li class="li">
+<p class="p"><code class="ph codeph no-translate">ecr</code> - <code class="ph codeph no-translate">com.amazonaws.{region}.ecr.dkr</code> -
+                <code class="ph codeph no-translate">(data transfer)</code></p>
+<p class="p">More details about <a class="xref" href="https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html" rel="external noopener" target="_blank">AWS service using an interface VPC endpoint</a>
+              and <a class="xref" href="https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html" rel="external noopener" target="_blank">AWS VPC endpoints list</a>.</p>
+</li>
+</ul></li>
+<li class="li"><code class="ph codeph no-translate">AWS_SUBNET_IDS</code>: a comma-separated list of one or more private Subnet IDs
+        with each one in a different Availability Zone. The cluster control-plane and worker nodes
+        will automatically be spread across these Subnets.</li>
+<li class="li"><code class="ph codeph no-translate">AWS_ADDITIONAL_SECURITY_GROUPS</code>: a comma-seperated list of one or more
+        Security Groups IDs to use in addition to the ones automatically created by <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api-provider-aws" rel="external noopener" target="_blank">CAPA</a>.</li>
+<li class="li"><code class="ph codeph no-translate">AWS_AMI_ID</code>: the AMI ID to use for control-plane and worker nodes. The
+        default AWS image is not recommended for use in production. The AMI must be created with
+          <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> in order to use the registry mirror feature.<ul class="ul">
+<li class="li">Flag to use custom AMI during cluster creation:
+            <code class="ph codeph no-translate">--ami=${AWS_AMI_ID}</code></li>
+</ul></li>
+</ul>
+<div class="note important note_important"><span class="note__title">Important:</span> You must tag the subnets as described below to allow for Kubernetes to
+      create ELBs for services of type <code class="ph codeph no-translate">LoadBalancer</code> in those subnets. If the
+      subnets are not tagged, they will not receive an ELB and the following error displays: Error
+      syncing load balancer, failed to ensure load balancer; could not find any suitable subnets for
+      creating the ELB.<p class="p">The tags should be set as follows, where
+          <code class="ph codeph no-translate">&lt;CLUSTER_NAME&gt;</code> corresponds to the name set in
+          <code class="ph codeph no-translate">CLUSTER_NAME</code> environment variable:</p></div>
+<pre class="pre codeblock no-translate"><code>kubernetes.io/cluster = &lt;CLUSTER_NAME&gt;
+kubernetes.io/cluster/&lt;CLUSTER_NAME&gt; = owned
+kubernetes.io/role/internal-elb = 1</code></pre>
+</div>
+</body>
+</html>

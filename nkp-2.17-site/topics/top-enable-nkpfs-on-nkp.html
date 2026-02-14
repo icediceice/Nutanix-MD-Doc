@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling NKP Full Stack Licenses on NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses / NKP Full Stack License</div>
+    <h1>Enabling NKP Full Stack Licenses on NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic describes the tasks to generate and apply the <span class="ph no-translate">NKP</span> Full Stack (NKPFS) license on the <span class="ph no-translate">NKP</span> UI when multiple <span class="ph no-translate">Prism Central</span> (PC)
+        instances are running in your environment, where you must specify the PC endpoint to enable
+        the NKPFS license, or if you already purchased the NKPFS license and started using <span class="ph no-translate">NKP</span> with other licenses such as the Pro,
+        Ultimate, or POC.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Ensure that you have access to the <span class="ph">NKP</span> UI dashboard. If you do
+                    not have access, run the following
+                        command.<pre class="pre codeblock no-translate"><code>nkp open dashboard --kubeconfig <var class="keyword varname no-translate">kubeconfigfile.conf</var></code></pre><p class="p">Where,
+                            <code class="ph codeph no-translate">kubeconfigfile.conf</code> indicates the
+                            <code class="ph codeph no-translate">kubeconfig</code> file path.</p></li>
+<li class="li">Ensure to configure Nutanix credentials that are authorized to run the list of
+                    clusters API as follows:<pre class="pre codeblock no-translate"><code>export NUTANIX_USER=&lt;username&gt;
+export NUTANIX_PASSWORD=&lt;password&gt;</code></pre></li>
+<li class="li">Verify whether the <code class="ph codeph no-translate">prism-central-metadata</code> secret exists. <p class="p">Run
+                        the following command in an environment that is already connected to your
+                        Kubernetes cluster through
+                    <code class="ph codeph no-translate">kubectl</code>.</p><pre class="pre codeblock no-translate"><code>export PC_SECRET_NAMESPACE=$(kubectl get kommanderclusters -A -l 'kommander.d2iq.io/cluster-name=host-cluster' -o jsonpath='{.items[0].spec.clusterRef.capiCluster.namespace}')
+kubectl get secret prism-central-metadata -n $PC_SECRET_NAMESPACE -o jsonpath='{.data}'
+
+# it should print out a map that contains key 'uuid', where the value is a base64 encoded string.
+{"uuid":"NGI2YTk3NTYtYTg0Zi00ZGQ3LThkN2UtMTM5N2YxM2UyMWU1"}</code></pre></li>
+<li class="li">If the <code class="ph codeph no-translate">prism-central-metadata</code> does not exist, create a secret
+                    using the following command with the environment
+                        variables.<pre class="pre codeblock no-translate"><code>nkp create metadata nutanix --endpoint <var class="keyword varname no-translate">PC_URL</var></code></pre><p class="p">Replace
+                            <var class="keyword varname no-translate">PC_URL</var> with the actual <span class="ph no-translate">Prism Central</span>
+                        endpoint.</p><div class="note note note_note"><span class="note__title">Note:</span> The <span class="ph no-translate">NKP</span> CLI version 2.13.1 and above is required to run the <code class="ph codeph no-translate">nkp create
+                            metadata</code> command.</div><p class="p">Ensure that your Nutanix credentials
+                        environment variables are set as follows: <code class="ph codeph no-translate">NUTANIX_USER</code> and
+                            <code class="ph codeph no-translate">NUTANIX_PASSWORD</code>.</p></li>
+<li class="li">(Applicable only for existing NKPFS licenses) To upgrade <span class="ph no-translate">NKP</span> Kommander components
+                    (including the licensing module that is updated to support NKPFS) to 2.13.x, run
+                    the following
+                    command.<pre class="pre codeblock no-translate"><code>nkp upgrade kommander <var class="keyword varname no-translate">other application flags</var></code></pre></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> The NKPFS license is supported with the following versions:<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span> 2.13.1 and later</li>
+<li class="li"><span class="ph no-translate">AOS</span> versions:<ul class="ul">
+<li class="li"><span class="ph no-translate">AOS</span> 6.10.1</li>
+<li class="li"><span class="ph no-translate">AOS</span> 7.0 and later</li>
+</ul></li>
+<li class="li">PC 2024.3 and later</li>
+</ul></div>
+<p class="p">To generate and apply the NKPFS license key, perform the following steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">To generate the NKPFS license:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Log in to the Nutanix Support portal.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">On the left navigation pane, select
+                            <span class="ph uicontrol no-translate">Licenses</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">From the <span class="ph uicontrol no-translate">Manage Licenses</span> drop-down list, select
+                                <span class="ph uicontrol no-translate">Nutanix Kubernetes Platform</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Manage Licenses</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Upload Cluster Information</span></span> page, in the <span class="ph uicontrol no-translate">Nutanix Kubernetes Platform Full
+                                Stack</span> section, click <span class="ph uicontrol no-translate">Upload
+                            CSF</span>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> The cluster summary file (CSF) must be downloaded from the PC that
+                                hosts the <span class="ph no-translate">NKP</span>
+                                Management cluster.</div>
+</div>
+<div class="itemgroup info">For instructions on how to generate a CSF, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Consumption-Licensing-Registration-Guide:sp-cluster-summary-file-t.html" rel="external noopener" target="_blank">Downloading a Cluster Summary File
+                                From Your Cluster</a>.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">From the <span class="ph uicontrol no-translate"> Choose Licenses Tags</span> drop-down list,
+                            you can select the required license tags.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Upload File</span> and upload your cluster
+                            summary file.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Manage Licenses</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Select Licenses</span></span> page, go to the <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> FS &lt;<span class="ph no-translate">NKP</span> License
+                                Type&gt;</span> tile, click <span class="ph uicontrol no-translate">Select
+                            Licenses</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Select License Program</span> window, select a
+                            license type.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Selecting <span class="ph no-translate">NKP</span> FS
+                                        &lt;<span class="ph no-translate">NKP</span>
+                                    License Type&gt;</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Select Clusters</span></span> page, select the clusters for which you want to apply the
+                                <span class="ph no-translate">NKP</span> FS license
+                            from the list of clusters.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Save your changes.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Next</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Manage Licenses</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Review and Finish</span></span> page, verify the license details and click
+                                <span class="ph uicontrol no-translate">Confirm</span>.</span>
+<div class="itemgroup stepresult">The <span class="ph uicontrol no-translate">Generating License File</span> progress bar
+                            is displayed.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Save the license file and click <span class="ph uicontrol no-translate">Done</span>.</span>
+</li>
+</ol>
+</li><li class="li step">
+<span class="ph cmd">To apply the NKPFS license:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Log in to the <span class="ph no-translate">NKP</span> UI
+                            dashboard.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">In the workspace header drop-down, select
+                            <span class="ph uicontrol no-translate">Global</span>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">In the sidebar menu, select <span class="ph uicontrol no-translate">Settings</span> &gt;
+                                <span class="ph uicontrol no-translate">Licensing</span>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">To apply the license key on the <span class="ph no-translate">NKP</span> UI, follow the
+                            procedure described in <a class="xref" href="top-add-nkp-license-t.html" title="Add your license to the cluster through the NKP user interface.">Adding an NKP License Through the UI</a>.</span>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Harbor on a Management Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI</div>
+    <h1>Deploying Harbor on a Management Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic provides instructions for deploying the Harbor container registry on a <span class="ph no-translate">NKP</span> management cluster. Harbor is an
+        open-source cloud-native container registry that stores, signs, and scans container images.
+        Deploying Harbor ensures secure and efficient image management for your containerized
+        applications.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure you complete the following:</p>
+<ul class="ul">
+<li class="li">Deploy <cite class="cite">CloudNativePG</cite>. </li>
+<li class="li">Enable the <cite class="cite">CloudNativePG</cite> application on a <span class="ph no-translate">NKP</span> cluster.</li>
+<li class="li">Get access to any of the following S3-compatible object storage options:<ul class="ul">
+<li class="li"><span class="ph no-translate">Nutanix Objects</span>: <span class="ph no-translate">Nutanix Objects</span> are well-integrated with Nutanix and
+                            managed by the COSI Driver for Nutanix. <span class="ph no-translate">Nutanix Objects</span> include a
+                            built-in lifecycle management for storage and manages the entire bucket
+                            lifecycle.</li>
+<li class="li">S3 storage from other providers such as AWS, Azure, GCP, or any
+                            enterprise-grade S3 storage. The lifecycle management of external
+                            buckets are managed separately.</li>
+<li class="li">Integrated Rook Ceph: You can set up integrated Rook Ceph as an S3
+                            bucket within your infrastructure. You can install the Rook Ceph on the
+                            same NKP cluster. However, Rook Ceph shares storage with other internal
+                            applications which may cause space limitations.</li>
+</ul>It is recommended you choose an S3-compatible object storage based on the
+                    your requirements:<ul class="ul">
+<li class="li">For production environments, choose either enterprise-grade S3 storage
+                            or Nutanix Object Storage, because these provide better scalability and
+                            lifecycle management.</li>
+<li class="li">To avoid external dependency, choose integrated Rook Ceph instead of
+                            <span class="ph no-translate">Nutanix Objects</span>.</li>
+</ul></li>
+<li class="li">Install and configure the Kubernetes CLI <code class="ph codeph no-translate">kubectl</code> to interact
+                    with your cluster.</li>
+<li class="li">Appropriate user credentials with permissions to create and manage
+                    resources.</li>
+<li class="li">Ensure that  storage requirements  are according to <a class="xref" href="top-storage-requirements-harbor-r.html" title="Ensure that storage requirements are according to the following recommendations.">Storage Requirements for Harbor</a>.</li>
+</ul>
+<p class="p">To deploy Harbor on a management cluster, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select <span class="ph uicontrol no-translate">Management Cluster
+                        Workspace</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Search for the required application:</span>
+<ul class="ul choices">
+<li class="li choice">From the sidebar, select <span class="ph uicontrol no-translate">Applications</span>, then
+                        browse through the available applications,and navigate to the
+                            <span class="ph uicontrol no-translate">General</span> section.</li>
+<li class="li choice"> In the<span class="ph uicontrol no-translate"> Filter by Name</span> field, enter
+                            <span class="ph uicontrol no-translate">CloudNativePG</span>, <span class="ph uicontrol no-translate">Harbor</span>, or
+                            <span class="ph uicontrol no-translate">COSI Driver For Nutanix</span>.</li>
+</ul>
+<div class="itemgroup stepresult"><span class="ph uicontrol no-translate">CloudNativePG</span>, <span class="ph uicontrol no-translate">Harbor</span>, or
+                        <span class="ph uicontrol no-translate">COSI Driver For Nutanix</span> are displayed.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enable CloudNativePG.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">In the search field, enter <span class="keyword parmname no-translate">CloudNativePG</span>, select
+                            the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon on
+                            the CloudNativePG application card.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Enable</span>. </span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) Enter application overrides as per the environment.</span>
+<div class="itemgroup info">For example, you can enter <code class="ph codeph no-translate">replicaCount: 2</code>.</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the search field, enter Harbor, select the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon on the Harbor
+                    application card, and click <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Enable Workspace Platform Application</span> page, under <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">S3 Configuration</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">S3 Objects Store</span></span> drop-down list, select one of the following options:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate"><span class="ph no-translate">Nutanix Objects</span></span>: You do not have to provide
+                            additional information after selecting <span class="ph uicontrol no-translate"><span class="ph no-translate">Nutanix Objects</span></span>.<div class="note note note_note"><span class="note__title">Note:</span> Ensure that you pre-install and configure
+                                the COSI Driver for Nutanix application. For more information, see
+                                    <a class="xref" href="top-configure-and-enable-cosi-driver-t.html" title="This topic provides the instructions to configure the COSI Driver for Nutanix on an NKP cluster to enable seamless integration with Nutanix Object Storage.">Configuring and Enabling COSI Driver for Nutanix in an NKP Cluster</a>.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Rook Ceph</span>: You do not have to provide additional
+                            information after selecting <span class="ph uicontrol no-translate">Rook
+                                Ceph</span>.<div class="note note note_note"><span class="note__title">Note:</span> Ensure that you have enable the Rook Ceph
+                                Cluster application.</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Manual Bucket Configuration</span>: Provide the
+                            necessary URL and credentials for accessing the S3-compatible storage as follows:<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Endpoint</span>: The endpoint URL for the
+                                    S3-compatible object storage.</li>
+<li class="li"><span class="ph uicontrol no-translate">Access Key</span>: The key used to access the
+                                    S3-compatible storage.</li>
+<li class="li"><span class="ph uicontrol no-translate">Secret Key</span>: The secret associated with
+                                    the access key.</li>
+<li class="li"><span class="ph uicontrol no-translate">Region</span>: The geographical region where the
+                                    bucket is hosted.</li>
+<li class="li"><span class="ph uicontrol no-translate">Bucket</span>: The name of the specific bucket
+                                    where you store the container images.</li>
+</ul></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Platform Applications</span> page, click the
+                        <span class="ph uicontrol no-translate">Configuration</span> tab and verify the Harbor application
+                    details.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the Harbor registry URL:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>echo "https://$(kubectl -n kommander get kommandercluster host-cluster -o jsonpath='{.status.ingress.address}'):5000"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve default password for Harbor <code class="ph codeph no-translate">admin</code>:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">kubectl get secrets -n ncr-system harbor-admin-password -o
+                        jsonpath='{.data.HARBOR_ADMIN_PASSWORD}' | base64 -d</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a custom user for Harbor:</span>
+<div class="itemgroup info">Harbor has its own user management system, and the UI login credentials are
+                    validated by Harbor's authentication services. You can create separate accounts
+                    such as machine accounts for pulling images and human accounts for UI access.
+                    For more information on Harbor user management, see <a class="xref" href="https://goharbor.io/docs/2.12.0/administration/managing-users/" rel="external noopener" target="_blank">Managing Users</a>.</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Log in to Harbor UI with default credentials:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">‘admin/&lt;retrieved-password&gt;’</code></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Administration</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Users</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">NEW USER</span></span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Enter information in all the fields and save.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) To assign an administration role to a newly created user,
+                            select the custom user and click <span class="ph uicontrol no-translate">SET AS ADMIN</span>. </span>
+<div class="itemgroup info">An end users can use this user credentials for administration tasks
+                            instead of the default user generated by Harbor.</div>
+</li>
+</ol>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>On completion of the steps above, you can perform the following steps to deploy harbor:<ul class="ul">
+<li class="li"><a class="xref" href="top-preparing-the-registry-nkp-t.html" title="Prepare a local registry mirror and push images to it for deploying the Nutanix Kubernetes Platform (NKP) management cluster.">Preparing a Local Registry Mirror</a></li>
+<li class="li"><a class="xref" href="top-nutanix-custom-AG-load-reg-t.html" title="Push images to the registry to deploy the Nutanix Kubernetes Platform (NKP) management cluster.">Pushing Images to the Registry</a></li>
+</ul></section>
+</div>
+</body>
+</html>

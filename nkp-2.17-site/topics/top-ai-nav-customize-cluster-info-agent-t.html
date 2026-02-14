@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customizing the AI Navigator Cluster Info Agent</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator Cluster Info Agent: Obtain Live Cluster Information</div>
+    <h1>Customizing the AI Navigator Cluster Info Agent</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Describes how to customize your Artificial Intelligence (AI) Navigator Cluster
+        info.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The Cluster Info Agent automatically observes the <code class="ph codeph no-translate">kommander</code>
+                workspace namespace (that corresponds to the Pro or Management cluster).
+                However, you can configure the agent to scan a broader context, for example, other
+                namespaces, as long as they are in the same workspace.</p>
+<p class="p">To customize a AI Navigator Cluster Info Agent installation:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to your <span class="ph no-translate">NKP</span> UI.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="top-log-into-ui-with-kommander-t.html" title="Logging into the UI with Kommander">Logging into the UI with Kommander</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the Management Cluster Workspace from the top navigation bar.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Applications</span> from the sidebar and search for
+                        <span class="ph uicontrol no-translate">AI Navigator Cluster Info Agent</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Using the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon in the
+                    application card, select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Edit</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Configuration</span></span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add other namespaces for scanning, as shown in this example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>watchNamespaces: namespace1,namespace2,namespace3</code></pre>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Disable the Cluster Info Agent</span>: Uninstall the Cluster
+                    Info Agent application like any other application as explained in <a class="xref" href="top-enterprise-disable-an-app-using-ui-t.html" title="You can disable an application using the UI.">Ultimate: Disabling an Application Using the UI</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

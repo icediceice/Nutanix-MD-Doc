@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing Kommander in a Small Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Installation Based on Your Environment</div>
+    <h1>Installing Kommander in a Small Environment</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can install the Kommander component of <span class="ph no-translate">NKP</span> on a small, single-cluster environment
+        with smaller memory, storage, and CPU requirements for testing and demo purposes. This topic
+        describes methods for installing Kommander in these environments. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>Minimal Kommander installation:<p class="p">The YAML file that is used to install a minimal
+        configuration of Kommander contains the bare minimum setup that allows you to deploy
+        applications and access the <span class="ph no-translate">NKP</span> UI. It
+        does not include applications for cost monitoring, logging, alerting, object storage,
+        etc.</p><p class="p">In this YAML file, you can find the lines that correspond to all platform
+        applications included in a normal Kommander setup. Applications that have
+          <code class="ph codeph no-translate">enabled</code> set to <code class="ph codeph no-translate">false</code> are not taken into account during
+        installation. If you want to test an additional application, you can enable it individually
+        to be installed by setting <code class="ph codeph no-translate">enabled</code> to <code class="ph codeph no-translate">true</code> on the
+        corresponding line in the YAML file.</p><p class="p">For example, if you want to enable the logging
+        stack, set <code class="ph codeph no-translate">enabled</code> to <code class="ph codeph no-translate">true</code> for
+          <code class="ph codeph no-translate">grafana-logging</code>,
+          <code class="ph codeph no-translate">grafana-loki</code><code class="ph codeph no-translate">logging-operator</code>, <code class="ph codeph no-translate">rook-ceph</code>
+        and <code class="ph codeph no-translate">rook-ceph-cluster</code>. Note that depending on the size of your cluster,
+        enabling several platform applications can exhaust your cluster’s resources.</p><div class="note warning note_warning"><span class="note__title">Warning:</span> Some applications depend on other applications to work properly. To find out
+        which other applications you need to enable to test the target application, see See <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a></div>.</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Ultimate License considerations: Nutanix recommends performing
+        testing and demo tasks in a single-cluster environment. The Ultimate license is designed for
+        multi-cluster environments and fleet management, which require a minimum number of
+        resources. Applying an Ultimate license key to the previous installation adds modifications
+        to your environment that can exhaust a small environment’s resources.</div>
+<p class="p">Ensure you have done the following:</p>
+<ul class="ul">
+<li class="li">You have acquired a <span class="ph no-translate">NKP</span> license.</li>
+<li class="li">You have installed <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>. </li>
+<li class="li">You have reviewed the prerequisite section pertaining to your air-gapped, or
+                    networked environment.</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Initialize your Kommander installation and name it
+                        <code class="ph codeph no-translate">kommander_minimal.yaml</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --init --kubeconfig=${CLUSTER_NAME}.conf -oyaml &gt; kommander_minimal.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit your <code class="ph codeph no-translate">kommander_minimal.yaml</code> file to match the following
+                    example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  dex:
+    enabled: true
+  dex-k8s-authenticator:
+    enabled: true
+  nkp-insights-management:
+    enabled: false
+  gatekeeper:
+    enabled: true
+  git-operator:
+    enabled: true
+  grafana-logging:
+    enabled: false
+  grafana-loki:
+    enabled: false
+  kommander:
+    enabled: true
+  kommander-ui:
+    enabled: true
+  kube-prometheus-stack:
+    enabled: false
+  kubernetes-dashboard:
+    enabled: false
+  kubefed:
+    enabled: true
+  kubetunnel:
+    enabled: false
+  logging-operator:
+    enabled: false
+  prometheus-adapter:
+    enabled: false
+  reloader:
+    enabled: true
+  rook-ceph:
+    enabled: false
+  rook-ceph-cluster:
+    enabled: false
+  traefik:
+    enabled: true
+  traefik-forward-auth-mgmt:
+    enabled: true
+  velero:
+    enabled: false
+ageEncryptionSecretName: sops-age
+clusterHostname: ""</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install Kommander on your cluster with the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config ./kommander_minimal.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+<div class="itemgroup info">In the previous command, the
+            <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> flag ensures that you set the context
+          to install Kommander on the right cluster. For alternatives and recommendations around
+          setting your context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+<div class="itemgroup info">
+<div class="note tip note_tip"><span class="note__title">Tip:</span> Sometimes, applications require a longer period of time to
+                        deploy, which causes the installation to time out. Add the
+                            <code class="ph codeph no-translate">--wait-timeout &lt;time to wait&gt;</code> flag and specify a
+                        period of time (for example, <code class="ph codeph no-translate">1h</code>) to allocate more time to
+                        the deployment of applications.</div>
+</div>
+<div class="itemgroup info">If the Kommander installation fails, or you wish to reconfigure applications,
+                    you can rerun the install command, and you can view the progress by increasing
+                    the log verbosity by adding the flag <code class="ph codeph no-translate">-v 2</code>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

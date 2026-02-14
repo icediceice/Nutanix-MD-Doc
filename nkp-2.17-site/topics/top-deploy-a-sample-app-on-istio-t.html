@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying a Sample Application on Istio</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Istio as a Microservice</div>
+    <h1>Deploying a Sample Application on Istio</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The Istio <code class="ph codeph no-translate">bookinfo</code> sample application is composed of four separate
+                microservices that demonstrate various Istio features.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy the sample <code class="ph codeph no-translate">bookinfo</code> application on the Kubernetes
+                    cluster by running the following commands.</span>
+<div class="itemgroup info">
+<div class="note important note_important"><span class="note__title">Important:</span> Ensure your <code class="ph codeph no-translate">nkp</code> configuration references
+                        the cluster where you deployed Istio by setting the
+                            <code class="ph codeph no-translate">KUBECONFIG</code> environment variable, or using the
+                            <code class="ph codeph no-translate">--kubeconfig</code> flag, in accordance with Kubernetes
+                        conventions (see <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/</a>).</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock language-csharp no-translate"><code>istioctl kube-inject \
+  --revision istio-helm \
+  -f samples/bookinfo/platform/kube/bookinfo.yaml | kubectl apply -f -</code></pre>
+<pre class="pre codeblock no-translate"><code>sed 's/istio: ingressgateway/istio: istio-helm-ingressgateway/g' \
+  samples/bookinfo/networking/bookinfo-gateway.yaml \
+  | kubectl apply -f -</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Get the URL of the load balancer created on a provider for this service by
+                    running the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get svc istio-helm-ingressgateway -n istio-helm-gateway-ns</code></pre>
+</div>
+<div class="itemgroup info">The command displays output similar to the
+                    following:<pre class="pre codeblock no-translate"><code>NAME                   TYPE           CLUSTER-IP    EXTERNAL-IP                                                               PORT(S)                                                                                                                                      AGE
+istio-helm-ingressgateway   LoadBalancer   10.0.29.241   a682d13086ccf11e982140acb7ee21b7-2083182676.us-west-2.elb.amazonaws.com   15020:30380/TCP,80:31380/TCP,443:31390/TCP,31400:31400/TCP,15029:30756/TCP,15030:31420/TCP,15031:31948/TCP,15032:32061/TCP,15443:31232/TCP   110s</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Open a browser and navigate to the external IP address for the load balancer to
+                    access the application.</span>
+<div class="itemgroup info">For example, the external IP address in the sample output is
+                        <code class="ph codeph no-translate">a682d13086ccf11e982140acb7ee21b7-2083182676.us-west-2.elb.amazonaws.com</code>,
+                    enabling you to access the application using the following URL:
+                        <code class="ph codeph no-translate">http://a682d13086ccf11e982140acb7ee21b7-2083182676.us-west-2.elb.amazonaws.com/productpage</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To understand the different Istio features, follow the steps in the Istio <a class="xref" href="https://istio.io/docs/examples/bookinfo/" rel="external noopener" target="_blank">BookInfo Application</a>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

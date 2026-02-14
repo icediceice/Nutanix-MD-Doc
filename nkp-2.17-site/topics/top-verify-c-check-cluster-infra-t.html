@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checking the Cluster Infrastructure and Nodes</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / Cluster and NKP Installation Verification</div>
+    <h1>Checking the Cluster Infrastructure and Nodes</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Diagnosis tools check your cluster infrastructure and nodes.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"><span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) ships with default diagnosis
+                tools to check your cluster, such as the <code class="ph codeph no-translate">describe</code> command. You can
+                use those tools to validate your installation.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">If you have not done so already, set the environment variable for your cluster
+                    name, substituting <code class="ph codeph no-translate">nkp-example</code> with the name of your
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=nkp-example</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Then, run this command to check the health of the cluster infrastructure.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp describe cluster --cluster-name=${CLUSTER_NAME}</code></pre>
+<p class="p">A healthy cluster returns an output similar to this example.</p>
+<pre class="pre codeblock no-translate"><code>NAME                                                            READY  SEVERITY  REASON  SINCE  MESSAGE
+Cluster/nkp-example                                             True                     121m          
+├─ClusterInfrastructure - AWSCluster/nkp-example                True                     121m          
+├─ControlPlane - KubeadmControlPlane/nkp-example-control-plane  True                     121m          
+│ ├─Machine/nkp-example-control-plane-h52t6                     True                     121m          
+│ ├─Machine/nkp-example-control-plane-knrrh                     True                     121m          
+│ └─Machine/nkp-example-control-plane-zmjjx                     True                     121m          
+└─Workers                                                                                              
+  └─MachineDeployment/nkp-example-md-0                          True                     121m          
+    ├─Machine/nkp-example-md-0-88488cb74-2vxjq                  True                     121m          
+    ├─Machine/nkp-example-md-0-88488cb74-84xsd                  True                     121m          
+    ├─Machine/nkp-example-md-0-88488cb74-9xmc6                  True                     121m          
+    └─Machine/nkp-example-md-0-88488cb74-mjf6s                  True                     121m     </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use this <code class="ph codeph no-translate">kubectl</code> command to see if all cluster nodes are
+                    ready.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get nodes</code></pre>
+<p class="p">Example output showing all statuses set to <code class="ph codeph no-translate">Ready</code>.</p>
+<pre class="pre codeblock no-translate"><code>NAME                                         STATUS   ROLES                  AGE    VERSION
+ip-10-0-112-116.us-west-2.compute.internal   Ready    &lt;none&gt;                 135m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-122-142.us-west-2.compute.internal   Ready    &lt;none&gt;                 135m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-186-214.us-west-2.compute.internal   Ready    control-plane,master   133m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-231-82.us-west-2.compute.internal    Ready    control-plane,master   135m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-71-114.us-west-2.compute.internal    Ready    &lt;none&gt;                 135m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-71-207.us-west-2.compute.internal    Ready    &lt;none&gt;                 135m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-85-253.us-west-2.compute.internal    Ready    control-plane,master   137m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+<p class="p">To verify a successful installation, all of the previous commands should
+                        return as Ready or True.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

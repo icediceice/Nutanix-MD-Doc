@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Data share with Nutanix</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Pulse Telemetry in NKP</div>
+    <h1>NKP Data share with Nutanix</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">This topic lists the entities and the data shared from <span class="ph">NKP</span> with Nutanix through Pulse telemetry.
+    Nutanix processes the data, that Pulse sends, in accordance with your agreement with Nutanix,
+    and wherever applicable.</p>
+<section class="section">
+<p class="p">For more information, see <a class="xref" href="https://www.nutanix.com/legal/privacy-statement" rel="external noopener" target="_blank">Nutanix Privacy Statement</a>. This topic lists the
+        entities and the data shared from <span class="ph">NKP</span> with
+        Nutanix through Pulse telemetry. </p>
+<table class="table frame-top"><caption><span class="table--title-label">Table 1. </span><span class="title"></span></caption><colgroup><col/><col/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp-catalog-application-labels-r__entry__1">Category</th>
+<th class="entry rowsep-1" id="nkp-catalog-application-labels-r__entry__2">Description</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1"><span class="ph">NKP</span> Information</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Version of <span class="ph">NKP</span>, License type
+                (example <span class="ph">NKP</span> Starter, <span class="ph">NKP</span> Pro, <span class="ph">NKP</span> Ultimate)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1"><span class="ph">NKP</span> Kubernetes Cluster
+                Information</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Kubernetes version of the cluster, type of <span class="ph">NKP</span> cluster (example Management,
+                Managed or Attached), infrastructure provider (example <span class="ph">NKP</span>, EKS or AKS)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1">Nodepool Information</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Number of nodes (ready, available, etc)</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1" rowspan="4">Node Information</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Operating System on the node</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Number of CPU’s on the node</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Memory on the node</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Containerd, Kubelet and Kube-proxy version running on this node</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1"><span class="ph">NKP</span> Applications</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">Name and version of application enabled from <span class="ph">NKP</span> application catalog</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1">CSI Drivers</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">CSI driver version, name, and the kinds of volumes the CSI driver
+                supports</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__1">GPU</td>
+<td class="entry rowsep-1" headers="nkp-catalog-application-labels-r__entry__2">NVIDIA GPU driver version, memory and capacity</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

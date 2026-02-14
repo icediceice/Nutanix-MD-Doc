@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Downloading all Images for Air-gapped Deployments</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade: For Air-gapped Environments Only</div>
+    <h1>Downloading all Images for Air-gapped Deployments</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Download the installation images for and air-gapped environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">If you are operating in an air-gapped environment, you must configure access to
+                container images through one of the registry types such as local registry mirror and
+                internal registry mirror. The registry types must contain all the necessary
+                installation images, including the Kommander images. For more information on the
+                registry types, see <a class="xref" href="top-nkp-AG-or-NonAG-c.html">Air-Gapped or Non-Air-Gapped Environment</a>.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">In previous <span class="ph no-translate">NKP</span> releases, the
+                distro package bundles were included in the downloaded air-gapped bundle:
+                    <code class="ph codeph no-translate">nkp-air-gapped-bundle_v2.8.2_linux_amd64.tar.gz</code>. Currently,
+                that air-gapped bundle contains the following artifacts with the exception of the
+                distro packages:</p>
+<ul class="ul">
+<li class="li">
+<p class="p"><span class="ph no-translate">NKP</span> Kubernetes
+                        packages</p>
+</li>
+<li class="li">
+<p class="p">Python packages (provided by upstream)</p>
+</li>
+<li class="li">
+<p class="p">Containerd tarball</p>
+</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Download the Complete <span class="ph no-translate">NKP</span>
+                    Air-gapped Bundle for this release (that is.
+                            <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>)
+                    to load registry images as explained below. For more the download link, see
+                        <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You will need to fetch the distro packages as well as other artifacts. By
+                    fetching the distro packages from distro repositories, you get the latest
+                    security fixes available at machine image build time.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Download the correct KIB version for your <span class="ph">NKP</span> version and host
+                    OS/architecture for where you will build the OS bundle (not the OS that will be
+                    used to deploy the KIB image or <span class="ph">NKP</span> cluster): <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In your download location with internet access, you need to create an OS
+                    package bundle for the Target OS you use for the nodes in your <span class="ph no-translate">NKP</span> cluster. To create it,
+                    run the new <span class="ph no-translate">NKP</span> command
+                        <code class="ph codeph no-translate">create-package-bundle</code>. This builds an OS bundle using the
+                    Kubernetes version defined in
+                        <code class="ph codeph no-translate">ansible/group_vars/all/defaults.yaml</code>. Example
+                    command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>./konvoy-image create-package-bundle --os redhat-<var class="keyword varname no-translate">OS-version</var> --output-directory=artifacts    </code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">Other supported air-gapped operating systems (OSes) can be specified in place
+                        of  using the flag and corresponding OS name:</p>
+<pre class="pre codeblock no-translate"><code>--os redhat-<var class="keyword varname no-translate">OS-version</var></code></pre>
+<p class="p">For more information about the supported operating system, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The Kubernetes image bundle will be located in
+                        <code class="ph codeph no-translate">kib/artifacts/images</code> and you will want to verify image and
+                    artifacts. Verify the image bundles exist in
+                        <code class="ph codeph no-translate">kib/artifacts/images</code>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ ls kib/artifacts/images/
+kubernetes-images-<var class="keyword varname no-translate">kubernetes-version</var>-d2iq.1.tar kubernetes-images-<var class="keyword varname no-translate">kubernetes-version</var>-d2iq.1-fips.tar</code></pre>
+<p class="p">For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">(For Pre-Provisioned Only)</span>: Bring the resulting file in
+                    the <code class="ph codeph no-translate">artifacts</code> directory from step 3, as well as the complete
+                    air-gapped bundle, into your air-gapped environment and proceed with the
+                    upgrade/installation as normal. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upload the artifacts onto cluster hosts:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>konvoy-image upload artifacts \
+    --container-images-dir=./kib/artifacts/images/ \
+    --os-packages-bundle=./kib/artifacts/${OS_PACKAGES_BUNDLE} \
+    --containerd-bundle=./kib/artifacts/${CONTAINERD_BUNDLE} \
+    --pip-packages-bundle=./kib/artifacts/pip-packages.tar.gz</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

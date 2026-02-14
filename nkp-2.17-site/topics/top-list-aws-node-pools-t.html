@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Listing Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools / AWS: Manage Node Pools</div>
+    <h1>AWS: Listing Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">List the node pools of a given cluster. This returns specific properties of each node
+        pool so that you can see the names of the Machine Deployments.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">List node pools for a managed cluster.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">To list all node pools for a managed cluster, run.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="list_aws_node_pools_t__codeblock_nwy_h11_sbc"><code>nkp get nodepools --cluster-name=${CLUSTER_NAME} --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<p class="p">The expected output is similar to the following example, indicating the
+                        desired size of the node pool, the number of replicas ready in the node
+                        pool, and the Kubernetes version those nodes are running:</p>
+<pre class="pre codeblock no-translate" id="list_aws_node_pools_t__codeblock_g45_311_sbc"><code>NODEPOOL                           DESIRED               READY               KUBERNETES VERSION               
+example                            3                     3                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;                    
+aws-example-md-0                   4                     4                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</div></div></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_fq4_k11_sbc">
+<h2 class="title topictitle2" id="ariaid-title2">Attached Clusters</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Before running the command to list the attached clusters, ensure that you know
+                    the following:</p>
+<ul class="ul" id="task_fq4_k11_sbc__ul_rkw_l11_sbc">
+<li class="li"><a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">KUBECONFIG</a> for the <a class="xref" href="top-nkp-cluster-types-c.html">management cluster</a> - To find the KUBECONFIG for a cluster from
+                        the UI, refer to this section in the documentation: <a class="xref" href="top-access-managed-or-attached-cluster-t.html" title="How to access a Managed or Attached cluster with credentials">Access a Managed or Attached Cluster</a></li>
+<li class="li">The CLUSTER_NAME of the attached cluster</li>
+<li class="li">The NAMESPACE of the attached cluster</li>
+</ul>
+</section>
+<section id="task_fq4_k11_sbc__steps_tnd_n11_sbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ol steps" id="task_fq4_k11_sbc__steps_tnd_n11_sbc"><div class="li step p">
+<span class="ph cmd">To list all node pools for an attached cluster, run.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_fq4_k11_sbc__codeblock_nhg_y11_sbc"><code>nkp get nodepools --cluster-name=${ATTACHED_CLUSTER_NAME} --kubeconfig=${CLUSTER_NAME}.conf -n ${ATTACHED_CLUSTER_NAMESPACE}</code></pre>
+<p class="p">The expected output is similar to below:</p>
+<pre class="pre codeblock no-translate" id="task_fq4_k11_sbc__codeblock_brq_z11_sbc"><code>NODEPOOL                        DESIRED               READY               KUBERNETES VERSION               
+aws-attached-md-0               4                     4                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;  </code></pre>
+</div>
+</div></div></section>
+</div>
+</article>
+</body>
+</html>

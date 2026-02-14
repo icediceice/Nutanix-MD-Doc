@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resolving or Muting Alerts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts</div>
+    <h1>Resolving or Muting Alerts</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> When you <cite class="cite">resolve</cite> an alert, it is impossible to move it
+                back to <cite class="cite">Open</cite> or <cite class="cite">Muted</cite>. Ensure you only resolve alerts only
+                when you fix the issue.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) user interface.</span>
+<div class="itemgroup info">
+<p class="p">By default, the <span class="ph uicontrol no-translate">Dashboard</span> displays both management and
+                        managed clusters.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the top-left corner, from the dropdown list, select your target
+                    workspace.</span>
+<div class="itemgroup info">
+<p class="p">By default, <span class="ph no-translate">NKP</span> displays
+                            <span class="ph uicontrol no-translate">Global</span> workspace.</p>
+<p class="p">The Insights tab appears only when you select the workspace as
+                            <span class="ph uicontrol no-translate">Management Cluster Workspace</span>, or
+                            <span class="ph uicontrol no-translate">Default Workspace</span> or any customised
+                        workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the left navigation pane, click <span class="ph uicontrol no-translate">Insights</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the Insight alert table, filter and check the boxes for the alerts.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the top of the Insight Alert table, select:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Resolved</span> if you have resolved the issues or</li>
+<li class="li"><span class="ph uicontrol no-translate">Mute </span>if you want to silence the alert</li>
+</ul>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Insights Alerts UI</span>
+<a data-featherlight="../images/view-resolved-muted-alerts.png" href="../images/view-resolved-muted-alerts.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="View Alerts in the Insights UI" height="100%" src="../images/view-resolved-muted-alerts.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">A confirmation prompt for the status change appears once you resolve or mute
+                        an Insight Alert.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

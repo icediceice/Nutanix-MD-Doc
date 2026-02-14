@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Infrastructure Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites</div>
+    <h1>Nutanix Infrastructure Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the requirements for setting up the Nutanix infrastructure.</p>
+<p class="p">Before installing <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) on a Nutanix infrastructure, verify that
+      your environment meets the following basic requirements:</p>
+<ul class="ul" id="nutanix_environment_prerequisites_c__ul_j4r_4rt_pbc">
+<li class="li">The Nutanix environment must be on <span class="ph no-translate">Prism Central</span> version pc.7.3 or pc.7.5.</li>
+<li class="li">The Nutanix environment must be on <span class="ph no-translate">AOS</span> version 7.3, or 7.5.</li>
+<li class="li">The Nutanix environment must be either on-premises or hosted on one of the public clouds,
+        such as <span class="ph no-translate">NC2</span> Azure, <span class="ph no-translate">NC2</span> AWS, or <span class="ph no-translate">NC2</span> GCP.</li>
+<li class="li"><span class="ph no-translate">NKP</span> is supported on <span class="ph no-translate">Nutanix Cloud
+                  Platform</span> with the following external storage integrations:<ul class="ul">
+<li class="li">Dell PowerFlex:<ul class="ul">
+<li class="li">For the supported configuration maximums and minimums, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Cloud-Platform-with-Dell-PowerFlex-Deployment-Guide:top-configuration-maximums-and-minimums-r.html" rel="external noopener" target="_blank">Configuration Maximums and Minimums for NCP with
+                  Dell PowerFlex</a>.</li>
+<li class="li">For the recommendations and limitations, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Cloud-Platform-with-Dell-PowerFlex-Deployment-Guide:top-nci-on-powerflex-considerations-c.html" rel="external noopener" target="_blank">Recommendations and Limitations of NCP with Dell
+                  PowerFlex</a>.</li>
+</ul></li>
+<li class="li">Pure Storage FlashArray:<ul class="ul">
+<li class="li">For the supported configuration maximums and minimums, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Cloud-Platform-with-Pure-Storage-Deployment-Guide:top-configuration-maximums-and-minimums-r.html" rel="external noopener" target="_blank">Configuration Maximums and Minimums for NCP with
+                  Pure Storage FlashArray</a>.</li>
+<li class="li">For the recommendations and limitations, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Cloud-Platform-with-Pure-Storage-Deployment-Guide:top-ncp-with-pure-flasharray-recommendations-limitations-c.html" rel="external noopener" target="_blank">Recommendations and Limitations of NCP with Pure
+                  Storage FlashArray</a>.</li>
+</ul></li>
+</ul></li>
+<li class="li">Configure valid values in the <span class="ph no-translate">Prism Central</span> instance. <p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-settings-menu-pc-r.html" rel="external noopener" target="_blank">Prism Central Settings (Infrastructure)</a>.</p><ul class="ul" id="nutanix_environment_prerequisites_c__ul_l4r_4rt_pbc">
+<li class="li">Ensure that the DNS servers configured on the <span class="ph no-translate">Prism Central</span> instance
+            are reachable.</li>
+<li class="li">You must have a pre-designated subnet.</li>
+<li class="li">Ensure that a subnet is available with unused IP addresses.<p class="p">Configure either Nutanix
+              IP address management (IPAM) or dynamic host configuration protocol (DHCP) on the
+              subnet to automatically assign IP addresses to control plane nodes and worker
+              nodes.</p><p class="p">Compute the number of required IP addresses:</p><ul class="ul" id="nutanix_environment_prerequisites_c__ul_wmh_11f_wbc">
+<li class="li">One IP address for each node in the Kubernetes cluster. The default cluster size
+                includes three control plane nodes and four worker nodes, requiring a total of seven
+                IP addresses.</li>
+<li class="li">One IP address within the same classless inter-domain routing (CIDR) as the
+                subnet, but outside the address pool for the Kubernetes API server.</li>
+<li class="li">One IP address in the same CIDR as the subnet, but outside the address pool for
+                the default ingress.</li>
+<li class="li">Additional IP addresses might be required for additional load balancer services,
+                such as <span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span> (<span class="ph no-translate">NDK</span>). <p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Data-Services-for-Kubernetes:top-prerequisites-k8s-c.html" rel="external noopener" target="_blank">Prerequisites and Limitations</a> in the
+                      <cite class="cite"><span class="ph no-translate">Nutanix Data Services for
+                  Kubernetes</span></cite> guide.</p></li>
+</ul><p class="p">Example Configuration: If your subnet uses the CIDR10.0.0.0/24 and the DHCP or
+              Nutanix IPAM IP address pool range from 10.0.0.100 to 10.0.0.200, allocate seven IP
+              addresses from the IP address pool (10.0.0.101 to 10.0.0.107) for each of the <span class="ph no-translate">NKP</span>
+              Kubernetes nodes. Additionally, reserve two IP addresses outside the IP address
+              (10.0.0.90 and 10.0.0.91) for the Kubernetes API server and Kubernetes load balancer
+              service.</p></li>
+<li class="li">For air-gapped environments, create a bastion VM host template with access to a
+            configured local registry.<p class="p">Nutanix recommends using a naming pattern such as
+                <code class="ph codeph no-translate">../folder-name/NKP-bastion-template</code>. Each infrastructure provider
+              has its own instructions for setting up a bastion host.</p><p class="p">For more information,
+              see <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Creating a Bastion Host</a>.</p></li>
+<li class="li">You need access to a bastion VM or other network-connected host running <span class="ph no-translate">NKP</span>
+            image builder. <div class="note note note_note" id="nutanix_environment_prerequisites_c__note_oxt_fsw_tbc"><span class="note__title">Note:</span> Nutanix provides a complete image built on
+              its infrastructure, which eliminates the need to create your own from a BaseOS image.
+            </div></li>
+<li class="li">Ensure that you can reach the Nutanix endpoint from where you run <span class="ph no-translate">NKP</span>
+            CLI.</li>
+</ul><div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul" id="nutanix_environment_prerequisites_c__d347e18">
+<li class="li">For an air-gapped environment, ensure that you download the <span class="ph"></span> bundle and extract
+                        the TAR file to a local directory. <p class="p">For more information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</p></li>
+<li class="li">Some commands, such as <code class="ph codeph no-translate">nkp push bundle</code>, require temporary
+                        disk space. These commands write to the temporary directory, which is
+                        usually <span class="ph filepath no-translate">/tmp</span>. To override the directory, export the
+                        TMPDIR environment variable before running a command. <p class="p">For
+                        example,</p><pre class="pre codeblock no-translate" id="nutanix_environment_prerequisites_c__d347e39"><code>export TMPDIR=/path/to/your/directory</code></pre></li>
+</ul>
+</div>
+</div><p class="p">For more information on troubleshooting or additional information, see <a class="xref" href="https://portal.nutanix.com/page/documents/kbs/list" rel="external noopener" target="_blank">Nutanix Knowledge Base</a>.</p></li>
+</ul>
+</div>
+</body>
+</html>

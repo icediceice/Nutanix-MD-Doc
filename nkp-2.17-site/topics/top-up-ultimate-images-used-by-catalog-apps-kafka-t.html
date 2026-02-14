@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading the Kafka image reference in a KafkaCluster resource</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade Images used by Catalog Applications</div>
+    <h1>Upgrading the Kafka image reference in a KafkaCluster resource</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The <span class="ph no-translate">NKP</span> catalog  includes an
+                updated Kafka 3.4.1 image, which does not contain CVEs present in earlier versions.
+                This image is hosted at <code class="ph codeph no-translate">ghcr.io/banzaicloud/kafka:2.13-3.4.1</code>. To
+                update an existing <code class="ph codeph no-translate">KafkaCluster</code> to use this image, perform the
+                following steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure that all workloads that use this Kafka cluster are compatible with this
+                    version of Kafka. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify the current version of Kafka, which is specified in the
+                        <code class="ph codeph no-translate">.spec.clusterImage</code> field of the
+                        <code class="ph codeph no-translate">KafkaCluster</code> resource. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure that the <code class="ph codeph no-translate">spec.readOnlyConfig</code> field of the
+                        <code class="ph codeph no-translate">KafkaCluster </code>contains a
+                        <code class="ph codeph no-translate">inter.broker.protocol.version=X.Y.Z</code> line, where
+                        <code class="ph codeph no-translate">X.Y.Z </code>stands for the current version of Kafka, and no other
+                    lines setting this value are present in the <code class="ph codeph no-translate">KafkaCluster</code>
+                    resource. This ensures all the brokers in the cluster can communicate with each
+                    other as the cluster is upgraded using the specified protocol version.</span>
+<div class="itemgroup info">
+<p class="p">For example, if you use the <code class="ph codeph no-translate">kubectl edit</code> command to perform
+                        this step on a <code class="ph codeph no-translate">KafkaCluster</code> currently using the
+                            <code class="ph codeph no-translate">ghcr.io/banzaicloud/kafka:2.13-2.8.1</code> image. </p>
+<p class="p">KafkaCluster manifest example output:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: kafka.banzaicloud.io/v1beta1
+...
+spec:
+  clusterImage: "ghcr.io/banzaicloud/kafka:2.13-2.8.1"
+  ...
+  readOnlyConfig: |
+    auto.create.topics.enable=false
+    cruise.control.metrics.topic.auto.create=true
+    cruise.control.metrics.topic.num.partitions=1
+    cruise.control.metrics.topic.replication.factor=2
+    inter.broker.protocol.version=2.8.1
+    ...</code></pre>
+<p class="p">For more information, refer to Kafka upgrade documentation: <a class="xref" href="https://kafka.apache.org/documentation/#upgrade" rel="external noopener" target="_blank">https://kafka.apache.org/documentation/#upgrade</a></p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait until the <code class="ph codeph no-translate">kafka-operator</code> reconciles the broker protocol
+                    change. The expected result is for the <code class="ph codeph no-translate">kubectl get -A
+                        kafkaclusters</code> to report a <code class="ph codeph no-translate">ClusterRunning</code> status
+                    for the KafkaCluster.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">spec.clusterImage</code> to the chosen image.</span>
+<div class="itemgroup info">
+<p class="p">Example output showing the <code class="ph codeph no-translate">KafkaCluster</code> manifest:</p>
+<pre class="pre codeblock no-translate"><code>...
+spec:
+  clusterImage: "ghcr.io/banzaicloud/kafka:2.13-3.4.1" 
+  ...
+  readOnlyConfig: |
+    ...
+    inter.broker.protocol.version=2.8.1
+    ...</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait until <code class="ph codeph no-translate">kafka-operator</code> fully applies the image change.
+                    After that, the cluster will run a new version of Kafka, but will still use the
+                    old protocol version.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the behavior and performance of this Kafka cluster and workloads that
+                    use it. </span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Do not postpone this verification. The next step makes a
+                        rollback to the previous Kafka version impossible.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Bump the protocol version to the current one by modifying the
+                        <code class="ph codeph no-translate">spec.readOnlyConfig</code> field so that
+                        <code class="ph codeph no-translate">inter.broker.protocol.version</code> equals the new Kafka version. </span>
+<div class="itemgroup info">Example output showing  `KafkaCluster` manifest:<pre class="pre codeblock no-translate"><code>...
+spec:
+  clusterImage: "http://ghcr.io/banzaicloud/kafka:2.13-3.4.1" 
+  ...
+  readOnlyConfig: |
+    ...
+    inter.broker.protocol.version=3.4.1
+    ...</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait until <code class="ph codeph no-translate">kafka-operator</code> fully applies the protocol version
+                    change. The upgrade of the Kafka image for this cluster is now complete.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

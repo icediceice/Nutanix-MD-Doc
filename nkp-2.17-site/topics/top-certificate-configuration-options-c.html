@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Certificate Configuration Options</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / Configuring the Kommander Installation with a Custom Domain and Certificate</div>
+    <h1>Certificate Configuration Options</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">There are three certificate configuration options.</p>
+<p class="p">For more information on values that are specific to your Certificate Authority or CA, see
+        <a class="xref" href="top-certificate-authority-c.html" title="The following table defines some values you require to set up a custom certificate according to your Certificate Authority (CA).">Certificate Authority</a>. Choose an ACME-supported Certificate Authority
+      if you want the <code class="ph codeph no-translate">cert-manager</code> to handle certificate renewal and rotation
+      automatically. </p>
+<p class="p">The configuration options are as follows:</p>
+<ul class="ul">
+<li class="li">Choose an ACME-supported Certificate Authority, if you want the
+          <code class="ph codeph no-translate">cert-manager</code> to automatically handle certificate renewal and rotation. </li>
+<li class="li">For more information on values that are specific to your Certificate Authority or CA, see
+          <a class="xref" href="top-certificate-authority-c.html" title="The following table defines some values you require to set up a custom certificate according to your Certificate Authority (CA).">Certificate Authority</a>.</li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> <span class="ph uicontrol no-translate">Certificates issued by another Issuer</span>: You can also
+      configure a certificate issued by another Certificate Authority. In this case, the CA will
+      determine which information to include in the configuration. <ul class="ul">
+<li class="li">For configuration examples, <a class="xref" href="https://cert-manager.io/docs/configuration/" rel="external noopener" target="_blank">https://cert-manager.io/docs/configuration/</a>.</li>
+<li class="li">The <code class="ph codeph no-translate">ClusterIssuer's</code> name must be
+          <code class="ph codeph no-translate">kommander-acme-issuer</code>.</li>
+</ul></div>
+<section class="section"><h2 class="title sectiontitle">Next Step: </h2>
+<p class="p"><a class="xref" href="top-verify-and-troubleshoot-domain-and-cert-customization-t.html" title="If you want to ensure the customization for a domain and certificate is completed, or if you want to obtain more information on the status of the customization, display the status information for the KommanderCluster.">Verifying and Troubleshooting the Domain and Certificate Customization</a></p>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logging Architecture</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Workspace-level Logging</div>
+    <h1>Logging Architecture</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The <span class="ph no-translate">NKP</span> logging stack architecture provides a comprehensive logging solution for the <span class="ph no-translate">NKP</span>
+      platform. It combines Fluent Bit, Fluentd, Loki, and Grafana components to collect, process,
+      store, and visualize log data. The architecture establishes a robust logging solution by
+      assigning specific roles to each of those components.</p>
+<p class="p">Components:</p>
+<ul class="ul">
+<li class="li">Fluent Bit - Fluent Bit is a lightweight log processor and forwarder that collects log
+        data from various sources, such as application logs or Kubernetes components. It forwards
+        the collected logs to Fluentd for further processing.</li>
+<li class="li">Fluentd - Fluentd is a powerful and flexible log aggregator that receives log data from
+        Fluent Bit, processes it, and forwards it to the Loki Distributor. Fluentd can handle
+        various log formats and enrich the log data with additional metadata before forwarding
+        it.</li>
+<li class="li">Loki - Loki is a horizontally-scalable, highly-available, multi-tenant log aggregation
+        system. Loki components include:- Compactor: Responsible for compacting index files and
+        chunks to improve query performance and reduce storage usage.<ul class="ul">
+<li class="li">Distributor: Receives log streams, partitions them into chunks, and forwards these
+            chunks to the Loki Ingester component.</li>
+<li class="li">Gateway: Acts as a single access point to various Loki components, routing requests
+            between the Distributor, Query Frontend, and other components as needed.</li>
+<li class="li">Ingester: Compresses, indexes, and persists received log chunks.</li>
+<li class="li">Querier: Fetches log chunks from the Ingester, decompresses and filters them based on
+            the query, and returns the results to the Query Frontend.</li>
+<li class="li">Query Frontend: Splits incoming queries into smaller parts, forwards these to the Loki
+            Querier component, and combines the results from all Queriers before returning the final
+            result.</li>
+<li class="li">Grafana: Grafana is a visualization and analytics platform that supports Loki as one
+            of its data sources. Grafana provides a user-friendly interface for querying and
+            visualizing log data based on user-defined dashboards and panels.</li>
+</ul></li>
+<li class="li">Grafana - Grafana is a visualization and analytics platform that supports Loki as one of
+        its data sources. Grafana provides a user-friendly interface for querying and visualizing
+        log data based on user-defined dashboards and panels.</li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">Workflow</h2>
+<ul class="ul">
+<li class="li">Write Path:<ul class="ul">
+<li class="li">Fluent Bit instances running on each node collect log data from various sources,
+              like application logs or Kubernetes components.</li>
+<li class="li">Fluent Bit forwards the collected log data to the Fluentd instance.</li>
+<li class="li">Fluentd processes the received log data and forwards it to the Loki Distributor
+              through the Loki Gateway.</li>
+<li class="li">The Loki Distributor receives the log streams, partitions them into chunks, and
+              forwards these chunks to the Loki Ingester component.</li>
+<li class="li">Loki Ingesters are responsible for compressing, indexing, and persisting the
+              received log chunks. </li>
+</ul></li>
+<li class="li">Read Path:<ul class="ul">
+<li class="li">When a user queries logs through Grafana, the request goes to the Loki Gateway,
+              which routes it to the Loki Query Frontend.</li>
+<li class="li">The Query Frontend splits the query into smaller parts and forwards these to the
+              Loki Querier component.</li>
+<li class="li">Loki Queriers fetch the log chunks from the Loki Ingester, decompress and filter
+              them based on the query, and return the results to the Query Frontend.</li>
+<li class="li">The Query Frontend combines the results from all Queriers and returns the final
+              result to Grafana through the Loki Gateway.</li>
+<li class="li">Grafana visualizes the log data based on the user's dashboard configuration.</li>
+</ul></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

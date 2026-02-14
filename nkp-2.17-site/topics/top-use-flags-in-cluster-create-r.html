@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Registration Configuration</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Cluster Creation Customization Choices</div>
+    <h1>AWS: Registration Configuration</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Usage of Flags in Cluster Creation</p>
+<section class="section">
+<p class="p">Configure your cluster to use an existing local registry (<a class="xref" href="top-use-registry-mirror-c.html">Using a Registry Mirror</a>) when attempting to pull images by adding the flag(s)
+        to the <code class="ph codeph no-translate">nkp create cluster</code> command to pull images from your local
+        registry.</p>
+<p class="p">If you set the <code class="ph codeph no-translate">--registry-mirror</code> flag during cluster creation, the Kubelet
+        will now send requests to the dynamic-credential-provider with a different config. Only use
+        one image registry per cluster.</p>
+<p class="p">To apply private registry configurations during the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> cluster create</code> operation,
+        add the appropriate flags to the command:</p>
+</section>
+<table class="table frame-bottom" id="use_flags_in_cluster_create_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__1">Registry Configuration</th>
+<th class="entry" id="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__2">Flag</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__1">CA certificate chain to use while communicating with the registry mirror using
+              Transport Layer Security(TLS)</td>
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">--registry-mirror-cacert file</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__1">Password to authenticate the registry mirror</td>
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">--registry-mirror-password string </code> OR apply variable
+                <code class="ph codeph no-translate">${REGISTRY_PASSWORD}</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__1">URL of a container registry to use as a mirror in the cluster</td>
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">--registry-mirror-url string </code> OR apply variable
+                <code class="ph codeph no-translate">${REGISTRY_URL}</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__1">Set to a user that has pull access to this registry</td>
+<td class="entry" headers="use_flags_in_cluster_create_r__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">--registry-mirror-username string</code> OR apply variable
+                <code class="ph codeph no-translate">${REGISTRY_USERNAME}</code></td>
+</tr>
+</tbody></table>
+<section class="section">
+<p class="p">This is useful when using an internal registry and when Internet access is unavailable,
+        such as in an air-gapped environment. However, registry mirrors can also be used in
+        non-air-gapped environments for security and speed.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> AWS ECR - Adding the mirror flags to EKS enables new clusters also
+            to use ECR as image mirror. If you set the <code class="ph codeph no-translate">--registry-mirror</code> flag, the
+            Kubelet will now send requests to the <code class="ph codeph no-translate">dynamic-credential-provider</code> with
+            a different config. You can still pull your images from ECR directly or use ECR as a
+            mirror.</div>
+<p class="p">You can deploy and test workloads when the cluster is up and running.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Registry Mirror Cluster Example</h2>
+<p class="p">Selecting your provider, run:</p>
+<pre class="pre codeblock no-translate"><code>nkp create cluster [aws, azure, gcp, preprovisoned, vsphere] \
+    --cluster-name=${CLUSTER_NAME} \
+    --registry-mirror-cacert /tmp/registry.pem \
+    --registry-mirror-url=${REGISTRY_URL}</code></pre>
+<p class="p">More information is found in the <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Infrastructure Tools</a> sections under
+        the Create a New Cluster section of each Infrastructure Provider. Mirrors can be used in
+        both air-gapped and non-air-gapped environments by adding the flag to the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> create cluster</code> command.</p>
+</section>
+</div>
+</body>
+</html>

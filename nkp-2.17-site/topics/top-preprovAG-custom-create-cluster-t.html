@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped: Creating a New Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Installation in an Air-gapped Environment</div>
+    <h1>Pre-provisioned Air-gapped: Creating a New Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create a new Pre-provisioned Kubernetes cluster in an Air-gapped
+        environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before you create a new <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) cluster below, you may
+                choose an external load balancer or virtual IP and use the corresponding <code class="ph codeph no-translate">nkp
+                    create cluster</code> command example from that page in the docs from the
+                links below. Other customizations are available but require different flags during
+                the <code class="ph codeph no-translate">nkp create cluster</code> command. Refer to <a class="xref" href="top-nkp-preprov-cluster-custom-choices.html">Pre-provisioned Cluster Creation
+                    Customization Choices</a> for more cluster customizations. </p>
+<p class="p">First you must name your cluster. Then you run the command to deploy it. When
+                specifying the cluster-name, you must use the same cluster-name as used when
+                defining your inventory objects.</p>
+</section>
+<section id="nkp_preprovNONAG_create_mgnt_cluster_t__steps_swg_vtr_kbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="nkp_preprovNONAG_create_mgnt_cluster_t__steps_swg_vtr_kbc"><li class="li step stepexpand">
+<span class="ph cmd">Give your cluster a unique name suitable for your environment.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> A cluster name can include only the following characters:
+                <code class="ph codeph no-translate">a-z</code>, <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and
+                <code class="ph codeph no-translate">-</code>. The cluster creation fails if the name has uppercase letters.
+            For more instructions on naming, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank"> Object Names and IDs</a>.<p class="p">When specifying the
+                    <code class="ph codeph no-translate">cluster-name</code>, use the same <code class="ph codeph no-translate">cluster-name</code>
+                defined in your inventory objects to ensure consistency.</p>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable: <code class="ph codeph no-translate">export
+                        CLUSTER_NAME=&lt;preprovisioned-example&gt;</code></span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> When you create a new <span class="ph no-translate">NKP</span> cluster below, choose
+                        an external load balancer (LB) or <a class="xref" href="top-preprov-built-in-virtual-ip-c.html">virtual IP</a> and use the
+                        corresponding <code class="ph codeph no-translate">nkp create cluster</code> command.</div>
+</div>
+</li></ol></section>
+<section class="section postreq" id="nkp_preprovNONAG_create_mgnt_cluster_t__postreq_w4x_5tx_kbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div><span class="ph uicontrol no-translate">Create a Kubernetes Cluster </span><div class="sectiondiv">
+<p class="p">After defining the infrastructure and control plane endpoints, you can create the
+                    cluster by following these steps to create a new pre-provisioned cluster. </p>
+<div class="note warning note_warning" id="nkp_preprovNONAG_create_mgnt_cluster_t__note_hkx_xnw_tbc"><span class="note__title">Warning:</span> <span class="ph">NKP</span> uses a
+                        <code class="ph codeph no-translate">localvolumeprovisioner</code> as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a> for
+                    a pre-provisioned environment. However, <code class="ph codeph no-translate">localvolumeprovisioner</code>
+                    is not suitable for production use. Use <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a> compatible storage that
+                    is suitable for production.</div>
+<p class="p">After disabling <code class="ph codeph no-translate">localvolumeprovisioner</code>, you can choose from any
+                    of the storage options available for Kubernetes. To make that storage the
+                    default storage, use the commands in this section of the Kubernetes
+                    documentation: <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Changing the Default Storage Class</a></p>
+<p class="p">For Pre-provisioned environments, you define a set of existing nodes. During the
+                    cluster creation process, <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> (NIB) is
+                    built into <span class="ph">NKP</span> and
+                    automatically runs the machine configuration process (which NIB uses to build
+                    images for other providers) against the set of nodes you defined. This results
+                    in your pre-existing or pre-provisioned nodes being appropriately configured. </p>
+<p class="p">The following command relies on the pre-provisioned cluster API infrastructure
+                    provider to initialize the Kubernetes control plane and worker nodes on the
+                    hosts defined in the inventory.</p>
+<div class="note important note_important"><span class="note__title">Important:</span> To increase Docker Hub's rate limit,
+            use your Docker Hub credentials when creating the cluster by setting the following flag
+            on the <code class="ph codeph no-translate">nkp create cluster</code>
+                command.<pre class="pre codeblock no-translate"><code>--registry-mirror-url=https://registry-1.docker.io
+--registry-mirror-username= 
+--registry-mirror-password=</code></pre><div class="p">Get the fingerprint using the following
+                command.<pre class="pre codeblock no-translate"><code>openssl s_client -connect &lt;vcenter-hostname&gt;:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -fingerprint -sha1</code></pre></div><div class="p">Add
+                the following option to the <span class="ph"></span>
+                create cluster
+                command.<pre class="pre codeblock no-translate"><code>--tls-thumb-print='Fingerprint from above command</code></pre></div></div>
+<p class="p">Ensure your subnets do not overlap with your host subnet because they cannot be
+                    changed after cluster creation. If you need to change the Kubernetes subnets,
+                    you must do this at cluster creation. See the topic <a class="xref" href="top-subnets-pods-t.html" title="Describes how to change Pods and Services subnets during cluster creation.">Subnets</a>. The default subnets used in <span class="ph">NKP</span> are:</p>
+<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_qjd_k52_sbc"><code>spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 192.168.0.0/16
+    services:
+      cidrBlocks:
+      - 10.96.0.0/12</code></pre>
+<p class="p">Create cluster command - Depending on the cluster size, it will take a few
+                    minutes to create:</p>
+<p class="p">This command uses the <span class="ph uicontrol no-translate">default external load balancer (LB)</span>
+                    option (see alternative Step 1 for virtual IP):</p>
+</div><div class="note note note_note"><span class="note__title">Note:</span> (Optional) If you have overrides for your clusters, specify the
+                secret in the create cluster command. If these are not specified, the overrides for
+                your nodes will not be
+                    applied.<code class="ph codeph no-translate">--override-secret-name=$CLUSTER_NAME-user-overrides</code>.
+                </div><pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_sbm_d5x_kbc"><code>nkp create cluster preprovisioned --cluster-name ${CLUSTER_NAME}
+  --control-plane-endpoint-host &lt;control plane endpoint host&gt;
+  --control-plane-endpoint-port &lt;control plane endpoint port, if different than 6443&gt;
+  --pre-provisioned-inventory-file preprovisioned_inventory.yaml
+  --ssh-private-key-file &lt;path-to-ssh-private-key&gt;
+  --registry-mirror-url=${REGISTRY_URL} \
+  --dry-run \ 
+  --output=yaml \ 
+  &gt; ${CLUSTER_NAME}.yaml</code></pre><ol class="ol" id="nkp_preprovNONAG_create_mgnt_cluster_t__ol_gkz_s5x_kbc">
+<li class="li"><span class="ph uicontrol no-translate">ALTERNATIVE Virtual IP</span> - if you do not have an external
+                    LB and want to use a <a class="xref" href="top-preprov-built-in-virtual-ip-c.html">VIRTUAL
+                        IP</a> provided by <code class="ph codeph no-translate">kube-vip</code>, specify these flags example
+                            below:<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_urq_v5x_kbc"><code>nkp create cluster preprovisioned \
+    --cluster-name ${CLUSTER_NAME} \
+    --control-plane-endpoint-host 196.168.1.10 \
+    --virtual-ip-interface eth1 \
+    --dry-run \ 
+    --output=yaml \ 
+    &gt; ${CLUSTER_NAME}.yaml</code></pre><p class="p"><a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>
+</p><p class="p"><a class="xref" href="top-export-registry-variables-and-flags-for-cluster-creation-r.html">Export Registry Variables and Flags for Cluster Creation</a></p><p class="p"><a class="xref" href="top-fips-requirements-r.html">FIPS Requirements</a></p><p class="p"><a class="xref" href="top-output-directory-flag-c.html">Output Directory Flag</a></p></li>
+<li class="li">Inspect or edit the cluster objects and familiarize yourself with <a class="xref" href="top-nkp-capi-concepts-c.html">Cluster API</a> before editing them, as
+                    edits can prevent the cluster from deploying successfully. <p class="p">Familiarize
+                        yourself with Cluster API before editing the cluster objects as edits can
+                        prevent the cluster from deploying successfully.</p></li>
+<li class="li">Create the cluster from the objects generated in the <code class="ph codeph no-translate">dry run</code>. A
+                    warning will appear in the console if the resource already exists, requiring you
+                    to remove the resource or update your
+                        YAML.<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_prp_2v2_sbc"><code>kubectl create -f ${CLUSTER_NAME}.yaml</code></pre><div class="note note note_note" id="nkp_preprovNONAG_create_mgnt_cluster_t__note_fcy_fv2_sbc"><span class="note__title">Note:</span> If you used the <code class="ph codeph no-translate">--output-directory</code>
+                        flag in your <code class="ph codeph no-translate">nkp create .. --dry-run</code> step above, create the
+                        cluster from the objects you created by specifying the
+                        directory:<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_mfj_gv2_sbc"><code>kubectl create -f &lt;existing-directory&gt;/</code></pre></div></li>
+<li class="li">Use the wait command to monitor the cluster control-plane
+                        readiness:<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_zv5_y5x_kbc"><code>kubectl wait --for=condition=ControlPlaneReady "clusters/${CLUSTER_NAME}" --timeout=30m</code></pre>Output:<pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_wwv_1vx_kbc"><code>cluster.cluster.x-k8s.io/preprovisioned-example condition met</code></pre><div class="note note note_note" id="nkp_preprovNONAG_create_mgnt_cluster_t__note_lbx_2vx_kbc"><span class="note__title">Note:</span> It will take a few minutes to create, depending on the
+                        cluster size. </div></li>
+</ol><p class="p">When the command completes complete, you will have a running Kubernetes cluster!
+                For bootstrap and custom YAML cluster creation, refer to the Additional
+                Infrastructure Customization section of the documentation for Pre-provisioned <a class="xref" href="top-nkp-preprov-infra-c.html" title="Configuration types for installing the Nutanix Kubernetes Platform (NKP) on a Pre-provisioned Infrastructure.">Pre-provisioned Infrastructure</a></p><p class="p">Use
+                this command to get the Kubernetes <code class="ph codeph no-translate">kubeconfig</code> for the new cluster
+                and proceed to install the <span class="ph">NKP</span>
+                Kommander
+                UI:</p><pre class="pre codeblock no-translate" id="nkp_preprovNONAG_create_mgnt_cluster_t__codeblock_fnf_yty_kbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre><div class="note note note_note" id="nkp_preprovNONAG_create_mgnt_cluster_t__note_gnf_yty_kbc"><span class="note__title">Note:</span> Azure requires changing the CNI encapsulation type of Calico
+                from the default of IPtoIP to VXlan. If changing the <a class="xref" href="top-preprov-modify-calico-installation-t.html" title="Calico is a networking and security solution that enables Kubernetes workloads and non-Kubernetes/legacy workloads to communicate seamlessly and securely. Sometimes changes are needed, so use the information in this Pre-provisioned Modify the Calico Installation page.">Calico encapsulation</a>,
+                Nutanix recommends changing it after cluster creation, but before production.</div><div class="sectiondiv">
+<dl class="dl" id="nkp_preprovNONAG_create_mgnt_cluster_t__dl_knx_gwf_4hc">
+<dt class="dt dlterm">Audit Logs</dt>
+<dd class="dd">To modify Control Plane Audit logs settings using the information
+                            contained in the page <a class="xref" href="top-config-crtl-plane-c.html">Configure
+                                the Control Plane</a>.</dd>
+<dt class="dt dlterm">Cluster Verification</dt>
+<dd class="dd">If you want to monitor or verify the installation of your clusters,
+                            refer to: <a class="xref" href="top-verify-cluster-nkp-install-c.html">Cluster and NKP Installation Verification</a> and <a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a>.</dd>
+</dl>
+</div></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Installing GPUs in an AWS Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools</div>
+    <h1>AWS: Installing GPUs in an AWS Environment</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Install GPU Support for Supported Distributions on AWS</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Using the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>, you can build an image with
+                support using NVIDIA GPU hardware to support GPU workloads. <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) supported NVIDIA driver
+                version is 535.261.03. For more information, see <a class="xref" href="https://www.nvidia.com/en-us/drivers/" rel="external noopener" target="_blank">NVIDIA Drivers</a>. </p>
+</section>
+<section class="section prereq" id="gpus_aws_environ_t__prereq_sdy_kd1_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="gpus_aws_environ_t__ul_ozl_ld1_sbc">
+<li class="li">Install GPU support on supported distributions on AWS.</li>
+<li class="li">GPU node labeling specifications described in <a class="xref" href="top-configuring-konvoy-auto-gpu-node-labels-t.html" title="How to configure GPU nodes.">Configure Konvoy Automatic GPU Node Labels</a></li>
+<li class="li">Kommander also accesses the Kommander GPU configuration resources. See <a class="xref" href="top-validate-the-app-gpu-t.html" title="Validate your application and its GPU functionality by checking pod status, node labels, and running a test container. Ensure that the required components are active and vGPU is configured. You can use a sample pod to verify GPU access and run validation to ensure a successful deployment.">Validating the Application</a>.</li>
+</ul>
+<div class="note note note_note" id="gpus_aws_environ_t__note_hsg_zd1_sbc"><span class="note__title">Note:</span> For using GPUs in an air-gapped on-premises environment,
+                Nutanix recommends setting up Pod Disruption Budget before <a class="xref" href="top-update-nodepool-t.html">Update Cluster
+                    Nodepools</a>. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/workloads/pods/disruptions/</a>. </div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In your <code class="ph codeph no-translate">overrides/nvidia.yaml</code> file, add the following to
+                    enable GPU builds. You can also access and use the overrides repository. For more
+                    information, see <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/overrides" rel="external noopener" target="_blank">https://github.com/mesosphere/konvoy-image-builder/tree/main/overrides</a>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_pyr_f21_sbc"><code>gpu:
+    type:
+    - nvidia</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Build your image using the following Nutanix image builder commands.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_v3r_g21_sbc"><code>konvoy-image build --region us-west-2 --source-ami=ami-12345abcdef images/ami/ubuntu-<var class="keyword varname no-translate">OS-version</var>.yaml --overrides overrides/nvidia.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">By default, your image builds in the <code class="ph codeph no-translate">us-west-2</code> region. To
+                    specify another region, set the <code class="ph codeph no-translate">--region</code> flag.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_u21_j21_sbc"><code>konvoy-image build --region us-east-1 --overrides override-source-ami.yaml images/ami/&lt;Your OS&gt;.yaml</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure that an AMI file is available for your OS selection.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">When the command is complete, the <code class="ph codeph no-translate">ami</code> id is printed and
+                    written to <code class="ph codeph no-translate">packer.pkr.hcl</code></span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_bbk_m21_sbc"><code>nkp create cluster aws --cluster-name=$(whoami)-aws-cluster --region us-west-2 --ami &lt;ami&gt;</code></pre>
+<div class="p">To use the built <code class="ph codeph no-translate">ami</code> with Nutanix Image Builder, specify it
+                        with the <code class="ph codeph no-translate">--ami</code> flag when calling cluster create.<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div></div>
+</div>
+<div class="itemgroup info">Additional helpful information can be found in the <a class="xref" href="https://github.com/NVIDIA/k8s-device-plugin/blob/master/README.md" rel="external noopener" target="_blank">NVIDIA Device Plug-in</a> for Kubernetes
+                    instructions and the <a class="xref" href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html" rel="external noopener" target="_blank">Installation Guide of Supported
+                        Platforms</a>. <p class="p">See also: <a class="xref" href="https://nvidia.custhelp.com/app/answers/detail/a_id/131/kw/driver%20installation%20docs/related/1" rel="external noopener" target="_blank">NVIDIA documentation</a></p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

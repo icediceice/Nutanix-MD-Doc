@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the NVIDIA Platform Application on a Management Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Enabling the NVIDIA Platform Application on a Management Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable the NVIDIA GPU Operator to run GPU-enabled applications on your management
+        cluster. You can enable the NVIDIA GPU support, configuring the installation file with
+        NVIDIA GPU operator platform application and installing Kommander on a management cluster
+        using that installation file.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To enable the NVIDIA GPU operator platform application when installing Kommander on
+            a management cluster, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create an installation configuration file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --init &gt; install.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <code class="ph codeph no-translate">install.yaml</code> file, append the following parameters in
+                    the <code class="ph codeph no-translate">apps</code> section to enable NVIDIA platform services.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apps:
+  nvidia-gpu-operator:
+   enabled: true</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install Kommander using the updated configuration file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config ./install.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+<div class="itemgroup info">To install Kommander on the right cluster, use the
+                        <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> flag and set the cluster
+                    context. For alternatives and recommendations for configuring context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</div>
+<div class="itemgroup info">
+<div class="note tip note_tip"><span class="note__title">Tip:</span> If application deployment exceeds the default timeout, add the
+                            <code class="ph codeph no-translate">--wait-timeout &lt;time to wait&gt;</code> flag and specify a
+                        period to extend the duration for application deployment. For example,
+                            <code class="ph codeph no-translate">1h</code>.</div>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>Proceed to <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-t.html" title="To complete the GPU configuration on management cluster (Kommander customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Management Cluster</a>
+            section.</section>
+</div>
+</body>
+</html>

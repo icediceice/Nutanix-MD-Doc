@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Service Topology</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Networking Service</div>
+    <h1>Service Topology</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">A Service Topology is a mechanism in Kubernetes that routes traffic based on the
+    cluster's Node topology. For example, you can configure a Service to route traffic to endpoints
+    on specific nodes or even based on the region or availability zone of the node’s
+    location.</p>
+<p class="p">To enable this new feature in your Kubernetes cluster, use the feature gates
+        <code class="ph codeph no-translate">--feature-gates="ServiceTopology=true,EndpointSlice=true"</code> flag. After
+      enabling, you can control Service traffic routing by defining the
+        <code class="ph codeph no-translate">topologyKeys</code> field in the Service API object.</p>
+<p class="p">In the following example, a Service defines <code class="ph codeph no-translate">topologyKeys</code> to be routed to
+      endpoints only in the same zone:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: Service
+metadata:
+  name: my-konvoy-service
+  namespace: default
+spec:
+  selector:
+    app: MyKonvoyApp
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 9191
+  topologyKeys:
+  - "topology.kubernetes.io/zone"</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If the value of the <code class="ph codeph no-translate">topologyKeys</code> field does not match any pattern, the
+      traffic is rejected.</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Storage Requirements for Harbor</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI / Deploying Harbor on a Management Cluster</div>
+    <h1>Storage Requirements for Harbor</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Ensure that storage requirements are according to the following
+    recommendations.</p>
+<section class="section">
+<ul class="ul">
+<li class="li">It is recommended you have 100 GB storage space for most use cases.</li>
+<li class="li"> To use Harbor as an Open Container Initiative (OCI) registry for charts and other
+          artifacts, ensure that you have sufficient storage based on the size of the artifacts and
+          charts.</li>
+<li class="li">To use Harbor as a pull-through cache for temporarily storing images, ensure that you
+          have sufficient storage based on the number of images you need to cache.</li>
+<li class="li">To use integrated Rook Ceph, increase the available storage. This is because, integrated
+          Rook Ceph provides 120 GB of space by default which is shared with other services such as
+          logging and backups. When you expand the integrated Rook Ceph storage, note that
+          integrated Rook Ceph uses erasure coding. Therefore, you can use only 75% of the space.
+          For example, if you add 100 GB, you can use only <strong class="ph b">75 GB</strong> to store data. For more
+          information on how to configure auto expansion of Ceph OSDs, see <a class="xref" href="top-rook-ceph-cluster-sizing-recommendations-r.html" rel="external noopener" target="_blank">Rook Ceph Cluster Sizing Recommendations</a> and <a class="xref" href="https://www.rook.io/docs/rook/latest/Storage-Configuration/Advanced/ceph-configuration/?h=expa#auto-expansion-of-osds" rel="external noopener" target="_blank">Auto Expansion of OSDs</a>.<p class="p">For example, to increase
+            the integrated Rook Ceph storage from the default 4 x 40G to 8 x 40G, you can configure
+            the following overrides:</p><pre class="pre codeblock no-translate"><code>cephClusterSpec:
+  labels:
+    monitoring:
+      prometheus.kommander.d2iq.io/select: "true"
+  storage:
+    storageClassDeviceSets:
+      - name: rook-ceph-osd-set1
+        count: 8 # Refers to the number of PVs
+        portable: true
+        encrypted: false
+        placement:
+          topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: topology.kubernetes.io/zone # The nodes in the same rack have the same topology.kubernetes.io/zone label.
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                    - rook-ceph-osd
+                    - rook-ceph-osd-prepare
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                    - rook-ceph-osd
+                    - rook-ceph-osd-prepare
+        volumeClaimTemplates:
+            - metadata:
+              name: data
+              spec:
+                resources:
+                  requests:
+                    storage: 40Gi # Size of each PV
+                volumeMode: Block
+                accessModes:
+                  - ReadWriteOnce</code></pre></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

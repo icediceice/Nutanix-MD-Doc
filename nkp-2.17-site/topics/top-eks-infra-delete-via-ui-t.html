@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Deleting an EKS Cluster from the NKP UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure</div>
+    <h1>EKS: Deleting an EKS Cluster from the NKP UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Describes how to remove the cluster from the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>)  UI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To delete a cluster in the UI, you must first  <a class="xref" href="top-eks-infra-create-cluster-ui-c.html" title="Provision a cluster from the Nutanix Kubernetes Platform (NKP) UI.">EKS: Creating an EKS Cluster from the UI</a> and have permission to delete. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the dashboard and select Clusters in the left menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the cluster you wish to delete and click the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon in the bottom
+                    right corner.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Then select Delete in red.</span>
+<div class="itemgroup info">
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Delete EKS Cluster</span>
+<a data-featherlight="../images/delete-eks-cluster-1-t.png" href="../images/delete-eks-cluster-1-t.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Delete EKS Cluster" height="100%" src="../images/delete-eks-cluster-1-t.png" width="590"/></a><br/><br/>
+</figure>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">When the next screen appears, copy the name of your cluster and paste it into
+                    the empty box.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Now execute the deletion using the Delete Cluster button.</span>
+<div class="itemgroup info">
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Delete EKS Cluster Button </span>
+<a data-featherlight="../images/delete-eks-cluster-2-t.png" href="../images/delete-eks-cluster-2-t.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Delete EKS Cluster Button" height="100%" src="../images/delete-eks-cluster-2-t.png" width="590"/></a><br/><br/>
+</figure>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You will see the status as “Deleting” in the top left corner of the cluster you
+                    selected for deletion.</span>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>For a generic overview of deleting clusters within the UI and troubleshooting, see
+            the <a class="xref" href="top-disconnect-or-delete-clusters-t.html" title="Disconnect or delete a cluster.">Disconnecting or Deleting Clusters</a> instructions.</section>
+</div>
+</body>
+</html>

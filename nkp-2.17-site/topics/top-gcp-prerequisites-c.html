@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP Prerequisites</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Google Cloud Platform (GCP) Infrastructure</div>
+    <h1>GCP Prerequisites</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Before beginning a <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) installation, verify that you have the
+      following:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_c1l_jwj_rbc">
+<li class="li">An x86_64-based Linux or macOS machine with a supported operating system version.</li>
+<li class="li">Download the <span class="ph no-translate">NKP</span> binary for Linux or
+        macOS from <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. To check which version of <span class="ph no-translate">NKP</span> you installed for compatibility
+        reasons, use the command <code class="ph codeph no-translate">nkp version -h</code>. </li>
+<li class="li">A Container engine or runtime installed is required to install <span class="ph no-translate">NKP</span> and bootstrap:<ul class="ul" id="gcp_prerequisites_c__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For more
+            information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>. On macOS, Docker runs in a virtual machine which needs configured
+            with at least 8 GB of memory.</li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li"><a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a> for interacting with the running cluster.</li>
+<li class="li">Install the GCP <code class="ph codeph no-translate">gcloud</code> CLI by following the <a class="xref" href="https://cloud.google.com/sdk/docs/install" rel="external noopener" target="_blank">Install
+          the gcloud CLI | Google Cloud CLI Documentation</a></li>
+</ul>
+<section class="section" id="gcp_prerequisites_c__section_izw_lwj_rbc"><h2 class="title sectiontitle">Control Plane Nodes</h2>
+<p class="p">You must have at least three control plane nodes. Each control plane node needs to have at
+        least the following:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_tnw_nwj_rbc">
+<li class="li">Four (4) cores</li>
+<li class="li">16 GiB memory</li>
+<li class="li">Approximately 80 GiB of free space for the volume used for
+            <code class="ph codeph no-translate">/var/lib/kubelet</code> and <code class="ph codeph no-translate">/var/lib/containerd</code>.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> on GCP defaults to deploying an
+          <code class="ph codeph no-translate">n2-standard-4</code> instance with an 80GiB root volume for control plane nodes,
+        which meets the above requirements.</p>
+</section>
+<section class="section" id="gcp_prerequisites_c__section_flm_twj_rbc"><h2 class="title sectiontitle">Worker Nodes</h2>
+<p class="p">You must have at least four worker nodes. The specific number of worker nodes required for
+        your environment can vary depending on the cluster workload and size of the nodes. Each
+        worker node needs to have at least the following:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_xxf_5wj_rbc">
+<li class="li">Eight (8) cores</li>
+<li class="li">32 GiB memory</li>
+<li class="li">Around 80 GiB of free space for the volume used for <code class="ph codeph no-translate">/var/lib/kubelet</code>
+          and <code class="ph codeph no-translate">/var/lib/containerd</code>.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> on GCP defaults to deploying a
+          <code class="ph codeph no-translate">n2-standard-8</code> instance with an 80GiB root volume for worker nodes, which
+        meets the above requirements.</p>
+</section>
+<section class="section" id="gcp_prerequisites_c__section_a2t_vwj_rbc"><h2 class="title sectiontitle">GCP Prerequisites</h2>
+<ul class="ul" id="gcp_prerequisites_c__ul_y3f_xwj_rbc">
+<li class="li">Verify that your Google Cloud project does not enable the OS Login feature.</li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> GCP projects may have the Enable OS Login feature enabled by default. If
+        this feature is enabled, KIB cannot <code class="ph codeph no-translate">ssh</code> to the VM instances it creates, and
+        the image creation fails. <p class="p">To check if it is enabled, use the Google commands to inspect
+          the metadata configured in your project. If you find the <code class="ph codeph no-translate">enable-oslogin</code>
+          flag set to TRUE, you must remove or set it to FALSE to use KIB. For more information on
+          Set and Remove Custom Metadata, see <a class="xref" href="https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#console_2" rel="external noopener" target="_blank">https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#console_2</a></p></div>
+<ul class="ul" id="gcp_prerequisites_c__ul_ajf_xwj_rbc">
+<li class="li">The user creating the Service Accounts needs additional privileges besides the Editor
+          role. For more information, see <a class="xref" href="top-gcp-roles-c.html">GCP Roles</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

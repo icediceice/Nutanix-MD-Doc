@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kubernetes Dashboard</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Access Control / Access to Kubernetes and Kommander Resources</div>
+    <h1>Kubernetes Dashboard</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The Kubernetes dashboard displays information that offloads authorization directly to the
+      Kubernetes API server. Once authenticated, all users may access the dashboard at
+        <code class="ph codeph no-translate">/dkp/kubernetes/</code> without needing an <code class="ph codeph no-translate">dkp</code> role. However, the
+      cluster RBAC policy protects access to the underlying Kubernetes resources exposed by the
+      dashboard.</p>
+<p class="p">Access to the Kubernetes dashboard at the <code class="ph codeph no-translate">/dkp/kubernetes/</code> URL requires an
+        <code class="ph codeph no-translate">dkp</code> role that grants access to that URL path. <span class="ph no-translate">NKP</span> provides several pre-defined
+        <code class="ph codeph no-translate">ClusterRoles</code> to provide access such as: dkp-kubernetes-dashboard-view,
+      dkp-kubernetes-dashboard-edit, and dkp-kubernetes-dashboard-admin</p>
+<p class="p">For example, to provide all authenticated users in the <code class="ph codeph no-translate">oidc:developers</code> group
+      access to Kubernetes dashboard, add the following <code class="ph codeph no-translate">ClusterRoleBinding</code>:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: developer-dashboard-access
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dkp-kubernetes-dashboard-admin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: oidc:developers
+EOF  </code></pre>
+<p class="p">However, access to the underlying Kubernetes resources exposed by the dashboard are protected
+      by the cluster <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">RBAC policy</a>.</p>
+<p class="p">This topic describes some basic examples of operations that provide the building blocks for
+      creating an access control policy. For more information about creating your roles and advanced
+      policies, see <cite class="cite">Using RBAC Authorization</cite> in the Kubernetes documentation at <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/</a>. For information on adding a user to a cluster as an administrator, see
+        <a class="xref" href="top-onboard-users-to-nkp-cluster-t.html" title="After you install NKP and create a cluster, you can add new users to your environment.">Onboarding a User to an NKP Cluster</a>. </p>
+</div>
+</body>
+</html>

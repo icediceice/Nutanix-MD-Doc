@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped FIPS: Defining the Infrastructure</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned FIPS Air-gapped Installation</div>
+    <h1>Pre-provisioned Air-gapped FIPS: Defining the Infrastructure</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Define the cluster hosts and infrastructure in a pre-provisioned
+        environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>Konvoy needs to know how to access your cluster hosts. This is done using inventory
+            resources. For initial cluster creation, you must define a control-plane and at least
+            one worker pool.<p class="p">This procedure sets the necessary environment
+            variables.</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Export the following environment variables, ensuring that all control plane and
+                    worker nodes are included:<code class="ph codeph no-translate"> </code></span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="ntask_ofj_mws_3bc__codeblock_gps_tzs_3bc"><code>export CONTROL_PLANE_1_ADDRESS="&lt;control-plane-address-1&gt;"
+export CONTROL_PLANE_2_ADDRESS="&lt;control-plane-address-2&gt;"
+export CONTROL_PLANE_3_ADDRESS="&lt;control-plane-address-3&gt;"
+export WORKER_1_ADDRESS="&lt;worker-address-1&gt;"
+export WORKER_2_ADDRESS="&lt;worker-address-2&gt;"
+export WORKER_3_ADDRESS="&lt;worker-address-3&gt;"
+export WORKER_4_ADDRESS="&lt;worker-address-4&gt;"
+export SSH_USER="&lt;ssh-user&gt;"
+export SSH_PRIVATE_KEY_SECRET_NAME="$CLUSTER_NAME-ssh-key"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the following template to help you define your infrastructure. The
+                    environment variables that you set in the previous step automatically replace
+                    the variable names when the inventory YAML file is created. </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="ntask_ofj_mws_3bc__codeblock_ass_rzs_3bc"><code>cat &lt;&lt;EOF &gt; preprovisioned_inventory.yaml
+---
+apiVersion: infrastructure.cluster.konvoy.d2iq.io/v1alpha1
+kind: PreprovisionedInventory
+metadata:
+  name: $CLUSTER_NAME-control-plane
+  namespace: default
+  labels:
+    cluster.x-k8s.io/cluster-name: $CLUSTER_NAME
+    clusterctl.cluster.x-k8s.io/move: ""
+spec:
+  hosts:
+    # Create as many of these as needed to match your infrastructure
+    # Note that the command line parameter --control-plane-replicas determines how many control plane nodes will actually be used.
+    #
+    - address: $CONTROL_PLANE_1_ADDRESS
+    - address: $CONTROL_PLANE_2_ADDRESS
+    - address: $CONTROL_PLANE_3_ADDRESS
+  sshConfig:
+    port: 22
+    # This is the username used to connect to your infrastructure. This user must be root or
+    # have the ability to use sudo without a password
+    user: $SSH_USER
+    privateKeyRef:
+      # This is the name of the secret you created in the previous step. It must exist in the same
+      # namespace as this inventory object.
+      name: $SSH_PRIVATE_KEY_SECRET_NAME
+      namespace: default
+---
+apiVersion: infrastructure.cluster.konvoy.d2iq.io/v1alpha1
+kind: PreprovisionedInventory
+metadata:
+  name: $CLUSTER_NAME-md-0
+  namespace: default
+  labels:
+    cluster.x-k8s.io/cluster-name: $CLUSTER_NAME
+    clusterctl.cluster.x-k8s.io/move: ""
+spec:
+  hosts:
+    - address: $WORKER_1_ADDRESS
+    - address: $WORKER_2_ADDRESS
+    - address: $WORKER_3_ADDRESS
+    - address: $WORKER_4_ADDRESS
+  sshConfig:
+    port: 22
+    user: $SSH_USER
+    privateKeyRef:
+      name: $SSH_PRIVATE_KEY_SECRET_NAME
+      namespace: default
+EOF</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

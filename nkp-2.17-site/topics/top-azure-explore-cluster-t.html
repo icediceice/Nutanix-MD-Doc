@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Exploring the Azure Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure: Non-air-gapped Install</div>
+    <h1>Azure: Exploring the Azure Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This guide explains how to use the command line to interact with your newly deployed
+        Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before starting, create a managed cluster, as described in <a class="xref" href="top-azure-custom-create-cluster-t.html" title="Create an Azure cluster in a non-air-gapped environment.">Create
+                    a New Azure Cluster</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Get a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster.</span>
+<div class="itemgroup info">When the managed cluster is created, the cluster life cycle services generate
+                    a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster and write it to a
+                    Secret. The <code class="ph codeph no-translate">kubeconfig</code> file is scoped to the cluster
+                    administrator.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_ldp_2lq_rbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the API server is up by listing the nodes.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_o2f_klq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get nodes</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The
+                        Status may take a few minutes to move to <code class="ph codeph no-translate">Ready</code> while the
+                        Pod network is deployed. The node status will change to
+                            <code class="ph codeph no-translate">Ready</code> soon after the <code class="ph codeph no-translate">calico-node</code>
+                        DaemonSet Pods are Ready.</div>Example
+                    output:<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_um1_mlq_rbc"><code>NAME                                STATUS   ROLES                  AGE     VERSION
+azure-example-control-plane-7ffnl   Ready    control-plane,master   6m18s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-l4bv8   Ready    control-plane,master   14m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-n4g4l   Ready    control-plane,master   18m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-mpctb            Ready    &lt;none&gt;                 15m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-qglp9            Ready    &lt;none&gt;                 15m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-sgrd6            Ready    &lt;none&gt;                 16m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-wzbkl            Ready    &lt;none&gt;                 16m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the Pods with the command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get --all-namespaces pods</code></pre>Verify
+                    the
+                    output:<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_vys_plq_rbc"><code>NAMESPACE                           NAME                                                             READY   STATUS    RESTARTS      AGE
+calico-system                       calico-kube-controllers-57fbd7bd59-v4tss                         1/1     Running   0             19m
+calico-system                       calico-node-59llv                                                1/1     Running   0             17m
+calico-system                       calico-node-7t7wj                                                1/1     Running   0             16m
+calico-system                       calico-node-pf8q8                                                1/1     Running   0             17m
+calico-system                       calico-node-sh2b7                                                1/1     Running   0             8m17s
+calico-system                       calico-node-tmxl5                                                1/1     Running   0             19m
+calico-system                       calico-node-vt5fh                                                1/1     Running   0             18m
+calico-system                       calico-node-whfs8                                                1/1     Running   0             18m
+calico-system                       calico-typha-797c9666d5-5w99r                                    1/1     Running   0             19m
+calico-system                       calico-typha-797c9666d5-hj6mj                                    1/1     Running   0             18m
+calico-system                       calico-typha-797c9666d5-s7rc6                                    1/1     Running   0             17m
+capa-system                         capa-controller-manager-74fffb5676-ch6xd                         1/1     Running   0             11m
+capi-kubeadm-bootstrap-system       capi-kubeadm-bootstrap-controller-manager-867759cc67-vg4lh       1/1     Running   0             15m
+capi-kubeadm-control-plane-system   capi-kubeadm-control-plane-controller-manager-5df55579c4-pc8x9   1/1     Running   1 (11m ago)   15m
+capi-system                         capi-controller-manager-79cc58bf5f-xsp9t                         1/1     Running   0             15m
+cappp-system                        cappp-controller-manager-85b5c77497-8ss8r                        1/1     Running   0             14m
+capv-system                         capv-controller-manager-7bf4d8b66-6x2mx                          1/1     Running   0             14m
+capz-system                         capz-controller-manager-5d4c6468bf-wfhcc                         1/1     Running   0             14m
+capz-system                         capz-nmi-2cbrg                                                   1/1     Running   0             14m
+capz-system                         capz-nmi-8dllm                                                   1/1     Running   0             14m
+capz-system                         capz-nmi-95dfk                                                   1/1     Running   0             14m
+capz-system                         capz-nmi-rtnd4                                                   1/1     Running   0             14m
+cert-manager                        cert-manager-848f547974-gjc5p                                    1/1     Running   1 (10m ago)   15m
+cert-manager                        cert-manager-cainjector-54f4cc6b5-rnh4f                          1/1     Running   0             15m
+cert-manager                        cert-manager-webhook-7c9588c76-rn2sd                             1/1     Running   0             15m
+kube-system                         cluster-autoscaler-68c759fbf6-6vg5r                              1/1     Running   1 (11m ago)   20m
+kube-system                         coredns-78fcd69978-6gx44                                         1/1     Running   0             20m
+kube-system                         coredns-78fcd69978-gr5q7                                         1/1     Running   0             20m
+kube-system                         csi-azuredisk-controller-c8fb44c8b-jhmfz                         6/6     Running   5 (11m ago)   20m
+kube-system                         csi-azuredisk-controller-c8fb44c8b-lpbbs                         6/6     Running   0             20m
+kube-system                         csi-azuredisk-node-2g7vw                                         3/3     Running   0             8m17s
+kube-system                         csi-azuredisk-node-6rdqc                                         3/3     Running   0             18m
+kube-system                         csi-azuredisk-node-99c6q                                         3/3     Running   0             17m
+kube-system                         csi-azuredisk-node-9b4ms                                         3/3     Running   0             17m
+kube-system                         csi-azuredisk-node-mz5pr                                         3/3     Running   0             18m
+kube-system                         csi-azuredisk-node-r2t99                                         3/3     Running   0             16m
+kube-system                         csi-azuredisk-node-t7gfs                                         3/3     Running   0             20m
+kube-system                         etcd-azure-example-control-plane-7ffnl                           1/1     Running   0             8m15s
+kube-system                         etcd-azure-example-control-plane-l4bv8                           1/1     Running   0             16m
+kube-system                         etcd-azure-example-control-plane-n4g4l                           1/1     Running   0             19m
+kube-system                         kube-apiserver-azure-example-control-plane-7ffnl                 1/1     Running   0             8m16s
+kube-system                         kube-apiserver-azure-example-control-plane-l4bv8                 1/1     Running   0             16m
+kube-system                         kube-apiserver-azure-example-control-plane-n4g4l                 1/1     Running   0             19m
+kube-system                         kube-controller-manager-azure-example-control-plane-7ffnl        1/1     Running   0             8m17s
+kube-system                         kube-controller-manager-azure-example-control-plane-l4bv8        1/1     Running   0             16m
+kube-system                         kube-controller-manager-azure-example-control-plane-n4g4l        1/1     Running   1 (17m ago)   19m
+kube-system                         kube-proxy-82zdl                                                 1/1     Running   0             8m17s
+kube-system                         kube-proxy-fd9f9                                                 1/1     Running   0             18m
+kube-system                         kube-proxy-l6lgc                                                 1/1     Running   0             17m
+kube-system                         kube-proxy-lzswh                                                 1/1     Running   0             16m
+kube-system                         kube-proxy-ndfmt                                                 1/1     Running   0             20m
+kube-system                         kube-proxy-nxlp9                                                 1/1     Running   0             18m
+kube-system                         kube-proxy-v9sxp                                                 1/1     Running   0             17m
+kube-system                         kube-scheduler-azure-example-control-plane-7ffnl                 1/1     Running   0             8m16s
+kube-system                         kube-scheduler-azure-example-control-plane-l4bv8                 1/1     Running   0             16m
+kube-system                         kube-scheduler-azure-example-control-plane-n4g4l                 1/1     Running   1 (17m ago)   19m
+node-feature-discovery              node-feature-discovery-master-84c67dcbb6-d2gm7                   1/1     Running   0             20m
+node-feature-discovery              node-feature-discovery-worker-drgf6                              1/1     Running   0             17m
+node-feature-discovery              node-feature-discovery-worker-hcz6k                              1/1     Running   0             17m
+node-feature-discovery              node-feature-discovery-worker-pgbcd                              1/1     Running   0             16m
+node-feature-discovery              node-feature-discovery-worker-vhj96                              1/1     Running   0             16m
+tigera-operator                     tigera-operator-d499f5c8f-jnj8b                                  1/1     Running   1 (18m ago)   19m</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

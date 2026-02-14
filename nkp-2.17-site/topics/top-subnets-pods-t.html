@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Pod and Services Subnets</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Cluster Pod and Services Subnets</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Describes how to change Pods and Services subnets during cluster creation. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>A Kubernetes cluster defines subnets for Pods and Services. These subnets must not
+            overlap with subnets used by cluster Nodes, i.e. the machines that form the cluster. In
+            infrastructures where you allocate virtual IPs for LoadBalancer Services, the Pods and
+            Services subnets must not overlap with the virtual IP subnets.<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">If the default Pods or Services subnets overlap with any subnets used by
+                        cluster Nodes, you must change the Pods or Services subnets. You must do
+                        this at cluster creation.</li>
+<li class="li">The custom Pod network configurations for Grafana Loki are not
+                        supported.</li>
+<li class="li">The default subnets used in <span class="ph no-translate">NKP</span>
+                        are:<pre class="pre codeblock no-translate"><code>spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 192.168.0.0/16
+    services:
+      cidrBlocks:
+      - 10.96.0.0/12</code></pre></li>
+</ul>
+</div><p class="p">To change the subnets, perform the following steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Generate the YAML Ain't Markup Language (YAML) manifests for the cluster using
+                    the <code class="ph codeph no-translate">--dry-run</code> and <code class="ph codeph no-translate">-o yaml</code> flags, along with
+                    the desired <code class="ph codeph no-translate">nkp cluster create</code> command.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="subnets_pods_t__codeblock_qcg_k5n_qbc"><code>nkp create cluster preprovisioned --cluster-name ${CLUSTER_NAME} --control-plane-endpoint-host &lt;control plane endpoint host&gt; --control-plane-endpoint-port &lt;control plane endpoint port, if different than 6443&gt; --dry-run -o yaml &gt; cluster.yaml</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To modify the Services subnet, add or edit the
+                        <code class="ph codeph no-translate">spec.clusterNetwork.services.cidrBlocks</code> field of the
+                        <code class="ph codeph no-translate">Cluster</code> object.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="subnets_pods_t__codeblock_brf_45n_qbc"><code>kind: Cluster
+spec:
+  clusterNetwork:
+    services:
+      cidrBlocks:
+      - 10.0.0.0/12</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To modify the cluster: Add or edit the
+                        <code class="ph codeph no-translate">spec.clusterNetwork.pods.cidrBlocks</code> field.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="subnets_pods_t__codeblock_xh1_r5n_qbc"><code>kind: Cluster
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 172.16.0.0/16</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If using Calico CNI, update its configuration to edit the
+                        <code class="ph codeph no-translate">data."custom-resources.yaml".spec.calicoNetwork.ipPools.cidr</code>
+                    field with your desired Pod subnet.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="subnets_pods_t__codeblock_kty_t5n_qbc"><code>apiVersion: v1
+data:
+  custom-resources.yaml: |
+    apiVersion: operator.tigera.io/v1
+    kind: Installation
+    metadata:
+      name: default
+    spec:
+      # Configures Calico networking.
+      calicoNetwork:
+        # Note: The ipPools section cannot be modified post-install.
+        ipPools:
+        - blockSize: 26
+          cidr: 172.16.0.0/16
+kind: ConfigMap
+metadata:
+  name: calico-cni-&lt;cluter-name&gt;</code></pre></div>
+<div class="itemgroup stepresult">When you provision the cluster, the configured Pod and Services subnets
+                    are applied.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

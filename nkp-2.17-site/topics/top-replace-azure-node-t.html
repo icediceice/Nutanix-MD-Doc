@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Replacing a Node</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure Management Tools</div>
+    <h1>Azure: Replacing a Node</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">In certain situations, you may want to delete a worker node and have Cluster API
+        replace it with a newly provisioned machine.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-azure-custom-create-cluster-t.html" title="Create an Azure cluster in a non-air-gapped environment.">Azure: Creating a Cluster</a></li>
+<li class="li"><a class="xref" href="top-azure-make-cluster-self-managed-t.html" title="How to make a Kubernetes cluster manage itself.">Azure: Making the Cluster Self-Managed</a></li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Identify the name of the node to delete.</span>
+<div class="itemgroup info">List the nodes.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_l1n_wg1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get nodes</code></pre>
+<p class="p">The output from this command resembles the following:</p>
+<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_by2_q2t_5bc"><code>NAME                                STATUS   ROLES                  AGE   VERSION
+azure-example-control-plane-ckwm4   Ready    control-plane,master   35m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-d4fdf   Ready    control-plane,master   31m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-qrvm9   Ready    control-plane,master   33m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-4w7gq            Ready    &lt;none&gt;                 33m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-6gb9k            Ready    &lt;none&gt;                 33m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-p2n8c            Ready    &lt;none&gt;                 11m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-s5zbh            Ready    &lt;none&gt;                 33m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export a variable with the node name for the next steps. This example uses the
+                    name <code class="ph codeph no-translate">ip-10-0-100-85.us-west-2.compute.internal</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_idp_zg1_sbc"><code>export NAME_NODE_TO_DELETE="&lt;azure-example-control-plane-ckwm4&gt;"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the Machine resource.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_gvy_1h1_sbc"><code>export NAME_MACHINE_TO_DELETE=$(kubectl --kubeconfig ${CLUSTER_NAME}.conf get machine -ojsonpath="{.items[?(@.status.nodeRef.name==\"$NAME_NODE_TO_DELETE\")].metadata.name}")
+kubectl --kubeconfig ${CLUSTER_NAME}.conf delete machine "$NAME_MACHINE_TO_DELETE"</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_n31_ch1_sbc"><code>machine.cluster.x-k8s.io "aws-example-1-md-0-cb9c9bbf7-t894m" deleted</code></pre><p class="p">The
+                        command will not return immediately. It will return after the Machine
+                        resource has been deleted.</p><p class="p">The corresponding Node resource is also
+                        deleted a few minutes after the Machine resource is deleted.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Observe that the Machine resource is being replaced using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_azd_2h1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get machinedeployment</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_bd2_t2t_5bc"><code>NAME                 CLUSTER         REPLICAS   READY   UPDATED   UNAVAILABLE   PHASE       AGE     VERSION
+azure-example-md-0   azure-example   4          3       4         1             ScalingUp   7m30s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+long-running-md-0    long-running    4          4       4         0             Running     7m28s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre><p class="p">In
+                        this example, there are two replicas, but only 1 is ready. One replica is
+                        unavailable, and the <code class="ph codeph no-translate">ScalingUp</code> phase means a new Machine is
+                        being created.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify the replacement Machine using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_lc5_gh1_sbc"><code>export NAME_NEW_MACHINE=$(kubectl --kubeconfig ${CLUSTER_NAME}.conf get machines \
+    -l=cluster.x-k8s.io/deployment-name=${CLUSTER_NAME}-md-0 \
+    -ojsonpath='{.items[?(@.status.phase=="Running")].metadata.name}{"\n"}')
+echo "$NAME_NEW_MACHINE"</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_nbn_52t_5bc"><code>azure-example-md-0-d67567c8b-2674r azure-example-md-0-d67567c8b-n276j azure-example-md-0-d67567c8b-pzg8k azure-example-md-0-d67567c8b-z8km9</code></pre><p class="p">If
+                        the output is empty, the new Machine has probably exited the
+                            <code class="ph codeph no-translate">Provisioning</code> phase and entered the
+                            <code class="ph codeph no-translate">Running</code> phase.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify the replacement Node using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_mnj_kh1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get nodes </code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_ovg_v2t_5bc"><code>NAME                                STATUS   ROLES                  AGE     VERSION
+azure-example-control-plane-d4fdf   Ready    control-plane,master   43m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-qrvm9   Ready    control-plane,master   45m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-control-plane-tz56m   Ready    control-plane,master   8m22s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-4w7gq            Ready    &lt;none&gt;                 45m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-6gb9k            Ready    &lt;none&gt;                 45m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-p2n8c            Ready    &lt;none&gt;                 22m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+azure-example-md-0-s5zbh            Ready    &lt;none&gt;                 45m     v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre><p class="p">If
+                        the output is empty, the Node resource is not yet available or does not yet
+                        have the expected annotation. Wait a few minutes, then repeat the
+                        command.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

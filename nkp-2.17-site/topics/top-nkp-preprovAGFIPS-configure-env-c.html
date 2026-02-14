@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped FIPS: Configuring the Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned FIPS Air-gapped Installation</div>
+    <h1>Pre-provisioned Air-gapped FIPS: Configuring the Environment</h1>
+  </header>
+<div class="body conbody">
+<p class="p">In order to create a cluster in a Pre-provisioned Air-gapped environment, you must first
+      prepare the environment.</p>
+<p class="p">The instructions below outline how to fulfill the requirements for using pre-provisioned
+      infrastructure in an air-gapped environment. In order to create a cluster, you must first
+      setup the environment with necessary artifacts. All artifacts for Pre-provisioned Air-gapped
+      need to get onto the bastion host. Artifacts needed by nodes must be unpacked and distributed
+      on the bastion before other provisioning will work in the absence of an internet
+      connection.</p>
+<p class="p">There is an air-gapped bundle available for download in the Nutanix Support portal (see <a class="xref" href="top-download-nkp-t.html" rel="external noopener" target="_blank">Downloading NKP</a>). In previous <span class="ph">NKP</span> releases, the distro package bundles were
+      included in the downloaded air-gapped bundle. Currently, that air-gapped bundle contains the
+      following artifact with the exception of the distro packages:</p>
+<ul class="ul" id="nkp_preprovAG_configure_env_c__ul_idn_tls_kbc">
+<li class="li">Containerd tarball</li>
+</ul>
+<ol class="ol" id="nkp_preprovAG_configure_env_c__ol_jdn_tls_kbc">
+<li class="li">Set the Artifacts
+        directory.<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=<var class="keyword varname no-translate">Path to artifacts bundle directory</var></code></pre>Replace
+          <code class="ph codeph no-translate">Path to artifacts bundle directory</code> with the path to the artifacts bundle
+        directory. The artifacts directory contains the packages and artifacts required to configure
+        the pre-provisioned host.</li>
+<li class="li"><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Download</a>
+<code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code> ,
+        and extract the tarball to a local
+        directory:<pre class="pre codeblock no-translate" id="nkp_preprovAG_configure_env_c__codeblock_awv_yls_kbc"><code>tar -xzvf nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz -C ${ARTIFACTS_DIRECTORY}</code></pre></li>
+<li class="li">You will need to fetch the distro packages as well as other artifacts. By fetching the
+        distro packages from distro repositories, you get the latest security fixes available at
+        machine image build time.</li>
+<li class="li">(Required for air-gapped environment) Create a package bundle.<p class="p">NKP requires Operating
+          System packages to be available in the base image. These packages are available in the
+          package repositories accessible over the internet. As air-gapped environments are
+          restricted from accessing these repositories, you must first create a package bundle where
+          the repositories can be accessed. Then, transfer this bundle to an air-gapped environment
+          to build the OS image in an air-gapped environment.</p><p class="p">Example
+        command:</p><pre class="pre codeblock no-translate"><code>nkp create package-bundle ${<var class="keyword varname no-translate">OS_TYPE</var>} --artifacts-directory ${<var class="keyword varname no-translate">ARTIFACTS_DIRECTORY</var>}</code></pre></li>
+</ol>
+<section class="section" id="nkp_preprovAG_configure_env_c__section_hfd_mms_kbc"><h2 class="title sectiontitle">Setup Process</h2>
+</section>
+<section class="section">
+<ol class="ol" id="nkp_preprovAG_configure_env_c__ol_zvq_rms_kbc">
+<li class="li">The bootstrap image must be extracted and loaded onto the <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">bastion host</a>.</li>
+<li class="li">Artifacts must be copied onto cluster hosts for nodes to access.</li>
+<li class="li">If using GPU, those artifacts must be positioned locally.</li>
+<li class="li">Registry seeded with images locally.</li>
+</ol>
+</section>
+<section class="section" id="nkp_preprovAG_configure_env_c__section_eld_vms_kbc"><h2 class="title sectiontitle">Load the Bootstrap Image</h2>
+<ol class="ol" id="nkp_preprovAG_configure_env_c__ol_fgw_cns_kbc">
+<li class="li">Assuming you have downloaded
+              <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>
+          from the <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">download site</a> mentioned above and
+          extracted the tarball, you will load the bootstrap.</li>
+<li class="li">Load the bootstrap image on your bastion
+          machine:<pre class="pre codeblock no-translate" id="nkp_preprovAG_configure_env_c__codeblock_is4_fns_kbc"><code>docker load -i konvoy-bootstrap-image-<var class="keyword varname no-translate">nkp-version</var>.tar</code></pre></li>
+</ol>
+</section>
+<section class="section" id="nkp_preprovAG_configure_env_c__Pre-provisionedAir-gappedFIPS_ConfigureEnvironment-Copyair-gappedartifactsontoclusterhosts"><h2 class="title sectiontitle">Copy air-gapped artifacts onto cluster hosts</h2>
+<p class="p">Using the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>, you can copy the required artifacts
+        onto your cluster hosts.</p>
+<ol class="ol" id="nkp_preprovAG_configure_env_c__ol_rdn_tls_kbc">
+<li class="li">Assuming you have downloaded
+              <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>
+          , extract the tarball to a local directory:</li>
+<li class="li">Export the following environment variables, ensuring that all control plane and worker
+          nodes are
+              included:<pre class="pre codeblock no-translate" id="nkp_preprovAG_configure_env_c__codeblock_lpq_h4s_kbc"><code>export CONTROL_PLANE_1_ADDRESS="&lt;control-plane-address-1&gt;"
+export CONTROL_PLANE_2_ADDRESS="&lt;control-plane-address-2&gt;"
+export CONTROL_PLANE_3_ADDRESS="&lt;control-plane-address-3&gt;"
+export WORKER_1_ADDRESS="&lt;worker-address-1&gt;"
+export WORKER_2_ADDRESS="&lt;worker-address-2&gt;"
+export WORKER_3_ADDRESS="&lt;worker-address-3&gt;"
+export WORKER_4_ADDRESS="&lt;worker-address-4&gt;"
+export SSH_USER="&lt;ssh-user&gt;"
+export SSH_PRIVATE_KEY_FILE="&lt;private key file&gt;"</code></pre><p class="p"><code class="ph codeph no-translate">SSH_PRIVATE_KEY_FILE</code>
+            must be either the name of the SSH private key file in your working directory or an
+            absolute path to the file in your user’s home directory.</p></li>
+<li class="li">(Optional) Create a FIPS-compliant
+            image:<pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre><p class="p">The Nutanix Image Builder
+            creates a FIPS-compliant OS image. For more information, see Supported Infrastructure
+            Operating Systems.</p></li>
+<li class="li">(Optional) Upload NVIDIA GPU drivers:<p class="p">Download the <a class="xref" href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/#runfile" rel="external noopener" target="_blank">NVIDIA runfile</a> for your NVIDIA driver version
+            from the NVIDIA <a class="xref" href="https://download.nvidia.com/XFree86/Linux-x86_64/" rel="external noopener" target="_blank">download
+            site</a>.</p><pre class="pre codeblock no-translate"><code>export NVIDIA_RUNFILE=<var class="keyword varname no-translate">Path to NVIDIA driver runfile</var></code></pre><p class="p">Replace
+              <code class="ph codeph no-translate">Path to NVIDIA driver runfile</code> with the path to the NVIDIA driver
+            runfile.</p><p class="p">The Nutanix Image Builder uploads the NVIDIA driver runfile to the target
+            host for GPU workload support.</p></li>
+<li class="li">(Optional) Specify a provider
+            hint:<pre class="pre codeblock no-translate"><code>export PROVIDER=<var class="keyword varname no-translate">aws|azure|gcp|vsphere|nutanix</var></code></pre><p class="p">Replace
+              <code class="ph codeph no-translate">aws|azure|gcp|vsphere|nutanix</code> with the provider name when you install
+            provider specific utilities.</p><p class="p">This helps the image builder install the appropriate
+            provider specific utilities on the host.</p></li>
+<li class="li">Upload the artifacts onto cluster hosts with the following
+            command:<pre class="pre codeblock no-translate" id="nkp_preprovAG_configure_env_c__codeblock_ez1_k4s_kbc"><code>nkp upload image-artifacts \
+--ssh-host ${CONTROL_PLANE_1_ADDRESS},${CONTROL_PLANE_2_ADDRESS},${CONTROL_PLANE_3_ADDRESS},{WORKER_1_ADDRESS},{WORKER_2_ADDRESS},{WORKER_3_ADDRESS},{WORKER_4_ADDRESS} \
+--ssh-username ${SSH_USER} \
+${SSH_PRIVATE_KEY_FILE:+--ssh-private-key-file ${SSH_PRIVATE_KEY_FILE}} \
+${SSH_PASSWORD:+--ssh-password ${SSH_PASSWORD}} \
+${SSH_PORT:+--ssh-port ${SSH_PORT}} \
+--artifacts-directory ${ARTIFACTS_DIRECTORY} \
+{NVIDIA_RUNFILE:+--nvidia-runfile ${NVIDIA_RUNFILE}} \
+${PROVIDER:+--provider ${PROVIDER}} \
+${FIPS_ENABLED:+--fips}</code></pre><p class="p">NIB uses variable overrides to specify base image
+            and container images to use in your new machine image. The variable overrides files for
+            NVIDIA and FIPS can be ignored unless adding an overlay feature.</p></li>
+</ol>
+<div class="p">Use the --overrides flag and reference either
+                <code class="ph codeph no-translate">fips.yaml</code> or <code class="ph codeph no-translate">offline-fips.yaml</code> manifests located
+            in the <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/overrides" rel="external noopener" target="_blank">overrides directory</a> or see these pages in the
+                documentation:<ul class="ul" id="nkp_preprovAG_configure_env_c__d38e584">
+<li class="li"><a class="xref" href="top-override-fips-air-gap-c.html" title="The offline FIPS override files apply FIPS mode in air-gapped environments for secure infrastructure management.">FIPS Overrides</a></li>
+<li class="li"><a class="xref" href="top-fips-140-2-comp-c.html" title="Understand FIPS-140 operating mode and requirements.">Create FIPS 140 Images</a></li>
+</ul></div>
+</section>
+</div>
+</body>
+</html>

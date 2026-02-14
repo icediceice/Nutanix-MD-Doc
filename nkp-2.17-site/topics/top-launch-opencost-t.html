@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitoring Cost Using OpenCost</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Cost Monitoring</div>
+    <h1>Monitoring Cost Using OpenCost</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) Ultimate provides built‑in cost
+        observability with OpenCost, enabling real‑time cluster‑level cost monitoring. OpenCost
+        monitors costs for individual clusters and retains metrics for the configuration defined in
+        the upstream helm chart at
+            <span class="ph filepath no-translate">https://github.com/opencost/opencost-helm-chart/blob/main/charts/opencost/values.yaml</span>.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div><p class="p">In earlier <span class="ph no-translate">NKP</span> versions,
+                Kubecost provides cost visibility for individual clusters. Starting with <span class="ph no-translate">NKP</span> 2.17, OpenCost replaces
+                Kubecost and the <span class="ph no-translate">NKP</span> UI provides
+                robust cost observability features, ensuring a seamless transition when you upgrade
+                from version 2.16.</p><span class="ph no-translate">NKP</span> enables
+            OpenCost in the management cluster and collects cost metrics remotely from each workload
+            cluster. The <span class="ph no-translate">NKP</span> UI displays the
+            costs from the last day and the last seven days across each clusters, workspaces, and
+                projects.<p class="p">To launch the OpenCost application in the <span class="ph no-translate">NKP</span> UI:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">NKP</span> UI
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the workspace header drop-down list, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the cluster widget, click <span class="ph uicontrol no-translate">View Details</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the <span class="keyword wintitle no-translate">General Cluster Information</span> page, open the
+                        <span class="ph uicontrol no-translate">Enabled Applications</span> tab.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Navigate to <span class="ph uicontrol no-translate">OpenCost</span> and click
+                        <span class="ph uicontrol no-translate">Dashboard</span>.</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph no-translate">NKP</span> launches the OpenCost
+                        application, which provides the following views:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Cost Allocation</span> tab: Displays the allocation of
+                            cloud resource costs to your NKP cluster. Costs are broken down by
+                            cluster, node, namespace, controller kind, controller, service, pod, and
+                            container over the past seven days.</li>
+<li class="li"><span class="ph uicontrol no-translate">Cloud Costs</span> tab: Displays actual billing data
+                            from your public cloud provider using their billing and pricing APIs.
+                            OpenCost supports multiple cloud providers and requires configuration of
+                            billing data access. In some cases, the default pricing from your cloud
+                            infrastructure provider might not reflect your actual rates. To ensure
+                            accurate reporting, you can override provider pricing by updating the
+                            local OpenCost Helm values file. The override must match the name of the
+                            cloud provider you are customizing. For more information, see <a class="xref" href="https://opencost.io/docs/configuration/#cloud-costs" rel="external noopener" target="_blank">Cloud Costs</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">External Costs</span> tab: Provides visibility into
+                            external expenses that are not directly tied to Kubernetes resources but
+                            are relevant to overall cost reporting.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) To make the cost data accurate, provide a custom pricing model, see
+                        <a class="xref" href="top-opencost-custom-override-t.html" title="OpenCost supports accessing cloud costs across multiple accounts and providers, including on-premises environments. Each cloud service provider has unique configuration requirements, but OpenCost can aggregate costs from all providers into a single view.">Providing Custom Pricing Overrides for OpenCost</a>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

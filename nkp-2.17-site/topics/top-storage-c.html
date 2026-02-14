@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Storage</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP</div>
+    <h1>Storage</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This document describes the model used in Kubernetes for managing persistent, cluster-scoped
+      storage for workloads requiring access to persistent data.</p>
+<p class="p">A workload on Kubernetes typically requires the following types of storage:</p>
+<ul class="ul" id="storage_c__ul_ltw_4vk_pbc">
+<li class="li">Ephemeral Storage</li>
+<li class="li">Persistent Volume</li>
+<li class="li">Objects</li>
+</ul>
+<section class="section" id="storage_c__Ephemeral-Storage"><h2 class="title sectiontitle">Ephemeral Storage</h2>
+<p class="p">Ephemeral storage, by its name, is ephemeral because it is cleaned up when the workload is
+        deleted or the container crashes. For example, the following are examples of ephemeral
+        storage provided by Kubernetes:</p>
+<table class="table frame-bottom" id="storage_c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Types of Ephemeral Storage</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:66.66666666666666%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="storage_c__table_tfk_kw5_v4__entry__1">Ephemeral Storage Type</th>
+<th class="entry" id="storage_c__table_tfk_kw5_v4__entry__2">Location</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__1">EmptyDir volume</td>
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__2">Managed by kubelet under <code class="ph codeph no-translate">/var/lib/kubelet</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__1">Container logs</td>
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__2">Typically under <code class="ph codeph no-translate">/var/logs/containers</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__1">Container image layers</td>
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__2">Managed by container runtime (for example, under
+                  <code class="ph codeph no-translate">/var/lib/containerd</code>)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__1">Container writable layers</td>
+<td class="entry" headers="storage_c__table_tfk_kw5_v4__entry__2">Managed by container runtime (e.g., under
+                <code class="ph codeph no-translate">/var/lib/containerd</code>)</td>
+</tr>
+</tbody></table>
+<p class="p">Kubernetes automatically manages ephemeral storage and typically does not require explicit
+        settings. However, you might need to express capacity requests for temporary storage so that
+          <code class="ph codeph no-translate">kubelet</code> can use that information to ensure that each node has enough.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Persistent Volume</h2>
+<p class="p">Persistent Volumes are storage resources that can be used by the cluster. Persistent
+        Volumes are volume plug-ins that have lifecycle capabilities that are independent of any
+        Kubernetes Pod or Deployment. A Kubernetes persistent volume (PV) is an object that allows
+        pods to access persistent storage on a storage device and defined via a Kubernetes
+        StorageClass. Unlike regular volumes, which are transient in nature, PVs are persistent,
+        supporting stateful application use cases.</p>
+<p class="p">You may have stateful workloads requiring persistent storage whose lifecycle is longer than
+        that of Pods or containers. For instance, a database server needs to recover database files
+        after it crashes. For those cases, the workloads need to use PersistentVolumes (PV).</p>
+<p class="p">Persistent Volumes are resources that represent storage in the cluster that has been
+        provisioned by an administrator or dynamically provisioned using Storage Classes. Unlike
+        ephemeral storage, the lifecycle of a PersistentVolume is independent of that of the
+        workload that uses it.</p>
+<p class="p">The Persistent Volume API objects capture the details of the implementation of the storage,
+        be that NFS, iSCSI, or a cloud-provider-specific storage system. In order to use a
+        Persistent Volume (PV), your application needs to invoke a Persistent Volume Claim
+        (PVC).</p>
+</section>
+<section class="section" id="storage_c__section_stp_rvk_pbc"><h2 class="title sectiontitle">Persistent Volume Claim</h2>
+<p class="p">A persistent volume claim (PVC) is a storage request. A workload that requires persistent
+        volumes uses a persistent volume claim (PVC) to express its request for persistent storage.
+        A PVC can request a specific size and Access Modes (for example, they can be mounted after
+        read/write or many times read-only).</p>
+<p class="p">Any workload can specify a PersistentVolumeClaim. For example, a Pod may need a volume that
+        is at least 4Gi large or a volume mounted under <code class="ph codeph no-translate">/data</code> in the container’s
+        filesystem. If a PersistentVolume (PV) satisfies the specified requirements in the
+        PersistentVolumeClaim (PVC), it will be bound to the PVC before the Pod starts.</p>
+<p class="p"><span class="ph uicontrol no-translate">Related Information</span>:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-storage-for-apps-c.html">Storage for Applications</a> in the Kommander component</li>
+<li class="li">Kubernetes Storage: <a class="xref" href="https://kubernetes.io/docs/concepts/storage/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/storage/</a></li>
+<li class="li">Kubernetes persistent storage design document: <a class="xref" href="https://github.com/kubernetes/design-proposals-archive/tree/main/storage" rel="external noopener" target="_blank">https://github.com/kubernetes/design-proposals-archive/tree/main/storage</a></li>
+<li class="li"><a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

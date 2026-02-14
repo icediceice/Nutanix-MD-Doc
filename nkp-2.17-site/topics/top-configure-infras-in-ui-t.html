@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Configuring an Infrastructure in the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools</div>
+    <h1>AWS: Configuring an Infrastructure in the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This page refers to working inside the AWS Console to add an Infrastructure
+        Provider</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">First, you will create the Infrastructure in the UI. Then, you will fill out the
+                provider form.</p>
+<p class="p">To configure an AWS Provider with a User Role in the AWS Console (UI), perform the
+                following steps:</p>
+</section>
+<section id="configure_infras_in_ui_t__steps_upm_wh1_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="configure_infras_in_ui_t__steps_upm_wh1_sbc"><li class="li step">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Infrastructure Providers</span> in the
+                        <span class="ph uicontrol no-translate">Administration</span> section of the sidebar menu.</span>
+</li><li class="li step">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Add Infrastructure Provider</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Amazon Web Services (AWS)</span> option.</span>
+</li><li class="li step">
+<span class="ph cmd">Ensure <span class="ph uicontrol no-translate">Role</span> is selected as the <span class="ph uicontrol no-translate">Authentication
+                        Method</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">Enter a name for your infrastructure provider. Select a name that matches the
+                    AWS user.</span>
+</li><li class="li step">
+<span class="ph cmd">Enter the <span class="ph uicontrol no-translate">Role ARN</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">You can add an <span class="ph uicontrol no-translate">External ID</span> if you share the Role with a
+                    3rd party. External IDs secure your environment from accidentally used roles. </span>
+</li><li class="li step">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>. </span>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_ogh_d31_sbc">
+<h2 class="title topictitle2" id="ariaid-title2">Fill out the Add Infrastructure Provider Form</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>To fill out the Add Infrastructure Provider form in the AWS Console using
+                Static Credentials, perform the following steps:</section>
+<section id="task_ogh_d31_sbc__steps_c33_h31_sbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_ogh_d31_sbc__steps_c33_h31_sbc"><li class="li step">
+<span class="ph cmd">In Kommander, select the Workspace associated with the credentials you are
+                        adding.</span>
+</li><li class="li step">
+<span class="ph cmd">Navigate to <span class="ph uicontrol no-translate">Administration</span> &gt;
+                            <span class="ph uicontrol no-translate">Infrastructure Providers</span> and click <span class="ph uicontrol no-translate">Add
+                            Infrastructure Provider</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Amazon Web Services (AWS)</span> option.</span>
+</li><li class="li step">
+<span class="ph cmd">Ensure <span class="ph uicontrol no-translate">Static</span> is selected as the Authentication
+                        Method.</span>
+</li><li class="li step">
+<span class="ph cmd">Enter a name for your infrastructure provider for later reference. Consider
+                        choosing a name that matches the AWS user.</span>
+</li><li class="li step">
+<span class="ph cmd">Fill out the access and secret keys using the keys generated above.</span>
+</li><li class="li step">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

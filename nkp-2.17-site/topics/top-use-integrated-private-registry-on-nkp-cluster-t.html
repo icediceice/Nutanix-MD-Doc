@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using Harbor on an NKP Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications / Application Management Using the UI</div>
+    <h1>Using Harbor on an NKP Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic provides instructions for using Harbor as an additional private image
+        registry as an <span class="ph no-translate">NKP</span> management cluster on
+        Nutanix infrastructure. You can configure your clusters to securely pull container images
+        from Harbor, enhancing security, reliability, and efficiency in managing container images
+        across <span class="ph no-translate">NKP</span> environments.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure you complete the following:</p>
+<ul class="ul">
+<li class="li">Install <span class="ph no-translate">NKP</span> Management or
+                    Workload Cluster running on Nutanix infrastructure.</li>
+<li class="li">Access to the <span class="ph no-translate">NKP</span> UI with
+                    administrative privileges.</li>
+<li class="li">Install and configure the Kubernetes CLI <code class="ph codeph no-translate">kubectl</code> to interact
+                    with your cluster.</li>
+<li class="li">Access to Kubernetes cluster with the necessary permissions to create secrets
+                    and modify cluster configurations.</li>
+<li class="li">Deploy and enable Harbor.</li>
+<li class="li">Create Harbor registry credentials.</li>
+<li class="li">Install Docker on your local machine.<p class="p">For more information, see <a class="xref" href="https://goharbor.io/docs/2.12.0/administration/managing-users/" rel="external noopener" target="_blank">Managing Users</a>.</p></li>
+<li class="li">A valid container image to push to Harbor.</li>
+<li class="li">Network connectivity between the cluster nodes and Harbor.</li>
+</ul>
+<p class="p">To use Harbor on an <span class="ph no-translate">NKP</span> management
+                cluster on Nutanix infrastructure, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Use admin credentials to create a robot account for every cluster.</span>
+<div class="itemgroup info">For more information on how to create a robot account , see <a class="xref" href="https://goharbor.io/docs/2.12.0/working-with-projects/project-configuration/create-robot-accounts/" rel="external noopener" target="_blank">Create Project Robot Accounts</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a secret in Kubernetes for Harbor authentication using the robot account
+                    credentials you created in the previous step.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Modify the managed cluster resource:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl edit cluster &lt;WORKLOAD_CLUSTER_NAME&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update the <code class="ph codeph no-translate">imageRegistries</code>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>imageRegistries:
+- url: https://&lt;HARBOR_ADDRESS&gt;:5000
+  credentials:
+    secretRef:
+      name: harbor-registry-credentials</code></pre>
+</div>
+<div class="itemgroup stepresult">Save and verify the changes.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the Harbor registry address:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export HARBOR_ADDRESS="$(kubectl -n kommander get kommandercluster host-cluster -o jsonpath='{.status.ingress.address}')"</code></pre>
+</div>
+<div class="itemgroup stepresult">This authenticates Docker with Harbor.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Modify deployment configuration to use Harbor:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>spec:
+  containers:
+    - name: my-app
+      image: &lt;HARBOR_ADDRESS&gt;:5000/library/my-app:latest</code></pre>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Deploy the application:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f my-app-deployment.yaml</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Verify the deployment:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods -n &lt;namespace&gt;</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Configure authentication for NKP clusters that need to access images
+                    for launching workloads:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Log on to Harbor, navigate to the dashboard, and create a new username
+                            and password.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the management cluster, create a secret
+                            ("harbor-registry-credentials" ) to store your Harbor credentials
+                            ("username"/"password")</span>
+<div class="itemgroup info">This Harbor registry credentials allow the Management cluster to pull
+                            images from Harbor on the Management Cluster to deploy an app.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"> After the deployment, fetch the Ingress TLS certificate (TLS
+                            certificate) in case it is generated.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get kommandercluster -n kommander host-cluster -o jsonpath='{.status.ingress.caBundle}' | base64 -d &gt; ca.crt</code></pre>
+<p class="p">Store the <code class="ph codeph no-translate">ca.crt</code> for future configuration.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">To enable secure access to Harbor, update the registry configuration by
+                            creating a secret.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>REGISTRY_USERNAME="username"
+REGISTRY_PASSWORD="password"
+kubectl create secret generic harbor-registry-credentials \
+--from-literal username=$REGISTRY_USERNAME \
+--from-literal password=$REGISTRY_PASSWORD \
+--from-file=ca.crt=&lt;(kubectl -n kommander get kommandercluster host-cluster -o jsonpath='{.status.ingress.caBundle}' | base64 -d)</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Include the <code class="ph codeph no-translate">ca.crt</code> only if the Harbor
+                                installation uses a private CA signed certificate.</div>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

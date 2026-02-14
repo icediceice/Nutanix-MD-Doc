@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preparing Velero</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster / Cluster Applications and Persistent Volumes Backup / Azure, vSphere, GCP, or Pre-provisioned Cluster Backup</div>
+    <h1>Preparing Velero</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable <code class="ph codeph no-translate">restic</code> backup capabilities by providing a custom
+        configuration of Velero.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create an Override with a custom configuration for Velero. This custom
+                    configuration deploys the <code class="ph codeph no-translate">node-agent</code> service, which enables
+                        <code class="ph codeph no-translate">restic</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: velero-overrides
+  namespace: kommander
+data:
+  values.yaml: |
+    ---
+    deployNodeAgent: true
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Reference the created Override in Velero’s <code class="ph codeph no-translate">AppDeployment</code> to
+                    apply the new configuration.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl -n kommander patch appdeployment velero --type='merge' --patch-file=/dev/stdin
+spec:
+  configOverrides:
+    name: velero-overrides
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait until the <code class="ph codeph no-translate">node-agent</code> has been deployed: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>until kubectl get daemonset -A | grep -m 1 "node-agent"; do 0.1 ; done</code></pre>
+</div>
+<div class="itemgroup info">The <code class="ph codeph no-translate">node-agent</code> is ready after a similar output appears: </div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kommander                node-agent                                       
+3         3        0       3            0           &lt;none&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the configuration has been updated before proceeding with the next
+                    section.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n kommander wait --for=condition=Ready kustomization velero</code></pre>
+</div>
+<div class="itemgroup info">The output should look similar to this.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kustomization.kustomize.toolkit.fluxcd.io/velero condition met</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

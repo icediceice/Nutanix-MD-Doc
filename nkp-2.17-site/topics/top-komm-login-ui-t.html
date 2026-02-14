@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Logging In To the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned Non-Air-gapped Installation</div>
+    <h1>Pre-provisioned: Logging In To the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Log in to the UI Dashboard. After you build the Konvoy cluster and install Kommander,
+        verify your installation. The cluster waits for all the applications to be ready by default. </p>
+<section id="verify_komm_login_ui_t__steps_a2x_ckb_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="verify_komm_login_ui_t__steps_a2x_ckb_4bc"><li class="li step stepexpand">
+<span class="ph cmd">By default, you can log in to the UI in Kommander with the credentials provided
+                    in this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="verify_komm_login_ui_t__codeblock_if4_fkb_4bc"><code>nkp open dashboard --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the URL and credentials at any time if necessary.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get dashboard --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Do the following:</span>
+<div class="itemgroup info">Only use static credentials to access the UI for configuring an external
+                    identity provider (see <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a>). Treat them as
+                    back up credentials rather than using them for normal access. </div>
+<ol class="ol substeps" id="verify_komm_login_ui_t__substeps_br4_jmb_4bc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Rotate the password using the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="verify_komm_login_ui_t__codeblock_wrd_mmb_4bc"><code>nkp experimental rotate dashboard-password</code></pre>
+</div>
+<div class="itemgroup info">The output displays the new
+                            password.<pre class="pre codeblock no-translate" id="verify_komm_login_ui_t__codeblock_dkc_4mb_4bc"><code>Password: kqZ31lMBSCLcBjUKVwLJMQL2PxalipIzZw5Pjyw09wDqjWV3dz2wPSSBYi09JGJp</code></pre></div>
+<div class="itemgroup info">
+<p class="p">You can perform the following operations on identity providers:</p>
+<ul class="ul">
+<li class="li">Create an identity provider</li>
+<li class="li">Temporarily disable an identity provider</li>
+<li class="li">Create groups</li>
+</ul>
+</div>
+</li>
+</ol>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<p class="p"><span class="ph uicontrol no-translate">Dashboard UI Functions</span></p>
+<p class="p">After installing the Konvoy component and building a cluster as well as successfully
+                installing Kommander and logging into the UI, you are now ready to customize
+                configurations. For more information, <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>. The majority of the customization such as
+                attaching clusters and deploying applications takes place in the dashboard or the
+                    <span class="ph no-translate">NKP</span> UI. </p>
+</section>
+</div>
+</body>
+</html>

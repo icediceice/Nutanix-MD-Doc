@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding an LDAP Connector</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers / External LDAP Directory Configuration</div>
+    <h1>Adding an LDAP Connector</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Each LDAP directory is set up in unique ways. So, these steps are important. Add the
+        LDAP authentication mechanism using the CLI or UI.  </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This topic describes the configuration of an <span class="ph no-translate">NKP</span> cluster to connect to the
+                    <cite class="cite">Online LDAP Test Server</cite> in Forum Systems Web site at <a class="xref" href="https://www.forumsys.com/tutorials/integration-how-to/ldap/online-ldap-test-server/" rel="external noopener" target="_blank">https://www.forumsys.com/tutorials/integration-how-to/ldap/online-ldap-test-server/</a>. For demonstration purpose, the configuration
+                shown uses <code class="ph codeph no-translate">insecureNoSSL: true</code>. In production, you should protect
+                LDAP communication with a properly configured transport layer security (TLS). When
+                using TLS, as an admin, you can add <code class="ph codeph no-translate">insecureSkipVerify: true</code> to
+                    <code class="ph codeph no-translate">spec.ldap</code> to skip server certificate verification, if
+                needed.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> This topic does not cover all possible configurations. For more information, see
+                    <cite class="cite">Dex LDAP connector reference</cite> documentation on GitHub at <a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/ldap.md" rel="external noopener" target="_blank">https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/ldap.md</a>.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Choose whether to establish an external LDAP globally or for a specific
+                    workspace.</span>
+<ul class="ul choices">
+<li class="li choice">Global LDAP - identity provider serves all workspaces: Create and apply
+                        the following objects:<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ldap-password
+  namespace: kommander
+type: Opaque
+stringData:
+  password: password
+---
+apiVersion: dex.mesosphere.io/v1alpha1
+kind: Connector
+metadata:
+  name: ldap
+  namespace: kommander
+spec:
+  enabled: true
+  type: ldap
+  displayName: LDAP Test
+  ldap:
+    host: ldap.forumsys.com:389
+    insecureNoSSL: true
+    bindDN: cn=read-only-admin,dc=example,dc=com
+    bindSecretRef:
+      name: ldap-password
+    userSearch:
+      baseDN: dc=example,dc=com
+      filter: "(objectClass=inetOrgPerson)"
+      username: uid
+      idAttr: uid
+      emailAttr: mail
+    groupSearch:
+      baseDN: dc=example,dc=com
+      filter: "(objectClass=groupOfUniqueNames)"
+      userMatchers:
+      - userAttr: DN
+        groupAttr: uniqueMember
+      nameAttr: ou
+EOF</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The value for the LDAP connector
+                                <code class="ph codeph no-translate">spec:displayName</code> (here <span class="ph uicontrol no-translate">LDAP
+                                Test</span>) appears on the <span class="ph uicontrol no-translate">Login</span> button
+                            for this identity provider in the <span class="ph no-translate">NKP</span> UI. Enter a name
+                            for the users.</div></li>
+<li class="li choice">Workspace LDAP - identity provider serves a specific workspace: Create
+            and apply the following objects:<div class="note note note_note"><span class="note__title">Note:</span> Establish LDAP for a specific workspace in the
+              scope of multiple tenants.<ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">Obtain the workspace name for which you are establishing an LDAP
+                      authentication server.<pre class="pre codeblock no-translate"><code>kubectl get workspaces</code></pre><p class="p">Note
+                        down the value under the <code class="ph codeph no-translate">WORKSPACE NAMESPACE</code>
+                      column.</p></li>
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to that
+                      namespace.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;your-namespace&gt;</code></pre></li>
+<li class="li">Create and apply the following objects on that
+                        workspace.<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ldap-password
+  namespace: ${WORKSPACE_NAMESPACE}
+type: Opaque
+stringData:
+  password: password
+---
+apiVersion: dex.mesosphere.io/v1alpha1
+kind: Connector
+metadata:
+  name: ldap
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  enabled: true
+  type: ldap
+  displayName: LDAP Test
+  ldap:
+    host: ldap.forumsys.com:389
+    insecureNoSSL: true
+    bindDN: cn=read-only-admin,dc=example,dc=com
+    bindSecretRef:
+      name: ldap-password
+    userSearch:
+      baseDN: dc=example,dc=com
+      filter: "(objectClass=inetOrgPerson)"
+      username: uid
+      idAttr: uid
+      emailAttr: mail
+    groupSearch:
+      baseDN: dc=example,dc=com
+      filter: "(objectClass=groupOfUniqueNames)"
+      userMatchers:
+      - userAttr: DN
+        groupAttr: uniqueMember
+      nameAttr: ou
+EOF</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The value for the LDAP connector
+                          <code class="ph codeph no-translate">spec:displayName </code>(here <span class="ph uicontrol no-translate">LDAP Test</span>)
+                        appears on the <span class="ph uicontrol no-translate">Login</span> button for this identity
+                        provider in the <span class="ph no-translate">NKP</span> UI.
+                        Choose a name for the users.</div></li>
+</ol>
+</li>
+</ul></div></li>
+</ul>
+</div></div></section>
+</div>
+</body>
+</html>

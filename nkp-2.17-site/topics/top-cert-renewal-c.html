@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Certificate Renewal</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Certificate Renewal</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">When you create a cluster, Kubernetes establishes a public key infrastructure (PKI) to
+    generate the transport layer security (TLS) certificates required to secure communication
+    between various components, such as <code class="ph codeph no-translate">etcd</code>,
+    <code class="ph codeph no-translate">kubernetes-apiserver</code>, and <code class="ph codeph no-translate">kube-proxy</code>. These certificates
+    expire by default after one year and renew when the administrator updates the
+    cluster.</p>
+<p class="p">Kubernetes automatically renew all certificates during control plane upgrades. For
+      administrators managing long-running clusters or clusters that they do not upgrade often, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) provides automated certificate renewal
+      without a cluster upgrade or out-of-band certificate rotation.</p>
+<p class="p">You can renew the control plane certificate using one of the following automated methods:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-cert-renewal-CAPI-t.html" title="Nutanix Kubernetes Platform (NKP) enables automated renewal of the certificate on the control plane nodes before it expires. The control plane certificate renewal process uses cluster API (CAPI) and applies to all infrastructure providers except Amazon Elastic Kubernetes Services (EKS) and Azure Kubernetes Services (AKS).">Renewing the Control Plane Certificate Using Cluster API Method</a></li>
+<li class="li"><a class="xref" href="top-cert-renewal-systemd-t.html" title="Nutanix Kubernetes Platform (NKP) supports the automated renewal of certificates on the control plane nodes before it expire. This process uses a systemd timer and service and applies to all infrastructure providers except for Nutanix, Amazon Elastic Kubernetes Services (EKS), and Azure Kubernetes Services (AKS).">Renewing the Control Plane Certificate Using Systemd Method</a></li>
+</ul>
+<div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Nutanix recommends that you renew the control plane certificates in the <span class="ph no-translate">NKP</span> cluster only using the Cluster API
+            (CAPI) method.</li>
+<li class="li"><span class="ph no-translate">NKP</span> does not support automated
+            renewal of control plane certificates for attached clusters. Nutanix recommends renewing
+            the control plane certificates for those clusters manually to prevent cluster
+            inaccessibility due to an expired certificate.</li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>

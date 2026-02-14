@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the TunnelProxy Object in KommanderCluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions / Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</div>
+    <h1>Enabling the TunnelProxy Object in KommanderCluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable the TunnelProxy Object in KommanderCluster.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Ensure to set the required variables as described in <a class="xref" href="top-enable-proxied-access-using-cli-t.html" title="Enabling a proxied access allows you to access Attached and Managed clusters that are network-restricted, in a private network, firewalled, or at the edge.">Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</a> and create a TunnelProxy
+                    object as described in <a class="xref" href="top-create-tunnelproxy-object-t.html">Creating a TunnelProxy Object</a> before
+                    you run the following commands.</li>
+<li class="li">Ensure you run the following command on the Management cluster. <p class="p">For more
+                        information on switching cluster contexts, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</p></li>
+</ul>
+<p class="p">To enable the TunnelProxy, reference the object in the KommanderCluster object:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">On the Management cluster, patch the <code class="ph codeph no-translate">KommanderCluster</code> object
+                    with the name of the <code class="ph codeph no-translate">TunnelProxy</code> you created on the previous
+                    page.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl patch --type merge kommanderclusters -n ${WORKSPACE_NAMESPACE} ${NETWORK_RESTRICTED_CLUSTER} --patch "{\"spec\": {\"clusterTunnelProxyConnectorRef\": { \"name\": \"${TUNNEL_PROXY_NAME}\"}}}"</code></pre>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

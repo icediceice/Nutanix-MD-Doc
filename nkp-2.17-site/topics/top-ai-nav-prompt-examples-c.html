@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Selected Prompt Examples</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator Queries</div>
+    <h1>Selected Prompt Examples</h1>
+  </header>
+<div class="body conbody">
+<p class="p">You can use the AI Navigator to help you with a variety of tasks related to creating and
+      managing clusters, and prompts can be fairly complex, and not necessarily limited to <span class="ph no-translate">NKP</span>. Consider these examples:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Evaluate a YAML Ain't Markup Language (YAML) Manifest</span>: <p class="p">For this
+          query:</p><pre class="pre codeblock no-translate"><code>Explain this yaml:
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: nvidia-critical-app
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: nvidia-critical-app</code></pre><p class="p">The AI Navigator returns output like this
+          example:</p><pre class="pre codeblock no-translate" id="ai_nav_prompt_examples_c__codeblock_gly_5zv_t2c"><code>The provided YAML configuration represents a PodDisruptionBudget (PDB) object in Kubernetes.
+Here's a breakdown of its components:
+
+apiVersion: policy/v1: This indicates that the configuration is using the policy API group version 1,
+which is the version that includes the PodDisruptionBudget resource.
+
+kind: PodDisruptionBudget: This specifies that the resource 
+being defined is a PodDisruptionBudget.
+
+metadata: This section contains metadata about the PDB, including:
+
+name: nvidia-critical-app: This is the name of the PodDisruptionBudget,
+which in this case is nvidia-critical-app.
+
+spec: This section defines the desired behavior of the PodDisruptionBudget:
+
+maxUnavailable: 1: This specifies that at most 1 pod that matches the selector 
+can be unavailable at any given time due to voluntary disruptions (like evictions). 
+This means that during maintenance or other disruptions, at least one pod must remain available.
+
+selector: This defines which pods the PDB applies to:
+
+matchLabels: This is a label selector that matches pods with the label app: nvidia-critical-app. 
+Only pods with this label will be considered when evaluating the disruption budget.
+
+In summary, this PodDisruptionBudget ensures that when managing 
+the pods labeled with app: nvidia-critical-app, 
+at least one pod must remain available during voluntary disruptions, 
+allowing for a degree of high availability for the application.
+
+Sources 
+------- 
+[Specifying a Disruption Budget for your Application] (https://kubernetes.io/docs/tasks/run-application/configure-pdb/) 
+[[Deployments] (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) 
+[Disruptions] (https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Securing access to Prometheus Node Exporter</span><p class="p">For this
+          query:</p><pre class="pre codeblock no-translate"><code>How do I update a TLS Thumbprint?</code></pre><p class="p">The AI Navigator
+          returns output like this
+        example:</p><pre class="pre codeblock no-translate"><code>To secure access to the Prometheus Node Exporter in Nutanix Kubernetes Platform (NKP) or DKP, 
+you can configure the Prometheus Monitoring application to use authorization by following these steps:
+
+1. Access the DKP/NKP UI: 
+
+   - Navigate to the Applications tab for the cluster(s) in question.
+
+2. Locate the Prometheus Monitoring Application: 
+  
+   - Find the application tile for the "Prometheus Monitoring" application.
+
+3. Edit the Application: 
+   
+   - Click on the "three dot" menu in the lower right-hand side of the card and choose 'Edit'.
+
+4. Modify Configuration:
+
+   - Click on the 'Configuration' tab on the right-hand side.
+
+5. Depending on your DKP/NKP version, copy and paste the appropriate YAML configuration:
+  
+   For DKP/NKP versions &gt;= 2.8:
+
+prometheus-node-exporter:
+  kubeRBACProxy:
+    enabled: true
+  prometheus:
+    monitor:
+      scheme: https
+      bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tlsConfig:
+        insecureSkipVerify: true
+
+For DKP versions &lt; 2.8:
+
+prometheus:
+  additionalRulesForClusterRole:
+   - apiGroups: [ "" ]
+     resources:
+       - services/kube-prometheus-stack-prometheus-node-exporter
+     verbs: [ "get", "list", "watch" ]
+prometheus-node-exporter:
+  kubeRBACProxy:
+    enabled: true
+  prometheus:
+    monitor:
+      scheme: https
+      bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tlsConfig:
+        insecureSkipVerify: true
+
+6. Save Configuration: Once you have pasted the appropriate YAML, save the configuration. 
+   The node-exporter pods on each node will be automatically restarted with the new configuration.
+     
+7. Verify Configuration: After a few moments, you can verify that the new configuration 
+   is working properly by inspecting the 'Status-&gt;Targets' section in the Prometheus Dashboard UI. 
+   Select the serviceMonitor/kommander/kube-prometheus-stack-prometheus-node-exporter/0 Target. 
+   It should show a target in the 'UP' state for each node in the cluster.
+
+By following these steps, 
+you will secure access to the Prometheus Node Exporter in your NKP or DKP environment.
+
+Sources 
+------- 
+[DKP/NKP - How to secure access to prometheus node exporter] (https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000003xRl0AI)
+[NKP|DKP: Scraping Prometheus metrics for non-NKP|DKP applications] (https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000001mXJ0AY)
+[Application Monitoring using Prometheus] (https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Kubernetes-Platform-v2_14:top-app-monitoring-using-prometheus-c.html)</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Describe Clock Skew in Ceph Cluster Status</span><p class="p">For this
+          query:</p><pre class="pre codeblock no-translate"><code>What is clock skew in Ceph cluster status?</code></pre><p class="p">The AI
+          Navigator returns output like this
+        example:</p><pre class="pre codeblock no-translate"><code>Clock skew in the status of a Ceph cluster refers to the difference in time 
+between the clocks of different nodes within the cluster. 
+It is critical for the monitors in a Ceph cluster to maintain tight time alignment, 
+as they rely on synchronized clocks to coordinate with other Ceph daemons. 
+
+If there is a significant clock skew between the monitor nodes, 
+it can lead to issues such as inconsistent cluster maps and coordination problems, 
+which may result in a HEALTH_WARN status for the cluster. 
+Monitoring and ensuring that the time is in sync across all nodes is essential for 
+the proper functioning of the Ceph cluster. 
+ 
+Sources 
+------- 
+[NKP|DKP: How to detect if a clock skew is affecting Rook-Ceph monitors in NKP|DKP?] (https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000001mXK0AY)
+[NKP|DKP: Time drift and etcd] (https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000001mcV0AQ)
+[Rook Ceph in DKP - How is implemented by default, how to troubleshoot and most common issues] (https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000001mVg0AI)</code></pre></li>
+</ul>
+</div>
+</body>
+</html>

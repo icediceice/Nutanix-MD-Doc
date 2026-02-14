@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enable the local RAG integration for the AI Navigator App</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator RAG / Installing AI Navigator RAG</div>
+    <h1>Enable the local RAG integration for the AI Navigator App</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Describes how to enable the local RAG integration for the AI Naviagtor
+        App.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To enable the local RAG integration for the AI Naviagtor App, perform the following
+                tasks:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In the NKP UI, select <span class="ph uicontrol no-translate">Management Cluster
+                    Workspace</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click on <span class="ph uicontrol no-translate">Applications</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Tools</span> section, find the <span class="ph uicontrol no-translate">NKP AI
+                        Navigator</span> app.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the UI, Click the <span class="ph uicontrol no-translate">three-dots </span> button and then
+                        <span class="ph uicontrol no-translate">Edit</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Add</span> the following configuration.</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">chatbotURL: http://ai-navigator-rag/v1/chat</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup info">
+<p class="p">The AI Navigator redeploys and uses the RAG with the configured Azure OpenAI
+                        endpoint.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

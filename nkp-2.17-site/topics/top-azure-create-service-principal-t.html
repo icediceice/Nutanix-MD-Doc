@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Creating a Service Principal</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure Prerequisites</div>
+    <h1>Azure: Creating a Service Principal</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">An Azure service principal is an identity created for use with applications, hosted
+        services, and other automated tools to access Azure resources. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Service principals provide access to Azure resources with your subscription level.
+                The access is restricted by the <a class="xref" href="https://learn.microsoft.com/en-us/azure/databricks/security/auth-authz/access-control/service-principal-acl" rel="external noopener" target="_blank">roles</a> assigned to the service principal.
+                For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/active-directory/develop/app-objects-and-service-principals?tabs=browser" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/active-directory/develop/app-objects-and-service-principals?tabs=browser</a> and <a class="xref" href="https://learn.microsoft.com/en-us/azure/databricks/security/auth-authz/access-control/service-principal-acl" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/databricks/security/auth-authz/access-control/service-principal-acl</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you have already set a service principal, then the environment variables needed
+                by KIB (<code class="ph codeph no-translate">[AZURE_CLIENT_SECRET</code>, <code class="ph codeph no-translate">AZURE_CLIENT_ID</code>,
+                    <code class="ph codeph no-translate">AZURE_TENANT_ID</code>, <code class="ph codeph no-translate">AZURE_SUBSCRIPTION_ID</code>] ) are
+                set and do not need repeated if you are still working in the same window.</div>
+<p class="p">They are listed below if you have not executed the Azure Service Principal steps.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Sign in to Azure.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="azure_create_service_principal_t__codeblock_ygb_vzs_5bc"><code>az login</code></pre>Output<pre class="pre codeblock no-translate" id="azure_create_service_principal_t__codeblock_fdb_wzs_5bc"><code>[
+  {
+    "cloudName": "AzureCloud",
+    "homeTenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "id": "b1234567-abcd-11a1-a0a0-1234a5678b90",
+    "isDefault": true,
+    "managedByTenants": [],
+    "name": "Mesosphere Developer Subscription",
+    "state": "Enabled",
+    "tenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "user": {
+      "name": "user@azuremesosphere.onmicrosoft.com",
+      "type": "user"
+    }
+  }
+]</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an Azure Service Principal (SP).</span>
+<div class="itemgroup info">
+<p class="p">This command will rotate the password if an SP with the name exists.</p>
+<pre class="pre codeblock no-translate" id="azure_create_service_principal_t__codeblock_i5f_yzs_5bc"><code>az ad sp create-for-rbac --role contributor --name "$(whoami)-konvoy" --scopes=/subscriptions/$(az account show --query id -o tsv) --query "{ client_id: appId, client_secret: password, tenant_id: tenant }"</code></pre>
+<pre class="pre codeblock no-translate" id="azure_create_service_principal_t__codeblock_g3f_11t_5bc"><code>{
+  "client_id": "7654321a-1a23-567b-b789-0987b6543a21",
+  "client_secret": "Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C",
+  "tenant_id": "a1234567-b132-1234-1a11-1234a5678b90"
+}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the  <code class="ph codeph no-translate">AZURE_CLIENT_SECRET</code> environment variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="azure_create_service_principal_t__codeblock_bgf_b1t_5bc"><code>export AZURE_CLIENT_SECRET="&lt;azure_client_secret&gt;" # Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C
+export AZURE_CLIENT_ID="&lt;client_id&gt;"               # 7654321a-1a23-567b-b789-0987b6543a21
+export AZURE_TENANT_ID="&lt;tenant_id&gt;"               # a1234567-b132-1234-1a11-1234a5678b90
+export AZURE_SUBSCRIPTION_ID="&lt;subscription_id&gt;"   # b1234567-abcd-11a1-a0a0-1234a5678b90</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure you have an override file to configure specific attributes of your Azure
+                    image. Otherwise, edit the YAML file for your OS directly. For more information,
+                    see <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/7447074a6d910e71ad2e61fc4a12820d073ae5ae/images/azure" rel="external noopener" target="_blank">https://github.com/mesosphere/konvoy-image-builder/tree/7447074a6d910e71ad2e61fc4a12820d073ae5ae/images/azure</a>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Installing Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned Non-Air-gapped Installation</div>
+    <h1>Pre-provisioned: Installing Kommander</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This section describes the installation instructions for the Kommander component of
+            <span class="ph no-translate">NKP</span> in a non-air-gapped
+        pre-provisioned environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>After installing the Konvoy component of <span class="ph no-translate">NKP</span>, continue with the installation
+            of the Kommander component that enables you to bring up the UI dashboard.<div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<div class="p"><span class="ph uicontrol no-translate">Tips and Recommendations</span>: <ul class="ul">
+<li class="li">The <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> flag ensures that you
+                    install Kommander on the correct cluster. For alternatives and to Provide
+                    Context for Commands with a kubeconfig File, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</li>
+<li class="li">Applications can take longer to deploy and time out the installation. Add the
+                        <code class="ph codeph no-translate">--wait-timeout &lt;time to wait&gt;</code> flag and specify a period
+                    (for example, <code class="ph codeph no-translate">1h</code>) to allocate more time to the deployment of
+                    applications.</li>
+<li class="li">If the Kommander installation fails, or you want to reconfigure applications,
+                    rerun the <code class="ph codeph no-translate">install</code> command to retry.</li>
+</ul></div>
+</div>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Nutanix support is unable to recover forgotten credentials.
+                    Prevent Kommander UI lockouts with the following best practices.<ul class="ul">
+<li class="li">Backup the <code class="ph codeph no-translate">kubeconfig</code> file.</li>
+<li class="li">Save your credentials.</li>
+<li class="li">Configure an IDP (identity provider) instead of using a username and
+                            password credentials. </li>
+</ul></div>
+</div></section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="nkp_preprov_install_komm_t__ul_jsz_zbr_mbc">
+<li class="li">Ensure you review all the prerequisites required for the installation.</li>
+<li class="li">Ensure you have a default StorageClass (see <a class="xref" href="top-identify-modify-your-storageclass-t.html" title="This StorageClass is required to install Kommander.">Identifying and Modifying Your StorageClass</a>).</li>
+<li class="li">Note the name of the cluster where you want to install Kommander. If you do not
+                    know the cluster name, use <code class="ph codeph no-translate">kubectl get clusters -A</code> to search
+                    and find it.</li>
+</ul>
+<p class="p">To create your Kommander installer configuration file, perform the following
+                steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable for your cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_nbl_gdr_mbc"><code>export CLUSTER_NAME=&lt;your-management-cluster-name&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the <code class="ph codeph no-translate">kubeconfig</code> file of your Management cluster to your
+                    local directory.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_st3_kdr_mbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt;&gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a configuration file for the deployment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_gbf_ndr_mbc"><code>nkp install kommander --init &gt; kommander.yaml </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the installer file to include configuration overrides for the
+                        <code class="ph codeph no-translate">rook-ceph-cluster</code>. </span>
+<div class="itemgroup info"><span class="ph no-translate">NKP</span>’s default configuration
+                    ships Ceph with PVC based storage that requires your CSI povider to support for
+                    PVC with type <code class="ph codeph no-translate">volumeMode: Block</code>. As this is not possible with
+                    the default local static provisioner, you can install Ceph in host storage mode
+                    and choose whether Ceph’s object storage daemon (osd) pods can consume all or
+                    just some of the devices on your nodes. Include one of the following
+                    overrides.</div>
+<ol class="ol substeps" id="nkp_preprov_install_komm_t__substeps_mzl_12r_mbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">To automatically assign all raw storage devices on all nodes to the
+                            Ceph cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_w45_g2r_mbc"><code>rook-ceph-cluster:
+    enabled: true
+    values: |
+      cephClusterSpec:
+        storage:
+          storageClassDeviceSets: []
+          useAllDevices: true
+          useAllNodes: true
+          deviceFilter: "&lt;&lt;value&gt;&gt;"</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">To assign specific storage devices on all nodes to the Ceph
+                            cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="nkp_preprov_install_komm_t__codeblock_zty_32r_mbc"><code>rook-ceph-cluster:
+    enabled: true
+    values: |
+      cephClusterSpec:
+        storage:
+          storageClassDeviceSets: []
+          useAllNodes: true
+          useAllDevices: false
+          deviceFilter: "^sdb."</code></pre>
+<div class="note note note_note" id="nkp_preprov_install_komm_t__note_fn2_n2r_mbc"><span class="note__title">Note:</span> If you want to assign specific devices to
+                                specific nodes using the <code class="ph codeph no-translate">deviceFilter</code> option, refer
+                                to <a class="xref" href="https://rook.io/docs/rook/v1.10/CRDs/Cluster/host-cluster/#specific-nodes-and-devices" rel="external noopener" target="_blank">Specific Nodes and
+                                Devices</a>. For general information on the
+                                    <code class="ph codeph no-translate">deviceFilter</code> value, refer to <a class="xref" href="https://rook.io/docs/rook/v1.10/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings" rel="external noopener" target="_blank">Storage Selection
+                                Settings</a>.</div>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Customize your <code class="ph codeph no-translate">kommander.yaml</code>.</span>
+<div class="itemgroup info">Some options include custom domains and certificates, HTTP proxy, and external
+                    load balancer.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the customized <code class="ph codeph no-translate">kommander.yaml</code> to install <span class="ph">NKP</span>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config kommander.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

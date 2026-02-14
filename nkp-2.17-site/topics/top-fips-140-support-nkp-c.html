@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIPS Support in NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / FIPS 140-3 Compliance</div>
+    <h1>FIPS Support in NKP</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes FIPS infrastructure support in <span class="ph no-translate">NKP</span>.</p>
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) supports provisioning a FIPS-enabled
+      Kubernetes control plane. Core Kubernetes components are compiled using a version of Go called
+      goboring, which uses a FIPS-certified cryptographic module for all cryptographic functions.
+      For more information, see <a class="xref" href="https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp3702.pdf" rel="external noopener" target="_blank">https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp3702.pdf</a>.</p>
+<p class="p">Before provisioning <span class="ph no-translate">NKP</span>, follow your OS
+      vendor’s instructions to ensure that your OS or OS images are prepared for operating in FIPS
+      mode. To view an example for Red Hat Enterprise Linux (RHEL), see <a class="xref" href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/security_guide/chap-federal_standards_and_regulations#sec-Enabling-FIPS-Mode" rel="external noopener" target="_blank">https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/security_guide/chap-federal_standards_and_regulations#sec-Enabling-FIPS-Mode</a>.</p>
+<p class="p">Additional helpful reading:</p>
+<ul class="ul">
+<li class="li">CSRC. See <a class="xref" href="https://csrc.nist.gov/publications/fips" rel="external noopener" target="_blank">https://csrc.nist.gov/publications/fips</a></li>
+<li class="li">Federal Information Processing Standards Publication. See <a class="xref" href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-2.pdf" rel="external noopener" target="_blank">https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-2.pdf</a></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> You cannot apply FIPS mode to an existing cluster. You must create a new cluster with FIPS
+      enabled. Similarly, a FIPS-mode cluster must remain a FIPS-mode cluster; you cannot change its
+      FIPS status after creating it.</div>
+</div>
+</body>
+</html>

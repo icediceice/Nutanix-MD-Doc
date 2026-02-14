@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLI: Creating a Network Policy for the Tunnel Server</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>CLI: Creating a Network Policy for the Tunnel Server</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This step is optional but improves security by restricting which remote hosts can
+                connect to the tunnel.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Apply a network policy that restricts tunnel access to specific namespaces and
+                    IP blocks. </span>
+<div class="itemgroup info">The following example permits connections from:<ul class="ul">
+<li class="li">Pods running in the <code class="ph codeph no-translate">kommander</code> and
+                                <code class="ph codeph no-translate">kube-federation-system</code> namespace. </li>
+<li class="li">Remote clusters with IP addresses in the ranges 192.0.2.0 to 192.0.2.255
+                            and 203.0.113.0 to 203.0.113.255. </li>
+<li class="li">Pods running in namespaces with a label
+                                <code class="ph codeph no-translate">kubetunnel.d2iq.io/networkpolicy</code> that match the
+                            tunnel name and namespace.</li>
+</ul></div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &gt; net.yaml &lt;&lt;EOF
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  namespace: ${namespace}
+  name: ${connector}-deny
+  labels:
+    kubetunnel.d2iq.io/tunnel-connector: ${connector}
+    kubetunnel.d2iq.io/networkpolicy-type: "tunnel-server"
+spec:
+  podSelector:
+    matchLabels:
+      kubetunnel.d2iq.io/tunnel-connector: ${connector}
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  namespace: ${namespace}
+  name: ${connector}-allow
+  labels:
+    kubetunnel.d2iq.io/tunnel-connector: ${connector}
+    kubetunnel.d2iq.io/networkpolicy-type: "tunnel-server"
+spec:
+  podSelector:
+    matchLabels:
+      kubetunnel.d2iq.io/tunnel-connector: ${connector}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: "kube-federation-system"
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: "kommander"
+    - namespaceSelector:
+        matchLabels:
+          kubetunnel.d2iq.io/networkpolicy: ${connector}-${namespace}
+    - ipBlock:
+        cidr: 192.0.2.0/24
+    - ipBlock:
+        cidr: 203.0.113.0/24
+EOF
+
+kubectl apply -f net.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To enable applications running in another namespace to access the attached
+                    cluster, add the label
+                        <code class="ph codeph no-translate">kubetunnel.d2iq.io/networkpolicy=${connector}-${namespace}</code>
+                    to the target namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl label ns ${namespace} kubetunnel.d2iq.io/networkpolicy=${connector}-${namespace}</code></pre>
+</div>
+<div class="itemgroup stepresult">All pods in the target namespace can now reach the attached cluster
+                    services.</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<ul class="ul">
+<li class="li">(Optional): If you want to access the network-restricted attached cluster from
+                    the Management cluster, <a class="xref" href="top-enable-proxied-access-using-cli-t.html" title="Enabling a proxied access allows you to access Attached and Managed clusters that are network-restricted, in a private network, firewalled, or at the edge.">Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</a></li>
+<li class="li">(Alternatively), start <a class="xref" href="top-cli-using-the-network-restricted-cluster-t.html">Using the Network-restricted Cluster</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

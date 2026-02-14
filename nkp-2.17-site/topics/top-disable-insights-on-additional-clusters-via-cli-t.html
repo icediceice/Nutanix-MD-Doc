@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disabling NKP Insights Engine in a Workspace via CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Uninstall NKP Insights / Disable NKP Insights Engine on Additional Clusters.</div>
+    <h1>Disabling NKP Insights Engine in a Workspace via CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Export the environment variable for the target workspace:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd"> To list all workspaces and their namespaces using the command <code class="ph codeph no-translate">kubectl
+                        get workspaces</code></span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;target_workspace_namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Disable the <span class="ph no-translate">Nutanix Kubernetes Platform
+                  Insights</span> (<span class="ph no-translate">NKP Insights</span>) Engine
+                    application on all clusters in a workspace by deleting the
+                        <code class="ph codeph no-translate">nkp-insights</code> AppDeployment on the management cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl delete appdeployment -n ${WORKSPACE_NAMESPACE} nkp-insights</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait until the <code class="ph codeph no-translate">HelmRelease</code> is removed from attached
+                    clusters:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n ${WORKSPACE_NAMESPACE} wait --for=delete helmrelease/nkp-insights --timeout=5m</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> The Insights Engine can take several minutes to delete completely.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

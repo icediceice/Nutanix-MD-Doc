@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Leveraging Multiple AWS Accounts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools</div>
+    <h1>AWS: Leveraging Multiple AWS Accounts</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Leverage Multiple AWS Accounts for Kubernetes Cluster Deployments.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can leverage multiple AWS accounts in your organization to meet specific business
+                purposes, reflect your organizational structure, or implement a multi-tenancy
+                strategy. Specific scenarios include:</p>
+<ul class="ul" id="multiple_aws_accounts_t__ul_tnr_2xz_rbc">
+<li class="li">Implementing isolation between environment tiers such as development, testing,
+                    acceptance, and production.</li>
+<li class="li">Implementing separation of concerns between management clusters, and workload
+                    clusters.</li>
+<li class="li">Reducing the impact of security events and incidents.</li>
+</ul>
+<p class="p">For additional benefits of using multiple AWS accounts, See the following white paper
+                at <a class="xref" href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html</a></p>
+<p class="p">This document describes how to leverage the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>)  to deploy a management
+                cluster, and multiple workload clusters, leveraging multiple AWS accounts. This
+                guide assumes you have some understanding of <a class="xref" href="top-nkp-capi-concepts-c.html">Cluster API concepts</a> and basic <span class="ph no-translate">NKP</span> provisioning workflows on
+                AWS.</p>
+<p class="p"><span class="ph uicontrol no-translate">Glossary</span></p>
+<ul class="ul">
+<li class="li">Management cluster - The cluster that runs in AWS and is used to create target
+                    clusters in different AWS accounts.</li>
+<li class="li">Target account - The account where the target cluster is created.</li>
+<li class="li">Source account - The AWS account where the CAPA controllers for the management
+                    cluster runs.</li>
+</ul>
+</section>
+<section class="section prereq" id="multiple_aws_accounts_t__prereq_bqs_nxz_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before you begin deploying <span class="ph no-translate">NKP</span> on
+                AWS, you configure the prerequisites for the environment you use either
+                non-air-gapped or air-gapped: <a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Prerequisites for Install</a></p>
+<ol class="ol">
+<li class="li">Deploy a management cluster in your AWS source account.<p class="p">AWS: <a class="xref" href="top-aws-create-new-AGcluster-t.html" title="Create an AWS Cluster in an air-gapped environment.">AWS Air-gapped: Creating a New Cluster</a></p></li>
+<li class="li">Configure a trusted relationship between source and target accounts and create a
+                    management cluster:</li>
+</ol>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy a <a class="xref" href="top-aws-create-mgmtcluster-t.html" title="Create an AWS Management Cluster in a non-air-gapped environment.">management cluster</a>
+                    in your AWS source account. <span class="ph no-translate">NKP</span> leverages the Cluster API provider for AWS (CAPA) to provision Kubernetes
+                    clusters in a declarative way. Customers declare the desired state of the
+                    cluster through a cluster configuration YAML file which is generated
+                    using.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="multiple_aws_accounts_t__codeblock_zmt_wxz_rbc"><code>nkp create cluster aws --cluster-name=${CLUSTER_NAME} \
+--dry-run \
+--output=yaml \
+&gt; ${CLUSTER_NAME}.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure a trusted relationship between source and target accounts.</span>
+<div class="itemgroup info">
+<p class="p">Follow all the prerequisite steps in both the source and target accounts</p>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create all policies and roles in management and workload accounts. For
+                            more information, see <a class="xref" href="top-aws-iam-artifacts-t.html" title="The CloudFormation Stack from AWS Cluster IAM Policies and Roles creates these policies and roles in the IAM Artifacts stack below.">AWS: Creating AWS IAM Artifact</a>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Establish a trust relationship in workload account for the management
+                            account.</span>
+<div class="itemgroup info">
+<ol class="ol" type="i">
+<li class="li">Go to your target (workload) account.</li>
+<li class="li">Search for the role
+                                        <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code>.</li>
+<li class="li">Navigate to the <span class="ph uicontrol no-translate">Trust Relationship</span> tab
+                                    and select <span class="ph uicontrol no-translate">Edit Trust Relationship</span>.</li>
+<li class="li">Add the following relationship:<pre class="pre codeblock no-translate"><code>{
+  "Effect": "Allow",
+  "Principal": {
+     "AWS": "arn:aws:iam::${mgmt-aws-account}:role/control-plane.cluster-api-provider-aws.sigs.k8s.io"
+  },
+  "Action": "sts:AssumeRole"
+}</code></pre></li>
+</ol>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Give permission to role in the source (management cluster) account to
+                            call the <code class="ph codeph no-translate">sts: AssumeRole API </code>.</span>
+<div class="itemgroup info">a. Log in to the source AWS account and attach the following inline
+                            policy to control-plane.cluster-api-provider-aws.sigs.k8s.io
+                            role.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+     {
+       "Effect": "Allow",
+       "Action": "sts:AssumeRole",
+       "Resource": [
+"arn:aws:iam::${workload-aws-account}:role/control-plane.cluster-api-provider-aws.sigs.k8s.io"
+       ]
+     }
+  ]
+}</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Modify the management cluster configuration file and update the
+                            AWSCluster object with following details.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="multiple_aws_accounts_t__codeblock_d3z_2yz_rbc"><code>apiVersion: infrastructure.cluster.x-k8s.io/v1alpha3
+kind: AWSCluster
+metadata:
+spec:
+  identityRef:
+     kind: AWSClusterRoleIdentity
+     name: cross-account-role
+…
+…
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha3
+kind: AWSClusterRoleIdentity
+metadata:
+  name: cross-account-role
+spec:
+  allowedNamespaces: {}
+  roleARN: "arn:aws:iam::${workload-aws-account}:role/control-plane.cluster-api-provider-aws.sigs.k8s.io"
+  sourceIdentityRef:
+    kind: AWSClusterControllerIdentity
+    name: default</code></pre>
+</div>
+</li>
+</ol>
+<div class="itemgroup stepresult">After performing the above steps, your Management cluster will be
+                    configured to create new managed clusters in the target AWS workload
+                    account.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

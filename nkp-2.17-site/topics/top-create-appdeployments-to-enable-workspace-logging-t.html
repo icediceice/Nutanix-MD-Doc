@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating AppDeployments to Enable Workspace Logging</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Workspace-level Logging</div>
+    <h1>Creating AppDeployments to Enable Workspace Logging</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to create AppDeployments to enable Workspace-level logging</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Workspace logging AppDeployments enable and deploy the logging stack to all attached
+                clusters within the workspace. Use the <span class="ph no-translate">NKP</span> UI to enable the logging applications,
+                or, alternately, use the CLI to create the AppDeployments.</p>
+<p class="p">To enable logging in <span class="ph no-translate">NKP</span> using the CLI, follow these steps on the management
+                cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Execute the following command to get the name and namespace of your
+                    workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre>
+<p class="p">And copy the values under the <code class="ph codeph no-translate">NAME</code> and
+                            <code class="ph codeph no-translate">NAMESPACE</code> columns for your workspace.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the <code class="ph codeph no-translate">WORKSPACE_NAME</code> variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAME=&lt;WORKSPACE_NAME&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;WORKSPACE_NAMESPACE&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure that Cert-Manager and Traefik are enabled in the workspace. If you want
+                    to find out if the applications are enabled on the management cluster workspace,
+                    you can run them.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get appdeployments --workspace ${WORKSPACE_NAME}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can confirm that the applications are deployed on the managed or attached
+                    cluster by running this <code class="ph codeph no-translate">kubectl</code> command in that cluster. </span>
+<div class="itemgroup info">Ensure you switch to the correct context or kubeconfig of the attached cluster
+                    for the following <code class="ph codeph no-translate">kubectl</code> command. For more information, see
+                        <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/</a>).<pre class="pre codeblock no-translate"><code>kubectl get helmreleases -n ${WORKSPACE_NAMESPACE}</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy these commands and run them on the management cluster from a command line
+                    to create the Logging-operator, Grafana-loki, and Grafana-logging
+                    AppDeployments.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment logging-operator --app logging-operator-3.17.9 --workspace ${WORKSPACE_NAME}
+nkp create appdeployment rook-ceph --app rook-ceph-1.10.3 --workspace ${WORKSPACE_NAME}
+nkp create appdeployment rook-ceph-cluster --app rook-ceph-cluster-<var class="keyword varname no-translate">your-ceph-version</var> --workspace ${WORKSPACE_NAME}
+nkp create appdeployment grafana-loki --app grafana-loki-0.69.16 --workspace ${WORKSPACE_NAME}
+nkp create appdeployment grafana-logging --app grafana-logging-6.57.4 --workspace ${WORKSPACE_NAME}</code></pre>
+</div>
+<div class="itemgroup info">Then, you can verify the cluster logging stack installation. For more
+                    information, see <a class="xref" href="top-verify-the-cluster-logging-stack-installation-t.html" title="How to verify the cluster's logging stack has been installed successfully.">Verifying the Cluster Logging Stack Installation</a>.</div>
+<div class="itemgroup info">To deploy the applications to selected clusters within the workspace, refer to
+                    the <a class="xref" href="top-cluster-scoped-app-config-from-nkp-ui-c.html" title="When you enable an application for a workspace, you deploy this application to all clusters within that workspace. You can also choose to enable or customize an application on certain clusters within a workspace.">Cluster-scoped Application Configuration from the NKP UI</a>.</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> We do not recommend installing Fluent Bit, which is
+                        responsible for collecting admin logs unless you have configured the Rook
+                        Ceph Cluster with sufficient storage space. Enabling admin logs through
+                        Fluent Bit might use around 2GB/day per node. For more information on how to
+                        configure the Rook Ceph Cluster, see <a class="xref" href="top-rook-ceph-in-nkp-c.html">Rook Ceph in NKP</a>. </div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To install Fluent Bit, create the AppDeployment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment fluent-bit --app fluent-bit-0.20.9 --workspace ${WORKSPACE_NAME}</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

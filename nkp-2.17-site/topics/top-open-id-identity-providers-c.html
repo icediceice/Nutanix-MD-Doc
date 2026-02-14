@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Identity Providers</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security</div>
+    <h1>Identity Providers</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">An Identity Provider (IdP) is a service that lets you manage identity information
+    for users, including groups. A cluster created in Kommander uses Dex as its IdP. Dex, in turn,
+    delegates to one or more external IdPs.</p>
+<p class="p">If you already use one or more of the following IdPs, you can configure Dex to use them:</p>
+<table class="table frame-bottom" id="open-id-identity-providers-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:16.666666666666664%"/><col style="width:16.666666666666664%"/><col style="width:16.666666666666664%"/><col style="width:16.666666666666664%"/><col style="width:16.666666666666664%"/><col style="width:16.666666666666664%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1">Name</th>
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">Supports Refresh Tokens</th>
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">Supports Groups Claim</th>
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">
+<p class="p">Supports <code class="ph codeph no-translate">preferred_username</code> Claim</p>
+</th>
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">Status</th>
+<th class="entry" id="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6">Notes</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/ldap.md" rel="external noopener" target="_blank">LDAP</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">stable</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/github.md" rel="external noopener" target="_blank">GitHub</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">stable</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/saml.md" rel="external noopener" target="_blank">SAML 2.0</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">stable</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/gitlab.md" rel="external noopener" target="_blank">GitLab</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">beta</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/oidc.md" rel="external noopener" target="_blank">OpenID Connect</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">beta</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6">Includes Salesforce, Azure, etc.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/google.md" rel="external noopener" target="_blank">Google</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">alpha</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/linkedin.md" rel="external noopener" target="_blank">LinkedIn</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">beta</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/microsoft.md" rel="external noopener" target="_blank">Microsoft</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">beta</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/authproxy.md" rel="external noopener" target="_blank">AuthProxy</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">alpha</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6">Authentication proxies such as Apache2 mod_auth, etc.</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/bitbucketcloud.md" rel="external noopener" target="_blank">Bitbucket Cloud</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">alpha</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__1"><a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/Documentation/connectors/openshift.md" rel="external noopener" target="_blank">OpenShift</a></td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__2">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__3">yes</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__4">no</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__5">stable</td>
+<td class="entry" headers="open-id-identity-providers-c__table_tfk_kw5_v4__entry__6"> </td>
+</tr>
+</tbody></table>
+<div class="note note note_note"><span class="note__title">Note:</span> These are the Identity Providers supported by Dex <a class="xref" href="https://github.com/dexidp/dex/blob/v2.22.0/README.md" rel="external noopener" target="_blank">2.22.0</a>, the version used by <span class="ph no-translate">NKP</span>.</div>
+</div>
+</body>
+</html>

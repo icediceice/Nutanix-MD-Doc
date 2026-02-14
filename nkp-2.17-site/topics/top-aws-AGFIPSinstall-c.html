@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Air-gapped with FIPS Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options</div>
+    <h1>AWS Air-gapped with FIPS Installation</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Installation instructions for installing <span class="ph no-translate">NKP</span> in an Amazon Web Services (AWS) air-gapped environment.</p>
+<p class="p">Remember, there are always more options for custom YAML Ain't Markup Language (YAML) in the
+        <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+        Tools</a> section, but this will get you operating with basic features.</p>
+<div class="p">If not already done, perform the following tasks in <a class="xref" href="top-get-started-nkp-t.html" title="At Nutanix, we partner with you throughout the entire cloud-native journey as follows:">Getting Started with NKP</a>.<ul class="ul">
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"><a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a></li>
+<li class="li"><a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+</ul></div>
+<section class="section" id="aws_AGinstall_c__section_vgb_krp_4bc"><h2 class="title sectiontitle">AWS Prerequisites</h2>
+<p class="p">Before you begin using Konvoy with AWS, you must:</p>
+<ol class="ol" id="aws_AGinstall_c__ol_upp_rrp_4bc">
+<li class="li">Follow the steps to create permissions and roles on the Minimal Permissions and Role to
+          Create Clusters page.<p class="p">For more information, see <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">AWS: Minimal Permissions and Role to Create Clusters</a>.</p></li>
+<li class="li">Create Cluster IAM Policies and Roles. <p class="p">For more information, see <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">AWS: Cluster Identity and Access Management Policies and Roles</a>.</p></li>
+<li class="li">Export the AWS region where you want to deploy the
+          cluster:<pre class="pre codeblock no-translate" id="aws_AGinstall_c__codeblock_rnf_5rp_4bc"><code>export AWS_REGION=us-west-2</code></pre></li>
+<li class="li">Export the AWS profile with the credentials you want to use to create the Kubernetes
+          cluster:<pre class="pre codeblock no-translate" id="aws_AGinstall_c__codeblock_ykx_vrp_4bc"><code>export AWS_PROFILE=&lt;profile&gt;</code></pre></li>
+</ol>
+<div class="note note note_note"><span class="note__title">Note:</span> If using AWS ECR as your local private registry, more information can be found on the
+        Registry Mirror Tools page.<p class="p">To deploy a cluster with a custom image in a region where
+            <a class="xref" href="https://cluster-api-aws.sigs.k8s.io/topics/images/built-amis.html" rel="external noopener" target="_blank">CAPI images</a> are not provided, you need to use
+            <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> to create your own image for the
+        region.</p></div>
+<div class="note warning note_warning" id="aws_AGinstall_c__note_mxc_xrp_4bc"><span class="note__title">Warning:</span> For multi-tenancy, every tenant needs to be in a
+        different AWS account to ensure they are truly independent of other tenants in order to
+        enforce security.</div>
+</section>
+</div>
+</body>
+</html>

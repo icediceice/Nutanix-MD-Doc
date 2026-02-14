@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Applications After Installing Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations</div>
+    <h1>Configuring Applications After Installing Kommander</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After you have a default configuration file, you can then configure each
+            <code class="ph codeph no-translate">app</code> either inline or by referencing another YAML file. The
+        configuration values for each <code class="ph codeph no-translate">app</code> correspond to the Helm Chart values for
+        the application.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">After the initial deployment of Kommander, you can find the application Helm
+                    Charts by checking the <code class="ph codeph no-translate">spec.chart.spec.sourceRef</code> field of the
+                    associated <code class="ph codeph no-translate">HelmRelease</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get helmreleases &lt;application&gt; -o yaml -n kommander</code></pre>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Inline configuration (using values) </span>: <p class="p">In this
+                        example, you configure the <code class="ph codeph no-translate">centralized-grafana</code> application
+                        with resource limits by defining the Helm Chart values in the Kommander
+                        configuration
+                    file.</p><pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  centralized-grafana:
+    values: |
+      grafana:
+        resources:
+          limits:
+            cpu: 150m
+            memory: 100Mi
+          requests:
+            cpu: 100m
+            memory: 50Mi
+...</code></pre></div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Reference another YAML file (using valuesFrom)</span>:
+            <p class="p">Alternatively, you can create another YAML file containing the configuration for
+              <code class="ph codeph no-translate">centralized-grafana</code> and reference that using
+              <code class="ph codeph no-translate">valuesFrom</code>. You can point to this file by using either a relative
+            path (from the configuration file location) or by using an absolute
+          path.</p><pre class="pre codeblock no-translate"><code>cat &gt; centralized-grafana.yaml &lt;&lt;EOF
+grafana:
+  resources:
+    limits:
+      cpu: 150m
+      memory: 100Mi
+    requests:
+      cpu: 100m
+      memory: 50Mi
+EOF</code></pre><pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  centralized-grafana:
+    valuesFrom: centralized-grafana.yaml
+...</code></pre></div>
+</div></div></section>
+</div>
+</body>
+</html>

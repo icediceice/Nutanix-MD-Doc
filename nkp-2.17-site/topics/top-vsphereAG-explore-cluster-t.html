@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere Air-gapped: Exploring the vSphere Air-gapped Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Installation in an Air-Gapped Environment</div>
+    <h1>vSphere Air-gapped: Exploring the vSphere Air-gapped Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This guide explains how to use the command line to interact with your newly deployed
+        Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before you start, make sure you have created a managed cluster, as described in
+                    <a class="xref" href="top-vsphereAG-custom-create-cluster-t.html" title="Create a vSphere Management Cluster in an air-gapped environment.">Create a New vSphere Air-gapped Cluster</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">When the managed cluster is created, the cluster life cycle services generate
+                    a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster and write it to a
+                    Secret. The <code class="ph codeph no-translate">kubeconfig</code> file is scoped to the cluster
+                    administrator. Get a <code class="ph codeph no-translate">kubeconfig</code> file for the workload
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_ldp_2lq_rbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a StorageClass with a vSphere datastore.</span>
+<ol class="ol substeps" id="gcp_explore_cluster_t__substeps_jvh_wwm_sbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Access the Datastore tab in the vSphere client and select a datastore
+                            by name.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Copy the URL of that datastore from the information dialog
+                            displayed.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Return to the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) CLI, and delete
+                            the existing <code class="ph codeph no-translate">StorageClass</code> with the command: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl delete storageclass vsphere-raw-block-sc</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Run the following command to create a new StorageClass, supplying the
+                            correct values for your environment.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_shk_bxm_sbc"><code>cat &lt;&lt;EOF &gt; vsphere-raw-block-sc.yaml
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+  name: vsphere-raw-block-sc
+provisioner: csi.vsphere.vmware.com
+parameters:
+  datastoreurl: "&lt;url&gt;"
+volumeBindingMode: WaitForFirstConsumer
+EOF
+</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the API server is up by listing the nodes.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_o2f_klq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get nodes</code></pre>
+<div class="note note note_note" id="gcp_explore_cluster_t__note_upj_mlq_rbc"><span class="note__title">Note:</span> The Status may take a few minutes to move to Ready
+                        while the Pod network is deployed. The Nodes' Status will change to Ready
+                        soon after the calico-node DaemonSet Pods are Ready.</div>
+<p class="p">The output resembles this example:</p>
+<pre class="pre codeblock no-translate"><code>NAME                                         STATUS   ROLES                  AGE   VERSION
+nutanix-e2e-air-gapped-1-control-plane-7llgd     Ready    control-plane,master   20h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-control-plane-vncbl     Ready    control-plane,master   19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-control-plane-wbgrm     Ready    control-plane,master   19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-md-0-74c849dc8c-67rv4   Ready    &lt;none&gt;                 19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-md-0-74c849dc8c-n2skc   Ready    &lt;none&gt;                 19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-md-0-74c849dc8c-nkftv   Ready    &lt;none&gt;                 19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-air-gapped-1-md-0-74c849dc8c-sqklv   Ready    &lt;none&gt;                 19h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the Pods with the command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_fwf_4lq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get pods -A</code></pre>Verify
+                    the
+                    output:<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_vys_plq_rbc"><code>NAMESPACE                NAME                                                                 READY   STATUS     RESTARTS      AGE
+calico-system            calico-kube-controllers-57fbd7bd59-qqd96                             1/1     Running    0             20h
+calico-system            calico-node-2m524                                                    1/1     Running    3 (19h ago)   19h
+calico-system            calico-node-bbhg5                                                    1/1     Running    0             20h
+calico-system            calico-node-cc5lf                                                    1/1     Running    2 (19h ago)   19h
+calico-system            calico-node-cwg7x                                                    1/1     Running    1 (19h ago)   19h
+calico-system            calico-node-d59hn                                                    1/1     Running    1 (19h ago)   19h
+calico-system            calico-node-qmmcz                                                    1/1     Running    0             19h
+calico-system            calico-node-wdqhx                                                    1/1     Running    0             19h
+calico-system            calico-typha-655489d8cc-b5jnt                                        1/1     Running    0             20h
+calico-system            calico-typha-655489d8cc-q92x9                                        1/1     Running    0             19h
+calico-system            calico-typha-655489d8cc-vjlkx                                        1/1     Running    0             19h
+kube-system              cluster-autoscaler-68c759fbf6-7d2ck                                  0/1     Init:0/1   0             20h
+kube-system              coredns-78fcd69978-qn4qt                                             1/1     Running    0             20h
+kube-system              coredns-78fcd69978-wqpmg                                             1/1     Running    0             20h
+kube-system              etcd-nutanix-e2e-cluster-1-control-plane-7llgd                      1/1     Running    0             20h
+kube-system              etcd-nutanix-e2e-cluster-1-control-plane-vncbl                      1/1     Running    0             19h
+kube-system              etcd-nutanix-e2e-cluster-1-control-plane-wbgrm                      1/1     Running    0             19h
+kube-system              kube-apiserver-nutanix-e2e-cluster-1-control-plane-7llgd            1/1     Running    0             20h
+kube-system              kube-apiserver-nutanix-e2e-cluster-1-control-plane-vncbl            1/1     Running    0             19h
+kube-system              kube-apiserver-nutanix-e2e-cluster-1-control-plane-wbgrm            1/1     Running    0             19h
+kube-system              kube-controller-manager-nutanix-e2e-cluster-1-control-plane-7llgd   1/1     Running    1 (19h ago)   20h
+kube-system              kube-controller-manager-nutanix-e2e-cluster-1-control-plane-vncbl   1/1     Running    0             19h
+kube-system              kube-controller-manager-nutanix-e2e-cluster-1-control-plane-wbgrm   1/1     Running    0             19h
+kube-system              kube-proxy-cpscs                                                     1/1     Running    0             19h
+kube-system              kube-proxy-hhmxq                                                     1/1     Running    0             19h
+kube-system              kube-proxy-hxhnk                                                     1/1     Running    0             19h
+kube-system              kube-proxy-nsrbp                                                     1/1     Running    0             19h
+kube-system              kube-proxy-scxfg                                                     1/1     Running    0             20h
+kube-system              kube-proxy-tth4k                                                     1/1     Running    0             19h
+kube-system              kube-proxy-x2xfx                                                     1/1     Running    0             19h
+kube-system              kube-scheduler-nutanix-e2e-cluster-1-control-plane-7llgd            1/1     Running    1 (19h ago)   20h
+kube-system              kube-scheduler-nutanix-e2e-cluster-1-control-plane-vncbl            1/1     Running    0             19h
+kube-system              kube-scheduler-nutanix-e2e-cluster-1-control-plane-wbgrm            1/1     Running    0             19h
+kube-system              kube-vip-nutanix-e2e-cluster-1-control-plane-7llgd                  1/1     Running    1 (19h ago)   20h
+kube-system              kube-vip-nutanix-e2e-cluster-1-control-plane-vncbl                  1/1     Running    0             19h
+kube-system              kube-vip-nutanix-e2e-cluster-1-control-plane-wbgrm                  1/1     Running    0             19h
+kube-system              vsphere-cloud-controller-manager-4zj7q                               1/1     Running    0             19h
+kube-system              vsphere-cloud-controller-manager-87tgm                               1/1     Running    0             19h
+kube-system              vsphere-cloud-controller-manager-xqmn4                               1/1     Running    1 (19h ago)   20h
+node-feature-discovery   node-feature-discovery-master-84c67dcbb6-txfw9                       1/1     Running    0             20h
+node-feature-discovery   node-feature-discovery-worker-8tg2l                                  1/1     Running    3 (19h ago)   19h
+node-feature-discovery   node-feature-discovery-worker-c5f6q                                  1/1     Running    0             19h
+node-feature-discovery   node-feature-discovery-worker-fjfkm                                  1/1     Running    0             19h
+node-feature-discovery   node-feature-discovery-worker-x6tz8                                  1/1     Running    0             19h
+tigera-operator          tigera-operator-d499f5c8f-r2srj                                      1/1     Running    1 (19h ago)   20h
+vmware-system-csi        vsphere-csi-controller-7ffd6884cc-d7rql                              7/7     Running    5 (19h ago)   20h
+vmware-system-csi        vsphere-csi-controller-7ffd6884cc-k82cm                              7/7     Running    2 (19h ago)   20h
+vmware-system-csi        vsphere-csi-controller-7ffd6884cc-qttkp                              7/7     Running    1 (19h ago)   20h
+vmware-system-csi        vsphere-csi-node-678hw                                               3/3     Running    0             19h
+vmware-system-csi        vsphere-csi-node-6tbsh                                               3/3     Running    0             19h
+vmware-system-csi        vsphere-csi-node-9htwr                                               3/3     Running    5 (20h ago)   20h
+vmware-system-csi        vsphere-csi-node-g8r6l                                               3/3     Running    0             19h
+vmware-system-csi        vsphere-csi-node-ghmr6                                               3/3     Running    0             19h
+vmware-system-csi        vsphere-csi-node-jhvgm                                               3/3     Running    0             19h
+vmware-system-csi        vsphere-csi-node-rp77r                                               3/</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

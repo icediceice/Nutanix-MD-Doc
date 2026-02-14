@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prerequisites: Cluster Configurations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</div>
+    <h1>Prerequisites: Cluster Configurations</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Before you convert a Pro cluster into a Managed cluster, review the following
+    information.</p>
+<section class="section" id="prereq-cluster-configs-r__SSO-Configuration"><h2 class="title sectiontitle">SSO Configuration</h2>
+<p class="p">After attachment, the SSO configuration of the Management cluster applies to the Managed
+        (formerly Pro) cluster. Any SSO configuration of the former Pro cluster will be
+        deleted. </p>
+<ul class="ul">
+<li class="li">If the Pro cluster has SSO configured but the Management cluster does not, you can copy
+          your Pro cluster’s SSO configuration (<code class="ph codeph no-translate">dex-controller</code> resources) to the
+          Management cluster before conversion. </li>
+<li class="li">If your Management cluster has SSO configured and the Pro cluster has another SSO
+          configuration, you can choose to keep one or both. To keep the configuration of your Pro
+          cluster, manually copy the <code class="ph codeph no-translate">dex-controller</code> resources to the Management
+          cluster before conversion. <span class="ph no-translate">NKP</span>
+          maintains the SSO configuration of your Management cluster automatically unless you
+          manually delete it.</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Domains and Certificates</h2>
+<p class="p">Any custom domain or certificate configuration you have set up for your Pro cluster
+        remains functional after you turn it into a Managed cluster.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> After conversion, any domain or certificate customizations you want to
+        apply to your Managed cluster must be done through the <code class="ph codeph no-translate">KommanderCluster</code>.
+        This object is now stored in the Management cluster.</div>
+</section>
+</div>
+</body>
+</html>

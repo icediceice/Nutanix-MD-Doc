@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere FIPS: BaseOS Image in vCenter</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / vSphere Installation Options / vSphere with FIPS Installation</div>
+    <h1>vSphere FIPS: BaseOS Image in vCenter</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Creating a base OS image from DVD ISO files is a one-time process. The base OS image file is
+      created in the vSphere Client for use in the vSphere VM template. Therefore, the base OS image
+      is used by <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> (NIB) to create a VM template to
+      configure Kubernetes nodes by the <span class="ph">NKP</span>
+      vSphere provider. </p>
+<section class="section" id="vsphere_create_image_c__section_zdf_try_pbc"><h2 class="title sectiontitle">The Base OS Image</h2>
+<p class="p">For vSphere, a username is populated by <code class="ph codeph no-translate">SSH_USERNAME</code> and the user can use
+        authorization through <code class="ph codeph no-translate">SSH_PASSWORD</code> or <code class="ph codeph no-translate">SSH_PRIVATE_KEY_FILE</code>
+        environment variables and required by default by packer. This user needs administrator
+        privileges. It is possible to configure a custom user and password when building the OS
+        image, however, that requires the Nutanix Image Builder (NIB) configuration to be
+        completed.</p>
+<p class="p">While creating the base OS image, it is important to take into consideration the following
+        elements:</p>
+<ul class="ul" id="vsphere_create_image_c__ul_ecz_wry_pbc">
+<li class="li">Storage configuration: Nutanix recommends customizing disk partitions and not configuring a
+          SWAP partition.</li>
+<li class="li">Network configuration: as NIB must download and install packages, activating the network
+          is required.</li>
+<li class="li">Connect to Red Hat: if using Red Hat Enterprise Linux (RHEL), registering with Red Hat
+          is required to configure software repositories and install software packages.</li>
+<li class="li">Software selection: Nutanix recommends choosing <span class="ph uicontrol no-translate">Minimal
+          Install</span>.</li>
+<li class="li"><span class="ph no-translate">NKP</span> recommends to install with the packages provided by the operating system package
+          managers. Use the version that corresponds to the major version of your operating
+          system.</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

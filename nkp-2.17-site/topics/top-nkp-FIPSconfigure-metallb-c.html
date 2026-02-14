@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned FIPS: Configuring the MetalLB</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned FIPS Installation</div>
+    <h1>Pre-provisioned FIPS: Configuring the MetalLB</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Create MetalLB configuration for your Pre-provisioned infrastructure.</p>
+<p class="p">Choose one of the following two protocols you want to use to announce service IPs. If your
+      environment is not currently equipped with a load balancer, you can use MetalLB. Otherwise,
+      your own load balancer will work, and you can continue the installation process with <a class="xref" href="top-nkp-preprovFIPS-install-komm-t.html" title="This section provides installation instructions for the Kommander component of NKP in a non-air-gapped pre-provisioned environment.">Pre-provisioned FIPS: Installing Kommander</a>. To use MetalLB, create MetalLB custom
+      resources for your Pre-provisioned infrastructure. MetalLB uses one of two protocols for
+      exposing Kubernetes services:</p>
+<ul class="ul" id="nkp_configure_metallb_c__ul_rxx_ppp_mbc">
+<li class="li">Layer 2, with Address Resolution Protocol (ARP)</li>
+<li class="li">Border Gateway Protocol (BGP)</li>
+</ul>
+<p class="p">Select one of the following procedures to create your MetalLB manifest for further
+      editing.</p>
+<section class="section" id="nkp_configure_metallb_c__section_p1w_5pp_mbc"><h2 class="title sectiontitle">Layer 2 Configuration</h2>
+<p class="p">Layer 2 mode is the simplest to configure: in many cases, you don’t need any
+        protocol-specific configuration, only IP addresses.</p>
+<p class="p">Layer 2 mode does not require the IPs to be bound to the network interfaces of your worker
+        nodes. It works by responding to ARP requests on your local network directly and giving the
+        machine’s MAC address to clients.</p>
+<p class="p">For example, the following configuration gives MetalLB control over IPs from 192.168.1.240
+        to 192.168.1.250, and configures Layer 2 mode:</p>
+<p class="p">The following values are generic, enter your specific values into the fields where
+        applicable.</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF &gt; metallb-conf.yaml
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: default
+  namespace: metallb-system
+spec:
+  addresses:
+  - 192.168.1.240-192.168.1.250
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: default
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - default
+EOF</code></pre>
+<p class="p">After this completes, run the following kubectl command. </p>
+<pre class="pre codeblock no-translate" id="nkp_configure_metallb_c__codeblock_gtp_1qp_mbc"><code>kubectl apply -f metallb-conf.yaml</code></pre>
+</section>
+<section class="section" id="nkp_configure_metallb_c__section_atg_ypp_mbc"><h2 class="title sectiontitle">BGP Configuration</h2>
+<p class="p">For a basic configuration featuring one BGP router and one IP address range, you need 4
+        pieces of information:</p>
+<ul class="ul">
+<li class="li">The router IP address that MetalLB needs to connect to.</li>
+<li class="li">The router’s autonomous systems (AS) number.</li>
+<li class="li">The AS number MetalLB to be used.</li>
+<li class="li">An IP address range expressed as a Classless Inter-Domain Routing (CIDR) prefix.</li>
+</ul>
+<p class="p">As an example, if you want to give MetalLB the range 192.168.10.0/24 and AS number 64500,
+        and connect it to a router at 10.0.0.1 with AS number 64501, your configuration will look
+        like:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF &gt; metallb-conf.yaml
+apiVersion: metallb.io/v1beta2
+kind: BGPPeer
+metadata:
+  name: default
+  namespace: metallb-system
+spec:
+  myASN: 64500
+  peerASN: 64501
+  peerAddress: 10.0.0.1
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: default
+  namespace: metallb-system
+spec:
+  addresses:
+  - 192.168.10.0/24
+---
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: example
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - default
+EOF</code></pre>
+<p class="p">After this completes, run the following kubectl command.</p>
+<pre class="pre codeblock no-translate" id="nkp_configure_metallb_c__codeblock_hnc_3qp_mbc"><code>kubectl apply -f metallb-conf.yaml</code></pre>
+</section>
+</div>
+</body>
+</html>

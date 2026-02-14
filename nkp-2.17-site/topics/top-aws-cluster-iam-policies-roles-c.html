@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Cluster Identity and Access Management Policies and Roles</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Prerequisites and Permissions</div>
+    <h1>AWS: Cluster Identity and Access Management Policies and Roles</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This section guides a <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) user in creating Identity and Access
+      Management (IAM) Policies and <a class="xref" href="top-aws-iam-artifacts-t.html" title="The CloudFormation Stack from AWS Cluster IAM Policies and Roles creates these policies and roles in the IAM Artifacts stack below.">Instance Profiles</a>
+      used by the cluster’s control plane and worker nodes using the provided Amazon Web Services
+      (AWS) CloudFormation Stack. For multi-tenancy, every tenant must be in a different AWS account
+      to ensure they are truly independent of other tenants in order to enforce security.</p>
+<p class="p"><span class="ph uicontrol no-translate">Prerequisites</span></p>
+<p class="p">Before applying the IAM Policies, verify the following.</p>
+<ul class="ul" id="aws_cluster_iam_policies_roles_c__ul_o1z_x4y_rbc">
+<li class="li">You have a valid AWS account with credentials configured that can manage CloudFormation
+        Stacks, IAM Policies, IAM Roles, and IAM Instance Profiles. For more information, see <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html</a>.</li>
+<li class="li">You have the AWS CLI utility installed, see <a class="xref" href="https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-install.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-install.html</a>.</li>
+</ul>
+<p class="p">Below is information regarding the setup for policies and roles. After reading the
+      information for each area, you will find the CloudFormation Stack that creates these policies
+      and roles in the<a class="xref" href="top-aws-iam-artifacts-t.html" title="The CloudFormation Stack from AWS Cluster IAM Policies and Roles creates these policies and roles in the IAM Artifacts stack below."> IAM Artifacts</a> topic.</p>
+<section class="section" id="aws_cluster_iam_policies_roles_c__section_et2_gpy_rbc"><h2 class="title sectiontitle">Policies</h2>
+<ol class="ol" id="aws_cluster_iam_policies_roles_c__ol_r5b_hpy_rbc">
+<li class="li"><code class="ph codeph no-translate">AWSIAMManagedPolicyCloudProviderControlPlane</code> enumerates the Actions
+          required by the managed cluster control plane machines. It is attached to the
+            <code class="ph codeph no-translate">AWSIAMRoleControlPlane</code> Role.</li>
+<li class="li"><code class="ph codeph no-translate">AWSIAMManagedPolicyCloudProviderNodes</code> enumerates the Actions required
+          by the managed cluster worker machines. It is attached to the
+            <code class="ph codeph no-translate">AWSIAMRoleNodes</code> Role.</li>
+<li class="li"><code class="ph codeph no-translate">AWSIAMManagedPolicyControllers</code> enumerates the Actions required by the
+          Cluster API AWS Infrastructure Provider, which manages the cluster, and runs on the
+          control plane machines. It is attached to the <code class="ph codeph no-translate">AWSIAMRoleControlPlane</code>
+          Role.</li>
+</ol>
+</section>
+<section class="section" id="aws_cluster_iam_policies_roles_c__section_md5_hpy_rbc"><h2 class="title sectiontitle">Roles</h2>
+<ol class="ol" id="aws_cluster_iam_policies_roles_c__ol_hvn_3py_rbc">
+<li class="li"><code class="ph codeph no-translate">AWSIAMRoleControlPlane</code> is the Role associated with the
+            <code class="ph codeph no-translate">AWSIAMInstanceProfileControlPlane</code> Instance Profile.</li>
+<li class="li"><code class="ph codeph no-translate">AWSIAMRoleNodes</code> is the Role associated with the
+            <code class="ph codeph no-translate">AWSIAMInstanceProfileNodes</code> Instance Profile.</li>
+</ol>
+<p class="p">For more information on how to grant cluster access to IAM users and roles, see <a class="xref" href="https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html</a>. </p>
+</section>
+</div>
+</body>
+</html>

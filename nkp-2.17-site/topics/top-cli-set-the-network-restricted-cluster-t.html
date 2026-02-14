@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLI: Setting Up the Network-restricted Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>CLI: Setting Up the Network-restricted Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">In the following commands, the <code class="ph codeph no-translate">--kubeconfig</code> flag ensures that you
+                set the context to the Attached or Managed cluster. For alternatives and
+                recommendations around setting your context, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Apply the <code class="ph codeph no-translate">manifest.yaml</code> file to the Attached or Managed
+                    cluster and deploy the tunnel agent.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply --kubeconfig=&lt;managed_cluster_kubeconfig.conf&gt; -f manifest.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the status of the created pods using: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods --kubeconfig=&lt;managed_cluster_kubeconfig.conf&gt; -n kubetunnel</code></pre>
+</div>
+<div class="itemgroup info">After a short time, expect to see a <code class="ph codeph no-translate">post-kubeconfig</code> pod that
+                    reaches <code class="ph codeph no-translate">Completed</code> state and a <code class="ph codeph no-translate">tunnel-agent</code> pod
+                    that stays in <code class="ph codeph no-translate">Running</code> state.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME                           READY   STATUS      RESTARTS   AGE
+post-kubeconfig-j2ghk          0/1     Completed   0          14m
+tunnel-agent-f8d9f4cb4-thx8h   1/1     Running     0          14m</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

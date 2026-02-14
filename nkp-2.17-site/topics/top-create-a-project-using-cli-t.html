@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Project Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects</div>
+    <h1>Creating a Project Using the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The following sample is a YAML Kubernetes object for creating a Kommander Project.
+                This example does not work verbatim because it depends on a workspace name that has
+                been previously created and does not exist by default in your cluster. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Use this as an example format and fill in the workspace name and namespace name
+                    appropriately along with the proper labels.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: workspaces.kommander.mesosphere.io/v1alpha1
+kind: Project
+metadata:
+  name: My-Project-Name
+  namespace: my-project-k8s-namespace-name
+spec:
+  workspaceRef:
+    name: myworkspacename
+  namespaceName: myworkspacename-di3tx
+  placement:
+    clusterSelector:
+      matchLabels:
+        cluster: prod</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">The following procedures are supported for projects:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-project-applications-c.html" title="This section documents the applications and application types that you can utilize with NKP.">Project Applications</a></li>
+<li class="li"><a class="xref" href="top-project-deployments-c.html" title="Use Project Deployments to manage GitOps based Continuous Deployments.">Project Deployments</a></li>
+<li class="li"><a class="xref" href="top-project-role-bindings-c.html" title="Project role bindings assign a specific project role to a specific group of users, providing controlled access to the project resources. You can configure these bindings either using the Nutanix Kubernetes® Platform (NKP) UI or CLI.">Project Role Bindings</a></li>
+<li class="li"><a class="xref" href="top-project-roles-c.html" title="Project Roles are used to define permissions at the namespace level. Project roles define access control within Nutanix Kubernetes® Platform (NKP) by assigning permissions at the namespace level. You can create project roles either using the NKP UI or CLI.">Project Roles</a></li>
+<li class="li"><a class="xref" href="top-project-configmaps-c.html" title="Use ConfigMaps to automate ConfigMaps creation on your clusters">Project ConfigMaps</a></li>
+<li class="li"><a class="xref" href="top-project-secrets-c.html" title="Create project secrets to ensure consistent secret management across all Kubernetes clusters linked within a project. You can create project secrets either using the Nutanix Kubernetes® Platform (NKP) UI or CLI.">Project Secrets</a></li>
+<li class="li"><a class="xref" href="top-project-quotas-and-limit-ranges-t.html" title="Project Quotas and Limit Ranges can be set up to limit the number of resources the Project team uses and are applied to all project clusters.">Project Quotas and Limit Ranges</a></li>
+<li class="li"><a class="xref" href="top-project-network-policies-c.html" title="Projects are created with a secure-by-default network policy and users needing more flexibility can edit or add more policies to tailor to their unique security needs.">Project Network Policies</a></li>
+</ul>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

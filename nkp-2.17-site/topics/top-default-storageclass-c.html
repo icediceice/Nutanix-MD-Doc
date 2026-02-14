@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Default StorageClass</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Installation Based on Your Environment</div>
+    <h1>Default StorageClass</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Kommander requires a default StorageClass. </p>
+<p class="p">For the supported cloud providers, the Konvoy component handles the creation of a default
+        <code class="ph codeph no-translate">StorageClass</code>.</p>
+<p class="p">For pre-provisioned environments, the Konvoy component handles the creation of a StorageClass
+      in the form of a local volume provisioner, which is not suitable for production use. Before
+      installing the Kommander component, you should identify and install a Kubernetes CSI (see
+        <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/storage/volumes/#volume-types</a>) compatible storage provider that is suitable for production, and then
+      ensure it is set as the default, as shown below. For more information, see <a class="xref" href="top-provision-static-local-volume-t.html" title="You can provision a static local volume for a Nutanix Kubernetes Platform (NKP) cluster.">Provisioning a Static Local Volume</a>..</p>
+<p class="p">For infrastructure driver specifics, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>.</p>
+</div>
+</body>
+</html>

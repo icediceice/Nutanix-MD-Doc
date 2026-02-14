@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upload artifacts to Pre-provisioned Hosts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Upload artifacts to Pre-provisioned Hosts</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">The Nutanix Image Builder enables you to configure pre-provisioned hosts by uploading
+        the necessary artifacts (packages, container images, GPU drivers) to existing nodes. This is
+        used when existing machines need to be configured for NKP clusters. After uploading the
+        artifacts, NKP can use these pre-provisioned hosts to form a Kubernetes cluster quickly and
+        consistently. This reduces Kubernetes cluster deployment and upgrade errors caused by
+        misconfiguration of OS images and packages</p>
+<section class="section">
+<p class="p" dir="ltr">In a pre-provisioned environment, existing machines are available to be
+                used to form NKP clusters. In the case of other providers, images must be built and
+                NKP provisions machines from those images. With pre-provisioned environments your
+                existing nodes are configured with the required artifacts using the <code class="ph codeph no-translate">nkp
+                    upload image-artifacts</code> command.</p>
+<p class="p" dir="ltr"><strong class="ph b">Key Differences:</strong></p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Pre-provisioned</span>: You configure existing machines using
+                        <code class="ph codeph no-translate">nkp upload image-artifacts</code></li>
+<li class="li"><span class="ph uicontrol no-translate">Other providers</span>: You build images using <code class="ph codeph no-translate">nkp
+                        create image</code> command, and NKP provisions machines from those images
+                    with providers such as AWS, Azure, GCP, vSphere, and Nutanix.</li>
+</ul>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To upload image artifacts with all configuration options, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the SSH host information:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SSH_HOST=<var class="keyword varname no-translate">Host IP or hostname</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Host IP or hostname</code> with the IP address
+                        or hostname of the remote host(s). For multiple hosts, provide a
+                        comma-separated list: <code class="ph codeph no-translate">host1,host2,host3</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the SSH username:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SSH_USERNAME=<var class="keyword varname no-translate">SSH username</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">SSH username</code> with the username to connect
+                        to the remote host.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose SSH authentication method:</span>
+<div class="itemgroup info">
+<p class="p" dir="ltr"> Choose one of the following authentication methods:</p>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">SSH private key (recommended)</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SSH_PRIVATE_KEY_FILE=<var class="keyword varname no-translate">Path to SSH private key file</var></code></pre>
+<p class="p"> Replace <code class="ph codeph no-translate">Path to SSH private key file</code> with the
+                                location of the PEM encoded private key file to use for
+                                authentication.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">SSH password (not recommended)</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SSH_PASSWORD=<var class="keyword varname no-translate">SSH password</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">SSH password</code> with the password for
+                                SSH authentication.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Using SSH keys is strongly recommended over passwords for security
+                                reasons.</div>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a custom SSH port:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SSH_PORT=<var class="keyword varname no-translate">22</var></code></pre>
+<p class="p" dir="ltr"> Replace the variable <code class="ph codeph no-translate">22</code> with the SSH port of the
+                        remote host if you use a non-standard port. If not specified, the default
+                        port is <code class="ph codeph no-translate">22</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Create a package bundle:</span>
+<div class="itemgroup info">
+<p class="p">Download the <span class="ph">NKP</span> air-gapped
+                        bundle from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix portal</a>. For air-gapped
+                        environments on pre-provisioned hosts, download
+                            <code class="ph codeph no-translate">nkp-air-gapped-bundle_nkp-version_linux_amd64.tar.gz</code>
+                        from the Nutanix portal. For more information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. Then, extract the tarball to a local
+                        directory:</p>
+<pre class="pre codeblock no-translate"><code>tar -xzvf nkp-air-gapped-bundle_nkp-version_linux_amd64.tar.gz
+   cd nkp-nkp-version
+</code></pre>
+<p class="p" dir="ltr">For air-gapped environments, you must build the OS packages after
+                        you fetch the packages from the distribution repositories. The air-gapped
+                        bundle contains the following artifacts, but does not include distribution
+                        packages:</p>
+<ul class="ul">
+<li class="li">NKP Kubernetes packages</li>
+<li class="li">Python packages (provided by upstream)</li>
+<li class="li">Containerd tarball</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create a FIPS-compliant image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre>
+<p class="p" dir="ltr">The Nutanix Image Builder creates a FIPS-compliant OS image. For
+                        more information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a></p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment) Create a package bundle:</span>
+<div class="itemgroup info">
+<p class="p">NKP requires Operating System packages to be available in the base image.
+                        These packages are available in the package repositories accessible over the
+                        internet. As air-gapped environments are restricted from accessing these
+                        repositories, you must first create a package bundle where the repositories
+                        can be accessed. Then, transfer this bundle to an air-gapped environment to
+                        build the OS image in an air-gapped environment.</p>
+<p class="p">Download the <span class="ph">NKP</span> air-gapped
+                        bundle from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix portal</a>. For more
+                        information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. </p>
+<p class="p" dir="ltr">This air-gapped bundle contains the NKP artifacts to build the
+                        image. Run the following command in an environment with internet access to
+                        fetch and add the operating system packages, to create a package bundle for
+                        NKP:</p>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create package-bundle ${OS_TYPE} --artifacts-directory path_to_artifacts_bundle_DIR
+${FIPS_ENABLED:+--fips}
+</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">path_to_artifacts_bundle_DIR</code> with the path
+                        to the artifacts bundle directory.</p>
+<p class="p" dir="ltr">The package bundle contains all necessary packages and artifacts
+                        required to build an NKP compatible OS image in an air-gapped
+                        environment.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the artifacts directory</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=<var class="keyword varname no-translate">Path to artifacts bundle directory</var></code></pre>
+<p class="p" dir="ltr">Replace <var class="keyword varname no-translate">Path to artifacts bundle directory</var> with
+                        the path to the artifacts bundle directory. The artifacts directory contains
+                        the packages and artifacts required to configure the pre-provisioned
+                        host.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> For air-gapped environments, this should be the directory containing the
+                        package bundle created in the step to create a bundle above.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"> (Optional) Configure a bastion host:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export BASTION_HOST=<var class="keyword varname no-translate">IP or hostname of bastion VM</var>
+export BASTION_USERNAME=<var class="keyword varname no-translate">SSH user on bastion</var>
+export BASTION_PRIVATE_KEY_FILE=<var class="keyword varname no-translate">Path to SSH private key file</var>
+export BASTION_PORT=22
+
+</code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">IP or hostname of bastion VM</var> with the IP address or
+                            hostname of the bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">SSH user on bastion</var> with the SSH username on the
+                            bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">Path to SSH private key file</var> with the location of the
+                            SSH private key file.</li>
+<li class="li"><var class="keyword varname no-translate">22</var> with the Bastion SSH port, if it is different from
+                            the default port.</li>
+</ul></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Upload NVIDIA GPU drivers:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NVIDIA_RUNFILE=Path to NVIDIA driver runfile
+</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Path to NVIDIA driver runfile</code> with the
+                        path to the NVIDIA driver runfile.</p>
+<p class="p" dir="ltr">The Nutanix Image Builder uploads the NVIDIA driver runfile to the
+                        target host for GPU workload support.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a provider hint:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROVIDER=<var class="keyword varname no-translate">aws|azure|gcp|vsphere|nutanix</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">aws|azure|gcp|vsphere|nutanix</code> with the
+                        provider name when installing provider specific utilities.</p>
+<p class="p" dir="ltr">This helps the image builder install the appropriate provider
+                        specific utilities on the host.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upload the image artifacts:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp upload image-artifacts \
+--ssh-host ${SSH_HOST} \
+--ssh-username ${SSH_USERNAME} \
+${SSH_PRIVATE_KEY_FILE:+--ssh-private-key-file ${SSH_PRIVATE_KEY_FILE}} \
+${SSH_PASSWORD:+--ssh-password ${SSH_PASSWORD}} \
+${SSH_PORT:+--ssh-port ${SSH_PORT}} \
+--artifacts-directory ${ARTIFACTS_DIRECTORY} \
+${BASTION_HOST:+--bastion-host ${BASTION_HOST}} \
+${BASTION_USERNAME:+--bastion-username ${BASTION_USERNAME}} \
+${BASTION_PRIVATE_KEY_FILE:+--bastion-private-key-file ${BASTION_PRIVATE_KEY_FILE}} \
+${BASTION_PORT:+--bastion-port ${BASTION_PORT}} \
+${NVIDIA_RUNFILE:+--nvidia-runfile ${NVIDIA_RUNFILE}} \
+${PROVIDER:+--provider ${PROVIDER}} \
+${FIPS_ENABLED:+--fips}
+</code></pre>
+<p class="p" dir="ltr">The <span class="ph">NKP</span> CLI
+                        uploads image artifacts to the specified host(s) with the configuration and
+                        environment variables that were exported. You can use these hosts to create
+                        new NKP clusters.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> This command uses <code class="ph codeph no-translate">Ansible playbooks</code> to upload and
+                        configure artifacts. Artifacts are uploaded to standard locations (eg.
+                        `/opt/dkp/packages/`, `/opt/dkp/containerd/`, etc.) on the target
+                        host.</div>
+<p class="p" dir="ltr"> (Optional) For additional customizations that cannot be performed
+                        using flags or YAML files, contact Nutanix support.</p>
+<div class="p">To view all the flags and their purpose, run the following
+                        command:<pre class="pre codeblock no-translate"><code>nkp upload image-artifacts --help</code></pre></div>
+<p class="p">For the steps to create a cluster and more information, see <a class="xref" href="top-nkp-preprov-infra-c.html" title="Configuration types for installing the Nutanix Kubernetes Platform (NKP) on a Pre-provisioned Infrastructure.">Pre-provisioned Infrastructure</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

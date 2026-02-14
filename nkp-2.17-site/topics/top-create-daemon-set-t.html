@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring NTP Servers Using an In-cluster DaemonSet</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / NTP Servers Configuration for Nutanix NKP Clusters in Air-Gapped Environment</div>
+    <h1>Configuring NTP Servers Using an In-cluster DaemonSet</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Configure NTP servers using an in-cluster DaemonSet.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>A DaemonSet ensures that all nodes in a system always have the correct NTP server
+      settings when you add new nodes, update existing nodes, or remove existing nodes.<p class="p"> Nutanix
+        recommends that you deploy the DaemonSet to update the NTP servers on the underlying nodes
+        dynamically. The DaemonSet ensures that each node that is configured with the NTP servers,
+        is defined in the <span class="ph filepath no-translate">ConfigMap</span>.</p><p class="p">For example, deploying the DaemonSet
+        updates the NTP Servers on the underlying nodes dynamically when new nodes are added or the
+        existing nodes are rotated during an upgrade.</p><p class="p">To configure NTP servers using an
+        in-cluster DaemonSet, follow these steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to the <span class="ph no-translate">NKP</span> CLI.</span>
+</li><li class="li step stepexpand" id="ntask_krb_5st_x2c__step_wsq_xml_5fc">
+<span class="ph cmd">Create the ServiceAccount file named <span class="ph filepath no-translate">serviceaccount.yaml</span>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ntp-updater-sa
+  namespace: kube-system</code></pre>
+</div>
+<div class="itemgroup stepresult">The system creates the <code class="ph codeph no-translate">ntp-updater-sa</code> account to provide the
+          necessary permissions to run the program.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a ConfigMap file named <span class="ph filepath no-translate">configmap.yaml</span>:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ntp-servers-config
+  namespace: kube-system
+data:
+  ntp-servers: |
+    time.aws.com
+    time.google.com</code></pre>A ConfigMap holds the list of NTP servers such as
+            <code class="ph codeph no-translate">time.aws.com</code> and <code class="ph codeph no-translate">time.google.com</code>, and applies the NTP
+          servers across all nodes. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Deploy a DaemonSet named <code class="ph codeph no-translate">daemonset.yaml</code> that runs on every node in a
+          cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ntp-updater
+  namespace: kube-system
+  annotations:
+    configmap.reloader.stakater.com/reload: "ntp-servers-config"
+spec:
+  selector:
+    matchLabels:
+      app: ntp-updater
+  template:
+    metadata:
+      labels:
+        app: ntp-updater
+    spec:
+      serviceAccountName: ntp-updater-sa
+      hostPID: true
+      tolerations:
+      - key: "node-role.kubernetes.io/master"
+        operator: "Exists"
+        effect: "NoSchedule"
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+      containers:
+      - name: ntp-updater
+        image: docker.io/library/busybox:1
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: host-etc
+          mountPath: /host/etc
+        - name: ntp-config
+          mountPath: /config
+        command: ["/bin/sh"]
+        args:
+          - "-c"
+          - |
+            #!/bin/sh
+            set -e
+
+            NTP_CONFIG="/config/ntp-servers"
+            HOST_CHRONY_CONF="/host/etc/chrony.conf"
+
+            if [ ! -f "$HOST_CHRONY_CONF" ]; then
+              echo "Chrony configuration not found on host."
+              exit 1
+            fi
+
+            # Read existing server entries from chrony.conf
+            EXISTING_SERVERS=$(grep "^server " "$HOST_CHRONY_CONF" | awk '{print $2}')
+
+            # Process each server from the ConfigMap
+            while IFS= read -r server_name; do
+              if [ -n "$server_name" ]; then
+                # Construct the server directive
+                SERVER_DIRECTIVE="server $server_name iburst"
+
+                # Check if the server is already configured
+                if echo "$EXISTING_SERVERS" | grep -Fxq "$server_name"; then
+                  echo "NTP server already exists: $server_name"
+                else
+                  echo "$SERVER_DIRECTIVE" &gt;&gt; "$HOST_CHRONY_CONF"
+                  echo "Added NTP server: $server_name"
+                  NEED_RESTART=true
+                fi
+              fi
+            done &lt; "$NTP_CONFIG"
+
+            if [ "$NEED_RESTART" = true ]; then
+              nsenter --target 1 --mount --pid --ipc -- systemctl restart chronyd || echo "Failed to restart chronyd"
+            fi
+
+            # Keep the container running
+            tail -f /dev/null
+      volumes:
+      - name: host-etc
+        hostPath:
+          path: /etc
+      - name: ntp-config
+        configMap:
+          name: ntp-servers-config
+</code></pre>
+<p class="p">The DaemonSet performs the following operations:</p>
+<ul class="ul">
+<li class="li">Runs a script that reads the list of NTP servers from the ConfigMap, checks the
+              configuration file <span class="ph filepath no-translate">chrony.conf</span> on each node, and adds the NTP
+              servers if the NTP servers are not there.</li>
+<li class="li">Restarts the NTP service on the node to apply the changes if a new NTP server is
+              added.</li>
+</ul>
+<p class="p">The DaemonSet uses the <code class="ph codeph no-translate">ServiceAccount</code> created in Step <a class="xref" href="#ntask_krb_5st_x2c__step_wsq_xml_5fc">2</a> and mounts the necessary files to update
+            the NTP configuration on each node.</p>
+<p class="p">After you deploy the DaemonSet, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) creates a pod that runs on every
+            node. The pod performs the following actions:</p>
+<ul class="ul">
+<li class="li">Checks the ConfigMap for the NTP server list and ensures that each node gets the
+              correct configuration.</li>
+<li class="li">Checks if the configuration of the node is missing any servers and adds them if
+              needed. If the pod adds any new servers, the pod restarts the <code class="ph codeph no-translate">chronyd</code>
+              service which handles time syncing to apply the changes.</li>
+</ul>
+<p class="p">After you apply these configurations, the DaemonSet automatically runs on every
+            node.</p>
+<p class="p">The following is an example of the code that the DaemonSet adds in the configuration
+            file <span class="ph filepath no-translate">/etc/chrony.conf</span> of each node to update the NTP settings.</p>
+<pre class="pre codeblock no-translate"><code>… # Other config
+server time.aws.com iburst
+server time.google.com iburst</code></pre>
+</div>
+<div class="itemgroup stepresult">
+<p class="p">Each node lists the correct NTP servers in its <code class="ph codeph no-translate">/etc/chrony.conf</code> file,
+            ensuring synchronized time across the cluster. As a result, all nodes maintain
+            consistent time-sync settings, even when you add new nodes or update existing ones.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

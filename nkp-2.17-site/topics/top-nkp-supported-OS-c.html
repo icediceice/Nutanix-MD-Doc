@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supported Infrastructure Operating Systems</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes® Platform Overview</div>
+    <h1>Supported Infrastructure Operating Systems</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This topic contains all the operating systems (OS) that are currently tested and supported
+      for use with <span class="ph no-translate">Nutanix Kubernetes Platform</span>(<span class="ph no-translate">NKP</span>). </p>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul" id="nkp_supported_OS_c__ul_jrp_fld_d3c">
+<li class="li">Arm-based systems are not supported. Only x86/amd64 architectures are supported.</li>
+<li class="li" id="nkp_supported_OS_c__note_ubuntu_gpu_air_gapped">Ubuntu 22.04 GPU deployments in air‑gapped environments are not
+          supported when using NVIDIA Installer Bundles (NIB). However, GPU deployments are
+          supported in air‑gapped environments when using precompiled NVIDIA drivers.</li>
+</ul>
+</div>
+<table class="table frame-top" id="nkp_supported_OS_c__table_svq_x3q_vbc"><caption><span class="table--title-label">Table 1. </span><span class="title">Nutanix</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1"><a class="xref" href="https://docs.rockylinux.org/release_notes/9_6/" rel="external noopener" target="_blank">Rocky Linux 9.6</a></td>
+<td class="entry align-left rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">5.14.0-570.18.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">5.15.0-139-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8"><a class="xref" href="#nkp_supported_OS_c__note_ubuntu_gpu_air_gapped">Yes</a></td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/24.04/" rel="external noopener" target="_blank">Ubuntu 24.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">5.15.0-139-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html-single/8.10_release_notes/index" rel="external noopener" target="_blank">RHEL 8.10</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">4.18.0-553.el8_10.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__2">5.14.0-570.58.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__8">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_svq_x3q_vbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_m2g_5bd_kbc"><caption><span class="table--title-label">Table 2. </span><span class="title">Amazon Web Services (AWS)</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">Kernel</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Default Config</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">FIPS</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">GPU Support</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/8.10_release_notes/index" rel="external noopener" target="_blank">RHEL 8.10</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">4.18.0-553.60.1.el8_10.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">5.14.0-570.58.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">6.8.0-1033-aws</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/24.04/" rel="external noopener" target="_blank">Ubuntu 24.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">6.14.0-1017-aws</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://docs.oracle.com/en-us/iaas/images/oracle-linux-8x/index.htm" rel="external noopener" target="_blank">Oracle Linux RH 8.9</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">4.18.0-513.5.1.el8_9.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://docs.rockylinux.org/release_notes/9_6/" rel="external noopener" target="_blank">Rocky Linux 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">5.14.0-570.17.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__1"><a class="xref" href="https://www.flatcar.org/releases/#lts-release" rel="external noopener" target="_blank">Flatcar 3033.3.18 (LTS 2022)</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__2">5.10.198-flatcar</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_m2g_5bd_kbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_o2m_sdd_kbc"><caption><span class="table--title-label">Table 3. </span><span class="title">Microsoft Azure</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__2">Kernel</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__2">5.14.0-570.58.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__4">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__5">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__6">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__2">6.8.0-1031-azure</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__2">6.8.0-1031-azure</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__1"><a class="xref" href="https://docs.rockylinux.org/release_notes/9_6/" rel="external noopener" target="_blank">Rocky Linux 9.6 (Rocky 9)</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__2">5.14.0-570.17.1.el9_6.x86_64 </td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__4">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__5">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__6">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_o2m_sdd_kbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_sch_b2d_kbc"><caption><span class="table--title-label">Table 4. </span><span class="title">Google Cloud Platform (GCP)</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_sch_b2d_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__2">6.8.0-1020-gcp</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/24.04/" rel="external noopener" target="_blank">Ubuntu 24.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__2">6.14.0-1016-gcp</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_sch_b2d_kbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_ohs_c2d_kbc"><caption><span class="table--title-label">Table 5. </span><span class="title">Pre-provisioned</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">Kernel</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Default Config</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">FIPS</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">GPU Support</th>
+<th class="entry align-center rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/8.10_release_notes/index" rel="external noopener" target="_blank">RHEL 8.10</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">4.18.0-553.60.1.el8_10.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">5.14.0-570.58.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://www.flatcar.org/releases/#lts-release" rel="external noopener" target="_blank">Tested : Flatcar 3033.3.18 Supported : 3033.3</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">5.10.198-flatcar</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/22.04/" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">6.8.0-1027-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/24.04/" rel="external noopener" target="_blank">Ubuntu 24.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">6.8.0-1027-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://docs.oracle.com/en-us/iaas/images/oracle-linux-8x/index.htm" rel="external noopener" target="_blank">Oracle Linux RH 8.9</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">4.18.0-513.5.1.el8_9.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__1"><a class="xref" href="https://docs.rockylinux.org/release_notes/9_6/" rel="external noopener" target="_blank">Rocky Linux 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__2">5.14.0-570.17.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_ohs_c2d_kbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_bjw_c2d_kbc"><caption><span class="table--title-label">Table 6. </span><span class="title">Pre-provisioned on Azure</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/8.10_release_notes/index" rel="external noopener" target="_blank">RHEL 8.10</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__2"></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__4">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__5">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__6">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__8">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__9">-</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__2"></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__4">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__5">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__6">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__8">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_bjw_c2d_kbc__entry__9">-</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_db1_d2d_kbc"><caption><span class="table--title-label">Table 7. </span><span class="title">vSphere</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Nutanix Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/8.10_release_notes/index" rel="external noopener" target="_blank">RHEL 8.10</a></td>
+<td class="entry align-left rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">4.18.0-553.el8_10.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/9.6_release_notes/index" rel="external noopener" target="_blank">RHEL 9.6</a></td>
+<td class="entry align-left rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">5.14.0-570.58.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://wiki.ubuntu.com/FocalFossa/ReleaseNotes" rel="external noopener" target="_blank">Ubuntu 22.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">5.15.0-130-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://www.releases.ubuntu.com/24.04/" rel="external noopener" target="_blank">Ubuntu 24.04</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">6.8.0-85-generic</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://docs.rockylinux.org/release_notes/9_6/" rel="external noopener" target="_blank">Rocky Linux 9.6</a></td>
+<td class="entry align-left rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">5.14.0-570.17.1.el9_6.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://www.flatcar.org/releases/#lts-release" rel="external noopener" target="_blank">Flatcar 3033.3.16 (LTS 2022)</a></td>
+<td class="entry align-left rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">5.10.188-flatcar</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__1"><a class="xref" href="https://docs.oracle.com/en-us/iaas/images/oracle-linux-9x/index.htm" rel="external noopener" target="_blank">Oracle Linux 9.4</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__2">5.15.0-205.149.5.1.el9uek.x86_64</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__4">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__5">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__6">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__8">-</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_db1_d2d_kbc__entry__9">Yes</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_cng_d2d_kbc"><caption><span class="table--title-label">Table 8. </span><span class="title">Amazon Elastic Kubernetes (EKS)</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_cng_d2d_kbc__entry__9">Konvoy Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__1"><a class="xref" href="https://docs.aws.amazon.com/AL2/latest/relnotes/relnotes-al2.html" rel="external noopener" target="_blank">Amazon Linux 2</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__2">5.10.238-234.956.amzn2.x86_64</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__4">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__5">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__6">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__8">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_cng_d2d_kbc__entry__9">-</td>
+</tr>
+</tbody></table>
+<table class="table frame-top" id="nkp_supported_OS_c__table_h2j_d2d_kbc"><caption><span class="table--title-label">Table 9. </span><span class="title">Azure Kubernetes Service (AKS)</span></caption><colgroup><col style="width:13.366336633663368%"/><col style="width:17.32673267326733%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/><col style="width:9.900990099009901%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__1">Operating System</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__2">Kernel</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__3">Default Config</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__4">FIPS</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__5">Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__6">FIPS Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__7">GPU Support</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__8">GPU Air-gapped</th>
+<th class="entry rowsep-1" id="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__9">Konvoy Image Builder</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__1"><a class="xref" href="https://discourse.ubuntu.com/t/jammy-jellyfish-release-notes/24668" rel="external noopener" target="_blank">Ubuntu 22.04.5 LTS</a></td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__2">5.15.0-1091-azure</td>
+<td class="entry align-center rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__3">Yes</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__4">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__5">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__6">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__7">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__8">-</td>
+<td class="entry rowsep-1" headers="nkp_supported_OS_c__table_h2j_d2d_kbc__entry__9">-</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

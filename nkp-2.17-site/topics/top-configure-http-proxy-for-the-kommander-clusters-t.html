@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring HTTP proxy for the Kommander Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations / HTTP Proxy Configuration Considerations</div>
+    <h1>Configuring HTTP proxy for the Kommander Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Configure HTTP proxy for the Kommander clusters.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Kommander supports environments that connect through an HTTP/HTTPS proxy when access
+                to the Internet is restricted. Use the information in this section to configure the
+                Kommander component of <span class="ph">NKP</span>
+                correctly.</p>
+<p class="p">In these environments, you must configure Kommander to use the HTTP/HTTPS proxy. In
+                turn, Kommander configures all platform services to use the HTTP/HTTPS proxy.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Kommander follows a common convention for using an HTTP proxy server. The
+                convention is based on three environment variables, and is supported by many, though
+                not all, applications.</div>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">HTTP_PROXY</code>: the HTTP proxy server address</li>
+<li class="li"><code class="ph codeph no-translate">HTTPS_PROXY</code>: the HTTPS proxy server address</li>
+<li class="li"><code class="ph codeph no-translate">NO_PROXY</code>: a list of IP addresses and domain names that are not
+                    subject to proxy settings</li>
+</ul>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">The <code class="ph codeph no-translate">curl</code> command-line tool is available on the host.</li>
+<li class="li">The proxy server address is <code class="ph codeph no-translate">http://proxy.company.com:3128</code>.</li>
+<li class="li">The HTTP and HTTPS proxy server addresses use the <code class="ph codeph no-translate">http</code>
+                    scheme.</li>
+<li class="li">The proxy server can reach <code class="ph codeph no-translate">www.google.com</code> using HTTP or
+                    HTTPS.</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Verify the cluster nodes can access the Internet through the proxy server.
+                </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On each cluster node, run the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>curl --proxy http://proxy.company.com:3128 --head http://www.google.com
+curl --proxy http://proxy.company.com:3128 --head https://www.google.com</code></pre>
+</div>
+<div class="itemgroup info">If the proxy is working for HTTP and HTTPS, respectively, the
+                        <code class="ph codeph no-translate">curl</code> command returns a <code class="ph codeph no-translate">200 OK</code> HTTP
+                    response.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

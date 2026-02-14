@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure Cluster Creation Customization Choices</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure</div>
+    <h1>Azure Cluster Creation Customization Choices</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Below are two methods to customize your cluster during creation. If none of these choices
+      apply, proceed to the next section.</p>
+<ul class="ul" id="nkp_preprov_cluster_custom_choices__ul_any_msp_mbc">
+<li class="li"><a class="xref" href="top-azureNONAG-custom-install-c.html">Azure: Non-air-gapped Install</a></li>
+</ul>
+<section class="section" id="nkp_preprov_cluster_custom_choices__section_wnq_y5p_mbc"><h2 class="title sectiontitle">Azure Section Topics</h2>
+<p class="p">When creating clusters, many options are available such as those listed in this section of
+        the documentation. Familiarize yourself with the flags required to apply these
+        customizations during cluster creation.</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Azure Customizing CAPI Clusters</span>: Familiarize yourself with
+          Cluster API before editing the cluster objects because edits can prevent the cluster from
+          deploying successfully. For more information, see <a class="xref" href="top-nkp-capi-concepts-c.html">CAPI Concepts and Terms</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure Registry Mirrors</span>: Configure your cluster to use an existing
+          local registry when attempting to pull images by adding the flag(s) to the <code class="ph codeph no-translate">nkp
+            create cluster</code> command to pull images from your local registry. For more
+          information, see <a class="xref" href="top-use-registry-mirror-c.html">Using a Registry Mirror</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure Load the Registry</span>: Because air-gapped environments do not
+          have direct access to the Internet, you must download, extract and load several required
+          images to your local container registry, before installing <span class="ph no-translate">NKP</span>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure HTTP Proxy</span>: When creating a <span class="ph no-translate">NKP</span> cluster in environments that use an
+          HTTP/HTTPS proxy, you must provide proxy details. The proxy values are strings that list a
+          set of proxy servers, URLs, or wildcard addresses that is specific to your
+          environment.</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure Output Directory YAML</span>: You can create individual files with
+          different smaller manifests for ease in editing using the
+            <code class="ph codeph no-translate">--output-directory</code> flag used with <code class="ph codeph no-translate">--output=json|yaml</code>.
+          You create the directory of where to output resources to files.</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure Custom DNS</span>: To use a custom Domain Name Servers (DNS) on
+          Azure, you need a DNS name in your control. Once the resource group has been created, you
+          can create your hosted zone with the command below:</li>
+<li class="li"><span class="ph uicontrol no-translate">Azure Marketplace</span>: To allow <span class="ph no-translate">NKP</span> to create a cluster with Marketplace
+          based images such as for Rocky Linux, you must specify them with flags. </li>
+<li class="li"></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

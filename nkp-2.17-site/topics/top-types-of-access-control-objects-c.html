@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Types of Access Control Objects</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Access Control</div>
+    <h1>Types of Access Control Objects</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Manage Kubernetes role-based access control with three different object categories: Groups,
+      Roles, and Policies.</p>
+<section class="section"><h2 class="title sectiontitle">Groups</h2>
+<p class="p">Access control groups are configured in the Groups tab of the Identity Providers page.</p>
+<p class="p">You can map group and user claims made by your configured identity providers to Kommander
+        groups by selecting administration or identity providers in the left sidebar in the global
+        workspace level, and then select the <span class="ph uicontrol no-translate">Groups</span> tab. </p>
+<div class="p">The syntax for the Identity Provider groups you add to a
+                <span class="ph"></span> Group varies depending on the
+            context for which you have established an Identity Provider.<ul class="ul">
+<li class="li">If you have set up an identity provider globally, for <span class="ph uicontrol no-translate">All
+                        Workspaces</span>: <ul class="ul">
+<li class="li">For <span class="ph uicontrol no-translate">groups</span>: Add an <span class="ph uicontrol no-translate">Identity Provider
+                                Group</span> in the
+                                <code class="ph codeph no-translate">oidc:&lt;github_org&gt;:&lt;github_team&gt;</code> format. For
+                            example, <code class="ph codeph no-translate">oidc:org:team-a</code>.</li>
+<li class="li">For <span class="ph uicontrol no-translate">users</span>: Add an <span class="ph uicontrol no-translate">Identity Provider
+                                User</span> in the <code class="ph codeph no-translate">&lt;user_email&gt;</code>. For
+                            example, <code class="ph codeph no-translate">jane.doe@example.com</code></li>
+</ul></li>
+<li class="li">If you have set up an identity provider for a <span class="ph uicontrol no-translate">Specific
+                        Workspace</span>:<ul class="ul">
+<li class="li">For <span class="ph uicontrol no-translate">groups</span>: Add an <span class="ph uicontrol no-translate">Identity Provider
+                                Group</span> in the
+                                <code class="ph codeph no-translate">oidc:&lt;workspace_ID&gt;:&lt;github_org&gt;:&lt;github_team&gt;</code>.
+                            For example, <code class="ph codeph no-translate">oidc:tenant-z:org:team-a</code>.</li>
+<li class="li">For <span class="ph uicontrol no-translate">users</span>: Add an <span class="ph uicontrol no-translate">Identity Provider
+                                User</span> in the
+                                <code class="ph codeph no-translate">&lt;workspace_ID&gt;:&lt;user_email&gt;</code>. For example,
+                                <code class="ph codeph no-translate">tenant-z:jane.doe@example.com</code>.<div class="note note note_note"><span class="note__title">Note:</span> Run
+                                    <code class="ph codeph no-translate">kubectl get workspaces</code> to obtain a list of all
+                                existing workspaces. The <code class="ph codeph no-translate">workspace_ID </code> is listed
+                                under the <code class="ph codeph no-translate">NAME</code> column. </div></li>
+</ul></li>
+</ul></div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Roles</h2>
+<p class="p"><code class="ph codeph no-translate">ClusterRoles</code> are named collections of rules defining which verbs can be
+        applied to what resources.</p>
+<ul class="ul">
+<li class="li">Kommander Roles apply specifically to resources in the management cluster.</li>
+<li class="li">Cluster Roles apply to target clusters within their scope at these levels:<ul class="ul">
+<li class="li"><cite class="cite">Global level </cite>- this is all target clusters in all workspaces.</li>
+<li class="li"><cite class="cite">Workspace level </cite>- all target clusters in the workspaces.</li>
+<li class="li"><cite class="cite">Project level </cite>- this i all target clusters that are added to the
+              project.</li>
+</ul></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

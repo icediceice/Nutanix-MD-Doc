@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Validate FIPS 140 in Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / FIPS 140-3 Compliance</div>
+    <h1>Validate FIPS 140 in Cluster</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes using the FIPS tool for validating FIPS compliance in a cluster.</p>
+<p class="p">You can use the FIPS validation tool to verify that specific components and services are
+      FIPS-compliant. The tool checks the components by comparing their file signatures against
+      those stored in a signed signature file and by checking that services use the certified
+      algorithms.</p>
+<section class="section" id="fips_140_validate_c__Run-FIPS-validation"><h2 class="title sectiontitle">Run FIPS Validation</h2>
+<p class="p">To verify the FIPS compliant cluster, run <code class="ph codeph no-translate">nkp check cluster fips</code>. This
+        command reads from the signature files embedded in the <code class="ph codeph no-translate">nkp</code> executable to
+        validate that specific components and services are FIPS-compliant. Run the command:</p>
+<p class="p">The full command usage and flags include:</p>
+<pre class="pre codeblock no-translate"><code>nkp check cluster fips</code></pre>
+<p class="p">Upon successful completion, the command’s output displays details about the deployment in
+        JSON format. If validation fails, the output will say which components fail and a list of
+        the nodes that failed validation will return.</p>
+<p class="p">The full command usage and flags include:</p>
+<pre class="pre codeblock no-translate"><code>nkp check cluster fips [flags]</code></pre>
+<p class="p">Flags:</p>
+<pre class="pre codeblock no-translate"><code>
+  -h, --help                         Help for fips
+      --kubeconfig string            Path to the kubeconfig file for the fips cluster. If unspecified, default discovery rules apply.
+  -n, --namespace string             If present, the namespace scope for this CLI request. (default "default")
+      --output-configmap string      ConfigMap to store result of the fips check. (default "check-cluster-fips-output") (DEPRECATED: This flag will be removed in a future release.)
+      --signature-configmap string   ConfigMap with fips signature data to verify.
+      --signature-file string        File containing fips signature data.
+      --timeout duration             The length of time to wait before giving up. Zero means wait forever (e.g. 1s, 2m, 3h). (default 10m0s)</code></pre>
+</section>
+</div>
+</body>
+</html>

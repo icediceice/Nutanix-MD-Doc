@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: HTTP Proxy</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Cluster Creation Customization Choices</div>
+    <h1>Pre-provisioned: HTTP Proxy</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When you require HTTP proxy configurations, you can apply them during the
+        <code class="ph codeph no-translate">create</code> operation by adding the appropriate flags to the  <code class="ph codeph no-translate">nkp create
+        cluster</code> command. </p>
+<p class="p">If your environment uses HTTP/HTTPS proxies, you must include the flags
+        <code class="ph codeph no-translate">--http-proxy</code>, <code class="ph codeph no-translate">--https-proxy</code>, and
+        <code class="ph codeph no-translate">--no-proxy</code> and their related values in this command for it to be
+      successful. Prior to DKP 2.6, you had to specify the HTTP proxy in the KIB override setup and
+      then again in the <code class="ph codeph no-translate">dkp create cluster</code> command. After DKP 2.6, an HTTP proxy
+      gets created from the Konvoy flags for the control plane proxy and workers proxy values. The
+      flags in the <span class="ph no-translate">NKP</span> command for
+      Pre-provisioned clusters populate a Secret automatically in the bootstrap cluster. That Secret
+      has a known name that the Pre-provisioned controller finds and applies when it runs the KIB
+      provisioning job.</p>
+<p class="p">More information is available in <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</p>
+<table class="table frame-top"><caption></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry colsep-1 rowsep-1" id="preprov-use-http-proxy-c__entry__1">Proxy configuration</th>
+<th class="entry colsep-1 rowsep-1" id="preprov-use-http-proxy-c__entry__2">Flag</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">HTTP proxy for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--control-plane-http-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">HTTPS proxy for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--control-plane-https-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">No Proxy list for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--control-plane-no-proxy strings</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">HTTP proxy for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--worker-http-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">HTTPS proxy for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--worker-https-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__1">No Proxy list for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="preprov-use-http-proxy-c__entry__2"><code class="ph codeph no-translate">--worker-no-proxy strings</code></td>
+</tr>
+</tbody></table>
+<p class="p">You must also add the same configuration as an override
+      .</p>
+<section class="section"><h2 class="title sectiontitle">HTTP Proxy Example</h2>
+<pre class="pre codeblock no-translate"><code>nkp create cluster preprovisioned \
+    --cluster-name ${CLUSTER_NAME} \
+    --control-plane-http-proxy http://proxy.example.com:8080 \
+    --control-plane-https-proxy https://proxy.example.com:8080 \
+    --control-plane-no-proxy "127.0.0.1,10.96.0.0/12,192.168.0.0/16,kubernetes,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local" \
+    --worker-http-proxy http://proxy.example.com:8080 \
+    --worker-https-proxy https://proxy.example.com:8080 \
+    --worker-no-proxy "127.0.0.1,10.96.0.0/12,192.168.0.0/16,kubernetes,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local"</code></pre>
+</section>
+</div>
+</body>
+</html>

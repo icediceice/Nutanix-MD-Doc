@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling NKP Insights to Send Notifications with Alertmanager</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / NKP Insights Alert Notifications With Alertmanager / Microsoft Teams®: Send NKP Insights Alert Notifications to a Channel</div>
+    <h1>Enabling NKP Insights to Send Notifications with Alertmanager</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div><p class="p">Install an extension for Kube Prometheus Stack that adds compatibility with
+        Microsoft Teams®. Then, create an </p><code class="ph codeph no-translate">AlertmanagerConfig</code> object and apply
+      it to the <code class="ph codeph no-translate">kommander</code> workspace namespace.</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Add the following repository to enable Microsoft Teams® configuration:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>helm repo add prometheus-msteams https://prometheus-msteams.github.io/prometheus-msteams/</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a custom configuration of Kube Prometheus Stack, and name it
+            <code class="ph codeph no-translate">teams-proxy-config.yaml</code></span>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">&lt;teams_webhook_URL&gt;</code> with the webhook you obtained from
+          Microsoft Teams®. The format is similar to
+            <code class="ph codeph no-translate">https://xxxxx.webhook.office.com/xxxxxxxxx</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>replicaCount: 1
+image:
+  repository: quay.io/prometheusmsteams/prometheus-msteams
+  tag: v1.5.1
+connectors:
+  - alertmanager: &lt;teams_webhook_URL&gt;
+container:
+  additionalArgs:
+    - -debug
+metrics:
+  serviceMonitor:
+    enabled: true
+    additionalLabels:
+      release: kube-prometheus-stack-prometheus
+    scrapeInterval: 30s</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a custom display format for your message in Microsoft Teams® message, and name
+          the file <code class="ph codeph no-translate">custom-card.tmpl</code>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>{{ define "teams.card" }}
+{
+  "@type": "MessageCard",
+  "@context": "http://schema.org/extensions",
+  "themeColor": "{{- if eq .Status "resolved" -}}2DC72D
+                 {{- else if eq .Status "Firing" -}}
+                    {{- if eq .CommonLabels.severity "Critical" -}}8C1A1A
+                    {{- else if eq .CommonLabels.severity "Warning" -}}FFA500
+                    {{- else -}}808080{{- end -}}
+                 {{- else -}}808080{{- end -}}",
+  "summary": "{{- if eq .CommonAnnotations.description "" -}}
+                  {{- if eq .CommonLabels.insightClass "" -}}
+                    {{- if eq .CommonLabels.alertname "" -}}
+                      Prometheus Alert
+                    {{- else -}}
+                      {{- .CommonLabels.alertname -}}
+                    {{- end -}}
+                  {{- else -}}
+                    {{- .CommonLabels.insightClass -}}
+                  {{- end -}}
+              {{- else -}}
+                  {{- .CommonAnnotations.description -}}
+              {{- end -}}",
+  "title": "{{ .Status | toUpper -}}{{ if eq .Status "firing" }}: {{ .Alerts.Firing | len }} {{- end}} Insights Alert{{ if gt (len .Alerts.Firing) 1 }}s{{ end }} ({{ .CommonLabels.insightClass }})",
+  "sections": [ {{$externalUrl := (index .Alerts 0).Annotations.detailsURL }}
+    {
+      "activityTitle": "[{{ (index .Alerts 0).Annotations.description }}]({{ $externalUrl }})",
+      "facts": [
+        {{- if (index .Alerts 0).Labels.namespace }}
+        {
+          "name": "Namespace:",
+          "value": "{{ (index .Alerts 0).Labels.namespace }}"
+        },
+        {{- end }}
+        {{- if (index .Alerts 0).Labels.severity }}
+        {
+          "name": "Severity:",
+          "value": "{{ (index .Alerts 0).Labels.severity }}"
+        },
+        {{- end }}
+        {{- if (index .Alerts 0).Labels.cluster }}
+        {
+          "name": "Cluster:",
+          "value": "{{ (index .Alerts 0).Labels.cluster }}"
+        },
+        {{- end }}
+        {{- if (index .Alerts 0).Annotations.categories }}
+        {
+          "name": "Categories:",
+          "value": "{{ (index .Alerts 0).Annotations.categories }}"
+        }
+        {{- end }}
+      ],
+      "markdown": true
+    }
+  ]
+}
+{{ end }}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the Helm values to apply the configuration in Step 4.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>helm upgrade --install prometheus-msteams \
+  --namespace ${WORKSPACE_NAMESPACE} -f teams-proxy-config.yaml \
+  --set-file customCardTemplate=custom-card.tmpl \
+  prometheus-msteams/prometheus-msteams</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">AlertmanagerConfig</code> YAML file and name it
+            <code class="ph codeph no-translate">alertmanager-teams-config.yaml</code>. </span>
+<div class="itemgroup info">This example allows Alertmanager to send notifications for <span class="ph uicontrol no-translate">all Critical
+            alerts</span> of all alert types that occur in any workspace to Microsoft
+          Teams®.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: alertmanager-teams-config.yaml
+  namespace: kommander
+spec:
+  route:
+    groupBy: ['source', 'insightClass', 'severity', 'cluster']
+    groupWait: 3m
+    groupInterval: 15m
+    repeatInterval: 1h
+    receiver: 'default'
+    routes:
+      - receiver: 'teams'
+        matchers:
+          - name: source
+            value: Insights
+            matchType: =
+          - name: severity
+            value: Critical
+            matchType: =
+        continue: true
+  receivers:
+    - name: 'default'
+    - name: 'teams'
+      webhookConfigs:
+        - url: 'http://prometheus-msteams:2000/alertmanager'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Apply the <code class="ph codeph no-translate">AlertmanagerConfig</code>  file:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n ${WORKSPACE_NAMESPACE} apply -f alertmanager-teams-config.yaml</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Creating an EKS Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / EKS Installation Options</div>
+    <h1>EKS: Creating an EKS Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can create EKS clusters from the <span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) UI or CLI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To access your cluster, use the previously installed AWS IAM authenticator using
+                Kubectl. For more information, see <a class="xref" href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html" rel="external noopener" target="_blank">Amazon EKS</a>. Amazon EKS uses IAM policies
+                and roles to provide authentication to your Kubernetes cluster.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create minimum user permissions for EKS cluster creation.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-eks-min-user-perm-cluster-creation-c.html">EKS: Minimal User Permission for Cluster Creation</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create IAM policies and roles for EKS.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-eks-cluster-iam-policies-roles-c.html" title="You can create IAM policies and instance profiles to manage cluster access in Nutanix Kubernetes® Platform (NKP. The control plane and worker nodes of a cluster use the IAM role defined through the AWS CloudFormation stack for EKS. The CloudFormation stack also includes additional permissions to delegate access roles to other users.">EKS: Cluster IAM Policies and Roles</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the AWS region:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="eks_create_cluster_t__codeblock_vvj_d5l_pbc"><code>export AWS_REGION=us-west-2</code></pre>
+<p class="p">Set the region where you want to deploy the cluster.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the AWS credentials you want to use for creating a Kubernetes
+                    cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="eks_create_cluster_t__codeblock_ojh_f5l_pbc"><code>export AWS_ACCESS_KEY_ID=&lt;aws_access_key_id&gt;
+export AWS_SECRET_ACCESS_KEY=&lt;aws_secret_access_key&gt;
+# optional
+export AWS_SESSION_TOKEN=&lt;aws_session_token&gt;
+export AWS_PROFILE=&lt;profile_name&gt;</code></pre>
+<p class="p">For more information about AWS credentials, see <a class="xref" href="https://docs.aws.amazon.com/batch/latest/userguide/example-use-envvars.html" rel="external noopener" target="_blank">AWS Environment Variables</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

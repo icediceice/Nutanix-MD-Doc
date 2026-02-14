@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating an Ingress Rule to Access API Service Pods</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Network Policies / Ingress: Permit Access to API Service Pods from All Namespaces</div>
+    <h1>Creating an Ingress Rule to Access API Service Pods</h1>
+  </header>
+<div class="body taskbody">
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">Leave <span class="ph uicontrol no-translate">Policy Types</span> set to Default.</span>
+</li><li class="li step">
+<span class="ph cmd">Scroll down to <span class="ph uicontrol no-translate">Ingress Rules </span>and select <span class="ph uicontrol no-translate">+ Add
+                        an Ingress Rule</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">+ Add Port</span>, and set the
+                        <span class="ph uicontrol no-translate">Port</span> to "8080" and the
+                        <span class="ph uicontrol no-translate">Protocol</span> to TCP.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

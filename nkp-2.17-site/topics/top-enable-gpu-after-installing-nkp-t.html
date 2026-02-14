@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling GPU After Installing NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Enabling GPU After Installing NKP</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">If you want to enable your cluster to run GPU nodes after installing <span class="ph no-translate">NKP</span>, enable the correct Toolkit
+                version for your operating system in the <code class="ph codeph no-translate">nvidia-gpu-operator</code>
+                AppDeployment.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you have not installed the Kommander component of <span class="ph no-translate">NKP</span> yet, set the Toolkit version
+                in the Kommander Installer Configuration file and skip this section. For more
+                information, see <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-t.html" title="To complete the GPU configuration on management cluster (Kommander customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Management Cluster</a>
+                or <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t.html" title="To complete the GPU configuration on attached or managed clusters (workspace customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Attached or Managed Clusters</a>.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ConfigMap</code> with the necessary configuration overrides
+                    to set the correct Toolkit version.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: kommander
+  name: nvidia-gpu-operator-overrides
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubuntu20
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update the <code class="ph codeph no-translate">nvidia-gpu-operator</code> AppDeployment in the
+                        <code class="ph codeph no-translate">kommander</code> namespace to reference the
+                        <code class="ph codeph no-translate">ConfigMap</code> you created.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: nvidia-gpu-operator
+  namespace: kommander
+spec:
+  appRef:
+    name: nvidia-gpu-operator-25.3.1
+    kind: ClusterApp
+  configOverrides:
+    name: nvidia-gpu-operator-overrides
+EOF</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

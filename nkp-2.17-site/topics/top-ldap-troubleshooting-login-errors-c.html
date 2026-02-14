@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Errors Upon Login</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers / External LDAP Directory Configuration / LDAP Troubleshooting</div>
+    <h1>Errors Upon Login</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Most problems with the Dex LDAP connector configuration become apparent only after a login
+      attempt. A login that fails from misconfiguration results in an error displaying only
+        <code class="ph codeph no-translate">Internal Server Error</code> and <code class="ph codeph no-translate">Login error</code>. You can find the
+      root cause by reading the Dex log, as shown in the following example.</p>
+<pre class="pre codeblock no-translate"><code>kubectl logs -f dex-5d55b6b94b-9pm2d -n kommander</code></pre>
+<p class="p">You can look for output similar to this example.</p>
+<pre class="pre codeblock no-translate"><code>[...]
+time="2019-07-29T13:03:57Z" level=error msg="Failed to login user: failed to connect: LDAP Result Code 200 \"Network Error\": dial tcp: lookup freeipa.example.com on 10.255.0.10:53: no such host"</code></pre>
+<p class="p">Here, the directory’s DNS name was misconfigured, which should be easy to address.</p>
+<p class="p">A more difficult problem occurs when a login through Dex through LDAP fails because Dex
+      cannot find the specified user unambiguously in the directory. That is the result of an
+      invalid LDAP user search configuration. Here’s an example error message from the Dex log.</p>
+<pre class="pre codeblock no-translate"><code>time="2019-07-29T14:21:27Z" level=info msg="performing ldap search cn=users,cn=compat,dc=demo1,dc=freeipa,dc=org sub (&amp;(objectClass=posixAccount)(uid=employee))"
+time="2019-07-29T14:21:27Z" level=error msg="Failed to login user: ldap: filter returned multiple (2) results: \"(&amp;(objectClass=posixAccount)(uid=employee))\""</code></pre>
+<p class="p">Solving problems like this requires you to review the directory structures carefully.
+      Directory structures can be very different between different LDAP setups. You must carefully
+      assemble a user search configuration matching the directory structure.</p>
+<p class="p">Notably, with some directories, it can be hard to distinguish between the cases such as
+        <code class="ph codeph no-translate">properly configured and user not found</code> where login fails in an expected way
+      and displays <code class="ph codeph no-translate">not properly configured, and therefore user not found</code> where
+      login fails in an unexpected way.</p>
+</div>
+</body>
+</html>

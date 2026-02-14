@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped FIPS: Defining the Control Plane Endpoint</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / Pre-provisioned Installation Options / Pre-provisioned FIPS Air-gapped Installation</div>
+    <h1>Pre-provisioned Air-gapped FIPS: Defining the Control Plane Endpoint</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Define the control plane endpoint for your cluster as well as the connection mechanism. A
+      control plane needs to have three, five, or seven nodes, so it can remain available if one or
+      more nodes fail. A control plane with one node, is not for production use.</p>
+<p class="p">In addition, the control plane needs an endpoint that remains available if nodes fail.</p>
+<pre class="pre codeblock no-translate" id="preprovNONAG_define_cp_endpoint_c__codeblock_omj_nht_3bc"><code>                            -------- cp1.example.com:6443
+      |
+      lb.example.com:6443 ---------- cp2.example.com:6443
+      |
+      -------- cp3.example.com:6443</code></pre>
+<p class="p">In this example, the control plane endpoint host is <code class="ph codeph no-translate">lb.example.com</code>, and the
+      control plane endpoint port is <code class="ph codeph no-translate">6443</code>. The control plane nodes are
+      <code class="ph codeph no-translate">cp1.example.com</code>, <code class="ph codeph no-translate">cp2.example.com</code>, and
+      <code class="ph codeph no-translate">cp3.example.com</code>. The port of each API server is <code class="ph codeph no-translate">6443</code>.</p>
+<section class="section" id="preprovNONAG_define_cp_endpoint_c__section_uyr_qht_3bc"><h2 class="title sectiontitle">Select your Connection Mechanism</h2>
+<p class="p">A virtual IP is the address that the client uses to connect to the service. A load balancer
+        is the device that distributes the client connections to the backend servers. Before you
+        create a new <span class="ph no-translate">NKP</span> cluster, choose an
+        external load balancer (LB) or virtual IP.</p>
+<ul class="ul" id="preprovNONAG_define_cp_endpoint_c__ul_lhr_tht_3bc">
+<li class="li"><span class="ph uicontrol no-translate">External load balancer</span><p class="p">It is recommended that an external load
+            balancer be the control plane endpoint. To distribute request load among the control
+            plane machines, configure the load balancer to send requests to all the control plane
+            machines. Configure the load balancer to send requests only to control plane machines
+            that are responding to API requests.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Built-in virtual IP</span><p class="p">If an external load balancer is not
+            available, use the built-in virtual IP. The virtual IP is not a load balancer; it does
+            not distribute request load among the control plane machines. However, if the machine
+            receiving requests does not respond to them, the virtual IP automatically moves to
+            another machine.</p></li>
+</ul>
+</section>
+<section class="section" id="preprovNONAG_define_cp_endpoint_c__section_i2j_33t_3bc"><h2 class="title sectiontitle">Single-Node Control Plane</h2>
+<div class="note caution note_caution" id="preprovNONAG_define_cp_endpoint_c__note_tf5_j3t_3bc"><span class="note__title">Caution:</span> Do not use a single-node control plane in a
+        production cluster.</div>
+<div class="p">A control plane with one node can use its single node as the endpoint, so you will not
+        require an external load balancer, or a built-in virtual IP. At least one control plane node
+        must always be running. Therefore, to upgrade a cluster with one control plane node, a spare
+        machine must be available in the control plane inventory. This machine is used to provision
+        the new node before the old node is deleted. When the API server endpoints are defined, you
+        can create the cluster using the link in Next Step below.<div class="note note note_note" id="preprovNONAG_define_cp_endpoint_c__note_wbn_43t_3bc"><span class="note__title">Note:</span> Modify
+          Control Plane Audit logs settings using the information contained in the page Configure
+          the Control Plane.</div></div>
+</section>
+<section class="section" id="preprovNONAG_define_cp_endpoint_c__section_dlq_t3t_3bc"><h2 class="title sectiontitle">Known Limitations</h2>
+<p class="p">The control plane endpoint port is also used as the API server port on each control plane
+        machine. The default port is 6443. Before you create the cluster, ensure the port is
+        available for use on each control plane machine.</p>
+</section>
+</div>
+</body>
+</html>

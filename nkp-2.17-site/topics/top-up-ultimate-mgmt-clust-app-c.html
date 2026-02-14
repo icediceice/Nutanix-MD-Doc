@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ultimate: Upgrade Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate</div>
+    <h1>Ultimate: Upgrade Kommander</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes the options to upgrade your Kommander Management cluster in air-gapped,
+    non-air-gapped and on-premises environments.</p>
+<p class="p">This section describes how to upgrade your Kommander Management cluster and all Platform
+      Applications to their supported versions in air-gapped, non-air-gapped and on-premises
+      environments. To prevent compatibility issues, you must first upgrade Kommander on your
+      Management Cluster before upgrading to <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) .</p>
+<div class="note note note_note"><span class="note__title">Note:</span> It is important you upgrade Kommander before upgrading the Kubernetes version (or Konvoy
+      version for Managed Konvoy clusters) in attached clusters. This ensures that any changes
+      required for new or changed Kubernetes API’s are already present.</div>
+<div class="note important note_important"><span class="note__title">Important:</span> <span class="ph uicontrol no-translate">Authentication token changes were made</span>. In
+      previous releases, you used the same token against clusters attached to the management
+      cluster. In this release, users will be logged out of attached clusters until the upgrade
+      process is complete. The <code class="ph codeph no-translate">kubeconfig</code> must then be retrieved from the endpoint
+      and shared with all users of the attached clusters. The URL to download a new
+        <code class="ph codeph no-translate">kubeconfig</code> can be generated using the command:
+      <pre class="pre codeblock no-translate"><code>kubectl -n kommander get svc kommander-traefik -o go-template='https://{{with index .status.loadBalancer.ingress 0}}{{or .hostname .ip}}{{end}}/token/plugin/kubeconfig{{ "\n"}}'</code></pre></div>
+<section class="section"><h2 class="title sectiontitle">Prerequisites</h2>
+<ul class="ul">
+<li class="li">Use the <code class="ph codeph no-translate">--kubeconfig=${CLUSTER_NAME}.conf</code> flag or set the
+            <code class="ph codeph no-translate">KUBECONFIG</code> environment variable to ensure that you upgrade Kommander on
+          the right cluster. For alternatives and recommendations around setting your context, refer
+          to <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html" rel="external noopener" target="_blank">Provide Context for Commands with a kubeconfig
+            File</a>.</li>
+</ul>
+<div class="note important note_important"><span class="note__title">Important:</span> Limited availability of <span class="ph no-translate">NKP</span> resources:<ul class="ul">
+<li class="li">If you have configured a custom domain, running the <code class="ph codeph no-translate">upgrade</code> command
+            may result in an inaccessibility of your services through your custom domain for a few
+            minutes.</li>
+<li class="li">The <span class="ph no-translate">NKP</span> UI and other Application
+            Programming Interfaces (API) may be inconsistent or unavailable until the upgrade is
+            complete.</li>
+</ul></div>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customizing Logging Stack Applications</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging</div>
+    <h1>Customizing Logging Stack Applications</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"></p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This page provides instructions on how you can customize the Logging Stack
+                Applications in <span class="ph no-translate">NKP</span>. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the Workspace Namespace</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">On the management cluster, run the following command to get the
+                            namespace of your workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Copy the value under the <code class="ph codeph no-translate">NAMESPACE</code> column for your
+                            workspace.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> variable to the namespace
+                            copied in the previous step.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;WORKSPACE_NAMESPACE&gt;</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Customize Logging Stack applications.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">On the Attached or Managed Cluster, retrieve the kubeconfig for the
+                            cluster. </span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Apply the ConfigMap directly to the managed/attached cluster using the
+                            name, <code class="ph codeph no-translate">logging-operator-logging-overrides</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logging-operator-logging-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  values.yaml: |
+    &lt;insert config here&gt;
+EOF</code></pre>
+</div>
+</li>
+</ol>
+<div class="itemgroup info">This is an example of a ConfigMap that contains customized resource requests
+                    and limit values for <code class="ph codeph no-translate">fluentd</code>: <pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logging-operator-logging-overrides
+  namespace: kommander
+data:
+  values.yaml: |
+    fluentd:
+      resources:
+        limits:
+          cpu: 1
+          memory: 2000Mi
+        requests:
+          cpu: 1
+          memory: 1500Mi</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using an Automatically-generated Certificate with ACME</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Custom Domains and Certificates Configuration for All Cluster Types / Configure Custom Domains or Custom Certificates post Kommander Installation / Configuration Options</div>
+    <h1>Using an Automatically-generated Certificate with ACME</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Use a certificate that is managed automatically and supported by
+                    <code class="ph codeph no-translate">cert-manager</code>:</p>
+<ul class="ul">
+<li class="li">Update the <code class="ph codeph no-translate">KommanderCluster</code> by referencing the <strong class="ph b">name of the
+                        created </strong><code class="ph codeph no-translate">Issuer</code> or <code class="ph codeph no-translate">ClusterIssuer</code> in the
+                        <code class="ph codeph no-translate">spec.ingress.issuerRef</code> field. Enter the custom domain name
+                    in the <code class="ph codeph no-translate">spec.ingress.hostname</code> field:</li>
+</ul>
+<p class="p"></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create an <code class="ph codeph no-translate">Issuer</code> or <code class="ph codeph no-translate">ClusterIssuer</code> with your
+                    certificate provider information. Store this object in the cluster where you
+                    want to customize the certificate and domain. </span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">If you want to use <span class="ph no-translate">NKP</span>’s default certificate authority, see <a class="xref" href="top-configure-a-custom-cert_with_lets-encrypt-t.html">Configuring a Custom Certificate With Let’s Encrypt</a>. </span>
+</li>
+<li class="li substep">
+<span class="ph cmd">For an advanced configuration example, see <a class="xref" href="top-using-an-automatically-generated-cert-with-acme-and-required-advanced-config-t.html" title="If you require additional configuration options like DNS solver, EAB, among others, create a ClusterIssuer with the required configurations before you run the installation of Kommander. The cert-manager automatically issues a trusted certificate for the configured custom domain, and takes care of renewing the certificate before expiration.">Using an Automatically-generated Certificate with ACME and Required Advanced Configuration</a>.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update the <code class="ph codeph no-translate">KommanderCluster</code> by referencing the <span class="ph uicontrol no-translate">name
+                        of the created </span><code class="ph codeph no-translate">Issuer</code> or
+                        <code class="ph codeph no-translate">ClusterIssuer</code> in the
+                        <code class="ph codeph no-translate">spec.ingress.issuerRef</code> field.</span>
+<div class="itemgroup info">Enter the custom domain name in the <code class="ph codeph no-translate">spec.ingress.hostname</code>
+                    field.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl -n &lt;workspace_namespace&gt; --kubeconfig &lt;management_cluster_kubeconfig&gt; patch \ 
+kommandercluster &lt;cluster_name&gt;  --type='merge' --patch-file=/dev/stdin
+spec:
+  ingress:
+    hostname: &lt;cluster_hostname&gt;
+    issuerRef:
+      name: &lt;issuer_name&gt;
+      kind: Issuer # or ClusterIssuer depending on the issuer config
+EOF </code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> You can also configure a certificate issued by another Certificate
+                        Authority. In this case, the Certificate Authority determines the
+                        information to include in the configuration. <ul class="ul">
+<li class="li">For configuration examples, see <a class="xref" href="https://cert-manager.io/docs/configuration/" rel="external noopener" target="_blank">https://cert-manager.io/docs/configuration/</a>. </li>
+<li class="li">The <code class="ph codeph no-translate">ClusterIssuer</code>'s name must be
+                                    <code class="ph codeph no-translate">kommander-acme-issuer</code>.</li>
+</ul></div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

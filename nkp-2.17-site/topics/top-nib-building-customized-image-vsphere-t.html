@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Custom Image with vSphere</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Building a Custom Image with vSphere</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can build your own customized image with VMware vSphere based on your
+        requirements.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Before creating an image, ensure your base template meets the following requirements:<ul class="ul">
+<li class="li">The base template must be a vSphere VM template (not a VM) and must be
+                    powered-off.</li>
+<li class="li">The template must be accessible from the vCenter server and located in the
+                    specified datacenter.</li>
+<li class="li">The default user must have sudo privileges.</li>
+<li class="li">Ensure that you install and enable the SSH server.</li>
+<li class="li">Ensure that you install and configure cloud-init.</li>
+<li class="li">Ensure that you install Python version 3.x and it is accessible.</li>
+<li class="li">Ensure availability of at least 20 GB of disk space on the root file
+                    system.</li>
+<li class="li">Network configuration must allow SSH access during the build process.</li>
+<li class="li">Ensure that no existing Kubernetes components are present.</li>
+<li class="li">The template must have VMware Tools installed (recommended for optimal
+                    performance).</li>
+</ul></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a custom OS image, you can use the <code class="ph codeph no-translate">nkp create image
+                vsphere</code> command with required flags, or follow the comprehensive procedure
+            below to configure all options using the environment variables:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the operating system:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export OS_TYPE=Operating System Type</code></pre>For more
+                    information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide vCenter server credentials:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export VSPHERE_USERNAME=<var class="keyword varname no-translate">vCenter username</var>
+export VSPHERE_PASSWORD=<var class="keyword varname no-translate">vCenter password</var></code></pre>
+<p class="p" dir="ltr"> Replace:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">vCenter username</code> with the username to access
+                            vCenter</li>
+<li class="li"><code class="ph codeph no-translate">vCenter password</code> with the password to access
+                            vCenter</li>
+</ul>
+<p class="p" dir="ltr"> The <span class="ph">NKP</span> CLI
+                        needs these credentials to access vCenter.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the vCenter server host:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export VCENTER_SERVER=<var class="keyword varname no-translate">vCenter server host or IP</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">vCenter server host or IP</code> with the host
+                        IP or FQDN of the vCenter API server.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the base template:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export TEMPLATE=<var class="keyword varname no-translate">Base template name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Base template name</code> with the name of the
+                        base template to use for creating the VM.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the vSphere cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export VSPHERE_CLUSTER=<var class="keyword varname no-translate">vSphere cluster name</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">vSphere cluster name</code> with the name of the
+                        vSphere cluster.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the datacenter:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export DATACENTER=<var class="keyword varname no-translate">Datacenter name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Datacenter name</code> with the name of the
+                        vSphere datacenter.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the resource pool:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export RESOURCE_POOL=<var class="keyword varname no-translate">Resource pool name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Resource pool name</code> with the name of the
+                        vSphere resource pool.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the datastore:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export DATASTORE=<var class="keyword varname no-translate">Datastore name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Datastore name</code> with the name of the
+                        vSphere datastore.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the network:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NETWORK=<var class="keyword varname no-translate">Network name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Network name</code> with the name of the vSphere
+                        network.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the folder:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export FOLDER=<var class="keyword varname no-translate">Folder name</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">Folder name</code> with the name of the vSphere
+                        folder.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Use insecure connection (self-signed certificates):</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export INSECURE=true</code></pre>
+<p class="p" dir="ltr"> The <span class="ph">NKP</span> CLI can
+                        only verify server certificates signed by a trusted CA. Ensure that you
+                        allow insecure access to the vCenter endpoint if the vCenter server
+                        certificate is not signed by a trusted CA certificate.</p>
+<p class="p" dir="ltr"> If the vCenter endpoint uses a self-signed CA certificate, the CA
+                        certificate is untrusted.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Create a package bundle:</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph">NKP</span> requires Operating
+                        System packages to be available in the base image. These packages are
+                        available in the package repositories accessible over the internet. As
+                        air-gapped environments are restricted from accessing these package
+                        repositories, you must first create a package bundle where the repositories
+                        can be accessed. Then, transfer this bundle to an air-gapped environment to
+                        build the OS image in an air-gapped environment.</p>
+<p class="p">Download the <span class="ph">NKP</span> air-gapped
+                        bundle from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix portal</a>. For more
+                        information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. This air-gapped bundle
+                        contains the <span class="ph">NKP</span> artifacts
+                        to build the image. Run the following command in an environment with
+                        internet access to fetch and add the operating system packages, to create a
+                        package bundle for NKP.</p>
+<pre class="pre codeblock no-translate"><code>nkp create package-bundle ${OS_TYPE} --artifacts-directory <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var>
+${FIPS_ENABLED:+--fips}</code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var> with the path to the
+                        artifacts bundle directory.</p>
+<p class="p">The package bundle contains all the necessary packages and artifacts required
+                        to build an NKP compatible OS image in an air-gapped environment.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Set the artifacts directory:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=<var class="keyword varname no-translate">path_to_artifacts_bundle_Directory</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">path_to_artifacts_bundle_Directory</var> with the path
+                        to the artifacts bundle directory.</p>
+<p class="p" dir="ltr"> The artifacts directory contains the packages and artifacts
+                        required to build the OS image.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"> (Optional) Configure a bastion host for air-gapped environments:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export BASTION_HOST=<var class="keyword varname no-translate">IP or hostname of bastion VM</var>
+export BASTION_USERNAME=<var class="keyword varname no-translate">SSH user on bastion</var>
+export BASTION_PRIVATE_KEY_FILE=<var class="keyword varname no-translate">Path to SSH private key file</var>
+</code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">IP or hostname of bastion VM</var> with the IP address or
+                            hostname of the bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">SSH user on bastion</var> with the SSH username on the
+                            bastion VM.</li>
+<li class="li"><var class="keyword varname no-translate">Path to SSH private key file</var> with the location of the
+                            SSH private key file.</li>
+</ul><p class="p">In an air-gapped environment, the <span class="ph">NKP</span> CLI uses a bastion
+                        host to access the VM that builds the OS image.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create a FIPS-compliant image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre>
+<p class="p" dir="ltr">The vSphere Image Builder creates a FIPS-compliant OS image. For
+                        more information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a></p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an NKP compatible OS image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image vsphere ${OS_TYPE} \
+      --server ${VCENTER_SERVER} \
+      --template ${TEMPLATE} \
+      --cluster ${VSPHERE_CLUSTER} \
+      --data-center ${DATACENTER} \
+      --resource-pool ${RESOURCE_POOL} \
+      --data-store ${DATASTORE} \
+      --network ${NETWORK} \
+      --folder ${FOLDER} \
+      ${FIPS_ENABLED:+--fips} \
+      ${INSECURE:+--insecure} \
+      ${ARTIFACTS_DIRECTORY:+--artifacts-directory ${ARTIFACTS_DIRECTORY}} \
+      ${BASTION_HOST:+--bastion-host ${BASTION_HOST}} \
+      ${BASTION_USERNAME:+--bastion-username ${BASTION_USERNAME}} \
+      ${BASTION_PRIVATE_KEY_FILE:+--bastion-private-key-file ${BASTION_PRIVATE_KEY_FILE}} \
+</code></pre>
+<p class="p">The NKP CLI command creates an NKP compatible OS image with the configuration
+                        and environment variables that you exported in vSphere. This image can be
+                        used to create new NKP clusters.</p>
+<div class="p">To view all the flags and their purpose, run the following
+                        command:<pre class="pre codeblock no-translate"><code>nkp create image vsphere --help</code></pre></div>
+<p class="p">For the steps to create a cluster, and more information, see <a class="xref" href="top-vsphere-infrastructure-options-c.html" title="Configuration types for installing NKP on vSphere Infrastructure.">vSphere Infrastructure</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

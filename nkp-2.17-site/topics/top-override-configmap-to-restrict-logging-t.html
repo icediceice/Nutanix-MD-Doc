@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overriding ConfigMap to Restrict Logging</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Workspace-level Logging</div>
+    <h1>Overriding ConfigMap to Restrict Logging</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">How to override the logging configMap to restrict logging to specific namespaces.</p>
+<p class="p">As a cluster administrator, you may need to limit or restrict logging activities to
+                certain namespaces. Kommander allows you to do this by creating an override
+                configMap that modifies the logging configuration created in <a class="xref" href="top-create-appdeployments-to-enable-workspace-logging-t.html" title="How to create AppDeployments to enable Workspace-level logging">Creating AppDeployments to Enable Workspace Logging</a>.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Implement each of the steps listed in <a class="xref" href="top-workspace-level-logging-c.html" title="How to enable Workspace-level Logging for use with NKP.">Workspace-level Logging</a>.</li>
+<li class="li">Ensure that log data is available before you run this procedure.</li>
+</ul>
+<p class="p">To create and use the override configMap entries, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Execute the following command to get the namespace of your workspace.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>nkp get workspaces</code></pre>And copy the value under the
+                        <code class="ph codeph no-translate">NAMESPACE</code> column for your workspace.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> variable to the namespace copied
+                    in the previous step.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;WORKSPACE_NAMESPACE&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify one or more namespaces to which you want to restrict logging.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a file named <code class="ph codeph no-translate">logging-operator-logging-overrides.yaml</code>
+                    and paste the following YAML code into it to create the overrides
+                    configMap.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logging-operator-logging-overrides
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  values.yaml: |
+    ---
+    clusterFlows:
+    - name: cluster-containers
+      spec:
+        globalOutputRefs:
+        - loki
+        match:
+        - exclude:
+            namespaces:
+            - &lt;your-namespace&gt;
+            - &lt;your-other-namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add the relevant namespace values for <code class="ph codeph no-translate">metadata.namespace</code> and
+                    the <code class="ph codeph no-translate">clusterFlows[0].spec.match[0].exclude.namespaces</code> values at
+                    the end of the file, and save the file.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the following command to apply the YAML file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f logging-operator-logging-overrides.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the <code class="ph codeph no-translate">logging-operator</code> AppDeployment to set the value of
+                        <code class="ph codeph no-translate">spec.configOverrides.name</code> to
+                        <code class="ph codeph no-translate">logging-operator-logging-overrides</code>. </span>
+<div class="itemgroup info">For more information, see <a class="xref" href="top-appdeployment-resources-c.html" title="Use AppDeployments to deploy and customize platform, NKP catalog, and custom applications.">AppDeployment Resources</a>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp edit appdeployment -n ${WORKSPACE_NAMESPACE} logging-operator</code></pre>
+</div>
+<div class="itemgroup info">After your editing is complete, the AppDeployment resembles this
+                    example:<pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+  name: logging-operator
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  appRef:
+    name: logging-operator-3.17.7
+    kind: ClusterApp
+  configOverrides:
+    name: logging-operator-logging-overrides</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Perform actions that generate log data, both in the specified namespaces and
+                    the namespaces you mean to exclude.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the log data contains only the data you expected to receive.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

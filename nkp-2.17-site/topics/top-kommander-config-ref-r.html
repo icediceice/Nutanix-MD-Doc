@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kommander Configuration Reference</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations</div>
+    <h1>Kommander Configuration Reference</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">This page contains the configuration parameters for the Kommander component of
+    <span class="ph no-translate">NKP</span>.</p>
+<section class="section"><h2 class="title sectiontitle">Configuration Parameters</h2>
+<p class="p"> For additional information about configuring the Kommander component of <span class="ph no-translate">NKP</span> during initial installation, see <a class="xref" href="top-install-kommander-with-config-file-t.html">Installing Kommander with a Configuration File</a>.</p>
+<table class="table frame-bottom" id="kommander-config-ref-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Configuration Parameters</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">Parameter</th>
+<th class="entry" id="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Description</th>
+<th class="entry" id="kommander-config-ref-r__table_tfk_kw5_v4__entry__3">Default Value</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">apps </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">List of platform applications that will be installed on the management cluster. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3">
+<pre class="pre codeblock no-translate"><code>apps:
+  ai-navigator-app:
+    enabled: true
+  dex:
+    enabled: true
+  dex-k8s-authenticator:
+    enabled: true
+  nkp-insights-management:
+    enabled: true
+  gatekeeper:
+    enabled: true
+  git-operator:
+    enabled: true
+  grafana-logging:
+    enabled: true
+  grafana-loki:
+    enabled: true
+  kommander:
+    enabled: true
+  kube-prometheus-stack:
+    enabled: true
+    values: &lt;shortened for brevity&gt;
+  kubefed:
+    enabled: true
+  kubernetes-dashboard:
+    enabled: true
+  kubetunnel:
+    enabled: true
+  logging-operator:
+    enabled: true
+  prometheus-adapter:
+    enabled: true
+  reloader:
+    enabled: true
+   rook-ceph:
+    enabled: true
+   rook-ceph-cluster:
+    enabled: true
+  traefik:
+    enabled: true
+  traefik-forward-auth-mgmt:
+    enabled: true
+  velero:
+    enabled: true</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">ageEncryptionSecretName</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Defines the name of the secret in which to store the Age encryption. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"><code class="ph codeph no-translate">sops-age</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">clusterHostName</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Allows users to provide a hostname that is used for accessing the cluster's
+                ingresses.</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">ingressCertificate </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Allows users to provide a custom certificate that's used for TLS in the
+                cluster's ingresses.</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">acme</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Enable automatic ingress certificate management through ACME. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">appManagementImageTag</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies image tag of the AppManagement container. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">appManagementImageRepository </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies the image repository of AppManagement container</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">appManagementKubetoolsImageRepository</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies the image repository of the Kubetools container</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">kommanderChartsVersion</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies <span class="ph no-translate">NKP</span> Kommander Helm chart version. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">air-gapped</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies parameters for an air-gapped environment. </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__1">catalog </td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__2">Specifies parameters for installing default catalog repositories.</td>
+<td class="entry" headers="kommander-config-ref-r__table_tfk_kw5_v4__entry__3"></td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">AppConfig Parameters</h2>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 2. </span><span class="title">AppConfig Parameters</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="kommander-config-ref-r__entry__37">Parameter</th>
+<th class="entry" id="kommander-config-ref-r__entry__38">Description</th>
+<th class="entry" id="kommander-config-ref-r__entry__39">Default Value</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__37">enabled</td>
+<td class="entry" headers="kommander-config-ref-r__entry__38">Denotes whether the specific app should be deployed or not. <div class="note note note_note"><span class="note__title">Note:</span> The
+                    <code class="ph codeph no-translate">ai-navigator-app</code> entry defaults to <code class="ph codeph no-translate">true</code> unless
+                  you are installing in an air-gapped environment. Set the value to
+                    <code class="ph codeph no-translate">false</code> if you do not want to install the <a class="xref" href="top-ai-navigator-c.html" title="Introduction to the Nutanix Kubernetes Platform (NKP) chatbot, AI Navigator.">AI Navigator</a> application.</div></td>
+<td class="entry" headers="kommander-config-ref-r__entry__39">false</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__37">valuesFrom</td>
+<td class="entry" headers="kommander-config-ref-r__entry__38">File path containing the values that are passed onto the application's
+                  <code class="ph codeph no-translate">HelmRelease</code>. <p class="p">This is a Helm values file for all applications
+                  at the moment. The path in this field must either be a relative file location,
+                  which is then interpreted to be relative to the location of the configuration
+                  file, or an absolute path. </p><div class="note note note_note"><span class="note__title">Note:</span> Only one of <code class="ph codeph no-translate">valuesFrom</code> or
+                    <code class="ph codeph no-translate">values</code> might be set; both cannot be set.</div></td>
+<td class="entry" headers="kommander-config-ref-r__entry__39"></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__37">values</td>
+<td class="entry" headers="kommander-config-ref-r__entry__38">Contains the values that are passed to the application's
+                  <code class="ph codeph no-translate">HelmRelease</code>. <div class="note note note_note"><span class="note__title">Note:</span> Only one of <code class="ph codeph no-translate">valuesFrom</code> or
+                    <code class="ph codeph no-translate">values</code> may be set; both cannot be set.</div></td>
+<td class="entry" headers="kommander-config-ref-r__entry__39"></td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">IngressCertificate</h2>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 3. </span><span class="title">IngressCertificate Parameters</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="kommander-config-ref-r__entry__49">Parameter</th>
+<th class="entry" id="kommander-config-ref-r__entry__50">Description</th>
+<th class="entry" id="kommander-config-ref-r__entry__51">Default Value</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__49">certificate </td>
+<td class="entry" headers="kommander-config-ref-r__entry__50">The path to a certificate PEM file. </td>
+<td class="entry" headers="kommander-config-ref-r__entry__51"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__49">private_key</td>
+<td class="entry" headers="kommander-config-ref-r__entry__50">The path to the certificate’s private key (PEM). </td>
+<td class="entry" headers="kommander-config-ref-r__entry__51"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__49">ca</td>
+<td class="entry" headers="kommander-config-ref-r__entry__50">The path to the certificate’s CA bundle; a PEM file containing root and
+                intermediate certificates. </td>
+<td class="entry" headers="kommander-config-ref-r__entry__51"> </td>
+</tr>
+</tbody></table>
+</section>
+<section class="section"><h2 class="title sectiontitle">Airgapped Parameters</h2>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 4. </span><span class="title">Airgapped Parameters</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="kommander-config-ref-r__entry__61">Parameter</th>
+<th class="entry" id="kommander-config-ref-r__entry__62">Description</th>
+<th class="entry" id="kommander-config-ref-r__entry__63">Default Value</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__61">enabled</td>
+<td class="entry" headers="kommander-config-ref-r__entry__62">Specifies if installation happens in an air-gapped environment. </td>
+<td class="entry" headers="kommander-config-ref-r__entry__63"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__61">helmMirrorImageTag</td>
+<td class="entry" headers="kommander-config-ref-r__entry__62">Specifies an image tag of the Helm-mirror container. </td>
+<td class="entry" headers="kommander-config-ref-r__entry__63"> </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kommander-config-ref-r__entry__61">helmMirrorImageRepository</td>
+<td class="entry" headers="kommander-config-ref-r__entry__62">Specifies image repository of Helm-mirror container. </td>
+<td class="entry" headers="kommander-config-ref-r__entry__63"> </td>
+</tr>
+</tbody></table>
+</section>
+<section class="section" id="kommander-config-ref-r__Next-Step"><h2 class="title sectiontitle">Next Step:</h2>
+<p class="p"><a class="xref" href="top-configure-http-proxy-for-the-kommander-clusters-t.html" title="Configure HTTP proxy for the Kommander clusters.">Configuring HTTP proxy for the Kommander Clusters</a></p>
+</section>
+</div>
+</body>
+</html>

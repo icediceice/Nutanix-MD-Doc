@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere FIPS: Image Creation Overview</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / vSphere Installation Options / vSphere with FIPS Installation</div>
+    <h1>vSphere FIPS: Image Creation Overview</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This diagram illustrates the image creation process:</p>
+<figure class="fig fignone" id="vsphere_image_creation_overview_c__fig_v3m_yqy_pbc"><span class="figcap"><span class="fig--title-label">Figure. </span>vSphere Image Creation Process</span>
+<a data-featherlight="../images/vsphere-infra-image-create-c.png" href="../images/vsphere-infra-image-create-c.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="vSphere Image Creation Process" height="100%" src="../images/vsphere-infra-image-create-c.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">The workflow on the left shows the creation of a base OS image in the vCenter vSphere client
+      using inputs from Packer. The workflow on the right shows how <span class="ph no-translate">NKP</span> uses that same base OS image
+      to create CAPI-enabled VM images for your cluster.</p>
+<p class="p">After creating the base image, the <span class="ph no-translate">NKP</span> image builder uses it to create a CAPI-enabled vSphere
+      template that includes the Kubernetes objects for the cluster. You can use that resulting
+      template with the <span class="ph no-translate">NKP</span> <code class="ph codeph no-translate">create cluster</code> command to create the VM nodes in your
+      cluster directly on a vCenter server. From that point, you can use <span class="ph no-translate">NKP</span> to provision and manage
+      your cluster.</p>
+</div>
+</body>
+</html>

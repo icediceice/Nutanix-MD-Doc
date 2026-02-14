@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configure Project Role Bindings to Bind to WorkspaceRoles Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Role Bindings</div>
+    <h1>Configure Project Role Bindings to Bind to WorkspaceRoles Using the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can also create a Project role binding to bind to a WorkspaceRole in certain
+        instances.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">To list the WorkspaceRoles that you can bind to a Project, run the following
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get workspaceroles -n ${workspacens} -o=jsonpath="{.items[?(@.metadata.annotations.workspace\.kommander\.d2iq\.io\/project-default-workspace-role-for==\"${projectns}\")].metadata.name}"</code></pre>
+</div>
+<div class="itemgroup info">You can bind to any of the above WorkspaceRoles by setting
+                        <code class="ph codeph no-translate">spec.workspaceRoleRef</code> in the project role binding.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl create -f -
+apiVersion: workspaces.kommander.mesosphere.io/v1alpha1
+kind: VirtualGroupProjectRoleBinding
+metadata:
+  generateName: projectpolicy-
+  namespace: ${projectns}
+spec:
+  workspaceRoleRef:
+    name: ${workspacerole}
+  virtualGroupRef:
+    name: ${virtualgroup}
+EOF</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">Note that you must specify either workspaceRoleRef or projectRoleRef to be
+                        validated by the admission webhook. Specifying both values is not valid and
+                        will cause an error.</p>
+<p class="p">Ensure the <code class="ph codeph no-translate">projectns</code>, <code class="ph codeph no-translate">workspacens</code>,
+                            <code class="ph codeph no-translate">projectrole</code> (or <code class="ph codeph no-translate">workspacerole</code>) and the
+                            <code class="ph codeph no-translate">virtualgroup</code> variables are set before executing the
+                        command.</p>
+<p class="p">When a Project Role Binding is created, Kommander creates a Kubernetes
+                            <code class="ph codeph no-translate">FederatedRoleBinding</code> on the Kubernetes cluster where
+                        Kommander is running. You can view this by first finding the name of the
+                        project role binding that you created: <code class="ph codeph no-translate">kubectl -n ${projectns} get
+                            federatedrolebindings.types.kubefed.io</code>. </p>
+<p class="p"> Then, view the details like in this example: </p>
+<pre class="pre codeblock no-translate"><code>kubectl -n ${projectns} get federatedrolebindings.types.kubefed.io projectpolicy-gtct4-rdkwq -o yaml</code></pre>
+</div>
+<div class="itemgroup info">Output.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: types.kubefed.io/v1beta1
+kind: FederatedRoleBinding
+metadata:
+  creationTimestamp: "2020-06-04T16:19:27Z"
+  finalizers:
+  - kubefed.io/sync-controller
+  generation: 1
+  name: projectpolicy-gtct4-rdkwq
+  namespace: project1-5ljs9-lhvjl
+  ownerReferences:
+  - apiVersion: workspaces.kommander.mesosphere.io/v1alpha1
+    blockOwnerDeletion: true
+    controller: true
+    kind: VirtualGroupProjectRoleBinding
+    name: projectpolicy-gtct4
+    uid: 19614de2-4593-433e-82fa-96dc9470e07a
+  resourceVersion: "196270"
+  selfLink: /apis/types.kubefed.io/v1beta1/namespaces/project1-5ljs9-lhvjl/federatedrolebindings/projectpolicy-gtct4-rdkwq
+  uid: beaffc29-edec-4258-9813-3a17ba27a2a6
+spec:
+  placement:
+    clusterSelector: {}
+  template:
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: admin-dbfpj-l6s9g
+    subjects:
+    - apiGroup: rbac.authorization.k8s.io
+      kind: User
+      name: user1@d2iq.lab
+status:
+  clusters:
+  - name: konvoy-5nr5h
+  conditions:
+  - lastTransitionTime: "2020-06-04T16:19:27Z"
+    lastUpdateTime: "2020-06-04T16:19:27Z"
+    status: "True"
+    type: Propagation
+  observedGeneration: 1</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Then, if you run the following command on a Kubernetes cluster associated with
+                    the Project, you’ll see a Kubernetes RoleBinding Object, in the corresponding
+                    namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n ${projectns} get rolebinding projectpolicy-gtct4-rdkwq -o yaml</code></pre>
+</div>
+<div class="itemgroup info">Output: </div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  creationTimestamp: "2020-06-04T16:19:27Z"
+  labels:
+    kubefed.io/managed: "true"
+  name: projectpolicy-gtct4-rdkwq
+  namespace: project1-5ljs9-lhvjl
+  resourceVersion: "125392"
+  selfLink: /apis/rbac.authorization.k8s.io/v1/namespaces/project1-5ljs9-lhvjl/rolebindings/projectpolicy-gtct4-rdkwq
+  uid: 2938398d-437b-4f3a-9cb9-c92e50139196
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: admin-dbfpj-l6s9g
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: user1@d2iq.lab</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

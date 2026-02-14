@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrade Kommander Examples</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade Kommander</div>
+    <h1>Upgrade Kommander Examples</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">This section provides command-line interface (CLI) examples of Kommander environment
+    upgrades.</p>
+<section class="section"><h2 class="title sectiontitle">Non-air-gapped Environments</h2>
+<p class="p">To upgrade Kommander and all the Platform Applications in the Management Cluster, use the
+        following command:</p>
+<pre class="pre codeblock no-translate"><code>nkp upgrade kommander</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If you want to disable the Artificial Intelligence (AI) Navigator, add the flag
+          <code class="ph codeph no-translate">--disable-appdeployments ai-navigator-app</code> to the <code class="ph codeph no-translate">nkp upgrade
+          kommander</code> command.</div>
+<p class="p">Example output:</p>
+<pre class="pre codeblock no-translate"><code>✓ Ensuring upgrading conditions are met
+✓ Ensuring application definitions are updated
+✓ Ensuring helm-mirror implementation is migrated to ChartMuseum
+...</code></pre>
+</section>
+<section class="section"><h2 class="title sectiontitle">Air-gapped Environments</h2>
+<p class="p">To upgrade Kommander and all the Platform Applications in the Management Cluster, use the
+        following command:</p>
+<pre class="pre codeblock no-translate"><code>./cli/nkp upgrade kommander --kommander-applications-repository ./application-repositories/kommander-applications-<var class="keyword varname no-translate">nkp-version</var>.tar.gz</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Ensure that you run this command from the root of the extracted air-gapped bundle.
+            Because CLI relies on the relative paths to locate the charts and application
+            bundles.</li>
+<li class="li">If you run this command from within the CLI directory where the binary is located, you
+            must adjust the paths to these bundles based on your current working directory. For
+            example,<pre class="pre codeblock no-translate"><code>./nkp upgrade kommander --kommander-applications-repository ../application-repositories/kommander-applications-<var class="keyword varname no-translate">nkp-version</var>.tar.gz </code></pre></li>
+</ul>
+</div>
+<p class="p">Example output:</p>
+<pre class="pre codeblock no-translate"><code>✓ Ensuring upgrading conditions are met
+✓ Ensuring application definitions are updated
+✓ Ensuring helm-mirror implementation is migrated to ChartMuseum
+...</code></pre>
+</section>
+<section class="section"><h2 class="title sectiontitle">Preserving Kubecost Resources During Upgrade</h2>
+<p class="p">To proceed with an upgrade when a valid Kubecost license exists, you must orphan all the
+        Kubecost resources from <span class="ph no-translate">NKP</span> by adding the following flag in the
+          <code class="ph codeph no-translate">nkp upgrade kommander</code> command:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">--kubecost-preserve-all-resources</code>: By default, the
+            <code class="ph codeph no-translate">--kubecost-preserve-all-resources</code> flag is set to
+          <code class="ph codeph no-translate">false</code>. If you have an active Kubecost license and want to proceed with
+          the upgrade, set this flag to <code class="ph codeph no-translate">true</code>. When you enable this flag, <span class="ph no-translate">NKP</span> Kommander stops managing the Kubecost
+          application lifecycle but preserves all the Kubecost pods and data. If you want to
+          continue using the Kubecost in your <span class="ph no-translate">NKP</span>
+          2.17 cluster, then you must manage its application lifecycle.</li>
+</ul>
+<p class="p">When you run the <code class="ph codeph no-translate">nkp upgrade kommander</code> command, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) performs a series of preflight checks
+        to prevent common upgrade issues. During these checks, <span class="ph no-translate">NKP</span> verifies whether an active Kubecost
+        license exists. If an active license is found and the
+          <code class="ph codeph no-translate">--kubecost-preserve-all-resources</code> flag is not set to
+          <var class="keyword varname no-translate">true</var>, <span class="ph no-translate">NKP</span> aborts the
+        upgrade.</p>
+</section>
+</div>
+</body>
+</html>

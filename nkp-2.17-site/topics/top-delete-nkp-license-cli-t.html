@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Removing an NKP License Through the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses</div>
+    <h1>Removing an NKP License Through the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Remove an <span class="ph no-translate">NKP</span> license using the
+            <span class="ph no-translate">NKP</span> CLI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To remove a license from <span class="ph no-translate">NKP</span> using
+                    <code class="ph codeph no-translate">kubectl</code>, you have to delete the <code class="ph codeph no-translate">Secret</code> and
+                    <code class="ph codeph no-translate">License</code> objects. In this example, the secret is named
+                    <code class="ph codeph no-translate">my-license-secret</code>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Validate that the secret exists in the <code class="ph codeph no-translate">kommander</code>
+                    namespace:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl describe secret -n kommander my-license-secret</code></pre>
+</div>
+<div class="itemgroup info">Expected output:<pre class="pre codeblock no-translate"><code>Name:         my-license-secret
+Namespace:    kommander
+Labels:       kommanderType=license
+Annotations:  &lt;none&gt;
+
+Type:         Opaque
+
+Data
+====
+jwt:  455 bytes</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the secret from the <code class="ph codeph no-translate">kommander</code> namespace.</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">kubectl delete secret -n kommander my-license-secret</code></div>
+<div class="itemgroup info">Expected
+                    output:<pre class="pre codeblock no-translate"><code>secret "my-license-secret" deleted</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Do the same with the <code class="ph codeph no-translate">License</code> object. Validate that it exists
+                    in the <code class="ph codeph no-translate">kommander</code> namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl describe license -n kommander my-license</code></pre>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>Name:         my-license
+Namespace:    kommander
+Labels:       &lt;none&gt;
+Annotations:  kubectl.kubernetes.io/last-applied-configuration:
+                {"apiVersion":"kommander.mesosphere.io/v1beta1","kind":"License","metadata":{"annotations":{},"name":"my-license", "namespace":"kommand...
+API Version:  kommander.mesosphere.io/v1beta1
+Kind:         License
+Metadata:
+  Creation Timestamp:  2020-03-25T14:57:31Z
+  Generate Name:       license-
+  Generation:          1
+  Resource Version:    17895
+  Self Link:           /apis/kommander.mesosphere.io/v1beta1/namespaces/kommander/licenses/my-license
+  UID:                 35ee9254-4094-40eb-a2d8-4687c5d212d9
+Spec:
+  License Ref:
+    Name:  my-license-secret
+Status:
+  Cluster Capacity:  500
+  Customer Id:       mesosphere-developer
+  End Date:          2020-10-02T14:00:09Z
+  License Id:        mesosphere-developer
+  Start Date:        2019-10-02T14:00:09Z
+  Valid:             true
+  Version:           1.0
+Events:
+  Type    Reason                Age                  From              Message
+  ----    ------                ----                 ----              -------
+  Normal  LicenseUpdateSuccess  7m7s (x2 over 7m7s)  LicenseSignature  License updated successfully</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the license from the <code class="ph codeph no-translate">kommander</code> namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl delete license -n kommander my-license</code></pre>
+</div>
+<div class="itemgroup info">Expected
+                    output:<pre class="pre codeblock no-translate"><code>license.kommander.mesosphere.io "my-license" deleted</code></pre></div>
+<div class="itemgroup stepresult">The license is removed successfully.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

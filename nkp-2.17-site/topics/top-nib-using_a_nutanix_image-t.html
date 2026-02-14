@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using an Image provided by Nutanix</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Using an Image provided by Nutanix</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Nutanix provides pre-built OS images with the tools and configurations required for
+            <span class="ph">NKP</span> Kubernetes cluster deployment.
+        These images are supported exclusively on Nutanix Infrastructure and eliminate the need to
+        build custom images.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Ensure that you meet the following prerequisites:<ul class="ul">
+<li class="li">AMD64 architecture.</li>
+<li class="li"> Subscribe to one of the following <span class="ph no-translate">NKP</span> licenses:<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span> Starter </li>
+<li class="li"><span class="ph no-translate">NKP</span> Pro</li>
+<li class="li"><span class="ph no-translate">NKP</span> Ultimate</li>
+</ul>
+</li>
+</ul></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Here are some of the features of Pre-built images:</p>
+<ul class="ul">
+<li class="li">Base OS with Kubernetes tools and configurations. </li>
+<li class="li"><span class="ph uicontrol no-translate">CIS-Hardened</span>: Center for Internet Security (CIS) Level 1
+                    compliance (available only as pre-built images) <div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> The operating system layer in the pre-built image is hardened to CIS
+                            Level 1, while the NKP and Kubernetes components follow CIS Level 2
+                            hardening guidelines.</div>
+</div></li>
+</ul>
+<p class="p">The two pre-built image variants available are:</p>
+<ul class="ul">
+<li class="li">Rocky Linux 9.6</li>
+<li class="li">Ubuntu 24.04 LTS</li>
+</ul>
+<p class="p">The differences between pre-built and custom images are listed in the following
+                table:</p>
+<table class="table frame-all"><caption><span class="table--title-label">Table 1. </span><span class="title">Differences between Pre-built and Custom Images</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry colsep-1 rowsep-1" id="task_tzj_cb1_hdc__entry__1">Characteristic Feature</th>
+<th class="entry colsep-1 rowsep-1" id="task_tzj_cb1_hdc__entry__2">Pre-built Images</th>
+<th class="entry colsep-1 rowsep-1" id="task_tzj_cb1_hdc__entry__3">Custom Images</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Availability</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Immediately available for deployment</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Requires build time and process</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Configuration Control</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Standard Nutanix-tested configurations</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Full control over packages, configurations, and
+                                customizations</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Maintenance</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Regular updates and security patches provided by Nutanix</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">User-managed updates and maintenance</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Customization</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Limited to available variants</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Flexibility for organization-specific requirements</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Use Cases</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Standard deployments with common requirements</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Specialized workloads, custom applications, or unique compliance
+                                needs</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">CIS Hardening</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Supported</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Not supported</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">FIPS Compliance</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Not supported</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Supported <p class="p">RHEL 8.10 and 9.6</p></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">GPU Support</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Not supported</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Supported <p class="p">NVIDIA GPU drivers can be pre-installed</p></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Application Integration</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Standard compatibility</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Custom applications and dependencies can be pre-installed</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Deployment Speed</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Faster initial deployment</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Slower initial deployment due to build process</td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__1">Optimization</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__2">Optimized for general-purpose usage</td>
+<td class="entry colsep-1 rowsep-1" headers="task_tzj_cb1_hdc__entry__3">Optimized for specific workload requirements</td>
+</tr>
+</tbody></table>
+<p class="p">To use the image provided by Nutanix, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Download the image from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix Support Portal</a>. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upload the image to <span class="ph no-translate">Prism Central</span>. </span>
+<div class="itemgroup info">For information on how to upload images to <span class="ph no-translate">Prism Central</span>, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide-vpc_2024_2:mul-image-import-pc-t.html" rel="external noopener" target="_blank">Importing Images to Prism Central</a>.<div class="note note note_note"><span class="note__title">Note:</span> Do not rename the image downloaded from the Nutanix
+                        Portal.</div>For steps on creating a cluster, and more information, see
+                        <a class="xref" href="top-nutanix-custom-create-mgmtcluster-t.html" title="Create a Nutanix Kubernetes Platform (NKP) management cluster in a non-air-gapped and air-gapped environment using the NKP default settings.">Creating the Nutanix Kubernetes Platform Management Cluster</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Pro License</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses</div>
+    <h1>NKP Pro License</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph">Nutanix Kubernetes Platform</span>(<span class="ph">NKP</span>) Pro is an enterprise-ready license version
+    that is stack-ready to move applications in a cluster to
+    production.</p>
+<div class="p"><span class="ph">NKP</span> Pro is a Kubernetes solution that gives
+      you a feature-rich, easy-to-deploy, and easy-to-manage cloud container platform. The <span class="ph">NKP</span> Pro license gives the user access to the
+      entire Konvoy cluster environment, and to the Kommander platform application
+        manager.<div class="note note note_note"><span class="note__title">Note:</span> For
+        the <span class="ph">NKP</span> Pro, the Rocky and Ubuntu images
+        provided by Nutanix, as well as the Custom images, are supported. See <a class="xref" href="top-nib-using_a_nutanix_image-t.html" rel="external noopener" target="_blank">Using an Image provided by Nutanix</a> and <a class="xref" href="top-nib-building-customized-image-t.html" rel="external noopener" target="_blank">Building a Custom
+      Image</a>.</div></div>
+<section class="section" id="nkp_starter_c__section_b32_klv_xbc">
+<figure class="fig fignone" id="nkp_starter_c__fig_v4l_3kv_xbc"><span class="figcap"><span class="fig--title-label">Figure. </span><span class="ph">NKP</span> Pro Diagram</span>
+<a data-featherlight="../images/pro-license.png" href="../images/pro-license.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="NKP Pro Diagram" height="100%" src="../images/pro-license.png" width="590"/></a><br/><br/>
+</figure>
+</section>
+<section class="section" id="nkp_starter_c__section_qh5_jx4_vbc"><h2 class="title sectiontitle">Compatible Infrastructure</h2>
+<p class="p"><span class="ph">NKP</span> Pro operates across Nutanix entire
+        range of cloud, on-premises, edge, and air-gapped infrastructures and has support for
+        various operating systems, including immutable operating systems. For a complete list of
+        compatible infrastructure, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>. <span class="ph">NKP</span> Pro also operates across many popular
+        Cloud infrastructure providers and vSphere.</p>
+<p class="p">For instructions on standing up an <span class="ph">NKP</span>
+        Pro cluster in one of the listed environments, see <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>, or <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Infrastructure Tools</a>, or <a class="xref" href="top-additional-konvoy-configs-c.html">Additional Konvoy Configurations</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Platform Applications</h2>
+<p class="p">When creating a cluster, the application manager deploys specific platform applications on
+        the newly created cluster. You can deploy applications in any <span class="ph">NKP</span> managed cluster with the complete
+        flexibility to operate across cloud, on-premises, edge, and air-gapped scenarios. Customers
+        can also use the <span class="ph">NKP</span> UI to customize the
+        required platform applications to deploy to the cluster in a given workspace.</p>
+<p class="p">With <span class="ph">NKP</span> Pro, you can use the <span class="ph">NKP</span> UI to customize which platform
+        applications to deploy in the cluster in a workspace. For a list of available platform
+        applications included with <span class="ph no-translate">NKP</span>, see <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a>.</p>
+</section>
+<section class="section" id="nkp_starter_c__section_ptd_vx4_vbc"><h2 class="title sectiontitle">Cluster Manager</h2>
+<p class="p"><span class="ph">NKP</span> Pro uses industry-standard tools to
+        create a certified Kubernetes cluster. These industry standard tools create a cluster
+        management system that includes:</p>
+<ul class="ul" id="nkp_starter_c__ul_zgy_vx4_vbc">
+<li class="li"><cite class="cite">Control Plane</cite>: Manages the worker nodes and pods in the cluster.</li>
+<li class="li"><cite class="cite">Worker Nodes</cite>: Used to run containerized applications and handle networking
+          to ensure that the traffic between applications across and outside the cluster is
+          facilitated correctly.</li>
+<li class="li"><cite class="cite">Container Networking Interface (CNI)</cite>: Calico’s open-source networking and
+          network security solution for containers, virtual machines, and native host-based
+          workloads.</li>
+<li class="li"><cite class="cite">Container Storage Interface (CSI)</cite>: A common abstraction to container
+          orchestrations for interacting with storage subsystems of various types.</li>
+<li class="li"><cite class="cite">Kubernetes Cluster API (CAPI)</cite>: Cluster API uses Kubernetes-style APIs and
+          patterns to automate cluster life cycle management for platform operators. <p class="p">For more
+            information on how CAPI is integrated into <span class="ph">NKP</span> Pro, see <a class="xref" href="top-nkp-capi-concepts-c.html">CAPI Concepts and Terms</a>.</p></li>
+<li class="li"><cite class="cite">Cert Manager</cite>: A Kubernetes addon to automate the management and issuance of
+          TLS certificates from various issuing sources.</li>
+<li class="li"><cite class="cite">Cluster Autoscaler</cite>: A component that automatically adjusts the size of a
+          Kubernetes cluster so that all pods have a location to run and there are no unwanted
+          nodes.</li>
+</ul>
+</section>
+<section class="section" id="nkp_starter_c__section_zc5_xy4_vbc"><h2 class="title sectiontitle">Builtin GitOps</h2>
+<p class="p"><span class="ph">NKP</span> Pro is bundled with GitOps, an
+        operating model for Kubernetes and other cloud native technologies, providing a set of best
+        practices that unify Git deployment, management, and monitoring for containerized clusters
+        and applications. GitOps uses Git as a single source of truth for declarative infrastructure
+        and applications. With GitOps, software agents can alert any divergence between Git and what
+        it is running in a cluster and if there’s a difference. Kubernetes reconcilers automatically
+        update or roll back the cluster depending on the case.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle"><span class="ph">NKP</span> Pro UI</h2>
+<p class="p">Bundled with <span class="ph">NKP</span> Pro is the <span class="ph">NKP</span> UI that can be used in lieu of the
+        bundled CLI. From the UI you can:</p>
+<ul class="ul">
+<li class="li">Setup identity providers: <span class="ph">NKP</span> Pro
+          supports GitHub, LDAP, SAML, and standard OIDC identity providers such as Google. These
+          identity management providers support the login and authentication process for your
+          Kubernetes cluster. <p class="p">For more information, see <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a>.</p></li>
+<li class="li">Deploy applications: The <span class="ph">NKP</span> Pro UI
+          allows you to customize your workspace application deployments via the Applications page
+          within the UI.</li>
+<li class="li">Add a license: To add a license via the UI, see <a class="xref" href="top-add-nkp-license-t.html" title="Add your license to the cluster through the NKP user interface.">Adding an NKP License Through the UI</a></li>
+</ul>
+<p class="p">For more information concerning the global and workspace-level UI, see <a class="xref" href="top-workspaces-c.html" title="Allow teams or tenants to manage their own clusters using workspaces. Workspaces are a logical grouping of clusters that maintain a similar configuration, with certain configurations automatically federated to those clusters. Workspaces give you the flexibility to represent your organization in a way that makes sense for your teams or tenants. For example, you can create workspaces to separate clusters according to departments, products, or business functions.">Workspaces</a></p>
+</section>
+</div>
+</body>
+</html>

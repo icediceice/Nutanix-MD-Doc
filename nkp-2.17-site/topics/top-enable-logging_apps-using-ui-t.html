@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Logging Applications Using the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Workspace-level Logging</div>
+    <h1>Enabling Logging Applications Using the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to enable the logging stack through the UI for Workspace-level logging </p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">You must:</p>
+<ul class="ul">
+<li class="li">Be a cluster administrator with permissions to configure cluster-level platform
+                    services.</li>
+<li class="li">Set a default storage class on each attached cluster for successful Loki
+                    deployment.</li>
+</ul>
+<p class="p">For more information, see Default Storage Providers in <span class="ph no-translate">NKP</span> .</p>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can enable the Workspace logging stack to all attached clusters within the
+                Workspace through the UI. If you prefer to enable the logging stack with
+                    <code class="ph codeph no-translate">kubectl</code>, review how you <a class="xref" href="top-create-appdeployments-to-enable-workspace-logging-t.html" title="How to create AppDeployments to enable Workspace-level logging">Creating AppDeployments to Enable Workspace Logging</a>.</p>
+<p class="p">To enable workspace-level logging in <span class="ph no-translate">NKP</span> using the UI, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Applications</span> from the sidebar menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure <code class="ph codeph no-translate">traefik</code> and <code class="ph codeph no-translate">cert-manager</code> are enabled
+                    on your cluster. These are deployed by default unless you modify your
+                    configuration.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Scroll to the <span class="ph uicontrol no-translate">Logging</span> applications section.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the three-dot button from the bottom-right corner of the cards for Rook
+                    Ceph and Rook Ceph Cluster, then click <span class="ph uicontrol no-translate">Enable</span>. On the
+                        <span class="ph uicontrol no-translate">Enable Workspace Platform Application </span>page, you can
+                    add a customized configuration for settings that best fit your organization. You
+                    can leave the configuration settings unchanged to enable with default
+                    settings.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Enable</span> at the top right of the page.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Repeat the process for the Grafana Loki, Logging Operator, and Grafana Logging
+                    applications.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can verify the cluster logging stack installation by waiting until the
+                    cards have a Deployed checkmark on the  Cluster Application page, or you can
+                    verify the Cluster Logging Stack installation through the CLI</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Then, you can view cluster log data.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> We do not recommend installing Fluent Bit, which is
+                        responsible for collecting admin logs, unless you have configured the
+                        Grafana Loki Ceph Cluster Bucket with sufficient storage space. The amount
+                        of admin logs ingested to Loki requires additional disk space to be
+                        configured on the <code class="ph codeph no-translate">rook-ceph-cluster</code>. Enabling admin logs
+                        might use around 2GB/day per node. For details on how to configure the Ceph
+                        Cluster, see <a class="xref" href="top-rook-ceph-in-nkp-c.html">Rook Ceph in NKP</a>.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

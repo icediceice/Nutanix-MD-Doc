@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring GPU for Kommander Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Configuring GPU for Kommander Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can configure GPU in Kommander clusters by enabling the NVIDIA GPU operator based
+        on the cluster type such as management, attached, or managed. After enabling the NVIDIA GPU
+        operator, you must select the appropriate toolkit version for the NVIDIA GPU operator to
+        complete the setup.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before configuring GPU in Kommander clusters, ensure that you have met the following
+                requirements:</p>
+<ul class="ul">
+<li class="li">Ensure that there is a node pool with NVIDIA GPUs.</li>
+<li class="li">Ensure that you have an VM image with NVIDIA GPU drivers
+                    installed.</li>
+<li class="li">If you deploy in a pre-provisioned environment, create the required secret for
+                    your GPU node pool and upload the necessary artifacts to each node. For more
+                    information, see <a class="xref" href="top-gpus-preprov-nodepools-t.html" title="For pre-provisioned environments, Nutanix Kubernetes Platform (NKP) has provided the nvidia-runfile flag for Air-gapped Pre-provisioned environments.">Pre-provisioned: Creating GPU Node Pools</a>.</li>
+</ul>
+<p class="p">Ensure that you follow specific instructions to enable the
+                    <code class="ph codeph no-translate">nvidia-gpu-operator</code> based on the target cluster type such as
+                management, attached, or managed.</p>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To configure GPU in Kommander cluster, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">To enable <code class="ph codeph no-translate">nvidia-gpu-operator</code> on your cluster, choose one of
+                    the following options:</span>
+<ul class="ul choices">
+<li class="li choice">To enable NVIDIA platform application on a management cluster, follow
+                        the instructions in <a class="xref" href="top-enable-nvidia-platform-app-on-mgnt-cluster-t.html" title="Enable the NVIDIA GPU Operator to run GPU-enabled applications on your management cluster. You can enable the NVIDIA GPU support, configuring the installation file with NVIDIA GPU operator platform application and installing Kommander on a management cluster using that installation file.">Enabling the NVIDIA Platform Application on a Management Cluster</a>. </li>
+<li class="li choice">To enable NVIDIA platform application on attached or managed clusters,
+                        follow the instructions in <a class="xref" href="top-enable-nvidia-platform-app-on-attached-or-managed-clusters-t.html" title="Enable the NVIDIA GPU operator platform applications to run GPU-enabled applications on your attached or managed clusters.">Enabling the NVIDIA Platform Application on Attached or Managed Clusters</a>.</li>
+</ul>
+</li><li class="li step">
+<span class="ph cmd">Select the toolkit version for your NVIDIA GPU operator. For more information,
+                    see <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-t.html" title="To complete the GPU configuration on management cluster (Kommander customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Management Cluster</a> or <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t.html" title="To complete the GPU configuration on attached or managed clusters (workspace customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Attached or Managed Clusters</a></span>
+</li></ol></section>
+</div>
+</body>
+</html>

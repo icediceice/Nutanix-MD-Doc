@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prism Central Requirements for Nutanix Kubernetes Platform Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites</div>
+    <h1>Prism Central Requirements for Nutanix Kubernetes Platform Installation</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the <span class="ph no-translate">Prism Central</span> requirements and configurations for <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) installation.</p>
+<p class="p"><span class="ph no-translate">Prism Central</span> requirements include setting up the <span class="ph no-translate">Prism Central</span> credentials, user roles, and
+      <span class="ph no-translate">Prism Central</span> resources for the <span class="ph no-translate">NKP</span>
+      management and workload clusters.</p>
+<section class="section"><h2 class="title sectiontitle"><span class="ph no-translate">Prism Central</span> Credential Requirements</h2>
+<p class="p">Before updating your <span class="ph no-translate">Prism Central</span> credentials on a deployed <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) clusters, ensure that you meet the
+        following requirements:</p>
+<ul class="ul">
+<li class="li">Ensure that you have a <code class="ph codeph no-translate">kubeconfig</code> file for the management cluster.</li>
+<li class="li">Ensure that you have a <code class="ph codeph no-translate">kubeconfig</code> file for each workload clusters that
+          requires a <span class="ph no-translate">Prism Central</span> credential update.</li>
+<li class="li">Update the following secrets with a new password for <span class="ph no-translate">Prism Central</span> instance:</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Secrets for <span class="ph no-translate">Prism Central</span> Credentials</h2>
+<table class="table frame-bottom" id="prism_central_requirements_nkp_c__table_tfk_kw5_v4"><caption></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">Secret Name</th>
+<th class="entry" id="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">Namespace</th>
+<th class="entry" id="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3"><span class="ph">NKP</span> Cluster</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">global-nutanix-credentials</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">capx-system</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">Management Cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">${MANAGEMENT_CLUSTER_NAME}-pc-credentials</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">${MANAGEMENT_CLUSTER_NAMESPACE}</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">Management Cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">${MANAGEMENT_CLUSTER_NAME}-pc-credentials-for-csi</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">${MANAGEMENT_CLUSTER_NAMESPACE}</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">Management Cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">${MANAGED_CLUSTER_NAME}-pc-credentials</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">${MANAGED_CLUSTER_NAMESPACE}</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">Management Cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">${MANAGED_CLUSTER_NAME}-pc-credentials-for-csi</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">${MANAGED_CLUSTER_NAMESPACE}</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">Management Cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">nutanix-ccm-credentials</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">kube-system</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">
+<ul class="ul">
+<li class="li">Management Cluster</li>
+<li class="li">Managed Cluster</li>
+</ul>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__1">nutanix-csi-credentials</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__2">ntnx-system</td>
+<td class="entry" headers="prism_central_requirements_nkp_c__table_tfk_kw5_v4__entry__3">
+<ul class="ul">
+<li class="li">Management Cluster</li>
+<li class="li">Managed Cluster</li>
+</ul>
+</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

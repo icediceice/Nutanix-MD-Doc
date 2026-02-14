@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ingress and Networking</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Networking Service</div>
+    <h1>Ingress and Networking</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Ingress is an API resource that manages external access to the services in a cluster
+    through HTTP or HTTPS. It offers name-based virtual hosting, SSL termination, and load balancing
+    when exposing HTTP/HTTPS routes from outside to services in the cluster.</p>
+<p class="p">For information on Ingress, see <a class="xref" href="https://kubernetes.io/docs/concepts/services-networking/ingress/#what-is-ingress" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/services-networking/ingress/#what-is-ingress</a>.</p>
+<p class="p">The traffic policies are controlled by rules as part of the Ingress definition. Each rule
+      defines the following details:</p>
+<ul class="ul">
+<li class="li">An optional host to which to apply the rules.</li>
+<li class="li">A list of paths or routes that has an associated backend defined with a Service
+          <code class="ph codeph no-translate">name</code>, a port <code class="ph codeph no-translate">name</code> and <code class="ph codeph no-translate">number</code>.</li>
+<li class="li">A backend is a combo of a Service and port names, or a custom resource backend defined as
+        a CRD. Consequently HTTP/HTTPS requests to the Ingress that match the host and path of the
+        rule are sent to the listed backend.</li>
+</ul>
+<p class="p">An example of an Ingress specification is:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: konvoy-ingress
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /path
+        pathType: Prefix
+        backend:
+          service:
+            name: my-konvoy-service
+            port:
+              number: 80</code></pre>
+<p class="p">In Kommander, you can expose services to the outside world using Ingress objects.</p>
+<section class="section"><h2 class="title sectiontitle">Ingress Controllers</h2>
+<p class="p">In contrast with the controllers in the Kubernetes control plane, Ingress controllers are
+        not started with a cluster so you need to choose the desired Ingress controller.</p>
+<p class="p">An Ingress controller has to be deployed in a cluster for the Ingress definitions to
+        work.</p>
+<p class="p">Kubernetes, as a project, currently supports and maintains GCE and nginx controllers.</p>
+<p class="p">These are four of the most known <a class="xref" href="https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/#additional-controllers" rel="external noopener" target="_blank">Ingress controllers</a>:</p>
+<ul class="ul">
+<li class="li">HAProxy Ingress is a highly customizable community-driven ingress controller for
+          HAProxy. See <a class="xref" href="https://haproxy-ingress.github.io/" rel="external noopener" target="_blank">https://haproxy-ingress.github.io/</a></li>
+<li class="li">NGINX offers support and maintenance for the NGINX Ingress Controller for Kubernetes.
+          See <a class="xref" href="https://www.nginx.com/products/nginx-ingress-controller" rel="external noopener" target="_blank">https://www.nginx.com/products/nginx-ingress-controller</a>.</li>
+<li class="li">Traefik is a fully featured Ingress controller (Let’s Encrypt, secrets, http2,
+          websocket), and has commercial support. See <a class="xref" href="https://github.com/containous/traefik" rel="external noopener" target="_blank">https://github.com/containous/traefik</a>.</li>
+<li class="li">Ambassador API Gateway EXPERIMENTAL is an Envoy based Ingress controller with the
+          community and commercial support. See <a class="xref" href="https://www.getambassador.io/" rel="external noopener" target="_blank">https://www.getambassador.io/</a>.</li>
+</ul>
+<p class="p">In Kommander, <code class="ph codeph no-translate">Traefik</code> deploys by default as a well-suited Ingress
+        controller.</p>
+</section>
+</div>
+</body>
+</html>

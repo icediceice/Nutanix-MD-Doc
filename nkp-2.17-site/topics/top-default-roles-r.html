@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Default Roles</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Access Control / Access to Kubernetes and Kommander Resources</div>
+    <h1>Default Roles</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Roles are created to grant access to the dashboard and select applications that expose
+    an HTTP server through the ingress controller. The <code class="ph codeph no-translate">cluster-admin</code> role is a
+    system role that grants permission to all actions (verbs) on any resource, including
+    non-resource URLs. The default dashboard user is bound to this role.</p>
+<section class="section">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">With the <span class="ph no-translate">NKP</span> Starter license, you
+            can only select the following cluster roles: cluster-admin or cluster view<p class="p">These
+              cluster roles are applied to all the clusters and workspaces. The default roles are
+              not available with the <span class="ph no-translate">NKP</span> Starter
+              license.</p></li>
+<li class="li">Granting user administrator privileges on <code class="ph codeph no-translate">/dkp/*</code> grants
+              <code class="ph codeph no-translate">admin</code> privileges to all sub-resources, even if the bindings exist for
+            sub-resources with fewer privileges.</li>
+</ul>
+</div>
+</section>
+<table class="table frame-bottom" id="default-roles-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:25%"/><col style="width:25%"/><col style="width:25%"/><col style="width:25%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="default-roles-r__table_tfk_kw5_v4__entry__1">Dashboard</th>
+<th class="entry" id="default-roles-r__table_tfk_kw5_v4__entry__2">Role</th>
+<th class="entry" id="default-roles-r__table_tfk_kw5_v4__entry__3">Path</th>
+<th class="entry" id="default-roles-r__table_tfk_kw5_v4__entry__4">access</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">cluster-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kommander-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/dashboard/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kommander-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/dashboard/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kommander-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kommander-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/dashboard/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">alertmanager</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-alertmanager-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/alertmanager/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">alertmanager</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-alertmanager-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/alertmanager/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">alertmanager</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-alertmanager-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/alertmanager/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-grafana-grafana-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-grafana-grafana-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-grafana-grafana-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-opencost</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-opencost-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/opencost/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-opencost</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-opencost-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/opencost/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">centralized-opencost</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-centralized-opencost-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/opencost/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-grafana-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-grafana-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-grafana-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana-logging</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-grafana-logging-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/logging/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana-logging</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-grafana-logging-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/logging/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">grafana-logging</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-grafana-logging-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/logging/grafana/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">karma</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-karma-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/karma/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">karma</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-karma-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/karma/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">karma</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-karma-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/karma/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kubernetes-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kubernetes-dashboard-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kubernetes/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kubernetes-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kubernetes-dashboard-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kubernetes/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">kubernetes-dashboard</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kubernetes-dashboard-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kubernetes/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">prometheus</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-prometheus-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/prometheus/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">prometheus</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-prometheus-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/prometheus/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">prometheus</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-kube-prometheus-stack-prometheus-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/prometheus/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, edit</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">traefik</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-traefik-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/traefik/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">traefik</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-traefik-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/traefik/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, edit</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">traefik</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-traefik-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/traefik/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, edit, delete</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">thanos</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-thanos-query-view</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/query/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">thanos</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-thanos-query-edit</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/query/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__1">thanos</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__2">dkp-thanos-query-admin</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__3">/dkp/kommander/monitoring/query/*</td>
+<td class="entry" headers="default-roles-r__table_tfk_kw5_v4__entry__4">read, write, delete</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verifying Kommander Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Installation Based on Your Environment</div>
+    <h1>Verifying Kommander Installation</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After you build the Konvoy cluster and you install Kommander, verify your
+        installation. After the CLI successfully installs the components, it waits for all
+        applications to be ready by default. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> If the Kommander installation fails or you want to reconfigure applications,
+                you can rerun the install command to retry the installation.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">Do one of the following.</span>
+<ul class="ul choices">
+<li class="li choice">If you prefer the CLI not to wait for all applications to become ready,
+                        you can set the <code class="ph codeph no-translate">--wait=false</code> flag.</li>
+<li class="li choice">If you choose not to wait through the <span class="ph no-translate">NKP</span> CLI, you can check
+                        the status of the installation using the following
+                            command:<pre class="pre codeblock no-translate"><code>kubectl -n kommander wait --for condition=Ready helmreleases --all --timeout 15m</code></pre><p class="p">This
+                            will wait for each of the helm charts to reach their
+                                <code class="ph codeph no-translate">Ready</code> condition, eventually resulting in an output
+                            resembling
+                        below:</p><pre class="pre codeblock no-translate"><code>helmrelease.helm.toolkit.fluxcd.io/centralized-grafana condition met
+helmrelease.helm.toolkit.fluxcd.io/dex condition met
+helmrelease.helm.toolkit.fluxcd.io/dex-k8s-authenticator condition met
+helmrelease.helm.toolkit.fluxcd.io/fluent-bit condition met
+helmrelease.helm.toolkit.fluxcd.io/grafana-logging condition met
+helmrelease.helm.toolkit.fluxcd.io/grafana-lokiLoki condition met
+helmrelease.helm.toolkit.fluxcd.io/karma condition met
+helmrelease.helm.toolkit.fluxcd.io/kommander condition met
+helmrelease.helm.toolkit.fluxcd.io/kommander-appmanagement condition met
+helmrelease.helm.toolkit.fluxcd.io/kube-prometheus-stack condition met
+helmrelease.helm.toolkit.fluxcd.io/kubefed condition met
+helmrelease.helm.toolkit.fluxcd.io/kubernetes-dashboard condition met
+helmrelease.helm.toolkit.fluxcd.io/kubetunnel condition met
+helmrelease.helm.toolkit.fluxcd.io/logging-operator condition met
+helmrelease.helm.toolkit.fluxcd.io/logging-operator-logging condition met
+helmrelease.helm.toolkit.fluxcd.io/prometheus-adapter condition met
+helmrelease.helm.toolkit.fluxcd.io/prometheus-thanos-traefik condition met
+helmrelease.helm.toolkit.fluxcd.io/reloader condition met
+helmrelease.helm.toolkit.fluxcd.io/rook-ceph condition met
+helmrelease.helm.toolkit.fluxcd.io/rook-ceph-cluster condition met
+helmrelease.helm.toolkit.fluxcd.io/thanos condition met
+helmrelease.helm.toolkit.fluxcd.io/traefik condition met
+helmrelease.helm.toolkit.fluxcd.io/traefik-forward-auth-mgmt condition met
+helmrelease.helm.toolkit.fluxcd.io/velero condition met</code></pre></li>
+</ul>
+</li><li class="li step">
+<span class="ph cmd">In case of failed HelmReleases, do one of the following.</span>
+<ul class="ul choices">
+<li class="li choice">If an application fails to deploy, check the status of a
+                            <code class="ph codeph no-translate">HelmRelease</code>
+                        with:<pre class="pre codeblock no-translate"><code>kubectl -n kommander get helmrelease &lt;HELMRELEASE_NAME</code></pre></li>
+<li class="li choice">If you find any <code class="ph codeph no-translate">HelmReleases</code> in a “broken” release
+                        state, such as “exhausted” or “another rollback/release in progress” trigger
+                        a reconciliation of the <code class="ph codeph no-translate">HelmRelease</code> using the following
+                        commands:<pre class="pre codeblock no-translate"><code>kubectl -n kommander patch helmrelease &lt;HELMRELEASE_NAME&gt; --type='json' -p='[{"op": "replace", "path": "/spec/suspend", "value": true}]'
+kubectl -n kommander patch helmrelease &lt;HELMRELEASE_NAME&gt; --type='json' -p='[{"op": "replace", "path": "/spec/suspend", "value": false}]'</code></pre></li>
+</ul>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>After building the Konvoy cluster and installing Kommander, you can verify your
+            Kommander installation <a class="xref" href="top-log-into-ui-with-kommander-t.html" title="Logging into the UI with Kommander">Logging into the UI with Kommander</a>.</section>
+</div>
+</body>
+</html>

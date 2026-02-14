@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Air-gapped: Creating Managed Clusters Using the NKP CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options / AWS Air-gapped Installation</div>
+    <h1>AWS Air-gapped: Creating Managed Clusters Using the NKP CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This topic explains how to continue using the CLI to create managed clusters rather
+        than switching to the UI dashboard.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After initial cluster creation, you have the ability to create additional clusters
+                from the CLI. In a previous step, the new cluster was created as Self-managed which
+                allows it to be a Management cluster or a stand alone cluster. Subsequent new
+                clusters are not self-managed as they will likely be Managed or Attached clusters to
+                this Management Cluster.</p>
+<div class="p">
+<div class="note note note_note" id="preprov_create_managed_clusters_nkp_cli_t__note_mv2_hpb_4bc"><span class="note__title">Note:</span> When creating Managed clusters, you do not need to
+                    create and move CAPI objects, or install the Kommander component. Those tasks
+                    are only done on Management clusters!<p class="p">Your new managed cluster needs to be
+                        part of a workspace under a management cluster. To make the new managed
+                        cluster a part of a Workspace, set that workspace environment
+                    variable.</p></div>
+</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">If you have an existing Workspace name, run this command to find the
+                    name.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="preprov_create_managed_clusters_nkp_cli_t__note_qb4_dqb_4bc"><span class="note__title">Note:</span> If you need to create a new Workspace, follow the
+                        instructions to Create a New Workspace</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="preprov_create_managed_clusters_nkp_cli_t__codeblock_h5h_5pb_4bc"><code>kubectl get workspace -A</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">When you have the Workspace name, set the  <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code>
+                    environment variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="preprov_create_managed_clusters_nkp_cli_t__codeblock_nb4_xpb_4bc"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre>
+</div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="id_ew4_zpb_4bc">
+<h2 class="title topictitle2" id="ariaid-title2">Name Your Cluster</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>Each cluster must have an original name. <p class="p">After you have defined the
+                    infrastructure and control plane endpoints, you can proceed to creating the
+                    cluster by following these steps to create a new pre-provisioned cluster. This
+                    process creates a self-managed cluster to be used as the Management
+                    cluster.</p><p class="p">First you must name your cluster. Then you run the command to
+                    deploy it.</p><p class="p">The below instructions tell you how to create a cluster and
+                    have it automatically attach to the workspace you set above. If you do not set a
+                    workspace, it will be created in the <code class="ph codeph no-translate">default</code> workspace, and you
+                    need to take additional steps to attach to a workspace later. For instructions
+                    on how to do this, see Attach a Kubernetes Cluster. </p><p class="p">Perform both steps to
+                    name the cluster:</p></section>
+<section><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Give your cluster a unique name suitable for your environment.</span>
+<div class="itemgroup info">In AWS it is critical that the name is unique, as no two clusters in the
+                        same AWS account can have the same name.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="id_ew4_zpb_4bc__codeblock_on3_tdc_4bc"><code> export MANAGED_CLUSTER_NAME=&lt;aws-additional&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> A cluster name can include only the following characters:
+                <code class="ph codeph no-translate">a-z</code>, <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and
+                <code class="ph codeph no-translate">-</code>. The cluster creation fails if the name has uppercase letters.
+            For more instructions on naming, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank"> Object Names and IDs</a>.<p class="p">When specifying the
+                    <code class="ph codeph no-translate">cluster-name</code>, use the same <code class="ph codeph no-translate">cluster-name</code>
+                defined in your inventory objects to ensure consistency.</p>
+</div>
+</div>
+</li></ol></section>
+</div>
+</article><article aria-labelledby="ariaid-title3" class="topic task nested1" id="task_ycz_sqb_4bc">
+<h2 class="title topictitle2" id="ariaid-title3">Create a Kubernetes Cluster</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div></section>
+<section id="task_ycz_sqb_4bc__steps_t3y_1rb_4bc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ol steps" id="task_ycz_sqb_4bc__steps_t3y_1rb_4bc"><div class="li step p">
+<span class="ph cmd">Execute this command to create your Kubernetes cluster using any relevant
+                        flags but note that the <code class="ph codeph no-translate">--self-managed</code> is absent so that
+                        this cluster can be attached to your previously created Management
+                        Cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ycz_sqb_4bc__codeblock_at3_czb_4bc"><code>nkp create cluster aws --cluster-name=${MANAGED_CLUSTER_NAME} \
+--additional-tags=owner=$(whoami) \
+--namespace ${WORKSPACE_NAMESPACE}
+--kubeconfig=&lt;management-cluster-kubeconfig-path&gt; \
+--with-aws-bootstrap-credentials=true \
+--vpc-id=${AWS_VPC_ID} \
+--ami=${AWS_AMI_ID} \
+--subnet-ids=${AWS_SUBNET_IDS} \
+--internal-load-balancer=true \
+--additional-security-group-ids=${AWS_ADDITIONAL_SECURITY_GROUPS} \
+--registry-mirror-url=${REGISTRY_URL} \
+--registry-mirror-cacert=${REGISTRY_CA} \
+--registry-mirror-username=${REGISTRY_USERNAME} \
+--registry-mirror-password=${REGISTRY_PASSWORD} \
+--kubeconfig=&lt;management-cluster-kubeconfig-path&gt; \</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>
+</div>
+</div></div></section>
+</div>
+</article><article aria-labelledby="ariaid-title4" class="topic task nested1" id="task_o3r_s1c_4bc">
+<h2 class="title topictitle2" id="ariaid-title4">Manually Attach an <span class="ph no-translate">NKP</span> CLI Cluster to the Management Cluster</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> These steps are only applicable if you do
+            not set a WORKSPACE_NAMESPACE when creating a cluster. If you already set a
+            WORKSPACE_NAMESPACE, then you do not need to perform these steps since the cluster is
+            already attached to the workspace. </div>
+<p class="p">When you create a Managed Cluster with the <span class="ph no-translate">NKP</span> CLI, it attaches
+                    automatically to the Management Cluster after a few moments. However, if you do
+                    not set a workspace, the attached cluster will be created in the default
+                    workspace. To ensure that the attached cluster is created in your desired
+                    workspace namespace, follow these instructions: </p>
+</section>
+<section id="task_o3r_s1c_4bc__steps_a13_51c_4bc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_o3r_s1c_4bc__steps_a13_51c_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Confirm you have your <code class="ph codeph no-translate">MANAGED_CLUSTER_NAME</code> variable set
+                        with the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_jgv_kbc_4bc"><code>echo ${MANAGED_CLUSTER_NAME}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve your kubeconfig from the cluster you have created without setting
+                        a workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_thk_nbc_4bc"><code>nkp get kubeconfig --cluster-name ${MANAGED_CLUSTER_NAME} &gt; ${MANAGED_CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can now either attach it in the UI, link to attaching it to workspace
+                        through UI that was earlier, or attach your cluster to the workspace you
+                        want in the CLI.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>  This is only necessary if you never set the workspace of your cluster
+                            upon creation.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Retrieve the workspace where you want to attach the cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_pz1_vbc_4bc"><code>kubectl get workspaces -A</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_w12_dcc_4bc"><code>export WORKSPACE_NAMESPACE=&lt;workspace-namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You need to create a secret in the desired workspace before attaching the
+                        cluster to that workspace. Retrieve the <code class="ph codeph no-translate">kubeconfig</code> secret
+                        value of your cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_f5k_gcc_4bc"><code>kubectl -n default get secret ${MANAGED_CLUSTER_NAME}-kubeconfig -o go-template='{{.data.value}}{{ "\n"}}'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">This will return a lengthy value. Copy this entire string for a secret
+                        using the template below as a reference. Create a new
+                            <code class="ph codeph no-translate">attached-cluster-kubeconfig.yaml file</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_mxx_jcc_4bc"><code>apiVersion: v1
+kind: Secret
+metadata:
+  name: &lt;your-managed-cluster-name&gt;-kubeconfig
+  labels:
+    cluster.x-k8s.io/cluster-name: &lt;your-managed-cluster-name&gt;
+type: cluster.x-k8s.io/secret
+data:
+  value: &lt;value-you-copied-from-secret-above&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create this secret in the desired workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_ytp_scc_4bc"><code>kubectl apply -f attached-cluster-kubeconfig.yaml --namespace ${WORKSPACE_NAMESPACE}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create this <code class="ph codeph no-translate">kommandercluster</code> object to attach the cluster
+                        to the workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_qkk_pcc_4bc"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: kommander.mesosphere.io/v1beta1
+kind: KommanderCluster
+metadata:
+  name: ${MANAGED_CLUSTER_NAME}
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  kubeconfigRef:
+    name: ${MANAGED_CLUSTER_NAME}-kubeconfig
+  clusterRef:
+    capiCluster:
+      name: ${MANAGED_CLUSTER_NAME}
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can now view this cluster in your Workspace in the UI and you can
+                        confirm its status by running the below command. It may take a few minutes
+                        to reach "Joined" status.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_o3r_s1c_4bc__codeblock_j4r_5cc_4bc"><code>kubectl get kommanderclusters -A</code></pre>
+</div>
+<div class="itemgroup info">If you have several Pro Clusters and want to turn one of them to a Managed
+                        Cluster to be centrally administrated by a Management Cluster, see <a class="xref" href="top-platform-expansion-conversion-of-nkp-essential-cluster-to-nkp-enterprise-managed-cluster-c.html">Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</a>.</div>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

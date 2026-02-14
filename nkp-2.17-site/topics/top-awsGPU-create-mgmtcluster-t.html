@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS with GPU: Creating the Management Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options / AWS with GPU Installation</div>
+    <h1>AWS with GPU: Creating the Management Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create an AWS Management Cluster in a non-air-gapped environment using
+        GPU.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Use this procedure to create a self-managed Management cluster with <span class="ph">NKP</span>. A self-managed cluster refers
+                to one in which the CAPI resources and controllers that describe and manage it are
+                running on the same cluster they are managing. After the GPU compatible image is
+                created with NIB, a cluster can be generated using that custom AMI.</p>
+<p class="p">By default, the control-plane Nodes will be created in 3 different zones. However,
+                the default worker Nodes will reside in a single Availability Zone. You may create
+                additional node pools in other Availability Zones with the <code class="ph codeph no-translate">nkp create
+                    nodepool</code> command.</p>
+<p class="p">First you must name your cluster.</p>
+</section>
+<section id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Give your cluster a unique name suitable for your environment.</span>
+<div class="itemgroup info">In AWS it is critical that the name is unique, as no two clusters in the same
+                    AWS account can have the same name.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> A cluster name can include only the following characters:
+                <code class="ph codeph no-translate">a-z</code>, <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and
+                <code class="ph codeph no-translate">-</code>. The cluster creation fails if the name has uppercase letters.
+            For more instructions on naming, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank"> Object Names and IDs</a>.<p class="p">When specifying the
+                    <code class="ph codeph no-translate">cluster-name</code>, use the same <code class="ph codeph no-translate">cluster-name</code>
+                defined in your inventory objects to ensure consistency.</p>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_tfx_tf4_4bc"><code>export CLUSTER_NAME=&lt;aws-example&gt;</code></pre>
+</div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_om1_hg1_ydc">
+<h2 class="title topictitle2" id="ariaid-title2">Creating a New AWS Kubernetes Cluster</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">If you use these instructions to create a cluster on AWS using the <span class="ph no-translate">NKP</span> default settings without
+                    any edits to configuration files or additional flags, your cluster is deployed
+                    on a three control plane nodes, and four worker nodes. </p>
+<p class="p"><span class="ph no-translate">NKP</span> uses AWS CSI as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>. You
+                    can use a <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a>compatible storage
+                    solution that is suitable for production. See the Kubernetes documentation
+                    called <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Changing the Default Storage Class</a> for
+                    more information.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> In previous <span class="ph no-translate">NKP</span> releases, AMI images provided by the upstream CAPA project were used if you
+                    did not specify an AMI. However, the upstream images are not recommended for
+                    production and may not always be available. Therefore, <span class="ph">NKP</span> now requires you to
+                    specify an AMI when creating a cluster. To create an AMI, use <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</div>
+<p class="p">There are two approaches to supplying the ID of your AMI. Either provide the ID
+                    of the AMI or provide a way for NKP to discover the AMI using location, format
+                    and OS information:</p>
+</section>
+<section><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Option One - Provide the ID of your AMI.</span>
+<ol class="ol substeps" id="task_om1_hg1_ydc__substeps_a3t_sl4_4bc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Option One</span>
+<div class="itemgroup info">Use the example command below leaving the existing flag that
+                                provides the AMI ID: <code class="ph codeph no-translate">--ami AMI_ID</code></div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Option Two - Provide a path for your AMI with the information
+                                required for image discover.</span>
+<div class="itemgroup info">
+<ul class="ul" id="task_om1_hg1_ydc__ul_b3r_v1n_5bc">
+<li class="li">Where the AMI is published using your AWS Account ID:
+                                            <code class="ph codeph no-translate">--ami-owner AWS_ACCOUNT_ID</code></li>
+<li class="li">The format or string used to search for matching AMIs and
+                                        ensure it references the Kubernetes version plus the base OS
+                                        name: <code class="ph codeph no-translate">--ami-base-os
+                                                ubuntu-<var class="keyword varname no-translate">OS-version</var></code></li>
+<li class="li">The base OS information: <code class="ph codeph no-translate">--ami-format
+                                            'example-{{.BaseOS}}-?{{.K8sVersion}}-*'</code></li>
+</ul>
+<div class="note note note_note" id="task_om1_hg1_ydc__note_tyl_nn4_4bc"><span class="note__title">Note:</span>
+<ul class="ul" id="task_om1_hg1_ydc__ul_lff_wm4_4bc">
+<li class="li">The AMI must be created with <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> in order to
+                                            use the registry mirror
+                                            feature.<pre class="pre codeblock no-translate" id="task_om1_hg1_ydc__codeblock_uqd_ym4_4bc"><code>export AWS_AMI_ID=&lt;ami-...&gt;</code></pre></li>
+<li class="li">(Optional) Registry Mirror - Configure your cluster to
+                                            use an existing local registry as a mirror when
+                                            attempting to pull images. Below is an AWS ECR example
+                                            where <code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an
+                                            existing local registry accessible in the VPC that the
+                                            new cluster nodes will be configured to use a mirror
+                                            registry when pulling
+                                                  images.:<pre class="pre codeblock no-translate" id="task_om1_hg1_ydc__codeblock_gqs_qn4_4bc"><code>export REGISTRY_URL=&lt;ecr-registry-URI&gt;</code></pre><p class="p"><code class="ph codeph no-translate">REGISTRY_URL</code>:
+                                                the address of an existing local registry accessible
+                                                in the VPC that the new cluster nodes will be
+                                                configured to use a mirror registry when pulling
+                                                images.</p><p class="p">Optional Registry flag:
+                                                  <code class="ph codeph no-translate">--registry-mirror-url=${REGISTRY_URL}</code></p></li>
+</ul>
+</div>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Execute this command to create a cluster with a GPU AMI and
+                            <code class="ph codeph no-translate">--self-managed</code> flag. A self-managed cluster refers to
+                        one in which the CAPI resources and controllers that describe and manage it
+                        are running on the same cluster they are managing:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="task_om1_hg1_ydc__codeblock_wzb_xn4_4bc"><code>nkp create cluster aws \
+--cluster-name=${CLUSTER_NAME} \
+--ami=${AWS_AMI_ID} \
+--additional-tags=owner=$(whoami) \
+--with-aws-bootstrap-credentials=true \
+--self-managed</code></pre><div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>If providing the AMI path, use these flags in place of
+                            <code class="ph codeph no-translate">AWS_AMI_ID</code>:
+                        <pre class="pre codeblock no-translate" id="task_om1_hg1_ydc__codeblock_xcn_hzm_5bc"><code>--ami-owner AWS_ACCOUNT_ID \
+--ami-base-os ubuntu-<var class="keyword varname no-translate">OS-version</var> \
+--ami-format 'example-{{.BaseOS}}-?{{.K8sVersion}}-*' \</code></pre></div>
+<div class="itemgroup info">
+<div class="p">Flatcar OS use <code class="ph codeph no-translate">--os-hint</code> to instruct the bootstrap
+            cluster to make some changes related to the installation
+            paths.<pre class="pre codeblock no-translate"><code>--os-hint flatcar</code></pre></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After cluster creation, create the node pool after cluster creation.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_om1_hg1_ydc__codeblock_f5s_ncn_5bc"><code>nkp create nodepool aws -c ${CLUSTER_NAME} \
+--instance-type p2.xlarge \
+--ami-id=${AMI_ID_FROM_NIB} \
+--replicas=1 ${NODEPOOL_NAME} \
+--kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+<div class="itemgroup info">You can find a customizable YAML and other custom instructions in <a class="xref" href="top-aws-create-new-AGcluster-t.html" title="Create an AWS Cluster in an air-gapped environment.">AWS Air-gapped: Creating a New Cluster</a>.</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Cluster Verification</span><p class="p">If you want to monitor or
+                            verify the installation of your clusters, refer to: <a class="xref" href="top-verify-cluster-nkp-install-c.html">Cluster and NKP Installation Verification</a> and <a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a>.</p></div>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Attachment with Networking Restrictions</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster</div>
+    <h1>Cluster Attachment with Networking Restrictions</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Configure the network-resrtricted cluster settings.</p>
+<section class="section"><h2 class="title sectiontitle">Need for a Secure Tunnel</h2>
+<p class="p">When attaching a cluster to <span class="ph no-translate">NKP</span>, the
+        Management cluster initiates an outbound connection to the cluster you want to attach. This
+        is not possible if the cluster you want to attach (Managed or Attached) has networking
+        restrictions and is not exposed, for example, because it is in a private network or its API
+        is not accessible from the same network as the Management cluster. This is what we call a
+        network-restricted cluster.</p>
+</section>
+<section class="section">
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Network-restricted Cluster</span>
+<a data-featherlight="../images/network-restricted-cluster.png" href="../images/network-restricted-cluster.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Network-resrtricted Cluster" height="100%" src="../images/network-restricted-cluster.png" width="590"/></a><br/><br/>
+</figure>
+</section>
+<section class="section"><h2 class="title sectiontitle">Tunneled Attachment Workflow</h2>
+<p class="p"><span class="ph no-translate">NKP</span> can create a secure tunnel to enable
+        the attachment of clusters that are not directly reachable.</p>
+<p class="p">To create a secure tunnel, you must provide a configuration for the tunnel in the cluster
+        you want to attach. After you apply that configuration, the cluster you want to attach will
+        establish a secure tunnel with the Management cluster and make an attachment request.</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Secure Tunnel Attachment Workflow</span>
+<a data-featherlight="../images/secure-tunnel-attachment-workflow.png" href="../images/secure-tunnel-attachment-workflow.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Attachment through a secure tunnel." height="100%" src="../images/secure-tunnel-attachment-workflow.png" width="590"/></a><br/><br/>
+</figure>
+<p class="p">After the attachment request is accepted and the connection between clusters is
+        established, both clusters will allow bilateral communication.</p>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Connection Establishment of the Secure Tunnel Attachment</span>
+<a data-featherlight="../images/secure-tunnel-attachment-connection.png" href="../images/secure-tunnel-attachment-connection.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Connection between clusters is established." height="100%" src="../images/secure-tunnel-attachment-connection.png" width="590"/></a><br/><br/>
+</figure>
+</section>
+</div>
+</body>
+</html>

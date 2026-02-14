@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logging Operator</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging</div>
+    <h1>Logging Operator</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This section contains information about setting up the logging operator to manage the Fluent
+      Bit and Fluentd resources.</p>
+<section class="section" id="logging-operator-c__Fluent-Bit-Buffer-Information"><h2 class="title sectiontitle">Fluent Bit Buffer Information</h2>
+<p class="p">Fluent Bit collects container logs from the host filesystem and performs the following:</p>
+<ul class="ul">
+<li class="li">Maintains a small buffer of logs (5 MB in memory)</li>
+<li class="li">Maintains a checkpoint on each host for each file it's consumed, so if it’s restarted,
+          it can resumed where it left off.</li>
+<li class="li">Flushes the buffer every one second.</li>
+<li class="li">There is a five-second grace period to flush the buffer on exit (along with a 30-second
+          termination grace period on the pod).</li>
+</ul>
+<p class="p">Every pod restart should result in the buffer being flushed to
+        <code class="ph codeph no-translate">fluentd</code>(allows up to five seconds for that flush to happen).</p>
+<p class="p">If the buffer is not fully flushed during that five seconds, a small amount of log data
+        might be dropped, but if <code class="ph codeph no-translate">fluentd</code>is functional, it is unlikely that
+        fluent-bit will be unable to flush its logs on pod termination.</p>
+<p class="p">Fluent Bit can be configured to use a <code class="ph codeph no-translate">hostPath</code> volume to store the buffer
+        information, so it can be picked up again when Fluent Bit restarts.</p>
+<p class="p">For more information on Fluent Bit and Fluent Bit log collector, see <a class="xref" href="https://kube-logging.dev/docs/logging-infrastructure/fluentbit/#hostpath-volumes-for-buffers-and-positions" rel="external noopener" target="_blank">https://kube-logging.dev/docs/logging-infrastructure/fluentbit/#hostpath-volumes-for-buffers-and-positions</a>.</p>
+<p class="p">For more information on Logging in relation to how it is used in <span class="ph no-translate">NKP</span>, refer to these pages in our Help
+        Center:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-admin-level-logs-c.html">Admin-level Logs</a></li>
+<li class="li"><a class="xref" href="top-workspace-level-logging-c.html" title="How to enable Workspace-level Logging for use with NKP.">Workspace-level Logging</a></li>
+<li class="li"><a class="xref" href="top-multi-tenant-logging-c.html">Multi-Tenant Logging</a></li>
+<li class="li"><a class="xref" href="top-fluent-bit-c.html" title="Fluent Bit is the NKP choice of open-source log collection and forwarding tool.">Fluent Bit</a></li>
+<li class="li"><a class="xref" href="top-logging-stack-c.html">Logging Stack Scaling</a></li>
+<li class="li"><a class="xref" href="top-configure-loki-to-use-aws-s3-storage-in-nkp-t.html">Configuring Loki to Use AWS S3 Storage in NKP</a></li>
+<li class="li"><a class="xref" href="top-customize-logging-stack-apps-t.html">Customizing Logging Stack Applications</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

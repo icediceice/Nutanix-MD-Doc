@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Installation Options</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure</div>
+    <h1>Pre-provisioned Installation Options</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Pre-provisioned infrastructure is provided for non-air-gapped and air-gapped
+    environments.</p>
+<p class="p">For the non-air-gapped or air-gapped environment installation options, see <a class="xref" href="top-preprov-install-options-c.html" title="Pre-provisioned infrastructure is provided for non-air-gapped and air-gapped environments.">Pre-provisioned Installation Options</a>.</p>
+<p class="p">There are more options for custom YAML configurations. For more information, see <a class="xref" href="top-nkp-preprov-infra-c.html" title="Configuration types for installing the Nutanix Kubernetes Platform (NKP) on a Pre-provisioned Infrastructure.">Pre-provisioned Infrastructure</a>.</p>
+<div class="p">If not already done, perform the following tasks in <a class="xref" href="top-get-started-nkp-t.html" title="At Nutanix, we partner with you throughout the entire cloud-native journey as follows:">Getting Started with NKP</a>.<ul class="ul">
+<li class="li"><a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a></li>
+<li class="li"><a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP).">Nutanix Kubernetes Platform Requirements</a></li>
+<li class="li"><a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a></li>
+</ul></div>
+<p class="p">For a list of all the <span class="ph no-translate">NKP</span> supported
+      environment combinations, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+<p class="p"><span class="ph uicontrol no-translate">Important Pre-provisioned Topics</span></p>
+<ul class="ul">
+<li class="li">Pre-provisioned includes on-premises, vSphere, AWS, Azure, and GCP infrastructures and is
+        described in more detail in <a class="xref" href="top-nkp-what-preprov-c.html">Pre-provisioned Infrastructure</a>.</li>
+<li class="li">For more information regarding CSI Disk storage and changing default StorageClass, see
+          <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>. </li>
+<li class="li">For Azure environment using Pre-provisioned specifics, see <a class="xref" href="top-preprov-azure-only-config-t.html" title="After your bootstrap is running and your cluster is created, you will need to install the Azure Disk CSI Driver on your pre-provisioned Azure Kubernetes cluster.">Pre-provisioned: Replacing the Driver with the Azure Disk CSI Driver</a>.</li>
+</ul>
+<p class="p">The required specific machine resources are as follows:</p>
+<ul class="ul" id="preprov_install_options_c__ul_aj4_xpl_kbc">
+<li class="li"><cite class="cite">Control Plane machines</cite>:<ul class="ul" id="preprov_install_options_c__ul_yqq_1ql_kbc">
+<li class="li">15% of free space is available on the root file system.</li>
+<li class="li">Multiple ports are open as described in <span class="ph no-translate">NKP</span> ports.</li>
+<li class="li"><code class="ph codeph no-translate">firewalld</code> systemd service is disabled. If it exists and is enabled,
+            use the commands <code class="ph codeph no-translate">systemctl stop firewalld</code> and <code class="ph codeph no-translate">systemctl disable
+              firewalld</code> to disable <code class="ph codeph no-translate">firewalld</code>after the machine
+            restarts.</li>
+</ul></li>
+</ul>
+<ul class="ul" id="preprov_install_options_c__ul_otz_3ql_kbc">
+<li class="li"><cite class="cite">Worker machines</cite>:<ul class="ul" id="preprov_install_options_c__ul_ptz_3ql_kbc">
+<li class="li">15% of free space is available on the root file system.</li>
+<li class="li">Multiple ports are open as described in the <span class="ph no-translate">NKP</span> ports.</li>
+<li class="li">If you plan to use local volume provisioning to provide persistent volumes for your
+            workloads, you must mount at least four volumes to the /mnt/disks/ mount point on each
+            machine. Each volume must have at least 100 GiB of capacity.</li>
+<li class="li">Ensure your disk meets the resource requirements for Rook Ceph in Block mode for
+            ObjectStorageDaemons as specified in the requirements table.</li>
+<li class="li"><code class="ph codeph no-translate">firewalld</code> systemd service disabled. If it exists and is enabled, use
+            the commands <code class="ph codeph no-translate">systemctl stop firewalld</code> then <code class="ph codeph no-translate">systemctl disable
+              firewalld</code>, so that <code class="ph codeph no-translate">firewalld</code> remains disabled after the
+            machine restarts.</li>
+</ul></li>
+</ul>
+<div class="note note note_note" id="preprov_install_options_c__note_e54_cql_kbc"><span class="note__title">Note:</span> Swap is disabled. <code class="ph codeph no-translate">kubelet</code> does not support
+      swapping. Due to variable commands, see the respective Operating System documentation. </div>
+</div>
+</body>
+</html>

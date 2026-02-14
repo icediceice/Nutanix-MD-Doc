@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Project ConfigMaps Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project ConfigMaps</div>
+    <h1>Configuring Project ConfigMaps Using the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">A Project ConfigMap is simply a Kubernetes FederatedConfigMap and can be
+                    created using kubectl with YAML.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl create -f -
+apiVersion: types.kubefed.io/v1beta1
+kind: FederatedConfigMap
+metadata:
+  generateName: cm1-
+  namespace: ${projectns}
+spec:
+  placement:
+    clusterSelector: {}
+  template:
+    data:
+      key: value
+EOF</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure the <code class="ph codeph no-translate">projectns</code> variable is set before executing the
+                        command. This variable is the project namespace (the Kubernetes Namespace
+                        associated with the project) that was defined/created when the project
+                        itself was initially
+                        created.<pre class="pre codeblock no-translate"><code>projectns=$(kubectl -n ${workspacens} get projects.workspaces.kommander.mesosphere.io -o jsonpath='{.items[?(@.metadata.generateName=="project1-")].status.namespaceRef.name}')</code></pre></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Then, if you run the following command on a Kubernetes cluster associated with
+                    the Project, you’ll see a Kubernetes ConfigMap Object, in the corresponding
+                    namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n ${projectns} get configmap cm1-8469c -o yaml
+apiVersion: v1
+data:
+  key: value
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2020-06-04T16:37:10Z"
+  labels:
+    kubefed.io/managed: "true"
+  name: cm1-8469c
+  namespace: project1-5ljs9-lhvjl
+  resourceVersion: "131844"
+  selfLink: /api/v1/namespaces/project1-5ljs9-lhvjl/configmaps/cm1-8469c
+  uid: d32acb98-3d57-421f-a677-016da5dab980</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

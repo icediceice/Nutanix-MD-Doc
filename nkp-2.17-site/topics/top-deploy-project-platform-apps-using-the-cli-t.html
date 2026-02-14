@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Project Platform Applications Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Platform Applications</div>
+    <h1>Deploying Project Platform Applications Using the CLI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Deploy applications to attached clusters in a project using the CLI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This topic describes how to use the CLI to deploy an application to attached clusters
+                within a project.</p>
+<p class="p">For a list of all applications and those that are enabled by default, see <a class="xref" href="top-project-platform-apps-c.html">Project Platform Applications</a>.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Ensure that you have:</p>
+<ul class="ul">
+<li class="li">A running cluster with Kommander installed.</li>
+<li class="li">An existing Kubernetes cluster attached to Kommander.</li>
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAME</code> environment variable to the name of the
+                    workspace where the cluster is
+                    attached.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAME=&lt;workspace_name&gt;</code></pre></li>
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the
+                    namespace of the above
+                    workspace.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=$(kubectl get namespace --selector='workspaces.kommander.mesosphere.io/workspace-name=${WORKSPACE_NAME}' -o jsonpath='{.items[0].metadata.name}')</code></pre></li>
+<li class="li">Set the <code class="ph codeph no-translate">PROJECT_NAME</code> environment variable to the name of the
+                    project in which the cluster is
+                    included:<pre class="pre codeblock no-translate"><code>export PROJECT_NAME=&lt;project_name&gt;</code></pre></li>
+<li class="li">Set the <code class="ph codeph no-translate">PROJECT_NAMESPACE</code> environment variable to the name of
+                    the above project's
+                    namespace:<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=$(kubectl get project ${PROJECT_NAMESPACE} -n ${WORKSPACE_NAMESPACE} -o jsonpath='{.status.namespaceRef.name}')</code></pre></li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy one of the supported applications to your existing attached cluster with
+                    an <code class="ph codeph no-translate">AppDeployment</code> resource. Provide the <code class="ph codeph no-translate">appRef</code>
+                    and application version to specify which <code class="ph codeph no-translate">App</code> is deployed.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment project-grafana-logging --app project-grafana-logging-6.38.1 --workspace ${WORKSPACE_NAME} --project ${PROJECT_NAME}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the resource in the project you just created, which instructs Kommander
+                    to deploy the <code class="ph codeph no-translate">AppDeployment</code> to the
+                        <code class="ph codeph no-translate">KommanderClusters</code> in the same project.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">The <code class="ph codeph no-translate">appRef.name</code> must match the app <code class="ph codeph no-translate">name</code> from
+                    the list of available catalog applications.</li>
+<li class="li">Observe that the <code class="ph codeph no-translate">nkp create</code> command must be run with both the
+                        <code class="ph codeph no-translate">--workspace</code> and <code class="ph codeph no-translate">--project</code> flags for
+                    project platform applications.</li>
+</ul>
+</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

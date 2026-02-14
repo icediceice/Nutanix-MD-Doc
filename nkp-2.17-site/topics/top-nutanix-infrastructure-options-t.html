@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools</div>
+    <h1>Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Install <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) on a Nutanix
+        infrastructure.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To configure Nutanix infrastructure and <span class="ph no-translate">NKP</span> together, follow these
+            steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Configure the Nutanix infrastructure.</span>
+<div class="itemgroup info">
+<div class="p"><div class="note note note_note"><span class="note__title">Note:</span>  Nutanix recommends that you do not use the <span class="ph no-translate">Prism Central</span> admin user
+                            role to configure <span class="ph no-translate">NKP</span>
+                            on <span class="ph no-translate">Nutanix AHV</span> infrastructure.</div>For more information, see <a class="xref" href="top-nkp-installation-prerequisites-c.html" title="Note the prerequisites to install Nutanix Kubernetes Platform (NKP) on a Nutanix infrastructure.">Nutanix Kubernetes Platform Installation Prerequisites</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If you are in an air-gapped environment, create a bastion VM host.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Creating a Bastion Host</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the pre-built image provided by Nutanix or create a base operating system
+                    image.</span>
+<div class="itemgroup info">
+<p class="p">After you create the base operating system image, the <span class="ph no-translate">NKP</span> image builder uses it
+                        to generate a custom image if you are not using the pre-built image. </p>
+<p class="p">You can use either the pre-built or custom image with the <code class="ph codeph no-translate">nkp create
+                            cluster nutanix</code> command to create VM nodes in your cluster
+                        directly on a server. From that point, use ​<span class="ph no-translate">NKP</span>​ to provision and
+                        manage your cluster.</p>
+<p class="p">For more information, see <a class="xref" href="top-nib-using_a_nutanix_image-t.html" rel="external noopener" target="_blank">Using an Image provided by Nutanix</a>
+                        or <a class="xref" href="top-nutanix-basic-ag-create-image-t.html" title="Create a Nutanix VM image to deploy the Nutanix Kubernetes Platform (NKP) management cluster.">Creating a Nutanix VM Image</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Prepare a local registry mirror.</span>
+<div class="itemgroup info">
+<div class="note important note_important"><span class="note__title">Important:</span> This step is required for an air-gapped environment. It
+                        is optional in a non-air-gapped environment; however, it can increase
+                        stability and security. In a non-air-gapped environment, you can also use a
+                        registry mirror with a self-signed registry CA certificate.</div>
+<p class="p">For more information, see <a class="xref" href="top-preparing-the-registry-nkp-t.html" title="Prepare a local registry mirror and push images to it for deploying the Nutanix Kubernetes Platform (NKP) management cluster.">Preparing a Local Registry Mirror</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Push the image to the local registry mirror.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-nutanix-custom-AG-load-reg-t.html" title="Push images to the registry to deploy the Nutanix Kubernetes Platform (NKP) management cluster.">Pushing Images to the Registry</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a new <span class="ph no-translate">NKP</span> management
+                    cluster. </span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-nutanix-custom-create-mgmtcluster-t.html" title="Create a Nutanix Kubernetes Platform (NKP) management cluster in a non-air-gapped and air-gapped environment using the NKP default settings.">Creating the Nutanix Kubernetes Platform Management Cluster</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a Nutanix cluster with custom Cilium Configuration.</span>
+<div class="itemgroup info">This step is optional and recommended only for advanced use-cases.</div>
+<div class="itemgroup info">For more information, see <a class="xref" href="top-create-cluster-custom-cilium-configuration-t.html" title="Create a cluster on Nutanix infrastructure with a custom Cilium configuration.">Creating a Nutanix Cluster With Custom Cilium Configuration</a></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set up the <span class="ph no-translate">NKP</span> UI
+                    access.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-nutanix-ag-basic-komm-login-ui-t.html" title="Set up the Nutanix Kubernetes Platform (NKP) user interface (UI) access.">Setting up the Nutanix Kubernetes Platform User Interface Access</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If you are in an air-gapped environment, it is mandatory to configure the
+                    network time protocol (NTP) servers.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="top-configure-NTP-c.html" title="Configure Network Time Protocol (NTP) on Nutanix Kubernetes Platform (NKP) clusters to synchronize system time is mandatory across all the nodes in an air-gapped environment.">NTP Servers Configuration for Nutanix NKP Clusters in Air-Gapped Environment</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

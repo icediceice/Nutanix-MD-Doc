@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Nutanix Cluster With Custom Cilium Configuration</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</div>
+    <h1>Creating a Nutanix Cluster With Custom Cilium Configuration</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create a cluster on Nutanix infrastructure with a custom Cilium
+        configuration.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> For this procedure, you must modify <code class="ph codeph no-translate">.yaml</code> files
+                directly. Therefore, this task is recommended only for advanced users. </div>
+<p class="p">By default, Nutanix Kubernetes Platform (<span class="ph">NKP</span>) installs the Cilium add-on
+                with the default configuration while creating a cluster. However, you can override
+                the default configuration with a custom configuration for advanced use-cases. For
+                example, you can create a Nutanix cluster using NKP with transparent encryption
+                (Wireguard).</p>
+<p class="p">You can create a NKP cluster with a custom Cilium configuration in both air-gapped
+                and non-air-gapped environments.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">You must customize the configuration before you create a cluster. Only the
+                    custom configuration that you provide while creating the cluster is applied. If
+                    you update the cluster specification or the Cilium CNI configmap after you
+                    create a cluster, the updates are not applied to an installed Cilium
+                    add-on.</li>
+<li class="li">This task must be performed only by advanced users as you are required to modify
+                    YAML files directly.</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Generate Cluster Objects.</span>
+<div class="itemgroup info">
+<p class="p">You must set the target namespace with the name of the workspace you are
+                        creating the cluster in, using the <code class="ph codeph no-translate">nkp create cluster nutanix ...
+                            --dry-run --output=yaml &gt; cluster.yaml</code> command.</p>
+<p class="p">Depending upon your infrastructure, this command generates a set of cluster
+                        objects that can be customized for advanced use-cases.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a file named <code class="ph codeph no-translate">values.yaml</code> with the following helm
+                    values. You must edit the values as required:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cni:
+exclusive: false
+hubble:
+  enabled: true
+  tls:
+    auto:
+      enabled: true               # enable automatic TLS certificate generation
+      method: cronJob             # auto generate certificates using cronJob method
+      certValidityDuration: 60    # certificates validity duration in days (default 2 months)
+      schedule: "0 0 1 * *"       # schedule on the 1st day regeneration of each month
+  relay:
+    enabled: true
+    tls:
+      server:
+        enabled: true
+        mtls: true
+    image:
+      useDigest: false
+    priorityClassName: system-cluster-critical
+ipam:
+  mode: kubernetes
+image:
+  useDigest: false
+operator:
+  image:
+    useDigest: false
+certgen:
+  image:
+    useDigest: false
+socketLB:
+  hostNamespaceOnly: true
+envoy:
+  image:
+    useDigest: false
+k8sServiceHost: "{{ trimPrefix .ControlPlaneEndpoint.Host "https://" }}"
+k8sServicePort: "{{ .ControlPlaneEndpoint.Port }}"
+kubeProxyReplacement: true
+tunnelProtocol: geneve
+loadBalancer:
+  mode: dsr
+  dsrDispatch: geneve
+</code></pre>
+<p class="p">For example, add the following values to the <code class="ph codeph no-translate">values.yaml</code>
+                        file to enable Cilium with transparent encryption (Wireguard). As a result,
+                        Cilium encrypts network traffic and sets the encryption method as
+                        WireGuard:</p>
+<pre class="pre codeblock no-translate"><code>encryption:
+  enabled: true
+  type: wireguard
+</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> The <code class="ph codeph no-translate">values.yaml</code> file includes all the required Helm
+                        values needed to configure the Cilium add-on. NKP uses these values from the
+                        file during cluster creation to install and configure Cilium.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ConfigMap</code> with the required Helm values, if you do
+                    not have a ConfigMap YAML file already:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create configmap &lt;CLUSTER_NAME&gt;-cilium-cni-helm-values-template
+ --from-file=values.yaml=values.yaml -n &lt;CLUSTER_NAMESPACE&gt;
+</code></pre>
+<p class="p">You can skip the previous step if you already have a ConfigMap YAML file
+                        prepared. To apply it, edit it as required to add helm values. Ensure the
+                        namespace in the ConfigMap YAML file is set to target the cluster’s
+                        namespace and apply it using this command:</p>
+<pre class="pre codeblock no-translate"><code>kubectl apply &lt;ConfigMap YAML Filepath&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit your cluster YAML file as follows:</span>
+<div class="itemgroup info">
+<p class="p">You must first specify Cilium as the CNI provider.</p>
+<p class="p">Reference a <code class="ph codeph no-translate">ConfigMap</code> that contains your custom Helm values.
+                        Ensure the ConfigMap name is same as the one created in the previous
+                        step:</p>
+<pre class="pre codeblock no-translate"><code>apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  name: &lt;NAME&gt;
+  namespace: &lt;CLUSTER_NAMESPACE&gt;
+spec:
+  topology:
+    variables:
+      - name: clusterConfig
+        value:
+          addons:
+            cni:
+              provider: Cilium
+              strategy: HelmAddon
+              values:
+                sourceRef:
+                  name: &lt;CLUSTER_NAME&gt;-cilium-cni-helm-values-template
+                  kind: ConfigMap</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Apply the edited cluster YAML files:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f cluster.yaml</code></pre>
+</div>
+<div class="itemgroup stepresult">
+<p class="p">The cluster is created with the custom Cilium configuration.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> If the <code class="ph codeph no-translate">self-managed</code> flag was added in the dry-run, follow
+                        the steps to make the cluster a <a class="xref" href="top-self-managed-cluster-c.html">Self-Managed Cluster</a></div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

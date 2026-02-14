@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites</div>
+    <h1>Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">To install <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) successfully, ensure that the control
+    plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure
+    providers and license types. For production deployments, you need at least three control plane
+    nodes and a minimum of four worker nodes. The exact number of worker nodes required for your
+    environment might vary depending on the workload of your cluster and the size of the
+    nodes.</p>
+<div class="p">
+<div class="note note note_note" id="resource_req_c__note_syk_2n5_qbc"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li"><span class="ph no-translate">NKP</span> uses the Nutanix Container
+            Storage Interface (CSI) driver as the default storage provider. <p class="p">For more information,
+              see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>. </p></li>
+<li class="li">The Nutanix CSI driver uses the storage container associated with the <span class="ph no-translate">Prism Central</span>
+            cluster. Every <span class="ph no-translate">Prism Central</span> cluster maintains its own set of storage containers, and
+            the CSI driver searches for a storage container with the same name across all <span class="ph no-translate">Prism Central</span> clusters.</li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>

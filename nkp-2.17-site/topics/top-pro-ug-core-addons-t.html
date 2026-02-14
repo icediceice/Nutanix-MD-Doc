@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading the Cluster Core Addons</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Pro / NKP Pro: Upgrade the Management and Workload Clusters on Other Infrastructures</div>
+    <h1>Upgrading the Cluster Core Addons</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"></p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To install the core addons, <span class="ph no-translate">NKP</span>
+                relies on the <code class="ph codeph no-translate">ClusterResourceSet</code> Cluster API feature. In the CAPI
+                component upgrade, we deleted the previous set of outdated global
+                    <code class="ph codeph no-translate">ClusterResourceSets</code> because in past releases, some addons were
+                installed using a global configuration. In order to support individual cluster
+                upgrades, <span class="ph no-translate">NKP</span> now installs all
+                addons with a unique set of <code class="ph codeph no-translate">ClusterResourceSets</code> and corresponding
+                referenced resources, all named using the cluster’s name as a suffix. For example:
+                    <code class="ph codeph no-translate">calico-cni-installation-my-aws-cluster</code>. For more Cluster API
+                feature information, see <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/</a>.</p>
+<p class="p">If you modify any of the <code class="ph codeph no-translate">ClusterResourceSet</code> definitions, these
+                changes are not be preserved when running the command <code class="ph codeph no-translate">nkp upgrade
+                    addons</code>. You must use the <code class="ph codeph no-translate">--dry-run -o yaml</code> options to
+                save the new configuration to a file and continue the same changes upon each
+                upgrade.</p>
+<p class="p">Your cluster comes preconfigured with a few different core addons that provide
+                functionality to your cluster upon creation. These include: CSI, Container Network
+                Interface (CNI), Cluster Autoscaler, and Node Feature Discovery. New versions of <span class="ph no-translate">NKP</span> may come pre-bundled with
+                newer versions of these addons.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you have more than one Pro cluster, ensure your
+                    <code class="ph codeph no-translate">nkp</code> configuration references the cluster where you want to run
+                the upgrade by setting the <code class="ph codeph no-translate">KUBECONFIG</code> environment variable, or
+                using the <code class="ph codeph no-translate">--kubeconfig</code> flag, in accordance with Kubernetes
+                conventions. For information on Kubernetes conventions, see <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/</a>.</div>
+<p class="p">Perform the following steps to update your addons.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure your <code class="ph codeph no-translate">nkp</code> configuration references the cluster where you
+                    want to run the upgrade by setting the <code class="ph codeph no-translate">KUBECONFIG</code> environment
+                    variable, or use the <code class="ph codeph no-translate">--kubeconfig</code> flag.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the core addons in a cluster using the <code class="ph codeph no-translate">nkp upgrade
+                        addons</code> command. </span>
+<div class="itemgroup info">Specify the cluster infrastructure (choose <code class="ph codeph no-translate">aws</code>,
+                        <code class="ph codeph no-translate">azure</code>, <code class="ph codeph no-translate">vsphere</code>,
+                        <code class="ph codeph no-translate">eks</code>,<code class="ph codeph no-translate">gcp</code>, <code class="ph codeph no-translate">preprovisioned</code>)
+                    and the name of the cluster.<p class="p">Examples for upgrade core addons
+                        commands:</p><pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=my-azure-cluster
+nkp upgrade addons azure --cluster-name=${CLUSTER_NAME}</code></pre><p class="p">or</p><pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=my-aws-cluster
+nkp upgrade addons aws --cluster-name=${CLUSTER_NAME}</code></pre><p class="p">AWS
+                        example output:</p><pre class="pre codeblock no-translate"><code>Generating addon resources
+clusterresourceset.addons.cluster.x-k8s.io/calico-cni-installation-my-aws-cluster upgraded
+configmap/calico-cni-installation-my-aws-cluster upgraded
+clusterresourceset.addons.cluster.x-k8s.io/tigera-operator-my-aws-cluster upgraded
+configmap/tigera-operator-my-aws-cluster upgraded
+clusterresourceset.addons.cluster.x-k8s.io/aws-ebs-csi-my-aws-cluster upgraded
+configmap/aws-ebs-csi-my-aws-cluster upgraded
+clusterresourceset.addons.cluster.x-k8s.io/cluster-autoscaler-my-aws-cluster upgraded
+configmap/cluster-autoscaler-my-aws-cluster upgraded
+clusterresourceset.addons.cluster.x-k8s.io/node-feature-discovery-my-aws-cluster upgraded
+configmap/node-feature-discovery-my-aws-cluster upgraded
+clusterresourceset.addons.cluster.x-k8s.io/nvidia-feature-discovery-my-aws-cluster upgraded
+configmap/nvidia-feature-discovery-my-aws-cluster upgraded</code></pre></div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div> For more <span class="ph no-translate">NKP</span> CLI command help,
+            see <span class="ph no-translate">NKP</span> upgrade addons CLI.</section>
+</div>
+</body>
+</html>

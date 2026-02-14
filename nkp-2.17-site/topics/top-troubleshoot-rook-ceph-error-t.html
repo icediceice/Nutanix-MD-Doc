@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troubleshooting the Rook Ceph Install Error</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide</div>
+    <h1>Troubleshooting the Rook Ceph Install Error</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">If the installation of
+        Kommander component of <span class="ph no-translate">NKP</span> is
+        unsuccessful due to <code class="ph codeph no-translate">rook-ceph</code>failing, follow this workaround to
+        install.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>If the installation of Kommander component of <span class="ph no-translate">NKP</span> is unsuccessful due to
+                <code class="ph codeph no-translate">rook-ceph</code> failing, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Check if the cluster is affected by this issue:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl describe CephObjectStores dkp-object-store -n kommander</code></pre>
+<ul class="ul">
+<li class="li">If the following output is not displayed, stop at this step.</li>
+<li class="li">If the following output is displayed, continue to the next step to apply
+                            the workaround. <pre class="pre codeblock no-translate"><code>Name:         dkp-object-store
+Namespace:    kommander
+...
+  Warning  ReconcileFailed     7m55s (x19 over 52m)
+  rook-ceph-object-controller  failed to reconcile CephObjectStore
+  "kommander/dkp-object-store". failed to create object store deployments: failed
+  to configure multisite for object store: failed create ceph multisite for
+  object-store ["dkp-object-store"]: failed to commit config changes after
+  creating multisite config for CephObjectStore "kommander/dkp-object-store":
+  failed to commit RGW configuration period changes%!(EXTRA []string=[]): signal: interrupt</code></pre></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Kubectl exec into the <code class="ph codeph no-translate">rook-ceph-tools</code> pod:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace namespace&gt;
+CEPH_TOOLS_POD=$(kubectl get pods -l app=rook-ceph-tools -n ${WORKSPACE_NAMESPACE} -o name)
+kubectl exec -it -n ${WORKSPACE_NAMESPACE} $CEPH_TOOLS_POD bash</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set <code class="ph codeph no-translate">dkp-object-store</code> as the default zonegroup:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>radosgw-admin zonegroup default --rgw-zonegroup=dkp-object-store
+radosgw-admin period update --commit</code></pre>The <code class="ph codeph no-translate">period update</code>
+                    command may take a few minutes to complete.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Restart the <code class="ph codeph no-translate">rook-ceph-operator</code>deployment:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl rollout restart deploy -n${WORKSPACE_NAMESPACE} rook-ceph-operator</code></pre>
+</div>
+<div class="itemgroup stepresult">The <code class="ph codeph no-translate">rook-ceph</code>operator reconciles the object . This
+                    takes time. The <code class="ph codeph no-translate">CephObjectStore</code>displays
+                        <code class="ph codeph no-translate">Connected</code>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait and verify if status of the <code class="ph codeph no-translate">CephObjectStore</code>is
+                        <code class="ph codeph no-translate">Connected</code>:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl wait CephObjectStore --for=jsonpath='{.status.phase}'=Connected dkp-object-store -n ${WORKSPACE_NAMESPACE} --timeout 10m</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

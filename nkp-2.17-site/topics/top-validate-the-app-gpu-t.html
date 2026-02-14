@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Validating the Application</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Validating the Application</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Validate your application and its GPU functionality by checking pod status, node
+        labels, and running a test container. Ensure that the required components are active and
+        vGPU is configured. You can use a sample pod to verify GPU access and run validation to
+        ensure a successful deployment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To validate your application, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Validate that your application is started.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods -A | grep nvidia</code></pre>
+</div>
+<div class="itemgroup info">Output
+                        example:<pre class="pre codeblock no-translate"><code>nvidia-container-toolkit-daemonset-7h2l5   1/1 	Running 	0          	   150m
+nvidia-container-toolkit-daemonset-mm65g   1/1 	Running 	0          	   150m
+nvidia-container-toolkit-daemonset-mv7xj   1/1 	Running 	0          	   150m
+nvidia-cuda-validator-pdlz8            	0/1 	Completed   0          	   150m
+nvidia-cuda-validator-r7qc4            	0/1 	Completed   0          	   150m
+nvidia-cuda-validator-xvtqm            	0/1 	Completed   0          	   150m
+nvidia-dcgm-exporter-9r6rl             	1/1 	Running 	1 (149m ago)   150m
+nvidia-dcgm-exporter-hn6hn             	1/1 	Running 	1 (149m ago)   150m
+nvidia-dcgm-exporter-j7g7g             	1/1 	Running 	0          	   150m
+nvidia-dcgm-jpr57                      	1/1 	Running 	0          	   150m
+nvidia-dcgm-jwldh                      	1/1 	Running 	0          	   150m
+nvidia-dcgm-qg2vc                      	1/1 	Running 	0          	   150m
+nvidia-device-plugin-daemonset-2gv8h   	1/1 	Running 	0          	   150m
+nvidia-device-plugin-daemonset-tcmgk   	1/1 	Running 	0          	   150m
+nvidia-device-plugin-daemonset-vqj88   	1/1 	Running 	0          	   150m
+nvidia-device-plugin-validator-9xdqr   	0/1 	Completed   0          	   149m
+nvidia-device-plugin-validator-jjhdr   	0/1 	Completed   0          	   149m
+nvidia-device-plugin-validator-llxjk   	0/1 	Completed   0          	   149m
+nvidia-operator-validator-9kzv4        	1/1 	Running 	0          	   150m
+nvidia-operator-validator-fvsr7        	1/1 	Running 	0          	   150m
+nvidia-operator-validator-qr9cj        	1/1 	Running 	0          	   150m</code></pre><p class="p">If
+                        you see an error, ensure that you set the container toolkit version
+                        appropriately based on your operating system. For more information, see
+                            <a class="xref" href="top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t.html" title="To complete the GPU configuration on attached or managed clusters (workspace customization), you must select the appropriate toolkit version for the NVIDIA GPU operator. The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit includes a container runtime library and supporting utilities that automatically configures containers to use NVIDIA GPUs.">Selecting the Correct Toolkit Version for Attached or Managed Clusters</a>.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To validate whether the vGPU is set up, check the node labels.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl get nodes -o json | jq '.items[].metadata.labels' | grep -i nvidia</code></pre>Output
+                    example: <pre class="pre codeblock no-translate"><code>"nvidia.com/gpu.product": "NVIDIA-A40-4C",
+"nvidia.com/gpu.replicas": "1",
+"nvidia.com/gpu.sharing-strategy": "none",
+"nvidia.com/mig.capable": "true",
+"nvidia.com/mig.strategy": "single",
+"nvidia.com/mps.capable": "false",
+"nvidia.com/vgpu.host-driver-branch": "r538_67",
+"nvidia.com/vgpu.host-driver-version": "535.183.04",
+"nvidia.com/vgpu.present": "true"</code></pre><p class="p">The presence of
+                            <code class="ph codeph no-translate">nvidia.com/vgpu.present: "true"</code> confirms that vGPU is
+                        configured.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To validate whether the vGPU is set up, follow these steps: </span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">To verify the vGPU access, create a test pod.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code># https://catalog.ngc.nvidia.com/orgs/nvidia/teams/k8s/containers/cuda-sample
+apiVersion: v1
+kind: Pod
+metadata:
+  generateName: gpu-pod-
+  labels:
+    test: gpu-pod
+spec:
+  restartPolicy: OnFailure
+  containers:
+  - name: gpu-pod
+    image: nvcr.io/nvidia/k8s/cuda-sample:vectoradd-cuda12.5.0
+    command: ["/bin/bash", "-c"]
+    args:
+      - "sleep inf"
+    resources:
+      limits:
+        nvidia.com/gpu: 1
+  nodeSelector:
+    "nvidia.com/gpu.present": "true"</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Apply the YAML.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f gpu-test-pod.yaml</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Run <code class="ph codeph no-translate">nvidia-smi</code> in the pod that you created and check
+                            the status of the license.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>kubectl exec &lt;generated-pod-name&gt; -- nvidia-smi -q</code></pre>Example
+                            output: <pre class="pre codeblock no-translate"><code>$ kubectl exec gpu-pod-6z7vj -- nvidia-smi 
+Wed Apr  2 15:51:38 2025       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 535.183.01             Driver Version: 535.183.01   CUDA Version: 12.2     |</code></pre></div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Preparing the Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment without Networking Restrictions / EKS Cluster Attachment</div>
+    <h1>EKS: Preparing the Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This procedure requires the following items and configurations:</p>
+<p class="p">This procedure assumes you have an existing and spun-up Amazon EKS cluster(s) with
+                administrative privileges. For more information, see the Amazon for setup and
+                configuration information, see <a class="xref" href="https://aws.amazon.com/eks/" rel="external noopener" target="_blank">https://aws.amazon.com/eks/</a>.</p>
+<ul class="ul">
+<li class="li">A fully configured and running Amazon EKS  cluster with administrative
+                    privileges.</li>
+<li class="li">The current version <span class="ph no-translate">NKP</span>
+                    Ultimate is  on your cluster.</li>
+<li class="li">Ensure you have installed <code class="ph codeph no-translate">kubectl</code> in your Management
+                    cluster.</li>
+<li class="li">Attach Amazon EKS Clusters. Ensure that the <code class="ph codeph no-translate">KUBECONFIG</code>
+                    environment variable is set to the Management cluster before attaching by
+                    running:<pre class="pre codeblock no-translate"><code>export KUBECONFIG=&lt;Management_cluster_kubeconfig&gt;.conf</code></pre></li>
+</ul>
+<p class="p">Ensure you have access to your EKS clusters.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd"></span><br/>
+<div class="itemgroup info">Ensure you are connected to your EKS clusters. Enter the following commands
+                    for each of your clusters.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl config get-contexts
+kubectl config use-context &lt;context for first eks cluster&gt;</code></pre>
+<p class="p">Confirm <code class="ph codeph no-translate">kubectl</code> can access the EKS cluster:</p>
+<pre class="pre codeblock no-translate"><code>kubectl get nodes</code></pre>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

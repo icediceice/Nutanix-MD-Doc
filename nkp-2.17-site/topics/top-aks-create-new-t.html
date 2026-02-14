@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Creating a Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AKS Infrastructure / AKS: Use of Nutanix Kubernetes Platform to Create an AKS Cluster</div>
+    <h1>AKS: Creating a Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable to a name for this cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=<var class="keyword varname no-translate">aks-example</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check to see what version of Kubernetes is available in your region. When
+                    deploying with Azure Kubernetes Service (AKS), you need to declare the version
+                    of Kubernetes you wish to use by running the following command, substituting
+                        <code class="ph codeph no-translate">&lt;your-location&gt;</code> for the Azure region you're deploying
+                    to.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>az aks get-versions -o table --location <var class="keyword varname no-translate">your-location</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the version of Kubernetes you have chosen.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Refer to the current release Kubernetes for the correct version to use and
+                        choose an available Kubernetes version. For more information, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div>
+<pre class="pre codeblock no-translate" id="aks_create_new_t__codeblock_mpn_q1p_qbc"><code>export KUBERNETES_VERSION=<var class="keyword varname no-translate">kubernetes-version</var></code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster aks --cluster-name=$<var class="keyword varname no-translate">CLUSTER_NAME</var> --additional-tags=owner=$(whoami) --kubernetes-version=$<var class="keyword varname no-translate">KUBERNETES_VERSION</var></code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>
+<pre class="pre codeblock no-translate"><code>Generating cluster resources
+cluster.cluster.x-k8s.io/aks-example created
+azuremanagedcontrolplane.infrastructure.cluster.x-k8s.io/aks-example created
+azuremanagedcluster.infrastructure.cluster.x-k8s.io/aks-example created
+machinepool.cluster.x-k8s.io/aks-example created
+azuremanagedmachinepool.infrastructure.cluster.x-k8s.io/cp6dsz8 created
+machinepool.cluster.x-k8s.io/aks-example-md-0 created
+azuremanagedmachinepool.infrastructure.cluster.x-k8s.io/mp6gglj created
+clusterresourceset.addons.cluster.x-k8s.io/cluster-autoscaler-aks-example created
+configmap/cluster-autoscaler-aks-example created
+clusterresourceset.addons.cluster.x-k8s.io/node-feature-discovery-aks-example created
+configmap/node-feature-discovery-aks-example created
+clusterresourceset.addons.cluster.x-k8s.io/nvidia-feature-discovery-aks-example created
+configmap/nvidia-feature-discovery-aks-example created</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

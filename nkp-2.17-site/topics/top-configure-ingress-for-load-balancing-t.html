@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Ingress for Load Balancing</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking</div>
+    <h1>Configuring Ingress for Load Balancing</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Learn how to configure Ingress settings for load balancing (layer-7).</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Ingress is the name used to describe an API object that manages external access to
+                the services in a cluster. Typically, an Ingress exposes HTTP and HTTPS routes from
+                outside the cluster to services running within the cluster.</p>
+<p class="p">The object is called an Ingress because it acts as a gateway for inbound traffic. The
+                Ingress receives inbound requests and routes them according to the rules you defined
+                for the Ingress resource as part of your cluster configuration.</p>
+<p class="p">Expose an application running on your cluster by configuring an Ingress for load
+                balancing (layer-7).</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">You must:</p>
+<ul class="ul">
+<li class="li">Have access to a Linux, macOS, or Windows computer with a supported operating
+                    system version.</li>
+<li class="li">Have a properly deployed and running cluster.</li>
+</ul>
+<p class="p">To expose a pod using an Ingress (L7)</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy two web application Pods on your Kubernetes cluster by running the
+                    following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl run --restart=Never --image hashicorp/http-echo --labels app=http-echo-1 --port 80 http-echo-1 -- -listen=:80 --text="Hello from http-echo-1"
+kubectl run --restart=Never --image hashicorp/http-echo --labels app=http-echo-2 --port 80 http-echo-2 -- -listen=:80 --text="Hello from http-echo-2"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Expose the Pods with a service type of ClusterIP by running the following
+                    commands.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl expose pod http-echo-1 --port 80 --target-port 80 --name "http-echo-1"
+kubectl expose pod http-echo-2 --port 80 --target-port 80 --name "http-echo-2"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the Ingress to expose the application to the outside world by running
+                    the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl create -f -
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: kommander-traefik
+    traefik.ingress.kubernetes.io/router.tls: "true"
+  generation: 7
+  name: echo
+  namespace: default
+spec:
+  rules:
+  - http:
+      paths:
+      - backend:
+          service:
+            name: http-echo-1
+            port:
+              number: 80
+        path: /echo1
+        pathType: Prefix
+  - http:
+      paths:
+      - backend:
+          service:
+            name: http-echo-2
+            port:
+              number: 80
+        path: /echo2
+        pathType: Prefix
+EOF</code></pre>
+</div>
+<div class="itemgroup info">The configuration settings in this example illustrate:<ul class="ul">
+<li class="li">setting the <code class="ph codeph no-translate">kind</code> to <code class="ph codeph no-translate">Ingress</code>.</li>
+<li class="li">setting the <code class="ph codeph no-translate">service.name</code> to be exposed as each
+                                <code class="ph codeph no-translate">backend</code>.</li>
+</ul></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Run the following command to get the URL of the load balancer created on AWS
+                    for the Traefik service.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get svc kommander-traefik -n kommander</code></pre>
+</div>
+<div class="itemgroup info">This command displays the internal and external IP addresses for the exposed
+                    service. (Note that IP addresses and host names are for illustrative purposes.
+                    Always use the information from your own cluster)</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME                 TYPE           CLUSTER-IP    EXTERNAL-IP                                                             PORT(S)                                     AGE
+kommander-traefik    LoadBalancer   10.0.24.215   abf2e5bda6ca811e982140acb7ee21b7-37522315.us-west-2.elb.amazonaws.com   80:31169/TCP,443:32297/TCP,8080:31923/TCP   4h22m</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Validate that you can access the web application Pods by running the following
+                    commands: (Note that IP addresses and host names are for illustrative purposes.
+                    Always use the information from your own cluster)</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>curl -k https://abf2e5bda6ca811e982140acb7ee21b7-37522315.us-west-2.elb.amazonaws.com/echo1
+curl -k https://abf2e5bda6ca811e982140acb7ee21b7-37522315.us-west-2.elb.amazonaws.com/echo2</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

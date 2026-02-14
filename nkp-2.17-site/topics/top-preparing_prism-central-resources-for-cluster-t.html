@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preparing Prism Central Resources for the Nutanix Kubernetes Platform Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Prism Central Requirements for Nutanix Kubernetes Platform Installation</div>
+    <h1>Preparing Prism Central Resources for the Nutanix Kubernetes Platform Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Prepare <span class="ph no-translate">Prism Central</span> resources to create <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster.</p>
+<section class="section prereq" id="preparing_prism_central_resources_for_cluster_t__prereq_tqx_5km_wbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="preparing_prism_central_resources_for_cluster_t__ul_gzr_vkm_wbc">
+<li class="li">Locate the following information in <span class="ph no-translate">Prism Central</span> instance:<ul class="ul">
+<li class="li"><span class="ph no-translate">Prism Central</span> Endpoint with or without the port:<p class="p">For more information,
+                                see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Admin-Center-Guide:adm-pc-ac-overview-c.html" rel="external noopener" target="_blank">Admin Center Overview</a> in
+                                the <cite class="cite"><span class="ph no-translate">Prism Central</span> Admin Center Guide</cite>.</p></li>
+<li class="li">Name of the <span class="ph no-translate">Prism Element</span> cluster: <p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Web-Console-Guide-Prism:wc-cluster-details-modify-wc-t.html" rel="external noopener" target="_blank">Modifying Cluster Details</a>
+                                in the <cite class="cite"><span class="ph no-translate">Prism Element</span> Web Console Guide</cite>.</p></li>
+<li class="li">Name of the subnet:</li>
+<li class="li">An available control plane endpoint IP not assigned to any VM.</li>
+</ul></li>
+<li class="li">Name of the operating system image:<p class="p">For more information, see <a class="xref" href="top-nutanix-basic-ag-create-os-bundle-t.html" title="Package the operating system dependencies into a package bundle for deploying the Nutanix Kubernetes Platform (NKP) management cluster.">Creating the Operating System Package Bundle</a>.</p></li>
+<li class="li">Docker Hub credentials. If you do not have Docker Hub credentials, you cannot
+                    create a <span class="ph no-translate">NKP</span> management
+                    cluster when the Docker Hub rate limit is reached.</li>
+</ul>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To prepare <span class="ph no-translate">Prism Central</span> resources for creating the <span class="ph no-translate">NKP</span> management cluster, follow
+                these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to <span class="ph no-translate">Prism Central</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-pc-appswitcher-c.html" rel="external noopener" target="_blank">Application Switcher Function</a>, select
+                    the <span class="ph uicontrol no-translate">Infrastructure Application</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update the subnet. </span>
+<div class="itemgroup info">
+<p class="p">Use an IP address in the subnet classless inter-domain routing (CIDR) but
+                        outside the IP address pool. For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Flow-Virtual-Networking-Guide:ear-flow-nw-vpc-update-subnet-pc-t.html" rel="external noopener" target="_blank">Updating a Subnet</a> in the
+                            <cite class="cite"><span class="ph no-translate">Flow Virtual
+                  Networking</span> Guide</cite>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a storage container.</span>
+<div class="itemgroup info">
+<p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-container-create-ahv-pc-t.html" rel="external noopener" target="_blank">Creating a Storage Container</a> in
+                        the <cite class="cite"><span class="ph no-translate">Prism Central</span> Infrastructure Guide</cite>.</p>
+</div>
+<div class="itemgroup stepresult"><span class="ph no-translate">Prism Central</span> resources are ready to create an <span class="ph no-translate">NKP</span> management cluster in the
+                    air-gapped or non-air-gapped Nutanix infrastructure.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

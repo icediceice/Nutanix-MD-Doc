@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating Nutanix Kubernetes® Platform (NKP) Clusters on Failure Domains</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Creating Nutanix Kubernetes® Platform (NKP) Clusters on Failure Domains</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes® Platform</span> (<span class="ph no-translate">NKP</span>) supports failure domains on Nutanix
+    infrastructure and enables you to configure failure domains based clusters using API. You can
+    enable failure domains on both management and managed clusters. Failure domains distribute
+    control plane nodes across separate infrastructure availability zones to ensure that the <span class="ph no-translate">NKP</span> cluster remains operational when failure
+    domain fails. The failure domain in Nutanix infrastructure directly maps to the <span class="ph no-translate">Prism Element</span>
+    cluster and a set of subnets associated with that cluster.</p>
+<p class="p">Use failure domains to achieve the following:</p>
+<ul class="ul">
+<li class="li">Higher availability of Kubernetes control plane: Creates three control plane VMs across
+        three <span class="ph no-translate">Prism Element</span> clusters.</li>
+<li class="li">Predetermined placement of worker node pools: Assigns each node pool to a specific <span class="ph no-translate">Prism Element</span> cluster.</li>
+<li class="li">Reusable configuration: After you create a Nutanix failure domain object, you can
+        reference it on any cluster within that namespace.</li>
+</ul>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> The persistent volumes are not portable across failure domains. If the
+      <span class="ph no-translate">Prism Element</span> cluster associated with the failure domain fails and cannot recover, <span class="ph no-translate">NKP</span> does not replicate the corresponding
+      storage volumes to <span class="ph no-translate">Prism Element</span> clusters associated with other failure domains.</div>
+<section class="section"><h2 class="title sectiontitle">Prerequisites</h2>
+<p class="p">Before you create and apply failure domain objects to an <span class="ph no-translate">NKP</span> cluster, ensure that your
+        infrastructure meets the following requirements:</p>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 1. </span><span class="title">Prerequisites for Failure Domains</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="nconcept_x2w_14q_pbc__entry__1">Requirements</th>
+<th class="entry" id="nconcept_x2w_14q_pbc__entry__2">Description</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__1"><span class="ph no-translate">NKP</span> version</td>
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__2">Failure domains are supported starting from <span class="ph no-translate">NKP</span> version 2.16 and later</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__1">Failure domain cluster resources</td>
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__2">Failure domain cluster resources must reside in the same namespace as the
+                target cluster object</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__1">Network latency between control-plane failure domains remains within a
+                10-millisecond round trip time (RTT) of each other</td>
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__2">etcd is sensitive to network latencies and is deployed on control plane nodes
+                that are distributed across failure domains</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__1">Control‑plane failure domains share an L2 subnet</td>
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__2">Ensure that all control plane failure domains share an L2 subnet, so that
+                address resolution protocol (ARP) resolves the virtual IP (VIP) address using any
+                control plane VM</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__1">Storage container</td>
+<td class="entry" headers="nconcept_x2w_14q_pbc__entry__2">Storage container referenced in the cluster must exist in every failure
+                domain.</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

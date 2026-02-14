@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring Prometheus Alerts in Slack</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Alerts Using AlertManager</div>
+    <h1>Configuring Prometheus Alerts in Slack</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To hook up the Prometheus <code class="ph codeph no-translate">alertmanager</code> notification system, you need
+                to overwrite the existing configuration.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">The following file, named <code class="ph codeph no-translate">alertmanager.yaml</code>, configures
+                        <code class="ph codeph no-translate">alertmanager</code> to use the Incoming Webhooks feature of Slack
+                        (<code class="ph codeph no-translate">slack_api_url:
+                        https://hooks.slack.com/services/&lt;HOOK_ID&gt;</code>) to fire all the
+                    alerts to a specific channel <code class="ph codeph no-translate">#MY-SLACK-CHANNEL-NAME</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>global:
+  resolve_timeout: 5m
+  slack_api_url: https://hooks.slack.com/services/&lt;HOOK_ID&gt;
+
+route:
+  group_by: ['alertname']
+  group_wait: 2m
+  group_interval: 5m
+  repeat_interval: 1h
+
+  # If an alert isn't caught by a route, send it to slack.
+  receiver: slack_general
+  routes:
+    - match:
+        alertname: Watchdog
+      receiver: "null"
+
+receivers:
+  - name: "null"
+  - name: slack_general
+    slack_configs:
+      - channel: '#MY-SLACK-CHANNEL-NAME'
+        icon_url: https://avatars3.githubusercontent.com/u/3380462
+        send_resolved: true
+        color: '{{ if eq .Status "firing" }}danger{{ else }}good{{ end }}'
+        title: '{{ template "slack.default.title" . }}'
+        title_link: '{{ template "slack.default.titlelink" . }}'
+        pretext: '{{ template "slack.default.pretext" . }}'
+        text: '{{ template "slack.default.text" . }}'
+        fallback: '{{ template "slack.default.fallback" . }}'
+        icon_emoji: '{{ template "slack.default.iconemoji" . }}'
+
+templates:
+  - '*.tmpl'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The following file, named <code class="ph codeph no-translate">notification.tmpl</code>, is a template
+                    that defines a pretty format for the fired notifications.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>{{ define "__titlelink" }}
+{{ .ExternalURL }}/#/alerts?receiver={{ .Receiver }}
+{{ end }}
+
+{{ define "__title" }}
+[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .GroupLabels.SortedPairs.Values | join " " }}
+{{ end }}
+
+{{ define "__text" }}
+{{ range .Alerts }}
+{{ range .Labels.SortedPairs }}*{{ .Name }}*: `{{ .Value }}`
+{{ end }} {{ range .Annotations.SortedPairs }}*{{ .Name }}*: {{ .Value }}
+{{ end }} *source*: {{ .GeneratorURL }}
+{{ end }}
+{{ end }}
+
+{{ define "slack.default.title" }}{{ template "__title" . }}{{ end }}
+{{ define "slack.default.username" }}{{ template "__alertmanager" . }}{{ end }}
+{{ define "slack.default.fallback" }}{{ template "slack.default.title" . }} | {{ template "slack.default.titlelink" . }}{{ end }}
+{{ define "slack.default.pretext" }}{{ end }}
+{{ define "slack.default.titlelink" }}{{ template "__titlelink" . }}{{ end }}
+{{ define "slack.default.iconemoji" }}{{ end }}
+{{ define "slack.default.iconurl" }}{{ end }}
+{{ define "slack.default.text" }}{{ template "__text" . }}{{ end }}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Finally, apply these changes to <code class="ph codeph no-translate">alertmanager</code> as follows. Set
+                        <code class="ph codeph no-translate">${WORKSPACE_NAMESPACE}</code> to the workspace namespace that
+                        <code class="ph codeph no-translate">kube-prometheus-stack</code> is deployed in.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create secret generic -n ${WORKSPACE_NAMESPACE} \
+  alertmanager-kube-prometheus-stack-alertmanager \
+  --from-file=alertmanager.yaml \
+  --from-file=notification.tmpl \
+  --dry-run=client --save-config -o yaml | kubectl apply -f -</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

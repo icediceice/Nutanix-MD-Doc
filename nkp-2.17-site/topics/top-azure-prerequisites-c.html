@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure Prerequisites</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure</div>
+    <h1>Azure Prerequisites</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Before beginning a <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) installation, verify that you have the
+      following:</p>
+<p class="p">Prepare your machine and environment to run <span class="ph no-translate">NKP</span>.</p>
+<section class="section"><h2 class="title sectiontitle"><span class="ph no-translate">NKP</span> Prerequisites</h2>
+<p class="p">Before you begin using <span class="ph no-translate">NKP</span> you must
+        have:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_c1l_jwj_rbc">
+<li class="li">An x86_64-based Linux or macOS machine with a supported operating system version.</li>
+<li class="li"><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Download</a> the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span></code> binary for Linux or macOS.
+          To check which version of <span class="ph no-translate">NKP</span> you
+          installed for compatibility reasons, run the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> version -h</code> command.</li>
+<li class="li">A Container engine/runtime installed is required to install <span class="ph no-translate">NKP</span> and bootstrap:<ul class="ul" id="gcp_prerequisites_c__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For more
+              information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li"><a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a> for interacting with the running cluster.</li>
+<li class="li">Install the <a class="xref" href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli" rel="external noopener" target="_blank">Azure CLI</a></li>
+<li class="li">A valid Azure account with <a class="xref" href="https://learn.microsoft.com/en-us/azure/aks/concepts-identity" rel="external noopener" target="_blank">credentials configured</a>.</li>
+<li class="li">Create a custom Azure image using <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> On macOS, Docker runs in a virtual machine. Configure this virtual machine with at least
+        8GB of memory.</div>
+</section>
+<section class="section" id="gcp_prerequisites_c__section_izw_lwj_rbc"><h2 class="title sectiontitle">Control Plane Nodes</h2>
+<p class="p">You must have at least three control plane nodes. Each control plane node needs to have at
+        least the following:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_tnw_nwj_rbc">
+<li class="li">4 cores</li>
+<li class="li">16 GiB memory</li>
+<li class="li">Approximately 80 GiB of free space for the volume used for
+            <code class="ph codeph no-translate">/var/lib/kubelet</code> and <code class="ph codeph no-translate">/var/lib/containerd</code>.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph">NKP</span> on Azure defaults to deploying an
+          <code class="ph codeph no-translate">Standard_D4s_v3</code> virtual machine with a 128 GiB volume for the OS and an
+        80GiB volume for etcd storage, which meets the above requirements.</p>
+</section>
+<section class="section" id="gcp_prerequisites_c__section_flm_twj_rbc"><h2 class="title sectiontitle">Worker Nodes</h2>
+<p class="p">You must have at least four worker nodes. The specific number of worker nodes required for
+        your environment can vary depending on the cluster workload and size of the nodes. Each
+        worker node needs to have at least the following:</p>
+<ul class="ul" id="gcp_prerequisites_c__ul_xxf_5wj_rbc">
+<li class="li">8 cores</li>
+<li class="li">32 GiB memory</li>
+<li class="li">Around 80 GiB of free space for the volume used for <code class="ph codeph no-translate">/var/lib/kubelet</code>
+          and <code class="ph codeph no-translate">/var/lib/containerd</code>.</li>
+<li class="li">Disk usage must be below 85% on the root volume.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> on Azure defaults to deploying a
+          <code class="ph codeph no-translate">Standard_D4s_v3</code> instance with an 80GiB root volume for the OS, which
+        meets the above requirements.</p>
+</section>
+<section class="section" id="gcp_prerequisites_c__section_a2t_vwj_rbc"><h2 class="title sectiontitle">Azure Prerequisites</h2>
+<p class="p">In Azure, application registration, application objects, and service principals in <a class="xref" href="https://learn.microsoft.com/en-us/azure/active-directory/develop/app-objects-and-service-principals?tabs=browser" rel="external noopener" target="_blank">Azure Active Directory</a> (Azure AD) are used for
+        access. An application must be registered with an Azure AD tenant to delegate identity and
+        access management functions to Azure AD. An Azure AD application is defined by its only
+        application object, which resides in the Azure AD. To access resources secured by an Azure
+        AD tenant, a security principal must represent the entity that requires access. This
+        requirement is true for both users (user principal) and applications (service principal).
+        Therefore, a service principal is a prerequisite, and the next step explains it.</p>
+</section>
+</div>
+</body>
+</html>

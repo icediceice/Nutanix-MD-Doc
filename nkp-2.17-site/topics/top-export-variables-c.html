@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Export Variables</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Export Registry Variables and Flags for Cluster Creation</div>
+    <h1>Export Variables</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Adding your registry information to the environment variable.</p>
+<p class="p">Set the environment variable with your registry information.</p>
+<pre class="pre codeblock no-translate"><code>export REGISTRY_URL="&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;"
+export REGISTRY_USERNAME=&lt;username&gt;
+export REGISTRY_PASSWORD=&lt;password&gt;
+export REGISTRY_CA=&lt;path to the cacert file on the bastion&gt;</code></pre>
+<p class="p">Definitions:</p>
+<p class="p"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing local registry accessible in the
+      VPC that the new cluster nodes will be configured to use a mirror registry when pulling
+      images.</p>
+<ul class="ul">
+<li class="li">For example, <code class="ph codeph no-translate">https://registry.example.com</code></li>
+</ul>
+<p class="p">Other local registries may use the options below:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_USERNAME</code>: optional-set to a user with pull access to this
+        registry.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_PASSWORD</code>: optional if username is not set.</li>
+<li class="li">JFrog - <code class="ph codeph no-translate">REGISTRY_CA</code>: (optional) the path on the bastion machine to the
+        registry CA. This value is only needed if the registry uses a self-signed certificate and
+        the AMIs are not already configured to trust this CA.</li>
+<li class="li">To increase <a class="xref" href="https://docs.docker.com/docker-hub/download-rate-limit/" rel="external noopener" target="_blank">Docker Hub's rate limit</a> use your Docker Hub
+        credentials when creating the cluster by setting flags
+          <code class="ph codeph no-translate">----registry-mirror-url=https://registry-1.docker.io
+          --registry-mirror-username=&lt;your-username&gt;
+          --registry-mirror-password=&lt;your-password&gt;</code> when running <code class="ph codeph no-translate">nkp create
+          cluster</code>.</li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Managed Azure Cluster Through the NKP UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Creating a Managed Azure Cluster Through the NKP UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"><span class="ph no-translate">NKP</span> UI allows you to provision an Azure cluster from your browser.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before you provision an Azure cluster using the <span class="ph no-translate">NKP</span> UI, you must first create an
+                Azure infrastructure provider. For more information on how to hold your Azure
+                credentials, see <a class="xref" href="top-create-azure-infra-provider-ui-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create an Azure infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">Configuring an Azure Infrastructure Provider in the UI</a>.</p>
+<p class="p">Follow these steps to provision an Azure cluster:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Clusters</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Add Cluster</span></span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose <span class="ph uicontrol no-translate">Create Cluster</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Enter the <span class="ph uicontrol no-translate">Cluster Name</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From Select Infrastructure Provider, choose the provider created in the
+                    prerequisites section.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If available, choose a <span class="ph uicontrol no-translate">Kubernetes Version</span>. Otherwise,
+                    the review of the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Versions</a>.
+                    installs. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select a datacenter <span class="ph uicontrol no-translate">location</span> or specify a custom
+                        <span class="ph uicontrol no-translate">location</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit your worker <span class="ph uicontrol no-translate">Node Pools</span> as necessary. You can choose
+                    the <span class="ph uicontrol no-translate">Number of Nodes</span>, the <span class="ph uicontrol no-translate">Machine
+                        Type</span>, and for the worker nodes, you can choose a
+                        <span class="ph uicontrol no-translate">Worker Availability Zone</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add any additional <span class="ph uicontrol no-translate">Labels</span> or <span class="ph uicontrol no-translate">Infrastructure
+                        Provider Tags</span> as necessary.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Review your inputs to ensure they meet the predefined criteria, and select
+                        <span class="ph uicontrol no-translate">Create</span>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> It can take up to 15 minutes for your cluster to appear in the
+                            <span class="ph uicontrol no-translate">Provisioned</span> status.</div>
+</div>
+<div class="itemgroup stepresult">You are then redirected to the <span class="ph uicontrol no-translate">Clusters</span> page,
+                    where you’ll see your new cluster in the <span class="ph uicontrol no-translate">Provisioning</span>
+                    status. Hover over the status to view the details.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

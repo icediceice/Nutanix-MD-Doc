@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding RBAC Roles to Local Users</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security / Local Users</div>
+    <h1>Adding RBAC Roles to Local Users</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Manage access to your cluster and its resources by assigning Kubernetes RBAC roles to
+        local users. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>If you have not created local users yet, see <p class="p"><a class="xref" href="top-create-local-users-during-the-kommander-installation-t.html" title="Create local users after you install the Kommander component of NKP. If you have not already installed Kommander yet and want to create additional users during the installation.">Creating Local Users During the Kommander Installation</a> or <a class="xref" href="top-create-local-users-after-the-kommander-installation-t.html" title="Create local users before you install the Kommander component of NKP. If you have already installed Kommander.">Creating Local Users After the Kommander Installation</a>.</p><p class="p">To
+                assign a Role:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Create the following <code class="ph codeph no-translate">ClusterRoleBinding</code> resource:.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Replace <code class="ph codeph no-translate">&lt;example_email&gt;</code> with the user's email
+                            address or username.</li>
+<li class="li">Replace <code class="ph codeph no-translate">&lt;cluster_admin&gt;</code> with the RBAC role you want
+                            to assign to a user.</li>
+<li class="li">If you have configured an Identity Provider for a specific workspace
+                            (see <a class="xref" href="top-multi-tenancy-in-nkp-c.html" title="You can use workspaces to manage your tenants' environments separately, while still maintaining control over clusters and environments centrally. For example, if you operate as a Managed Service Provider (MSP), you can manage your clients clusters' life cycles, resources, and applications. If you operate as an environment administrator, you can manage these resources per department, division, employee group, etc.">Multi-Tenancy in NKP</a>), configure the
+                                <code class="ph codeph no-translate">subjects.name</code> field to
+                                <code class="ph codeph no-translate">&lt;workspace_ID&gt;:&lt;user_email&gt;</code>. For example,
+                                <code class="ph codeph no-translate">tenant-z:jane.doe@example.com</code>.</li>
+</ul>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: &lt;example_email&gt;
+EOF</code></pre>
+</div>
+<div class="itemgroup info">After assigning the previous role to <code class="ph codeph no-translate">&lt;example_email&gt;</code>, the
+                    user is able to log in to the cluster using the credentials you assigned in
+                        <a class="xref" href="top-create-local-users-during-the-kommander-installation-t.html" title="Create local users after you install the Kommander component of NKP. If you have not already installed Kommander yet and want to create additional users during the installation.">Creating Local Users During the Kommander Installation</a>
+                    or <a class="xref" href="top-create-local-users-after-the-kommander-installation-t.html" title="Create local users before you install the Kommander component of NKP. If you have already installed Kommander.">Creating Local Users After the Kommander Installation</a>.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> The Login page and cluster URL are the same for the default admin user and
+                        the local users you create with this method.</div>
+</div>
+<div class="itemgroup info">
+<p class="p">For more information on RBAC resources in <span class="ph no-translate">NKP</span> and granting access
+                        to Kubernetes and Kommander resources, see <a class="xref" href="top-access-to-kubernetes-and-kommander-resources-c.html">Access to Kubernetes and Kommander Resources</a>.</p>
+<p class="p">For general information on RBAC as a Kubernetes resource, see <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/</a>.</p>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

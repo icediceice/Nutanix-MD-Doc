@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Istio-Helm in Ambient Mode in UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Istio as a Microservice</div>
+    <h1>Enabling Istio-Helm in Ambient Mode in UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable Istio in ambient mode using UI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Enable Istio Helm in ambient mode only if you have not previously enabled Istio-Helm
+                or Istio-Operator. This procedure will fail if Istio is already enabled on your
+                workload. </p>
+<div class="note important note_important"><span class="note__title">Important:</span> If you have an existing Istio installation, you must uninstall it
+                first before enabling Istio Helm in ambient mode.</div>
+<p class="p">Follow these steps to enable Istio helm in ambient mode for the first time using UI.
+                For advanced configurations see, <a class="xref" href="https://istio.io/latest/docs/ambient/install/" rel="external noopener" target="_blank">Installation guide for Istio in ambient mode</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph uicontrol no-translate">NKP Management Cluster</span> UI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Management Cluster Workspace</span> from the dropdown
+                    menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the left navigation pane, select <span class="ph uicontrol no-translate">Applications</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Under the <span class="ph uicontrol no-translate">Service Mesh</span> section, click on
+                        <span class="ph uicontrol no-translate">Istio-Helm Service Mesh</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the <code class="ph codeph no-translate">ConfigMap</code> details provided on the
+                        <span class="ph uicontrol no-translate">Overview</span> page, and scroll to the top of the page and
+                    click <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup info"><code class="ph codeph no-translate">ConfigMap</code> details:<pre class="pre codeblock no-translate"><code>cni:
+   profile: ambient
+   cni:
+     ambient:
+       enabled: true
+
+istiod:
+   profile: ambient
+   pilot:
+     env:
+       PILOT_ENABLE_AMBIENT: true
+       PILOT_ENABLE_AMBIENT_CONTROLLERS: true
+       PILOT_ENABLE_HBONE: true
+       CA_TRUSTED_NODE_ACCOUNTS: "istio-helm-gateway-ns/ztunnel,kube-system/ztunnel"
+
+ztunnel:
+   enabled: true
+   env:
+     CA_ADDRESS: "istiod-istio-helm.istio-helm-system.svc:15012"
+     XDS_ADDRESS: "istiod-istio-helm.istio-helm-system.svc:15012"
+</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Workspace Application Configuration Override</span>
+                    section, paste the <code class="ph codeph no-translate">ConfigMap</code> details.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup stepresult">Verify the Application status is Enabled.</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<p class="p"> After you enable ambient mode, label the namespaces for the applications you want to
+                enrol in ambient mesh:</p>
+<pre class="pre codeblock no-translate"><code>kubectl label namespace &lt;namespace-name&gt; istio.io/dataplane-mode=ambient</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> To disable Ambient mode, you must revert the ConfigMap overrides.<pre class="pre codeblock no-translate"><code>cni:
+cni:
+     ambient:
+       enabled: false
+
+ ztunnel:
+   enabled: false
+</code></pre><p class="p">This enables istio in sidecar mode and the applications in the mesh
+                    continue to display the ambient labels. To deploy them in sidecar mode, remove
+                    the ambient label and follow the steps in <a class="xref" href="top-deploy-a-sample-app-on-istio-t.html">Deploying a Sample Application on Istio</a>.</p></div>
+</section>
+</div>
+</body>
+</html>

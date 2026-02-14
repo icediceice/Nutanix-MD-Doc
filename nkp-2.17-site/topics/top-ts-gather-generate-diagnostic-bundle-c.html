@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagnostic Bundle</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Gather Environment Data for Nutanix NKP Support / Generate a Support Bundle</div>
+    <h1>Diagnostic Bundle</h1>
+  </header>
+<div class="body conbody">
+<p class="p"><code class="ph codeph no-translate">nkp diagnose</code> was developed by <span class="ph no-translate">NKP</span> and builds on the open source
+        <code class="ph codeph no-translate">troubleshoot.sh</code> project.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The command <code class="ph codeph no-translate">nkp diagnose</code> is based on version <code class="ph codeph no-translate">v0.92.2</code> of
+        <code class="ph codeph no-translate">troubleshoot.sh</code> with custom modifications. The <span class="ph no-translate">NKP</span> fork is open source and available from
+      this public GitHub repository: <a class="xref" href="https://github.com/mesosphere/troubleshoot" rel="external noopener" target="_blank">https://github.com/mesosphere/troubleshoot</a>.<p class="p"></p></div>
+<p class="p"><code class="ph codeph no-translate">nkp diagnose</code> supports multiple support bundle collectors and can be
+      configured as a <code class="ph codeph no-translate">SupportBundle</code> Kubernetes resource in a YAML file. For more
+      information, see <a class="xref" href="https://troubleshoot.sh/docs/collect/all/" rel="external noopener" target="_blank">https://troubleshoot.sh/docs/collect/all/</a>.</p>
+<p class="p">The following list is the minimum set of resources required to debug a cluster, but it can be
+      further customized.</p>
+<p class="p">The bundle uses the following collectors:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">clusterInfo</code> collects basic information about the cluster. For more
+        information, see <a class="xref" href="https://troubleshoot.sh/docs/collect/cluster-info/" rel="external noopener" target="_blank">https://troubleshoot.sh/docs/collect/cluster-info/</a>.</li>
+<li class="li"><code class="ph codeph no-translate">clusterResources</code> collects a subset of available resources in the cluster.
+        For more information, see <a class="xref" href="https://troubleshoot.sh/docs/collect/cluster-resources/" rel="external noopener" target="_blank">https://troubleshoot.sh/docs/collect/cluster-resources/</a>. </li>
+<li class="li"><code class="ph codeph no-translate">configMap</code> collects the values of Kubernetes ConfigMaps. For more
+        information, see <a class="xref" href="https://troubleshoot.sh/docs/collect/configmap/" rel="external noopener" target="_blank">https://troubleshoot.sh/docs/collect/configmap/</a>.</li>
+<li class="li"><code class="ph codeph no-translate">secrets</code> collects the names and metadata of secrets, but NOT the secret
+        values or keys. For more information, see <a class="xref" href="https://troubleshoot.sh/docs/collect/secret/" rel="external noopener" target="_blank">https://troubleshoot.sh/docs/collect/secret/</a>.</li>
+<li class="li"><code class="ph codeph no-translate">execCopyFromHost</code> runs a container on each node on the cluster and copies
+        the created data. For more information, see <a class="xref" href="top-ts-gather-collect-execcopyfromhost-t.html">Gathering information using the ExecCopyFromHost Collector</a>.</li>
+<li class="li"><code class="ph codeph no-translate">allLogs</code> can collect logs from all containers on the cluster. For more
+        information, see <a class="xref" href="top-ts-gather-collect-alllogs-t.html">Using the AllLogs Collector</a>.</li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with GCP: Establishing a Backup Location</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with Google Cloud Storage Platform</div>
+    <h1>Velero with GCP: Establishing a Backup Location</h1>
+  </header>
+<div class="body taskbody">
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a backup storage location.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a location for the backup by pointing to an existing GCS
+                            bucket.</span>
+<div class="itemgroup info">Ensure you set the required environment variables as specified in
+                                <a class="xref" href="top-velero-with-gcp-prepare-your-env-t.html">Velero with GCP: Preparing your Environment</a>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>velero backup-location create &lt;gcp-backup-location-name&gt; -n ${WORKSPACE_NAMESPACE} \
+--provider gcp \
+--bucket $BUCKET \
+--credential=velero-gcp-credentials=gcp</code></pre>
+<p class="p">Replace <code class="ph codeph no-translate">&lt;gcp-backup-location-name&gt;</code> with a name
+                                for the backup location.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Check that the backup storage location is <code class="ph codeph no-translate">Available</code>
+                            and that it references the correct GCS bucket.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get backupstoragelocations -n ${WORKSPACE_NAMESPACE} -oyaml</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a  test backup.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a test backup that is stored in the location you created in the
+                            previous section.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>velero backup create gcp-velero-testbackup -n ${WORKSPACE_NAMESPACE} \
+--kubeconfig=${CLUSTER_NAME}.conf \
+--storage-location &lt;gcp-backup-location-name&gt; \
+--snapshot-volumes=false</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">View your backup.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>velero backup describe gcp-velero-testbackup</code></pre>
+</div>
+</li>
+</ol>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If your backup wasn’t created, Velero might have had an issue installing
+                        the plugin.<ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">If the plugin was not installed, run this
+                                        command:<pre class="pre codeblock no-translate"><code>velero plugin add velero/velero-plugin-for-gcp:v1.5.0 -n ${WORKSPACE_NAMESPACE}</code></pre></li>
+<li class="li">Confirm your <code class="ph codeph no-translate">backupstoragelocation</code> was
+                                        configured
+                                            correctly.<pre class="pre codeblock no-translate"><code>kubectl get backupstoragelocations -n ${WORKSPACE_NAMESPACE}</code></pre><p class="p">If
+                                            your backup storage location is “Available”, proceed to
+                                            create a test
+                                        backup.</p><pre class="pre codeblock no-translate"><code>NAME             PHASE       LAST VALIDATED   AGE   DEFAULT
+&lt;gcp-backup-location-name&gt;       Available   38s              60m   </code></pre></li>
+</ol>
+</li>
+</ul></div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

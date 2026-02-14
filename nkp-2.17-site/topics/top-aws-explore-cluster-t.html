@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Non-Air-gapped: Exploring the AWS Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Installation in a Non-air-gapped Environment</div>
+    <h1>AWS Non-Air-gapped: Exploring the AWS Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This guide explains how to use the command line to interact with your newly deployed
+        Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before you start, make sure you have created a managed cluster, as described in <a class="xref" href="top-aws-create-new-cluster-t.html" title="Create an AWS Cluster in a non-air-gapped environment.">Create a New AWS Cluster</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Get a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster by running the
+                    following command.</span>
+<div class="itemgroup info">When the managed cluster is created, the cluster life cycle services generate
+                    a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster and write it to a
+                    Secret. The <code class="ph codeph no-translate">kubeconfig</code> file is scoped to the cluster
+                    administrator</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_ldp_2lq_rbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the API server is up by listing the nodes.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_o2f_klq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get nodes</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> The Status may take a few minutes to move to <code class="ph codeph no-translate">Ready</code> while
+                        the Pod network is deployed. The node status will change to
+                            <code class="ph codeph no-translate">Ready</code> soon after the <code class="ph codeph no-translate">calico-node</code>
+                        DaemonSet Pods are Ready.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the Pods with the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_fwf_4lq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get pods -A</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Suspending the GitOps Source</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments / Continuous Deployment</div>
+    <h1>Suspending the GitOps Source</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">There may be times when you need to suspend the auto-sync between the GitOps
+        repository and the associated clusters. This live debugging may be necessary to resolve an
+        incident in the minimum amount of time without the overhead of pull request based
+        workflows.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To Suspend the GitOps Source from the <span class="ph no-translate">NKP</span> UI:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Projects</span> from the sidebar menu.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select your project from the list.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">Continuous Deployment (CD)</span> tab.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the three dot button to the right of the desired GitOps Source.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Suspend</span> to manually suspend the GitOps
+                    reconciliation.</span>
+<div class="itemgroup info">
+<p class="p">This lets you use <code class="ph codeph no-translate">kubectl</code>, <code class="ph codeph no-translate">helm</code>, or another
+                        tool to resolve the issue. After the issue is resolved select
+                            <span class="ph uicontrol no-translate">Resume</span> to sync the updated contents of the GitOps
+                        source to the associated clusters.</p>
+<p class="p">Similar to <span class="ph uicontrol no-translate">Suspend/Resume</span>, you can use the
+                            <span class="ph uicontrol no-translate">Delete</span> action to remove the GitOps source.
+                        Removing the GitOps source results in removal of all the manifests applied
+                        from the GitOps source.</p>
+<p class="p">You can have more than one GitOps Source in your Project to deploy manifests
+                        from various sources.</p>
+<p class="p">Kommander deployments are backed by FluxCD. For Flux docs for advanced
+                        configuration and more examples, see Source Controller at <a class="xref" href="https://fluxcd.io/docs/components/source/" rel="external noopener" target="_blank">https://fluxcd.io/docs/components/source/</a> and Kustomize controller at <a class="xref" href="https://fluxcd.io/docs/components/kustomize/" rel="external noopener" target="_blank">https://fluxcd.io/docs/components/kustomize/</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

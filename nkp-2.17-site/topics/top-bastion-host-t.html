@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Bastion Host</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Creating a Bastion Host</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the
+        installation of the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) Konvoy bundles, images, and the
+        Docker or other local registry are needed to create and operate your cluster. In a given
+        environment, the bastion VM must have access to the infrastructure provider’s Application
+        Programming Interface (API).</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Ensure the items below are installed and the environment matches the requirements
+                below:</p>
+<ul class="ul" id="bastion_host_t__ul_b23_y5n_qbc">
+<li class="li">Create a bastion VM host template for the cluster nodes to use within the
+                    air-gapped network. This bastion VM host also needs access to a local registry
+                    instead of an Internet connection to pull images.</li>
+<li class="li">Find and record the bastion VM’s IP or hostname.</li>
+<li class="li">Download the following required <span class="ph no-translate">NKP</span> Konvoy binaries and
+                    installation bundles are discussed in step 5 below. To access the download
+                    bundles, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</li>
+<li class="li">A local registry or Docker version 27.4.0 installed. You must install Docker on
+                    the host where the <span class="ph no-translate">NKP</span> Konvoy
+                    CLI runs. For example, if you install Konvoy on your laptop, ensure the computer
+                    has a supported version of Docker. On macOS, Docker runs in a virtual machine
+                    that you configure with at least 8GB of memory. For information on the local
+                    registry, see <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Registry Mirror Tools</a>. For information on
+                    Docker, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+<li class="li">To interact with the running cluster, install kubectl on the host where the <span class="ph no-translate">NKP</span> Konvoy command line
+                    interface (CLI) runs. For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a>.</li>
+<li class="li">You must have the following resource requirements: vCPU Count 8, Memory 16 GB,
+                    and Disk Volume 80 GB. For more information see <a class="xref" href="top-resource-req-c.html" title="To install Nutanix Kubernetes Platform (NKP) successfully, ensure that the control plane nodes and worker nodes meet the resource requirements, which might vary by infrastructure providers and license types. For production deployments, you need at least three control plane nodes and a minimum of four worker nodes. The exact number of worker nodes required for your environment might vary depending on the workload of your cluster and the size of the nodes.">Resource requirements</a>
+</li>
+</ul>
+<p class="p">Depending on your OS, various commands exist to set up your bastion host in an
+                air-gapped environment. The vSphere example workflow shows a generic instance for
+                Red Hat Enterprise Linux (RHEL) Bastion nodes using Docker.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open an <code class="ph codeph no-translate">ssh</code> terminal to the bastion host and install the tools
+                    and packages using the command <code class="ph codeph no-translate">sudo yum install -y yum-utils bzip2
+                        wget</code>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install <code class="ph codeph no-translate">kubectl</code>.  </span>
+<div class="itemgroup info">RHEL
+                    example:<pre class="pre codeblock no-translate" id="bastion_host_t__codeblock_cp5_gvn_qbc"><code>cat &lt;&lt;EOF | sudo tee /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://packages.cloud.google.com/yum/repos/kubernetes-el7-\$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+EOF
+sudo yum install -y kubectl</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install Docker, for example (only on the Bastion Host), and add the repository for
+                    upstream Docker using the command. </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>sudo yum-config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> Other Docker repository downloads are available on <a class="xref" href="http://docker.com" rel="external noopener" target="_blank">docker.com</a>: <a class="xref" href="https://download.docker.com/linux/" rel="external noopener" target="_blank">https://download.docker.com/linux/</a></div>
+</div>
+<div class="itemgroup info">Docker Install
+                    example:<pre class="pre codeblock no-translate" id="bastion_host_t__codeblock_in2_kvn_qbc"><code>sudo yum install -y docker-ce docker-ce-cli containerd.io</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Get the required Nutanix Software by downloading the air-gapped bundle.</span>
+<div class="itemgroup info">Download
+                        <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>,
+                    extract the tar file to a local directory using the command <code class="ph codeph no-translate">tar -xzvf
+                            nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the following environment variables to enable connection to an existing
+                    Docker or other registry using the command <code class="ph codeph no-translate">export
+                        REGISTRY_ADDRESS=&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;
+                        export REGISTRY_CA=&lt;path to the CA on the bastion host&gt;</code>.</span>
+<div class="itemgroup info"><div class="note note note_note"><span class="note__title">Note:</span> You must create the VM template with the Konvoy Image Builder to use the
+                        registry mirror feature.</div>Command variables for the <span class="keyword cmdname no-translate">export
+                        REGISTRY</span> command.<ul class="ul" id="bastion_host_t__ul_tz2_rvn_qbc">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_ADDRESS</code>: The address of an existing registry
+                            accessible in the environment where the new cluster nodes will be
+                            configured to use a mirror registry when pulling images.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_CA</code>: (Optional) path on the bastion host to the
+                            registry CA. Konvoy configures the cluster nodes to trust this CA. This
+                            value is only needed if the registry is using a self-signed certificate
+                            and the VMs are not already configured to trust this CA.</li>
+</ul></div>
+<div class="itemgroup info">Each infrastructure provider has its own set of bastion host instructions.
+                    Refer to your own OS instructions to setup a bastion host like <a class="xref" href="https://aws.amazon.com/solutions/implementations/linux-bastion/" rel="external noopener" target="_blank">AWS Bastion</a>, <a class="xref" href="https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal" rel="external noopener" target="_blank">Azure</a>, <a class="xref" href="https://blogs.vmware.com/cloud/2021/06/02/intro-google-cloud-vmware-engine-bastion-host-access-iap/" rel="external noopener" target="_blank">GCP</a>, or <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-6975426F-56D0-4FE2-8A58-580B40D2F667.html" rel="external noopener" target="_blank">vSphere</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Access to Kubernetes and Kommander Resources</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Access Control</div>
+    <h1>Access to Kubernetes and Kommander Resources</h1>
+  </header>
+<div class="body conbody">
+<p class="p">You can grant access to Kommander and Kubernetes resources using RBAC.</p>
+<p class="p">Initially, users and groups from an external identity provider have no access to Kubernetes
+      resources. Privileges must be granted explicitly by interacting with the RBAC API. This
+      section provides some basic examples for general usage. For more information on the RBAC API,
+      see the <cite class="cite">Using RBAC Authorization</cite> section in the Kubernetes documentation at <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/</a>.</p>
+<p class="p">Kubernetes does not provide an identity database for standard users. A trusted identity
+      provider must provide users and group membership. In Kubernetes, RBAC policies are additive,
+      which means that a subject (user, group, or service account) is denied access to a resource
+      unless explicitly granted access by a cluster administrator. You can grant access by binding a
+      subject to a role, which grants some level of access to one or more resources. Kubernetes is
+      shipped with some default role, which aids in creating broad access control policies. For more
+      information, see <cite class="cite">Default roles and role bindings</cite> in the Kubernetes documentation
+        <a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/#default-roles-and-role-bindings" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/#default-roles-and-role-bindings</a>.</p>
+<p class="p">For example, if you want to make <code class="ph codeph no-translate">mary@example.com</code> a cluster administrator,
+      bind their username to the <cite class="cite">cluster-admin </cite>default role as follows:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mary-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: mary@example.com
+EOF</code></pre>
+<p class="p">If you have configured an <a class="xref" href="top-multi-tenancy-in-nkp-c.html" title="You can use workspaces to manage your tenants' environments separately, while still maintaining control over clusters and environments centrally. For example, if you operate as a Managed Service Provider (MSP), you can manage your clients clusters' life cycles, resources, and applications. If you operate as an environment administrator, you can manage these resources per department, division, employee group, etc.">Identity Provider for a specific
+            workspace</a>, configure the <code class="ph codeph no-translate"> subjects.name</code> field to
+                <code class="ph codeph no-translate">&lt;workspace_ID&gt;:&lt;user_email&gt;</code>. For example,
+                <code class="ph codeph no-translate">tenant-z:jane.doe@example.com</code>.</p>
+<section class="section"><h2 class="title sectiontitle">User Namespace Restriction</h2>
+<p class="p">A common example is granting users access to specific namespaces by creating a RoleBinding
+        (RoleBindings are namespaced scoped). For example, to make the user
+          <code class="ph codeph no-translate">bob@example.com</code> a <span class="ph">reader</span> of the <code class="ph codeph no-translate">baz</code> namespace,
+        bind the user to the <cite class="cite">view</cite> role:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bob-view
+  namespace: baz
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: bob@example.com
+EOF</code></pre>
+<p class="p">If you have configured an <a class="xref" href="top-multi-tenancy-in-nkp-c.html" title="You can use workspaces to manage your tenants' environments separately, while still maintaining control over clusters and environments centrally. For example, if you operate as a Managed Service Provider (MSP), you can manage your clients clusters' life cycles, resources, and applications. If you operate as an environment administrator, you can manage these resources per department, division, employee group, etc.">Identity Provider for a specific
+            workspace</a>, configure the <code class="ph codeph no-translate"> subjects.name</code> field to
+                <code class="ph codeph no-translate">&lt;workspace_ID&gt;:&lt;user_email&gt;</code>. For example,
+                <code class="ph codeph no-translate">tenant-z:jane.doe@example.com</code>.</p>
+<p class="p">The user can now only perform non-destructive operations targeting resources in the ▷baz◁
+        namespace.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Groups</h2>
+<p class="p">If your external identity provider supports group claims, you can also bind groups to
+        roles. To make the engineering LDAP group administrators of the production namespace bind
+        the group to the admin role:</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: engineering-admin
+  namespace: production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: admin
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: oidc:engineering
+EOF</code></pre>
+<p class="p">One important distinction from adding users is that all external groups are prefixed with
+          <code class="ph codeph no-translate">oidc:</code>, so a group name is <code class="ph codeph no-translate">oidc:devops</code>. This prevents
+        collision with locally defined groups.</p>
+<div class="p">The property for the <code class="ph codeph no-translate">subjects.name</code> varies
+            depending on the context for which you have established an Identity Provider.<ul class="ul">
+<li class="li">If you have set up an identity provider for <span class="ph uicontrol no-translate">All
+                        Workspaces</span>: <ul class="ul">
+<li class="li">For <span class="ph uicontrol no-translate">groups</span>: configure the
+                                <code class="ph codeph no-translate">subjects.name</code> field to
+                                <code class="ph codeph no-translate">oidc:&lt;IdP_user_group&gt;</code>. For example,
+                                <code class="ph codeph no-translate">oidc:engineering.</code></li>
+<li class="li">For <span class="ph uicontrol no-translate">users</span>: configure the
+                                <code class="ph codeph no-translate">subjects.name</code> field to
+                                <code class="ph codeph no-translate">&lt;user_email&gt;</code>. For example,
+                                <code class="ph codeph no-translate">jane.doe@example.com</code></li>
+</ul></li>
+<li class="li">If you have set up an identity provider for a <span class="ph uicontrol no-translate">Specific
+                        Workspace</span>:<ul class="ul">
+<li class="li">For <span class="ph uicontrol no-translate">groups</span>: configure the
+                                <code class="ph codeph no-translate">subjects.name</code> field to
+                                <code class="ph codeph no-translate">oidc:&lt;workspace_ID&gt;:&lt;IdP_user_group&gt;</code>. For
+                            example, <code class="ph codeph no-translate">oidc:tenant-z:engineering</code>. </li>
+<li class="li">For <span class="ph uicontrol no-translate">users</span>: configure the
+                                <code class="ph codeph no-translate">subjects.name</code> field to
+                                <code class="ph codeph no-translate">&lt;workspace_ID&gt;:&lt;user_email&gt;</code>. For example,
+                                <code class="ph codeph no-translate">tenant-z:jane.doe@example.com</code>.<div class="note note note_note"><span class="note__title">Note:</span> Run
+                                    <code class="ph codeph no-translate">kubectl get workspaces</code> to obtain a list of all
+                                existing workspaces. The <code class="ph codeph no-translate">workspace_ID </code> is listed
+                                under the <code class="ph codeph no-translate">NAME</code> column. </div></li>
+</ul></li>
+</ul></div>
+</section>
+</div>
+</body>
+</html>

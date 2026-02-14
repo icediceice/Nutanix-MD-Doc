@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preparing the AWS IAM Permission</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster / Cluster Applications and Persistent Volumes Backup / AWS Cluster Backup</div>
+    <h1>Preparing the AWS IAM Permission</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When creating a cluster on AWS, you must provide additional permission as specified
+                in <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">AWS: Cluster Identity and Access Management Policies and Roles</a>.</p>
+<p class="p">For the CSI plugin to function correctly, update the existing IAM role to include an
+                additional policy.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Add the <a class="xref" href="https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonEBSCSIDriverPolicy.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonEBSCSIDriverPolicy.html</a> policy to the control plane role
+                        <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>aws iam attach-role-policy \
+  --role-name control-plane.cluster-api-provider-aws.sigs.k8s.io \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy</code></pre>
+</div>
+<div class="itemgroup info">This will allow the EBS CSI driver, a volume manager, to have enough
+                    permissions to create volume snapshots.</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The default control plane role name is
+                            <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code>. If
+                        you customized this name when creating the AWS cluster, replace the default
+                        control-plane role with the name you assigned to it.</div>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

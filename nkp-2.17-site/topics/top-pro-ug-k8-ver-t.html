@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Pro: Upgrading the Kubernetes Version</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Pro / NKP Pro: Upgrade the Management and Workload Clusters on Other Infrastructures</div>
+    <h1>NKP Pro: Upgrading the Kubernetes Version</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When upgrading the Kubernetes version of a cluster, see Additional Considerations for
+                upgrading a FIPS cluster.</p>
+<div class="p">To correctly upgrade the Kubernetes version, use the command <code class="ph codeph no-translate">nkp update
+                    controlplane aws --cluster-name=${CLUSTER_NAME}
+                        --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; +fips.0
+                    --ami=&lt;ami-with-fips-id&gt;</code>.<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">For more information about the supported Operating System, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</li>
+<li class="li">For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</li>
+</ul>
+</div></div>
+</section>
+<section class="section prereq" id="starter_ug_k8_ver_t__prereq_j5d_wzc_52c"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">For Pre-provisioned air-gapped environments only, you must run <code class="ph codeph no-translate">konvoy-image
+                    upload artifacts</code> to copy the artifacts onto the cluster hosts before
+                you upgrade the CAPI components section using the command.</p>
+<pre class="pre codeblock no-translate" id="starter_ug_k8_ver_t__codeblock_ug2_lqc_52c"><code>konvoy-image upload artifacts \
+    --container-images-dir=./artifacts/images/ \
+    --os-packages-bundle=./artifacts/$OS_PACKAGES_BUNDLE \
+    --containerd-bundle=artifacts/$CONTAINERD_BUNDLE \
+    --pip-packages-bundle=./artifacts/pip-packages.tar.gz</code></pre>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the control plane first using the infrastructure specific
+                    command.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the node pools second using the infrastructure specific command. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Build a new image if applicable.</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">If an AMI was specified when initially creating a cluster for AWS, you
+                            must build a new one <a class="xref" href="top-aws-custom-using-kib-t.html" title="The default AWS image is not recommended for use in production. Nutanix suggests using Nutanix Image Builder to create a custom AMI and take advantage of enhanced cluster operations.">AWS: Using Nutanix Image Builder</a> and set
+                            the flag(s) in the update commands. Either AMI ID <code class="ph codeph no-translate">--ami
+                                AMI_ID</code>, or the lookup image flags: <code class="ph codeph no-translate">--ami-owner
+                                AWS_ACCOUNT_ID</code>, <code class="ph codeph no-translate">--ami-base-os
+                                    ubuntu-<var class="keyword varname no-translate">OS-version</var></code>, and
+                                <code class="ph codeph no-translate">--ami-format
+                                'example-{{.BaseOS}}-?{{.K8sVersion}}-*'</code>. <div class="note warning note_warning"><span class="note__title">Warning:</span> The AMI lookup method will return an error if the
+                                lookup uses the upstream CAPA account ID.</div></li>
+<li class="li">If an Azure Machine Image was specified for Azure, you must build a new
+                            one with <a class="xref" href="top-using-kib-with-azure-c.html" title="Learn how to build a custom Azure Image with .">Using KIB with Azure</a>.</li>
+<li class="li">If a vSphere template Image was specified for vSphere, you must build a
+                            new one with <a class="xref" href="top-using-kib-with-vsphere-c.html">Using KIB with vSphere</a>.</li>
+<li class="li">You must build a new GCP image with <a class="xref" href="top-using-kib-with-gcp-c.html" title="Describes how to use the (KIB) to create a compliant GCP image">Using KIB with GCP</a>.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the Kubernetes version of the control plane. Each cloud provider has
+                    distinctive commands. Here is the list of examples of different providers.</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph uicontrol no-translate">AWS Example:</span></p>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane aws --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+<div class="p"><span class="ph uicontrol no-translate">AWS AMI ID Lookup Example:</span><div class="note note note_note"><span class="note__title">Note:</span> If you created your
+                            initial cluster with a custom AMI using the <code class="ph codeph no-translate">--ami</code> flag,
+                            it is required to set the <code class="ph codeph no-translate">--ami</code> flag during the
+                            Kubernetes upgrade.</div></div>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane aws \
+--cluster-name=${CLUSTER_NAME} \
+--ami-owner AWS_ACCOUNT_ID \
+--ami-base-os ubuntu-<var class="keyword varname no-translate">OS-version</var> \
+--ami-format 'example-{{.BaseOS}}-?{{.K8sVersion}}-*' \
+--kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">Azure Example:</span></p>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane azure --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; --
+compute-gallery-id &lt;Azure Compute Gallery built by KIB for Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre>
+<p class="p">If the <code class="ph codeph no-translate">--plan-offer</code>, <code class="ph codeph no-translate">--plan-publisher</code> and
+                            <code class="ph codeph no-translate">--plan-sku</code> fields were specified in the override file
+                        during image creation, the flags must be used in upgrade:</p>
+<p class="p">Example:</p>
+<pre class="pre codeblock no-translate"><code>--plan-offer rockylinux-<var class="keyword varname no-translate">OS-version</var>
+--plan-publisher erockyenterprisesoftwarefoundationinc1653071250513
+--plan-sku rockylinux-<var class="keyword varname no-translate">OS-version</var></code></pre>
+<p class="p"><span class="ph uicontrol no-translate">vSphere Example:</span></p>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane vsphere --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; 
+--vm-template &lt;vSphere template built by KIB for Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">GCP Example:</span></p>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane gcp --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; --
+image=projects/${GCP_PROJECT}/global/images/&lt;GCP image built by KIB for Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">Pre-Provisioned Example:</span></p>
+<pre class="pre codeblock no-translate"><code>nkp update controlplane preprovisioned --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">Additional Considerations for upgrading a FIPS
+                            cluster:</span></p>
+<p class="p">If upgrading a FIPS cluster, to correctly upgrade the Kubernetes version
+                        using the command <code class="ph codeph no-translate">nkp update controlplane aws
+                            --cluster-name=${CLUSTER_NAME}
+                                --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.
+                            0 --ami=&lt;ami-with-fips-id&gt;</code></p>
+<p class="p">The output should be similar to the below example, with the provider name
+                        corresponding to the CLI you executed from the choices above:</p>
+<pre class="pre codeblock no-translate"><code>Updating control plane resource controlplane.cluster.x-k8s.io/v1beta1, Kind=KubeadmControlPlane 
+default/my-aws-cluster-control-plane
+Waiting for control plane update to finish.
+ ✓ Updating the control plane</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> Some advanced options are available for various providers. To see all the
+                        options for your particular provider use the command <code class="ph codeph no-translate">nkp update
+                            controlplane aws|vsphere|preprovisioned|azure|gcp|eks --help</code>
+<p class="p">For more advance options like this example for AWS AMI instance type:
+                                <code class="ph codeph no-translate">aws: --ami, --instance-type</code> includes some of the
+                            options mentioned.</p><p class="p">The command <code class="ph codeph no-translate">nkp update controlplane
+                                {provider}</code> has a 30 minute default timeout for the update
+                            process to finish. If you see the error " <code class="ph codeph no-translate">timed out waiting for
+                                the condition</code>“, you can check the control plane nodes
+                            version using the command <code class="ph codeph no-translate">kubectl get machines -o wide
+                                $KUBECONFIG</code> before trying again.</p></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the Kubernetes version of your node pools. Upgrading a nodepool
+                    involves draining the existing nodes in the nodepool and replacing them with new
+                    nodes. In order to ensure minimum downtime and maintain high availability of the
+                    critical application workloads during the upgrade process, we recommend
+                    deploying Pod Disruption Budget (Disruptions) for your critical applications.
+                    For more information, see <a class="xref" href="top-update-nodepool-t.html">Updating Cluster Node Pools</a>.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">First, get a list of all node pools available in your cluster by using
+                            the command </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get nodepool --cluster-name ${CLUSTER_NAME}</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Select the nodepool you want to upgrade using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NODEPOOL_NAME=my-nodepool</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Then update the selected nodepool using the command below. Upgrading a
+                            node pool involves draining the existing nodes in the node pool and
+                            replacing them with new nodes. we recommend deploying Pod Disruption
+                            Budget (Disruptions) for your critical applications. Refer to <a class="xref" href="top-update-nodepool-t.html">Updating Cluster Node Pools</a> for more information. </span>
+<div class="itemgroup info">The first example command shows AWS language, so select the dropdown
+                            list for your provider for the correct command. Execute the
+                                <code class="ph codeph no-translate">update</code> command for each of the node pools listed in
+                            the previous command.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> The first example below is for AWS. If you created your initial
+                                cluster with a custom AMI using the <code class="ph codeph no-translate">--ami</code> flag, it
+                                is required to set the <code class="ph codeph no-translate">--ami</code> flag during the
+                                Kubernetes upgrade.</div>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">AWS
+                                    Example:</span><pre class="pre codeblock no-translate"><code>nkp update nodepool aws ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --
+kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Azure
+                                        Example:</span><pre class="pre codeblock no-translate"><code>nkp update nodepool azure ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --
+kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; --compute-gallery-id &lt;Azure Compute Gallery built by KIB for
+ Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre><p class="p">If
+                                        these fields were specified in the <a class="xref" href="top-use-override-files-with-kib-c.html" title="Learn how to use override files with Konvoy Image Builder">Use Override Files with Konvoy Image Builder</a> during
+                                            <a class="xref" href="top-azure-create-image-t.html" title="Learn how to build a custom image for use with NKP.">Azure: Creating an Image</a>, the flags
+                                        must be used in upgrade:</p><ul class="ul">
+<li class="li"><code class="ph codeph no-translate">--plan-offer</code>,
+                                                <code class="ph codeph no-translate">--plan-publisher</code>, and
+                                                <code class="ph codeph no-translate">--plan-sku</code></li>
+<li class="li">
+<pre class="pre codeblock no-translate"><code>--plan-offer rockylinux-<var class="keyword varname no-translate">OS-version</var>
+--plan-publisher erockyenterprisesoftwarefoundationinc1653071250513
+--plan-sku rockylinux-<var class="keyword varname no-translate">OS-version</var></code></pre>
+</li>
+</ul></li>
+<li class="li"><span class="ph uicontrol no-translate"> vSphere
+                                    Example:</span><pre class="pre codeblock no-translate"><code>nkp update nodepool vsphere ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; --vm-template &lt;vSphere template built by KIB for Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">GCP
+                                    Example:</span><pre class="pre codeblock no-translate"><code>nkp update nodepool gcp ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; --image=projects/${GCP_PROJECT}/global/images/&lt;GCP image built by KIB for Kubernetes v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;&gt;</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Pre-provisioned
+                                    Example:</span><pre class="pre codeblock no-translate"><code>nkp update nodepool preprovisioned ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Additional Considerations for upgrading a FIPS
+                                        cluster</span>:<p class="p">If upgrading a FIPS cluster, to
+                                        correctly upgrade the Kubernetes version, instead run the
+                                        command shown
+                                    below.</p><pre class="pre codeblock no-translate"><code>nkp update nodepool aws ${NODEPOOL_NAME} --cluster-name=${CLUSTER_NAME} --kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 --ami=&lt;ami-with-fips-id&gt;</code></pre></li>
+</ul>
+</div>
+<div class="itemgroup info">
+<p class="p">The output should be similar to the following, with the name of the
+                                infrastructure provider shown accordingly:</p>
+<pre class="pre codeblock no-translate"><code>Updating node pool resource cluster.x-k8s.io/v1beta1, Kind=MachineDeployment default/my-aws-cluster-my-nodepool
+Waiting for node pool update to finish.
+ ✓ Updating the my-aws-cluster-my-nodepool node pool</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Repeat this step for each additional node pool.</span>
+<div class="itemgroup info">When all nodepools have been updated, your upgrade is complete. For
+                            the overall process for upgrading to the latest version of <span class="ph"></span>, refer back to
+                                <a class="xref" href="top-ug-nkp-c.html" title="Describe upgrade prerequisites and paths for upgrading your air-gapped and non-air-gapped environments to the current NKP version that is compatible with the latest Kubernetes version.">Upgrade NKP</a> for more details.</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

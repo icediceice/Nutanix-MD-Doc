@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating CAPI Components with HTTP or HTTPS Proxy Settings</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Configuring an HTTP or HTTPS Proxy</div>
+    <h1>Creating CAPI Components with HTTP or HTTPS Proxy Settings</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Creating CAPI components for an <span class="ph no-translate">NKP</span> cluster from the command line requires HTTP or HTTPS proxy information if your
+        environment is proxied.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>If you created a cluster without using the <code class="ph codeph no-translate">--self-managed flag</code>,
+            the cluster will not have any Cluster API (CAPI) controllers or the cert-manager
+            component. This means that the cluster will be managed from the context of the cluster
+            from which it was created, such as the bootstrap cluster. However, you can transform the
+            cluster to a self-managed cluster by performing the commands <code class="ph codeph no-translate">nkp create
+                capi-components --kubeconfig=&lt;newcluster&gt;</code> and <code class="ph codeph no-translate">nkp move
+                --to-kubeconfig=&lt;newcluster&gt;</code>. This combination of actions is sometimes
+            called a pivot.<p class="p">When creating the CAPI components for a proxied environment using the
+                    <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) command line interface, you
+                must include the following flags :</p><ul class="ul" id="create_capi_http_settings_t__ul_bdl_4n3_qbc">
+<li class="li"><code class="ph codeph no-translate">--http-proxy &lt;&lt;http proxy list&gt;&gt;</code></li>
+<li class="li"><code class="ph codeph no-translate">--https-proxy &lt;&lt;https proxy list&gt;&gt;</code></li>
+<li class="li"><code class="ph codeph no-translate">--no-proxy &lt;&lt;no proxy list&gt;&gt;</code></li>
+</ul>The following is an example <code class="ph codeph no-translate">nkp create capi-components</code> command’s
+            syntax with the HTTP proxy settings included:<div class="note note note_note"><span class="note__title">Note:</span>
+<pre class="pre codeblock no-translate" id="create_capi_http_settings_t__codeblock_tb1_xn3_qbc"><code>nkp create capi-components --http-proxy &lt;&lt;http proxy list&gt;&gt; --https-proxy &lt;&lt;https proxy list&gt;&gt; --no-proxy &lt;&lt;no proxy list&gt;&gt;</code></pre>
+</div><p class="p"><span class="ph uicontrol no-translate">Create CAPI Components with HTTP Proxy
+                Settings</span></p><p class="p">Note that the delimiter between each proxy value within a
+                flag is a comma ( , ) with no space character following it. The flags can include a
+                mix of IP addresses and domain names.</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">If an HTTP proxy is required, locate the values to use for the
+                        <code class="ph codeph no-translate">http_proxy</code>, <code class="ph codeph no-translate">https_proxy</code>, and
+                        <code class="ph codeph no-translate">no_proxy</code> flags. They will be built into the CAPI components
+                    during their creation.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create CAPI components using this command syntax and any other flags you might
+                    need.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="create_capi_http_settings_t__codeblock_izj_c43_qbc"><code>nkp create capi-components --kubeconfig $HOME/.kube/config \
+  --http-proxy &lt;string&gt; \
+  --https-proxy &lt;string&gt; \
+  --no-proxy &lt;string&gt;</code></pre>This code sample shows the command with example
+                    values for the proxy
+                    settings:<pre class="pre codeblock no-translate" id="create_capi_http_settings_t__codeblock_uhx_d43_qbc"><code>nkp create capi-components \
+   --http-proxy 10.0.0.15:3128 \
+   --https-proxy  10.0.0.15:3128 \
+   --no-proxy 127.0.0.1,192.168.0.0/16,10.0.0.0/16,10.96.0.0/12,169.254.169.254,169.254.0.0/24,localhost,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local,.svc.cluster.local.,logging-operator-logging-fluentd.kommander.svc.cluster.local,elb.amazonaws.com</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

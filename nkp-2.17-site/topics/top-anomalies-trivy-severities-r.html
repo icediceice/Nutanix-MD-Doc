@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Severities of Trivy Insights</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Configuration Anomalies / Trivy</div>
+    <h1>Severities of Trivy Insights</h1>
+  </header>
+<div class="body refbody">
+<table class="table frame-bottom" id="anomalies_trivy_severities_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Trivy  Alert Severities</span></caption><colgroup><col style="width:25%"/><col style="width:25%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__1">Trivy Severity Leve</th>
+<th class="entry" id="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__2">Insights Alert Level</th>
+<th class="entry" id="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__3">Example (depends on the categorization of the source database)</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__1">CRITICAL</td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__2">Critical </td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__3">Denial of crucial service</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__1">
+<p class="p">HIGH</p>
+<p class="p">MEDIUM</p>
+</td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__2">Warning</td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__3">Exposure of information to an unauthorized user</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__1">
+<p class="p">LOW</p>
+<p class="p">UNKNOWN</p>
+</td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__2">Notice</td>
+<td class="entry" headers="anomalies_trivy_severities_r__table_tfk_kw5_v4__entry__3">Insufficient validation</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

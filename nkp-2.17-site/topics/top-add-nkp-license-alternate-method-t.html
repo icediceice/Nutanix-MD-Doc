@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding an NKP License (Alternate Methods)</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Licenses</div>
+    <h1>Adding an NKP License (Alternate Methods)</h1>
+  </header>
+<div class="body conbody">
+<section class="section"><h2 class="title sectiontitle">Prerequisites</h2>
+<p class="p">For licenses that you buy from the <a class="xref" href="https://aws.amazon.com/marketplace/" rel="external noopener" target="_blank">AWS Marketplace</a>, an AWS administrator must attach
+        the <a class="xref" href="https://docs.aws.amazon.com/license-manager/latest/userguide/security-iam-awsmanpol.html#security-iam-AWSLicenseManagerConsumptionPolicy" rel="external noopener" target="_blank">AWS managed policy</a>
+<code class="ph codeph no-translate">AWSLicenseManagerConsumptionPolicy</code> to the
+          <code class="ph codeph no-translate">control-plane.cluster-api-provider-aws.sigs.k8s.io</code> role created when
+        configuring AWS IAM policies. If an administrator does not attach this policy attached to
+        the role, <span class="ph no-translate">NKP</span> cannot verify the license
+        information provided in the procedure steps that follow.</p>
+<p class="p">The machine onto which you install <span class="ph no-translate">NKP</span>
+        must meet these requirements:</p>
+<ul class="ul">
+<li class="li">Docker installed - <span class="ph no-translate">NKP</span> uses
+          Kubernetes-in-Docker (Kind) to create a bootstrap cluster for creating Management
+          clusters, and thus Docker installation is required. Docker is not used to run your
+          Management or managed clusters.</li>
+<li class="li">Active Internet connectivity.</li>
+<li class="li">Existing AWS account.</li>
+<li class="li">AWS Administrator logged into the AWS account used to buy <span class="ph no-translate">NKP</span>.</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Downloading the Container Image and Extracting the Binaries</h2>
+<ol class="ol">
+<li class="li">When you complete the sales transaction in the AWS Marketplace, select a <span class="ph no-translate">NKP</span> version from the<span class="ph uicontrol no-translate"> Choose a
+            fulfillment option</span> dropdown. <p class="p">Nutanix recommends that you select the
+            latest version.</p></li>
+<li class="li">Select <span class="ph uicontrol no-translate">Continue to Launch</span> to obtain the download instructions,
+          available when you select <span class="ph uicontrol no-translate">Usage Instructions.</span></li>
+<li class="li">Complete the steps in each of the procedures under <span class="ph uicontrol no-translate">Usage
+            Instructions.</span>. <p class="p">The links in these steps take you to <span class="ph no-translate">NKP</span> documentation pages that provide
+            the steps you need to set up AWS to work with <span class="ph no-translate">NKP</span>, and the download and installation
+            of <span class="ph no-translate">NKP</span> itself.</p></li>
+<li class="li">Expand the <span class="ph uicontrol no-translate">Create a license token and IAM role</span> link in the
+            <span class="ph uicontrol no-translate">Container images</span> section of the window. <p class="p">This gives you access
+            to the Create token button to generate the license token and IAM role and exposes an
+            inset code window with the token and role credentials.</p></li>
+<li class="li">Use the generated command to log in to AWS using the token and role you just generated.
+          Note that you can omit this step if you have already configured the AWS CLI with valid credentials.<div class="p">
+<div class="note tip note_tip"><span class="note__title">Tip:</span> Using the Copy button at the upper right of this inset code window
+              helps ensure you copy the entire command.</div>
+</div></li>
+<li class="li">Copy the commands at the bottom of the page, and run them sequentially to download the
+          container images. It will look similar to
+          this:<pre class="pre codeblock no-translate"><code>aws ecr get-login-password \
+  --region &lt;insert-region&gt; | docker login \
+  --username &lt;username&gt; \
+  --password-stdin &lt;ecr-address&gt;</code></pre><pre class="pre codeblock no-translate"><code>CONTAINER_IMAGES="&lt;ecr-address&gt;/mesosphere/nutanix-nkp-pro-premium-support:v2.5.0"    </code></pre><pre class="pre codeblock no-translate"><code>for i in $(echo $CONTAINER_IMAGES | sed "s/,/ /g"); do docker pull $i; done</code></pre></li>
+<li class="li">Access a terminal window on the Linux machine where you plan to run the <span class="ph no-translate">NKP</span> CLI cluster, and execute the command
+          above, using your environment's specific values. This downloads a container that contains
+          the <span class="ph no-translate">NKP</span> binary.</li>
+<li class="li">After downloading the container, run the following command to copy the binaries onto
+          your Linux
+            machine.<pre class="pre codeblock no-translate"><code>docker run -it --rm -u $(id -u):$(id -g) -v $(pwd):/nkp $CONTAINER_IMAGES</code></pre><p class="p">You
+            will then see the following
+          output:</p><pre class="pre codeblock no-translate"><code>nkp binary is placed in the local directory, to run:
+./nkp --help</code></pre></li>
+</ol>
+<p class="p">You will now see the <code class="ph codeph no-translate">nkp</code> binary in your working directory. Follow the
+          <a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a> instructions using these binaries, and then add your
+        license to <span class="ph no-translate">NKP</span>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Obtaining the Amazon Resource Number (ARN) from the AWS Marketplace UI</h2>
+<p class="p">You must use the AWS Marketplace user interface to navigate to the license table and
+        configure its settings to display the ARN for your purchased license.</p>
+<ol class="ol">
+<li class="li">From the <span class="ph uicontrol no-translate">Launch this software</span> page, navigate back to the
+            <span class="ph uicontrol no-translate">Product Detail</span> page.</li>
+<li class="li">Select the <span class="ph uicontrol no-translate">View Subscription</span> button at the upper right (in the
+          blue information box labeled “You have access to this product”).</li>
+<li class="li">Select <span class="ph uicontrol no-translate">Manage subscriptions</span> from the left-hand navigation pane,
+          and then click the <span class="ph uicontrol no-translate">Manage</span> button on the specific license. The
+          details page for that license displays.</li>
+<li class="li">Select the <span class="ph uicontrol no-translate">License</span> number hyperlink to display the license page,
+          then select <span class="ph uicontrol no-translate">Granted licenses</span> from the left-hand navigation pane and
+          find your license in the list.</li>
+<li class="li">Use the <span class="ph uicontrol no-translate">Settings</span> icon in the upper right corner to display the
+          columns displayed, and then enable the <span class="ph uicontrol no-translate">License arn</span> value.</li>
+<li class="li">Select the <span class="ph uicontrol no-translate">Confirm</span> button to return to the license list with the
+          License ARN displayed in the last column. You can now copy and paste this ARN as
+          needed.</li>
+</ol>
+<p class="p">If you have difficulty obtaining your ARN, contact Nutanix Support for assistance.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Entering an <span class="ph no-translate">NKP</span> License Through
+        kubectl </h2>
+<p class="p">You can activate a license acquired from Nutanix directly using the
+          <code class="ph codeph no-translate">kubectl</code> utility.</p>
+<ol class="ol">
+<li class="li">
+<p class="p">Create a secret, replacing the value <code class="ph codeph no-translate">MY_LICENSE</code> in the command that
+            follows with your actual, Nutanix-provided <span class="ph no-translate">NKP</span> license token:</p>
+<pre class="pre codeblock no-translate"><code>kubectl create secret generic my-license-secret --from-literal=jwt=MY_LICENSE -n kommander
+kubectl label secret my-license-secret kommanderType=license -n kommander</code></pre>
+</li>
+<li class="li">Create a license object with this
+          command:<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: kommander.mesosphere.io/v1beta1
+kind: License
+metadata:
+  name: my-license
+  namespace: kommander
+spec:
+  licenseRef:
+    name: my-license-secret
+EOF</code></pre></li>
+<li class="li">Return to the license page in the <span class="ph no-translate">NKP</span>
+          UI to see your valid license display.</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

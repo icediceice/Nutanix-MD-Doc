@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Scaling Up Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-Provisioned Management Tools / Manage Pre-provisioned Node Pools</div>
+    <h1>Pre-provisioned: Scaling Up Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">While running Cluster Autoscaler, you can manually scale your node pools up or down
+        when you need finite control over your environment. This sections covers the prerequisites
+        and procedure you need to scale-up or scale-down nodes in an existing <span class="ph no-translate">NKP</span> cluster.</p>
+<section class="section prereq" id="scale_aws_node_pools_t__prereq_qqv_vyg_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="scale_aws_node_pools_t__ul_iqc_wyg_sbc">
+<li class="li">You must have the bootstrap node running with the SSH key or secrets
+                    created.</li>
+<li class="li">The export values in the environment variables section need to contain the
+                    addresses of the nodes that you need to add <a class="xref" href="top-nkp-custom-preprov-define-infra-t.html" title="Define the cluster's control plane and worker nodes.">Pre-provisioned: Define Infrastructure</a>.</li>
+<li class="li">Update the <code class="ph codeph no-translate">preprovisioned_inventory.yaml</code> with the new host
+                    addresses.</li>
+<li class="li">Run the <code class="ph codeph no-translate">kubectl apply</code> command.</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Scale Up Node Pools</span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Fetch the existing <code class="ph codeph no-translate">preprovisioned_inventory</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_kz1_hzg_sbc"><code>$ kubectl get preprovisionedinventory</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Edit the <code class="ph codeph no-translate">preprovisioned_inventory</code> to add additional IPs needed
+                    for additional worker nodes in the <code class="ph codeph no-translate">spec.hosts:</code> section.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_qjs_lzg_sbc"><code>$ kubectl edit preprovisionedinventory &lt;preprovisioned_inventory&gt; -n default </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Add any additional IPs that you require</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_c4h_4zg_sbc"><code>spec: 
+    hosts: 
+    - address: &lt;worker.ip.add.1&gt; 
+    - address: &lt;worker.ip.add.2&gt; </code></pre>
+<p class="p">After you edit <code class="ph codeph no-translate">preprovisioned_inventory</code>, fetch the machine
+                        deployment. The naming convention with <code class="ph codeph no-translate">md</code> means that it is
+                        for worker machines. For example. </p>
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_w33_qzg_sbc"><code>$ kubectl --kubeconfig ${CLUSTER_NAME}.conf get machinedeployment
+
+NAME                     CLUSTER        AGE     PHASE     REPLICAS   READY   UPDATED   UNAVAILABLE 
+machinedeployment-md-0   cluster-name   9m10s   Running   4          4       4   </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Scale the worker node to the required number. In this example, we scale from 4
+                    to 6 worker nodes.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_fn4_rzg_sbc"><code>$ kubectl --kubeconfig ${CLUSTER_NAME}.conf scale --replicas=6 machinedeployment machinedeployment-md-0
+
+machinedeployment.cluster.x-k8s.io/machinedeployment-md-0 scaled </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Monitor the scaling with this command by adding the -w option to watch.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_j2x_szg_sbc"><code>$ kubectl --kubeconfig ${CLUSTER_NAME}.conf get machinedeployment -w
+
+NAME                     CLUSTER        AGE   PHASE       REPLICAS   READY   UPDATED   UNAVAILABLE 
+machinedeployment-md-0   cluster-name   20m   ScalingUp   6          4       6         2 </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Also, you can check the machine deployment to see if it is already scaled. </span>
+<div class="itemgroup info">
+<p class="p">Example output</p>
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_x31_5zg_sbc"><code>$ kubectl --kubeconfig ${CLUSTER_NAME}.conf get machinedeployment
+
+NAME                     CLUSTER        AGE     PHASE     REPLICAS   READY   UPDATED   UNAVAILABLE 
+machinedeployment-md-0   cluster-name   3h33m   Running   6          6       6 </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Alternately, you can use this command to verify the <code class="ph codeph no-translate">NODENAME</code>
+                    column and see the additional worker nodes added and in <code class="ph codeph no-translate">Running</code>
+                    state.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_fpv_vzg_sbc"><code>$ kubectl --kubeconfig ${CLUSTER_NAME}.conf get machines -o wide
+
+NAME     CLUSTER     AGE     PROVIDERID     PHASE     VERSION     NODENAME</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

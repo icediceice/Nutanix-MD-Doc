@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspaces</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management</div>
+    <h1>Workspaces</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Allow teams or tenants to manage their own clusters using workspaces. Workspaces are
+    a logical grouping of clusters that maintain a similar configuration, with certain
+    configurations automatically federated to those clusters. Workspaces give you the flexibility to
+    represent your organization in a way that makes sense for your teams or tenants. For example,
+    you can create workspaces to separate clusters according to departments, products, or business
+    functions. </p>
+<p class="p">The following procedures are supported for workspaces:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a></li>
+<li class="li"><a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a></li>
+<li class="li"><a class="xref" href="top-platform-apps-dependencies-c.html" title="Platform applications deployed to management and workspace-attached clusters often depend on each other. When you customize these platform applications, identify and document their dependencies to ensure their successful deployment across clusters.">Platform Applications Dependencies For All Clusters</a></li>
+<li class="li"><a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a></li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">Global or Workspace UI</h2>
+<p class="p">The UI is designed to be accessible for different roles at different levels:</p>
+<ul class="ul">
+<li class="li"><cite class="cite">Global</cite>: At the top level, IT administrators manage all clusters across all
+          workspaces.</li>
+<li class="li"><cite class="cite">Workspace</cite>: DevOps administrators manage multiple clusters within a
+          workspace.</li>
+<li class="li"><cite class="cite">Projects</cite>: DevOps administrators or developers manage configuration and
+          services across multiple clusters.</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Default Workspace</h2>
+<p class="p">To get started immediately, you can use the default workspace deployed in <span class="ph no-translate">NKP</span>. However,
+        take into account that you cannot move clusters from one workspace to another after
+        creating/attaching them. </p>
+</section>
+</div>
+</body>
+</html>

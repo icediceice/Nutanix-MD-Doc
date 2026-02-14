@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating the Nutanix Kubernetes Platform Management Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</div>
+    <h1>Creating the Nutanix Kubernetes Platform Management Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create a <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster in a
+        non-air-gapped and air-gapped environment using the <span class="ph no-translate">NKP</span> default settings.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To create the <span class="ph">NKP</span> management
+                cluster, follow these steps:</p>
+<div class="note note note_note"><span class="note__title">Note:</span> To create a <span class="ph">NKP</span> management
+                cluster when the bootstrap cluster is running on the host, you need a minimum of 2
+                CPUs and 4GB memory available for successful creation of the management
+                cluster.</div>
+</section>
+<section id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to the <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Load the <span class="ph no-translate">NKP</span>
+                    bootstrap cluster container image into the local container runtime store:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>docker load --input "nkp-nkp-version/konvoy-bootstrap-image-nkp-version.tar"</code></pre>
+<p class="p">The <span class="ph no-translate">NKP</span> CLI uses a
+                        container image to create the bootstrap cluster. In an air-gapped
+                        environment, you cannot automatically download the image from the public
+                        registry. The image is included in the air-gapped bundle, and you must load
+                        the image into the container runtime.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Assign a name to your cluster and store it in an environment variable:</span>
+<div class="itemgroup info"><code class="ph codeph no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_tfx_tf4_4bc">export CLUSTER_NAME= <var class="keyword varname no-translate">Name of the
+                            NKP Cluster</var></code><p class="p">Replace <var class="keyword varname no-translate">Name of the NKP
+                            Cluster</var> with the name of the <span class="ph no-translate">NKP</span> management
+                        cluster.</p><div class="note note note_note"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span>
+                        also uses the cluster name for some Kubernetes resources. Ensure that you
+                        only use lowercase alphabets <code class="ph codeph no-translate">a-z</code>, numbers
+                            <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and <code class="ph codeph no-translate">-</code> in the
+                        cluster name. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank">Kubernetes</a>. </div></div>
+</li><li class="li step stepexpand" id="aws_custom_create_mgmtcluster_t__step_ylq_xdl_5fc">
+<span class="ph cmd">Provide the <span class="ph no-translate">Prism Central</span> endpoint.</span>
+<div class="itemgroup info">The <span class="ph no-translate">NKP</span> CLI uses the <span class="ph no-translate">Prism Central</span>
+                    API to create the <span class="ph no-translate">NKP</span> cluster, and this API is hosted at the <span class="ph no-translate">Prism Central</span>
+                        endpoint.<p class="p">The endpoint must be in one of three formats:</p><ul class="ul">
+<li class="li"><var class="keyword varname no-translate">host</var></li>
+<li class="li"><var class="keyword varname no-translate">host:port</var></li>
+<li class="li">A valid URL. For example, https:// <var class="keyword varname no-translate">host:port</var></li>
+</ul>For
+                    example:<pre class="pre codeblock no-translate"><code>export NUTANIX_ENDPOINT=<var class="keyword varname no-translate">URL of Prism Central Endpoint</var></code></pre>Replace
+                        <var class="keyword varname no-translate">URL of Prism Central Endpoint</var> with the URL of <span class="ph no-translate">Prism Central</span>
+                    endpoint.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide the <span class="ph no-translate">Prism Central</span> credentials:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export NUTANIX_USER=<var class="keyword varname no-translate">Prism Central Username</var>
+export NUTANIX_PASSWORD=<var class="keyword varname no-translate">Prism Central Password</var></code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">Prism Central Username</var> with the <span class="ph no-translate">Prism Central</span> username.</li>
+<li class="li"><var class="keyword varname no-translate">Prism Central Password</var> with the <span class="ph no-translate">Prism Central</span> password.</li>
+</ul>The <span class="ph no-translate">NKP</span> CLI needs a username and password to access <span class="ph no-translate">Prism Central</span>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Access an HTTPS <span class="ph no-translate">Prism Central</span> endpoint without a trusted Certificate
+                    Authority (CA) certificate:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export INSECURE=true</code></pre>The <span class="ph no-translate">NKP</span> CLI can only verify
+                    server certificates signed by a trusted CA. Ensure that you allow insecure
+                    access to the <span class="ph no-translate">Prism Central</span> endpoint if the <span class="ph no-translate">Prism Central</span> server certificate is
+                    not signed by a trusted CA certificate, and use HTTPS to access the endpoint.
+                        <p class="p">If the <span class="ph no-translate">Prism Central</span> endpoint uses a self-signed CA certificate, the CA
+                        certificate is untrusted. When creating an NKP cluster, use
+                            <code class="ph codeph no-translate">--additional-trust-bundle</code> to pass only the <span class="ph no-translate">Prism Central</span> self‑signed certificate file. Do not include the full CA bundle, as
+                        large files can exceed the 16 KB <code class="ph codeph no-translate">cloud‑init</code> user data limit
+                        and cause node VM creation errors.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the name of a <span class="ph no-translate">Prism Element</span> cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NUTANIX_CLUSTER=<var class="keyword varname no-translate">Name of Prism Central Cluster</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">Name of the Prism Central Cluster</var> with the name of
+                        the <span class="ph no-translate">Prism Element</span> cluster.</p>
+<p class="p">The system creates the <span class="ph no-translate">NKP</span>
+                        control plane and worker nodes virtual machines in the <span class="ph no-translate">Prism Element</span>
+                        cluster.</p>
+<p class="p">In this step, a single <span class="ph no-translate">Prism Element</span> cluster is used for both the control
+                        plane and worker nodes. However, you can modify the <span class="ph no-translate">NKP</span> CLI command to use
+                        separate <span class="ph no-translate">Prism Element</span> clusters for the control plane and worker nodes.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the name of a Nutanix storage container to use for Kubernetes persistent
+                    volumes:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export STORAGE_CONTAINER_NAME=<var class="keyword varname no-translate">Name of Storage Container</var></code></pre><p class="p">Replace
+                            <var class="keyword varname no-translate">Name of Storage Container</var> with the name of the
+                        Nutanix storage container.</p>By default, Kubernetes persistent volumes are
+                    provisioned using Nutanix volumes in a Nutanix storage container. The storage
+                    container configuration controls features such as replication, compression, and
+                    deduplication. You can dedicate a storage container to your cluster, or share
+                    the storage container.<div class="note important note_important"><span class="note__title">Important:</span> The storage container must be in
+                        the <span class="ph no-translate">Prism Element</span> cluster that you selected in step <a class="xref" href="#aws_custom_create_mgmtcluster_t__step_ylq_xdl_5fc">4</a>.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose an IP address for the control plane endpoint:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export CONTROLPLANE_IP=<var class="keyword varname no-translate">Dedicated static IP</var></code></pre>Replace
+                        <var class="keyword varname no-translate">Dedicated static IP</var> with a static IP address for the
+                    control plane endpoint.</div>
+<div class="itemgroup info">The <span class="ph no-translate">NKP</span> cluster control
+                    plane consists of multiple nodes, each capable of responding to Kubernetes API
+                    requests. However, only one node serves the requests at a time. The control
+                    plane endpoint uses a virtual IP (VIP) address, which is assigned to an active
+                    node. This VIP ensures that API requests are always directed to the current
+                    active control plane node.<div class="note important note_important"><span class="note__title">Important:</span> Ensure that the IP address for
+                        the control plane endpoint adheres to the following guidelines:<ul class="ul">
+<li class="li">Routable from the control plane and worker subnets</li>
+<li class="li">A static IP that is not part of a dynamic host configuration
+                                protocol (DHCP) or IP address management (IPAM) pool</li>
+<li class="li">Not used for any other purpose</li>
+</ul></div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Configure an external endpoint to access the control plane:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CONTROLPLANE_EXTERNAL_ENDPOINT_FLAG="
+--control-plane-external-endpoint=&lt;IP or DNS name&gt;"</code></pre>
+<p class="p">The external endpoint can be used to access the cluster from outside the
+                        control plane and worker subnets. The endpoint can be an IP or a
+                        fully-qualified domain name.</p>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Inside the VPC: To access a cluster in a Virtual Private Cloud
+                                (VPC), you can use a floating IP as the external endpoint. Use <span class="ph no-translate">Prism Central</span> to request a new floating IP, or choose a floating IP that
+                                is not associated. Finally, associate the floating IP with the
+                                static IP you chose in the previous step.</li>
+<li class="li">To access the cluster in the VPC, use the Bastion VM or any other VM
+                                in the same VPC.</li>
+<li class="li">Outside the VPC: To access a cluster from outside the VPC, link the
+                                floating IP to an internal IP used as
+                                    <code class="ph codeph no-translate">CONTROL_PLANE_ENDPOINT_IP</code> while deploying the
+                                cluster. For information on Floating IP, see the topic <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Flow-Virtual-Networking-Guide-vpc_2024_1:ear-flow-nw-request-floating-ip-pc-t.html" rel="external noopener" target="_blank">Request Floating IPs</a> in
+                                <span class="ph no-translate">Flow Virtual
+                  Networking</span>.</li>
+<li class="li">Access the cluster in the VPC from outside using updated
+                                    <code class="ph codeph no-translate">kubeconfig</code> after creating the cluster.</li>
+<li class="li">To access the UI outside the VPC, you need to request three floating IPs.<ul class="ul">
+<li class="li">One IP for the bastion</li>
+<li class="li">One IP for passing the <code class="ph codeph no-translate">--extra-sans</code> flag
+                                        during cluster creation</li>
+<li class="li">One IP for the UI</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose an IP address range for Kubernetes load balancer services:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export SERVICE_LB_IP_RANGE="<var class="keyword varname no-translate">IP range in  first IP-last IP format</var>"</code></pre>Replace
+                        <var class="keyword varname no-translate">IP range in first IP-last IP format</var> with the IP range in
+                    first IP-last IP format. For example, 100.0.0.30-100.0.0.56.<p class="p">The <span class="ph no-translate">NKP</span> cluster assigns an
+                        external IP address from a predefined range to expose a Kubernetes service.
+                        The <span class="ph no-translate">NKP</span> UI uses the first
+                        IP address in this range.</p><div class="note important note_important"><span class="note__title">Important:</span> Ensure that the IP
+                        addresses for the Kubernetes load balancer services adhere to the following guidelines:<ul class="ul">
+<li class="li">Routable from the control plane and worker subnets</li>
+<li class="li">A static IP that is not part of a dynamic host configuration
+                                protocol (DHCP) or IP address management (IPAM) pool</li>
+<li class="li">Not used for any other purpose</li>
+</ul></div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose a subnet for control plane and worker nodes:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export SUBNET=<var class="keyword varname no-translate">Subnet name</var></code></pre>Replace
+                        <var class="keyword varname no-translate">Subnet name</var> with the name of the subnet for control plane
+                    and worker nodes.<p class="p">Every control plane and worker node is assigned an IP
+                        address from this subnet.</p><div class="note important note_important"><span class="note__title">Important:</span> Ensure that the subnet
+                        is in the <span class="ph no-translate">Prism Element</span> cluster that you selected in Step <a class="xref" href="#aws_custom_create_mgmtcluster_t__step_ylq_xdl_5fc">4</a>.</div>In
+                    this step, one subnet is used for both the control plane and the worker nodes.
+                    However, you can modify the <span class="ph no-translate">NKP</span> CLI command to use separate subnets for the control plane and the worker
+                    nodes.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose a Nutanix VM image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export VM_IMAGE=<var class="keyword varname no-translate">VM Image name</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">VM Image name</var> with the name of the Nutanix VM
+                        image.</p>
+<p class="p">If you did not create a Nutanix VM image, you can use a prebuilt VM image.
+                        For more information, see <a class="xref" href="top-nutanix-basic-ag-create-image-t.html" title="Create a Nutanix VM image to deploy the Nutanix Kubernetes Platform (NKP) management cluster.">Creating a Nutanix VM Image</a>.</p>
+<p class="p">In this step, one Nutanix VM image is used for both the control plane and the
+                        worker nodes. However, you can modify the <span class="ph no-translate">NKP</span> CLI command to use
+                        separate Nutanix VM images for the control plane and the worker nodes.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Use one of the following registry methods to manage the container
+                    images:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Internal Registry Mirror</span>: If you want <span class="ph no-translate">NKP</span> to manage the
+                            required container images using its internal registry with a bundled
+                            image set.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export BUNDLE_FLAGS=" --bundle ./nkp-${nkp-version}/container-images/kommander-image-bundle-${nkp-version}.tar,./nkp-${nkp-version}/container-images/konvoy-image-bundle-${nkp-version}.tar"</code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">nkp-version</var> with the <span class="ph no-translate">NKP</span> version at
+                                your site.</p>
+<p class="p"><span class="ph no-translate">NKP</span> provides a
+                                bundle that contains all the necessary container images required to
+                                bootstrap an <span class="ph no-translate">NKP</span>
+                                cluster.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Local Registry Mirror</span>: If you want to configure
+                            a local or user-provided registry mirror manually.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export REGISTRY_MIRROR_FLAGS="
+--registry-mirror-url=$REGISTRY_MIRROR_URL \
+--registry-mirror-username=$REGISTRY_MIRROR_USERNAME \
+--registry-mirror-password=$REGISTRY_MIRROR_PASSWORD \
+--registry-mirror-cacert=$REGISTRY_MIRROR_CA \
+"</code></pre>
+<p class="p">By default, an <span class="ph no-translate">NKP</span>
+                                cluster pulls container images from public registries. If these
+                                registries are not available, or you do not use them, <span class="ph no-translate">NKP</span> can pull the
+                                images from a registry mirror. To use a registry mirror, follow the
+                                steps in <a class="xref" href="top-preparing-the-registry-nkp-t.html" title="Prepare a local registry mirror and push images to it for deploying the Nutanix Kubernetes Platform (NKP) management cluster.">Preparing a Local Registry Mirror</a>, and
+                                export the following environment variables.</p>
+</div>
+</li>
+</ol>
+<div class="itemgroup info">
+<p class="p">For more information about the registry types, see <a class="xref" href="top-nkp-AG-or-NonAG-c.html">Air-Gapped or Non-Air-Gapped Environment</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Enable the air-gapped mode:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export AIRGAPPED=true</code></pre>The air-gapped mode runs the <span class="ph no-translate">NKP</span> UI, and other <span class="ph no-translate">NKP</span> applications in an
+                    air-gapped environment.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Use registry credentials:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export REGISTRY_FLAGS="
+--registry-url=&lt;Registry URL&gt; \
+--registry-username=&lt;Registry username&gt; \
+--registry-password=&lt;Registry password&gt; \
+--registry-cacert=&lt;Path to registry CA certificate file&gt; \
+"</code></pre>By default, an <span class="ph no-translate">NKP</span>
+                    cluster pulls container images from public registries. However, some registries,
+                    such as Docker Hub, limit the number of image pulls unless you provide the
+                        credentials.<div class="note tip note_tip"><span class="note__title">Tip:</span> If you do not use a local registry mirror or an
+                        internal registry, Nutanix recommends that you provide credentials for
+                        Docker Hub.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Choose networks for the Kubernetes pods and services:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export KUBERNETES_PODS_NETWORK=<var class="keyword varname no-translate">IP range in CIDR format</var>
+export KUBERNETES_SERVICES_NETWORK=<var class="keyword varname no-translate">IP range in CIDR format</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">IP range in CIDR format</var> with the IP range in CIDR
+                        format. For example, 192.168.0.0/16.</p>
+<p class="p">Every <span class="ph no-translate">NKP</span> cluster has two
+                        networks; one for Kubernetes pods, and another for Kubernetes services.
+                        These networks are internal to the cluster. Every Kubernetes pod is assigned
+                        an IP address from the Kubernetes pods network, and every Kubernetes service
+                        is assigned an IP address from the Kubernetes services network. The network
+                        size is based on the number of pods and services in a cluster.</p>
+<div class="note important note_important"><span class="note__title">Important:</span>
+<ul class="ul">
+<li class="li">The Kubernetes pods network and Kubernetes services network must not
+                                overlap with each other, or with your control plane and worker nodes
+                                subnets.</li>
+<li class="li">After cluster creation, you cannot change the pods and services
+                                    subnets.<p class="p">By default, the pods network is 192.168.0.0/16, and
+                                    the services network is 10.96.0.0/12. These network sizes allow
+                                    up to approximately 65 thousand pods, and one million
+                                    services.</p></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Enable SSH access to nodes:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export SSH_USERNAME=<var class="keyword varname no-translate">username</var>
+export SSH_PUBLIC_KEY=<var class="keyword varname no-translate">path to SSH public key file</var></code></pre>Replace:<ul class="ul">
+<li class="li"><var class="keyword varname no-translate">username</var> with the SSH user name</li>
+<li class="li"><var class="keyword varname no-translate">path to SSH public key file</var> with the location of SSH
+                            public key file</li>
+</ul></div>
+<div class="itemgroup info">Provide a username and public SSH key to enable SSH access with these
+                    credentials to all <span class="ph no-translate">NKP</span>
+                    cluster nodes. <span class="ph no-translate">NKP</span> creates
+                    the user on every cluster node, and adds the public SSH key to the authorized
+                    SSH keys of the user. By default, <span class="ph no-translate">NKP</span> cluster nodes allow SSH
+                    public key authentication.<p class="p">Provide the public SSH key as a path to a
+                    file.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) To disable the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-cluster-kubernetes-clusters-manage-pc-c.html" rel="external noopener" target="_blank">automatic onboarding</a> of
+                    clusters:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PC_ONBOARDING_FLAGS="
+--onboard-to-prism-central=false \
+"</code></pre>
+</div>
+<div class="itemgroup info">This is an optional step to disable the automatic onboarding of clusters,
+                    which is enabled by default.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If the konnector agent pod is stuck in <code class="ph codeph no-translate">Init</code> state, you
+                        must enable karbon-core service in PC in version 7.3 and upgrade the
+                        karbon-core version to 2.10.2.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a management cluster:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster nutanix \
+--self-managed \
+--airgapped=${AIRGAPPED:-false} \
+\
+--cluster-name=${CLUSTER_NAME} \
+--endpoint=${NUTANIX_ENDPOINT} \
+--insecure=${INSECURE:=false} \
+--control-plane-endpoint-ip=${CONTROLPLANE_IP} \
+--${CONTROLPLANE_EXTERNAL_ENDPOINT_FLAG} \
+--csi-storage-container=${STORAGE_CONTAINER_NAME} \
+--kubernetes-pod-network-cidr=${KUBERNETES_PODS_NETWORK:-"192.168.0.0/16"} \
+--kubernetes-service-cidr=${KUBERNETES_SERVICES_NETWORK:-"10.96.0.0/12"} \
+--kubernetes-service-load-balancer-ip-range=${SERVICE_LB_IP_RANGE} \
+\
+--control-plane-prism-element-cluster=${NUTANIX_CLUSTER} \
+--control-plane-subnets=${SUBNET} \
+--control-plane-vm-image=${VM_IMAGE} \
+\
+--worker-prism-element-cluster=${NUTANIX_CLUSTER} \
+--worker-subnets=${SUBNET} \
+--worker-vm-image=${VM_IMAGE} \
+--ssh-username=${SSH_USERNAME} \
+--ssh-public-key-file=${SSH_PUBLIC_KEY} \
+\
+${BUNDLE_FLAGS} \
+${REGISTRY_MIRROR_FLAGS} \
+\
+${REGISTRY_FLAGS}
+${PC_ONBOARDING_FLAGS}</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> Do not use both <code class="ph codeph no-translate">BUNDLE_FLAG</code> and
+                            <code class="ph codeph no-translate">REGISTRY_MIRROR_FLAG</code> simultaneously. Use these flags
+                        based on how you manage the container images.</div>
+<p class="p">To assign values to flags, the <span class="ph no-translate">NKP</span> CLI command creates a
+                        management cluster with the configuration and environment variables that you
+                        exported.</p>
+<p class="p">If you require the use of an HTTP/S proxy in your environment, add the flags
+                            <code class="ph codeph no-translate">--http-proxy</code>, <code class="ph codeph no-translate">--https-proxy</code>, and
+                            <code class="ph codeph no-translate">--no-proxy</code>. For more information, see <a class="xref" href="top-create-a-cluster-https-proxy-c.html">Cluster Creation with HTTP or HTTPS Proxy</a>.</p>
+<p class="p">When you run the command <code class="ph codeph no-translate">nkp create cluster</code>, <span class="ph no-translate">NKP</span> performs a series of
+                        preflight checks to prevent common issues with cluster creation. For more
+                        information, see <a class="xref" href="top-preflight-checks-c.html" title="Before creating a cluster, Nutanix Kubernetes Platform (NKP) performs a series of preflight checks to prevent common issues with cluster creation.">Preflight Checks</a>.</p>
+<p class="p">For example, if the VM image name is missing from the worker and control
+                        plane nodes, the following error is displayed in the output while creating
+                        cluster resources: </p>
+<pre class="pre codeblock no-translate"><code>&gt; nkp create cluster nutanix ...
+Generating cluster resources
+Preflight checks failed:
+---
+Check:   NutanixVMImage
+Message: For the workers, expected to find 1 VM Image, found 0
+Flag:   --worker-vm-image
+---
+Check:   NutanixVMImage
+Message: For the control plane, expected to find 1 VM Image, found 0
+Flag:   --control-plane-vm-image</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Skip the preflight checks.</span>
+<div class="itemgroup info">
+<div class="note important note_important"><span class="note__title">Important:</span> Skip the preflight checks only when you encounter an
+                        error or a bug in the check.</div>
+</div>
+<div class="itemgroup info">
+<p class="p">You can skip a specific preflight check using a flag with the name of that
+                        check. For example,</p>
+<pre class="pre codeblock no-translate"><code>--skip-preflight-checks=NutanixVMImage</code></pre>
+<p class="p">If you want to skip more than one preflight check, specify the flag for each
+                        check individually. For example,</p>
+<pre class="pre codeblock no-translate"><code>--skip-preflight-checks=NutanixVMImage --skip-preflight-checks=NutanixStorageContainer</code></pre>
+<p class="p"> If you want to skip all the preflight checks, use
+                            <code class="ph codeph no-translate">--skip-preflight-checks=all</code>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

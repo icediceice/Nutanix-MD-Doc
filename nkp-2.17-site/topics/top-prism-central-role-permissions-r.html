@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prism Central Roles and Permissions for Nutanix Kubernetes Platform</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Prism Central Requirements for Nutanix Kubernetes Platform Installation / Prism Central Role Management</div>
+    <h1>Prism Central Roles and Permissions for Nutanix Kubernetes Platform</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Note the <span class="ph no-translate">Prism Central</span> roles and permissions required for the Kubernetes cluster
+    lifecycle on <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>).</p>
+<section class="section">
+<p class="p">Following are the list of <span class="ph no-translate">Prism Central</span> roles and permissions required for the Kubernetes
+        cluster lifecycle on <span class="ph">NKP</span>:</p>
+<ul class="ul">
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate"><span class="ph no-translate">AHV</span> VM</span>: You need the following permissions for the <span class="ph no-translate">AHV</span> VM
+            role:</p>
+<ul class="ul">
+<li class="li">Create Virtual Machine</li>
+<li class="li">Delete Virtual Machine</li>
+<li class="li">View Virtual Machine</li>
+<li class="li">View Virtual Machine Disk</li>
+</ul>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Category</span>: You need the following permissions for the Category
+            role:</p>
+<ul class="ul">
+<li class="li">Create Or Update Name Category</li>
+<li class="li">Create Or Update Value Category</li>
+<li class="li">Delete Name Category</li>
+<li class="li">Delete Value Category</li>
+<li class="li">View Name Category</li>
+<li class="li">View Value Category</li>
+</ul>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Cluster</span>: You need the <code class="ph codeph no-translate">View Cluster</code> permission
+            for the Cluster role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Host</span>: You need the <code class="ph codeph no-translate">View Host</code> permission for the
+            Host role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Image</span>: You need the <code class="ph codeph no-translate">View Image</code> permission for
+            the Image role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Overlay Subnet</span>: You need the <code class="ph codeph no-translate">View Overlay
+              Subnet</code> permission for the Overlay Subnet role. This role is visible only if
+            Flow Networking is enabled.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate"><span class="ph no-translate">Prism Central</span></span>: You need the <code class="ph codeph no-translate">View <span class="ph no-translate">Prism Central</span></code>
+            permission for the <span class="ph no-translate">Prism Central</span> role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Project</span>: You need the <code class="ph codeph no-translate">View Project</code> permission
+            for the Project role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Subnet</span>: You need the <code class="ph codeph no-translate">View Subnet</code> permission for
+            the Subnet role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Volume Group</span>: You need the <code class="ph codeph no-translate">Detach Volume Group From <span class="ph no-translate">AHV</span>
+              VM</code> permission for the Volume Group role.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">VPC</span>: You need the <code class="ph codeph no-translate">View VPC</code> permission for the
+            VPC role.</p>
+</li>
+</ul>
+<p class="p">For information about roles, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide:ssp-ssp-displaying-permissions-role-pc-t.html" rel="external noopener" target="_blank">Displaying Role Permissions</a> in the <cite class="cite">Security
+          Guide</cite>.</p>
+<div class="p">To view the minimum permissions required for Container Storage Interface (CSI) volume
+        driver, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver:csi-csi-non-admin-permissions-list-r.html" rel="external noopener" target="_blank">Operations Required to Perform CSI Actions</a> in the
+          <cite class="cite">CSI Volume Driver Guide</cite>.<div class="note note note_note"><span class="note__title">Note:</span> You must apply the required CSI
+          permissions.</div></div>
+</section>
+</div>
+</body>
+</html>

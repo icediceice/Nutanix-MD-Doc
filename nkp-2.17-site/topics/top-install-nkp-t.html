@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP</div>
+    <h1>Installing NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">The topic lists the basic package requirements for your environment to perform a
+        successful installation of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>). Next, install <span class="ph no-translate">NKP</span>, and then you can begin any custom
+        configurations based on your environment. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Perform the following steps to install <span class="ph no-translate">NKP</span>:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Install the required packages.</span>
+<div class="itemgroup info">In most cases, you can install the required software using your preferred
+                    package manager. For example, on a macOS computer, use Homebrew (see <a class="xref" href="https://docs.brew.sh/Installation" rel="external noopener" target="_blank">Homebrew Documentation</a>) to install
+                    <code class="ph codeph no-translate">kubectl</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="install-nkp-t__codeblock_yhm_xcw_lbc"><code>brew install kubernetes-cli </code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> The required packages depend on the chosen infrastructure provider.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the Kubernetes client version. </span>
+<div class="itemgroup info">Many important Kubernetes functions do not work if your client is outdated.
+                    You can verify the version of <code class="ph codeph no-translate">kubectl</code> you have installed to
+                    check whether it is supported by running the following command.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="install-nkp-t__codeblock_xmp_zcw_lbc"><code>kubectl version --short=true</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" rel="external noopener" target="_blank">supported Kubernetes versions</a> for a
+                    specific NKP version after finding your version with the preceding
+                    command.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Update your kubectl versions to the Kubernetes version used by NKP</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">For air-gapped environments, create a bastion host for the cluster nodes to use
+                    within the air-gapped network.</span>
+<div class="itemgroup info">The bastion host needs access to a local registry instead of an Internet
+                    connection to export images. The recommended template naming pattern
+                            is <code class="ph codeph no-translate">../folder-name/<span class="ph no-translate">NKP</span>-e2e-bastion-template</code> or similar. Each infrastructure provider
+                    has its own set of bastion host instructions. For specific details of your
+                    provider, see the respective provider's site for more information: Azure (see
+                        <a class="xref" href="https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal</a>, AWS (see <a class="xref" href="https://aws.amazon.com/solutions/implementations/linux-bastion/" rel="external noopener" target="_blank">https://aws.amazon.com/solutions/implementations/linux-bastion/</a>, <a class="xref" href="https://blogs.vmware.com/cloud/2021/06/02/intro-google-cloud-vmware-engine-bastion-host-access-iap/" rel="external noopener" target="_blank">GCP</a>, or <a class="xref" href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-security-7-0.html" rel="external noopener" target="_blank">vSphere Security</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Download <span class="ph no-translate">NKP</span>. For more
+                    information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create <span class="ph no-translate">NKP</span> machine images by
+                    downloading the Konvoy Image Builder and extracting it.</span>
+<ul class="ul choices">
+<li class="li choice">For <span class="ph no-translate">Nutanix AHV</span> deployments, use NKP CLI to create a new OS image or use
+                        the <a class="xref" href="top-nib-using_a_nutanix_image-t.html" rel="external noopener" target="_blank">pre-built image</a>. For more
+                        information, see <a class="xref" href="top-nkp-installation-prerequisites-c.html" title="Note the prerequisites to install Nutanix Kubernetes Platform (NKP) on a Nutanix infrastructure.">Nutanix Kubernetes Platform Installation Prerequisites</a>.</li>
+<li class="li choice">For non-<span class="ph no-translate">Nutanix AHV</span> deployments, download KIB and create new
+                        images.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that you have valid infrastructure provider security credentials to
+                    deploy the cluster.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="install-nkp-t__note_iqh_q4p_mbc"><span class="note__title">Note:</span> This step regarding the provider security
+                        credentials is not required if you install <span class="ph no-translate">NKP</span> using <a class="xref" href="top-nkp-preprov-infra-c.html" title="Configuration types for installing the Nutanix Kubernetes Platform (NKP) on a Pre-provisioned Infrastructure.">Pre-provisioned Infrastructure</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Start NKP cluster installation on your infrastructure. For more information,
+                    see <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>. To use customized YAML and
+                    other advanced features, see <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Infrastructure Tools</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">For non-<span class="ph no-translate">Nutanix AHV</span> deployments: Configure the Kommander component by
+                    initializing the configuration file under the Kommander Installer Configuration
+                    File component of <span class="ph no-translate">NKP</span>. For
+                    more information, see <a class="xref" href="top-kommander-install-based-on-env-c.html" title="This section provides installation instructions for the Kommander component of NKP according to your environment type.">Kommander Installation Based on Your Environment</a>.</span>
+<div class="itemgroup info">For <span class="ph no-translate">Nutanix AHV</span>, the NKP UI (Kommander) is installed automatically.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Test operations by deploying a sample application, customizing the
+                    cluster configuration, and checking the status of cluster components.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Initialize the configuration file under the Kommander Installer Configuration
+                    File component of <span class="ph no-translate">NKP</span>. For
+                    more information, see <a class="xref" href="top-install-kommander-t.html">Initializing a Kommander Installer Configuration File</a>.</span>
+<div class="itemgroup info">You may might want to test operations by deploying a simple, sample
+                    application, customizing the cluster configuration, or checking the status of
+                    cluster components.</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>Here are some links to the <span class="ph no-translate">NKP</span>
+            installation-specific information:<ul class="ul">
+<li class="li">To view supported Kubernetes versions, see <a class="xref" href="top-ug-nkp-compat-table-c.html" title="Links to NKP versions for Kubernetes, applications, and components.">Upgrade Compatibility Tables</a>.</li>
+<li class="li">To view the list of <span class="ph">NKP</span>
+                    versions and compatibility software, see <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</li>
+<li class="li">For details about default storage providers and drivers, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage
+                    Providers</a>.</li>
+<li class="li">For supported FIPS builds, see <a class="xref" href="top-fips-140-deploy-cluster-r.html" title="To create a cluster in FIPS mode, you must inform the bootstrap controllers about the appropriate image repository and version tags of Kubernetes's official Nutanix FIPS builds.">
+                        Deploying a Cluster in FIPS mode</a>.</li>
+</ul></section>
+</div>
+</body>
+</html>

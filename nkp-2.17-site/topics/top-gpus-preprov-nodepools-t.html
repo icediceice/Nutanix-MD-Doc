@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Creating GPU Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-Provisioned Management Tools / Manage Pre-provisioned Node Pools</div>
+    <h1>Pre-provisioned: Creating GPU Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">For pre-provisioned environments, <span class="ph no-translate">Nutanix Kubernetes Platform</span>
+            (<span class="ph no-translate">NKP</span>) has provided the
+            <code class="ph codeph no-translate">nvidia-runfile</code> flag for Air-gapped Pre-provisioned
+        environments.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Add the download to the artifacts directory.</p>
+</section>
+<section class="section prereq" id="gpus_aws_environ_t__prereq_sdy_kd1_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="gpus_aws_environ_t__ul_ozl_ld1_sbc">
+<li class="li">If the <a class="xref" href="https://docs.nvidia.com/datacenter/tesla/tesla-installation-notes/index.html#runfile" rel="external noopener" target="_blank">NVIDIA runfile</a> installer has not been
+                    downloaded, retrieve and install the download by running the
+                        command.<pre class="pre codeblock no-translate"><code>curl -O https://download.nvidia.com/XFree86/Linux-x86_64/535.261.03/NVIDIA-Linux-x86_64-535.261.03.run
+mv NVIDIA-Linux-x86_64-535.261.03.run artifacts</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The <span class="ph no-translate">NKP</span> supported NVIDIA
+                        driver version is 535.261.03. For more information, see <a class="xref" href="https://www.nvidia.com/en-us/drivers/" rel="external noopener" target="_blank">NVIDIA Drivers</a>.</div></li>
+<li class="li">Create an <code class="ph codeph no-translate">artifacts</code> directory if it does not already
+                    exist.</li>
+</ul>
+<div class="note note note_note" id="gpus_aws_environ_t__note_hsg_zd1_sbc"><span class="note__title">Note:</span> For using GPUs in an air-gapped on-premises environment,
+                Nutanix recommends setting up <a class="xref" href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/" rel="external noopener" target="_blank">Pod Disruption Budget</a> before <a class="xref" href="top-update-nodepool-t.html">Update Cluster Nodepools</a>. For more
+                information, see <a class="xref" href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/workloads/pods/disruptions/</a> and <a class="xref" href="https://docs.nvidia.com/datacenter/tesla/tesla-installation-notes/index.html#runfile" rel="external noopener" target="_blank">https://docs.nvidia.com/datacenter/tesla/tesla-installation-notes/index.html#runfile</a>.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In your <code class="ph codeph no-translate">overrides/nvidia.yaml</code> file, add the following to
+                    enable GPU builds. You can also access and use the overrides <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/overrides" rel="external noopener" target="_blank">repo</a>. Create the secret that GPU
+                    nodepool uses. This secret is populated from the KIB overrides. This output
+                    example has a file called <code class="ph codeph no-translate">overrides/nvidia.yaml</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_pyr_f21_sbc"><code>gpu:
+  types:
+    - nvidia
+build_name_extra: "-nvidia"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a secret on the bootstrap cluster populated from the above file. We will
+                    name it <code class="ph codeph no-translate">${CLUSTER_NAME}-user-overrides</code></span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_v3r_g21_sbc"><code>kubectl create secret generic ${CLUSTER_NAME}-user-overrides --from-file=overrides.yaml=overrides/nvidia.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an inventory and node pool with the instructions below and use the
+                        <code class="ph codeph no-translate">$CLUSTER_NAME-user-overrides</code> secret.</span>
+<div class="itemgroup info">Follow these steps.</div>
+<ol class="ol substeps" id="gpus_aws_environ_t__substeps_tqn_wbh_sbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create an inventory object with the same name as the node pool you’re
+                            creating and the details of the pre-provisioned machines you want to add
+                            to it. For example, to create a node pool named
+                                <code class="ph codeph no-translate">gpu-nodepool</code> an inventory named
+                                <code class="ph codeph no-translate">gpu-nodepool</code> must be present in the same
+                            namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_jqp_bch_sbc"><code>apiVersion: infrastructure.cluster.konvoy.d2iq.io/v1alpha1
+kind: PreprovisionedInventory
+metadata:
+  name: ${MY_NODEPOOL_NAME}
+spec:
+  hosts:
+    - address: ${IP_OF_NODE}
+  sshConfig:
+    port: 22
+    user: ${SSH_USERNAME}
+    privateKeyRef:
+      name: ${NAME_OF_SSH_SECRET}
+      namespace: ${NAMESPACE_OF_SSH_SECRET}</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">(Optional) If your pre-provisioned machines have overrides, you must
+                            create a secret that includes all the overrides you want to provide in
+                            one file. Create an override secret using the instructions detailed on
+                            this page. See <a class="xref" href="top-preprovAG-FIPS-install-c.html">Pre-provisioned FIPS Air-gapped Installation</a>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Once the <code class="ph codeph no-translate">PreprovisionedInventory</code> object and overrides
+                            are created, create a node pool.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gpus_aws_environ_t__codeblock_h5f_fch_sbc"><code>nkp create nodepool preprovisioned -c ${MY_CLUSTER_NAME} ${MY_NODEPOOL_NAME} --override-secret-name ${MY_OVERRIDE_SECRET}</code></pre>
+<ul class="ul" id="gpus_aws_environ_t__ul_ojl_gch_sbc">
+<li class="li">Advanced users can use a combination of the
+                                        <code class="ph codeph no-translate">--dry-run</code> and
+                                        <code class="ph codeph no-translate">--output=yaml</code> or
+                                        <code class="ph codeph no-translate">--output-directory=&lt;existing-directory&gt;</code>
+                                    flags to get a complete set of node pool objects to modify
+                                    locally or store in version control. </li>
+</ul>
+</div>
+<div class="itemgroup info">For more information regarding this flag or others, please refer to
+                            the <code class="ph codeph no-translate">nkp create nodepool </code> section of the documentation
+                            for either cluster or nodepool and select your provider.</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

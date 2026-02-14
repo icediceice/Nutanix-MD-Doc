@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enable the NKP AI Navigator Cluster Info Agent</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator Cluster Info Agent: Obtain Live Cluster Information</div>
+    <h1>Enable the NKP AI Navigator Cluster Info Agent</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes how to enable the <span class="ph no-translate">NKP</span> AI
+    Navigator cluster info agent.</p>
+<p class="p"><span class="ph uicontrol no-translate">Prerequisites</span></p>
+<ul class="ul">
+<li class="li">Ensure Artificial Intelligence (AI) Navigator is enabled.</li>
+<li class="li">Assign the Workspace AI Navigator View Role
+          (<code class="ph codeph no-translate">workspace-ai-navigator-cluster-info-view</code>) role to the user or user group
+        that should have access to cluster-specific information when interacting with the AI
+        Navigator. For more information, see <a class="xref" href="top-configure-workspace-role-bindings-t.html" title="Workspace Role Bindings grant access to specified Workspace Roles for a specified group of people.">Configuring Workspace Role Bindings</a>.</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Enable the <span class="ph no-translate">NKP</span> AI Navigator
+        Cluster Info Agent</span>: Enable the Cluster Info Agent application on your Management
+      cluster as explained in <a class="xref" href="top-enterprise-enable-an-app-using-ui-t.html" title="This topic describes how to enable your platform applications from the UI.">Enable an
+        Application using the UI</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Customers with an Ultimate license must ensure they have selected the Management Cluster
+          Workspace before deploying the Agent. </li>
+<li class="li">The Cluster Info Agent requires a few hours to index the complete cluster dataset. Until
+          then, you can still use the <span class="ph no-translate">NKP</span> AI
+          Navigator, but it will not include the entire cluster-specific dataset when providing
+          answers. </li>
+</ul>
+</div>
+</div>
+</body>
+</html>

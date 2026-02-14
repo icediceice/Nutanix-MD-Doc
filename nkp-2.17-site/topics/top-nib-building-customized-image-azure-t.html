@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Custom Image with Azure</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Building a Custom Image with Azure</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can build your own customized image with Azure based on your
+        requirements.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a custom OS image, you can use the <code class="ph codeph no-translate">nkp create image
+                azure</code> command with required flags, or follow the comprehensive procedure
+            below to configure all options using the environment variables:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the operating system:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export OS_TYPE=Operating System Type</code></pre>For more
+                    information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide Azure subscription ID:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_SUBSCRIPTION_ID=<var class="keyword varname no-translate">Azure subscription ID</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Azure subscription ID</code> with your Azure
+                        subscription ID. Alternatively, you can use the
+                            <code class="ph codeph no-translate">--subscription-id</code> flag in the command.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide Azure client ID:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_CLIENT_ID=<var class="keyword varname no-translate">Azure client ID</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Azure client ID</code> with the client ID of your
+                        Azure service principal. Alternatively, you can use the
+                            <code class="ph codeph no-translate">--client-id</code> flag in the command.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide Azure tenant ID:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_TENANT_ID=<var class="keyword varname no-translate">Azure tenant ID</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Azure tenant ID</code> with your tenant ID.
+                        Alternatively, you can use the <code class="ph codeph no-translate">--tenant-id</code> flag in the
+                        command.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Provide Azure client secret:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_CLIENT_SECRET=<var class="keyword varname no-translate">Azure client secret</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Azure client secret</code> with the client secret
+                        of your Azure service principal.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The client secret must be provided via environment variable for security
+                        reasons.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"> Choose the resource group name:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export RESOURCE_GROUP_NAME=<var class="keyword varname no-translate">Resource group name</var></code></pre>Replace
+                        <code class="ph codeph no-translate">Resource group name</code> with the name of the Azure resource
+                    group where the image will be created. If not specified, the default value is
+                        <code class="ph codeph no-translate">nkp</code>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the Azure location:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_LOCATION=Azure location</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Azure location</code> with the required location
+                        to create the image. For example, <code class="ph codeph no-translate">westus</code>.</p>
+<p class="p" dir="ltr"> If not specified, the default value is `westus`.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify custom gallery settings:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export GALLERY_NAME=Gallery name
+export GALLERY_IMAGE_NAME=Image name
+export GALLERY_IMAGE_OFFER=Offer name
+export GALLERY_IMAGE_PUBLISHER=Publisher name</code></pre>
+<p class="p" dir="ltr"> Replace:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">Gallery name</code> with the name of the Azure Shared Image
+                            Gallery. The default is <code class="ph codeph no-translate">nkp</code>.</li>
+<li class="li"><code class="ph codeph no-translate">Image name</code> with the name of the gallery image. If not
+                            provided, a default name based on the OS and Kubernetes version will be
+                            used.</li>
+<li class="li"><code class="ph codeph no-translate">Offer name</code> with the gallery image offer. The default is
+                                <code class="ph codeph no-translate">nkp</code>.</li>
+<li class="li"><code class="ph codeph no-translate">Publisher name</code> with the gallery image publisher. The
+                            default is <code class="ph codeph no-translate">nkp</code>.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Replicate image to multiple regions:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export GALLERY_IMAGE_LOCATIONS=<var class="keyword varname no-translate">location1,location2,location3</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">location1,location2,location3</code> with a
+                        comma-separated list of Azure locations where you want to replicate the
+                        image.</p>
+<p class="p" dir="ltr"> If not provided, the image will only be available in the location
+                        specified in the location specified in a previous step.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify Azure cloud endpoint:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AZURE_CLOUD_ENDPOINT=Public|USGovernment|China
+</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Public|USGovernment|China</code> with the Azure
+                        cloud endpoint you want to use. The default value is
+                        <code class="ph codeph no-translate">Public</code></p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a custom instance type:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export INSTANCE_TYPE=<var class="keyword varname no-translate">Instance type</var></code></pre>Replace
+                        <code class="ph codeph no-translate">Instance type</code> with the Azure VM instance type to use for
+                    building the image. The default is <code class="ph codeph no-translate">Standard_D2s_v3</code>. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an NKP compatible OS image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image azure ${OS_TYPE} \
+      ${AZURE_SUBSCRIPTION_ID:+--subscription-id ${AZURE_SUBSCRIPTION_ID}} \
+      ${AZURE_CLIENT_ID:+--client-id ${AZURE_CLIENT_ID}} \
+      ${AZURE_TENANT_ID:+--tenant-id ${AZURE_TENANT_ID}} \
+      ${RESOURCE_GROUP_NAME:+--resource-group-name ${RESOURCE_GROUP_NAME}} \
+      ${AZURE_LOCATION:+--location ${AZURE_LOCATION}} \
+      ${GALLERY_NAME:+--gallery-name ${GALLERY_NAME}} \
+      ${GALLERY_IMAGE_NAME:+--gallery-image-name ${GALLERY_IMAGE_NAME}} \
+      ${GALLERY_IMAGE_OFFER:+--gallery-image-offer ${GALLERY_IMAGE_OFFER}} \
+      ${GALLERY_IMAGE_PUBLISHER:+--gallery-image-publisher ${GALLERY_IMAGE_PUBLISHER}} \
+      ${GALLERY_IMAGE_LOCATIONS:+--gallery-image-locations ${GALLERY_IMAGE_LOCATIONS}} \
+      ${AZURE_CLOUD_ENDPOINT:+--cloud-endpoint ${AZURE_CLOUD_ENDPOINT}} \
+      ${INSTANCE_TYPE:+--instance-type ${INSTANCE_TYPE}} \
+   </code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p" dir="ltr">The <span class="ph">NKP</span> CLI
+                        command creates an <span class="ph">NKP</span>
+                        compatible OS image with the configuration and environment variables in the
+                        Azure Shared Image Gallery. This image can be used to create new NKP
+                        clusters.</p>
+<div class="p">To view all the flags and their purpose, run the following
+                        command:<pre class="pre codeblock no-translate"><code>nkp create image azure --help</code></pre></div>
+<p class="p">For the steps to create a cluster, see <a class="xref" href="top-azure-custom-create-cluster-t.html" title="Create an Azure cluster in a non-air-gapped environment.">Azure: Creating a Cluster</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTTP or HTTPS Proxy Configuration for the NKP Kommander Component</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Configuring an HTTP or HTTPS Proxy</div>
+    <h1>HTTP or HTTPS Proxy Configuration for the NKP Kommander Component</h1>
+  </header>
+<div class="body conbody">
+<p class="p">After the cluster is running in the Konvoy component; you need to configure the
+        <code class="ph codeph no-translate">NO_PROXY</code> variable for each provider. </p>
+<p class="p">For example, in addition to the values above for Amazon Web Services (AWS), you need the
+      following settings:</p>
+<ul class="ul" id="configure_http_kommander_c__ul_frr_mqn_qbc">
+<li class="li">The default VPC Classless Inter-Domain Routing (CIDR) range of
+          <code class="ph codeph no-translate">10.0.0.0/16</code></li>
+<li class="li"><code class="ph codeph no-translate">kube-apiserver</code> internal or external ELB address</li>
+</ul>
+<div class="note warning note_warning" id="configure_http_kommander_c__note_xkt_nqn_qbc"><span class="note__title">Warning:</span> The <code class="ph codeph no-translate">NO_PROXY</code> variable contains the
+      Kubernetes Services CIDR. This example uses the default CIDR, <code class="ph codeph no-translate">10.96.0.0/12</code>.
+      If your cluster's CIDR differs, update the value in the <code class="ph codeph no-translate">NO_PROXY</code>
+      field.</div>
+<p class="p">Set the <code class="ph codeph no-translate">httpProxy</code> and <code class="ph codeph no-translate">httpsProxy</code> environment variables to
+      the address of the HTTP and HTTPS proxy servers, respectively. (Frequently, environments use
+      the same values for both.) Set the <code class="ph codeph no-translate">noProxy</code> environment variable to the
+      addresses that can be accessed directly and not through the proxy.</p>
+<p class="p">For the Kommander component of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>), refer to more HTTP Proxy information in
+        <a class="xref" href="top-configure-http-proxy-for-the-kommander-clusters-t.html" title="Configure HTTP proxy for the Kommander clusters.">Configuring HTTP proxy for the Kommander Clusters</a>.</p>
+</div>
+</body>
+</html>

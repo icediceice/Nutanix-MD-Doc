@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere Prerequisites</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure</div>
+    <h1>vSphere Prerequisites</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This section contains all the prerequisite information specific to VMware vSphere
+      infrastructure. These are above and beyond all of the <a class="xref" href="top-prereq-install-c.html" title="Note the requirements for Nutanix Kubernetes Platform (NKP)."> NKP
+        prerequisites for Install</a>. Fulfilling the prerequisites involves completing these two
+      areas:</p>
+<ol class="ol" id="vsphere_prereq_all_installations_c__ol_xx2_drt_pbc">
+<li class="li"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>)  prerequisites</li>
+<li class="li">vSphere prerequisites - vCenter Server and VMware ESXi</li>
+</ol>
+<section class="section" id="vsphere_prereq_all_installations_c__section_tgw_drt_pbc"><h2 class="title sectiontitle">1. <span class="ph no-translate">NKP</span> Prerequisites</h2>
+<p class="p">Before using <span class="ph no-translate">NKP</span> to create a vSphere
+        cluster, verify that you have:</p>
+<ul class="ul" id="vsphere_prereq_all_installations_c__ul_pg3_vt5_qbc">
+<li class="li">An x86_64-based Linux or macOS machine.</li>
+<li class="li"><a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Download NKP binaries
+            and Konvoy Image Builder (KIB)</a> image bundle for Linux or macOS.</li>
+<li class="li">A Container engine or runtime installed is required to install <span class="ph no-translate">NKP</span> and bootstrap:<ul class="ul" id="vsphere_prereq_all_installations_c__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For more
+              information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li">A registry needs to be installed on the host where the <span class="ph no-translate">NKP</span> Konvoy CLI runs. For example, if you
+          install Konvoy on your laptop, ensure the computer has a supported version of Docker or
+          other registry. <div class="note note note_note"><span class="note__title">Note:</span> On macOS, Docker runs in a virtual machine. Configure this virtual
+            machine with at least 8GB of memory.</div></li>
+<li class="li">The host running the <span class="ph no-translate">NKP</span> CLI must
+          have kubectl version 1.34.x installed.<p class="p"> For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a>.</p></li>
+<li class="li">A valid VMware vSphere account with credentials configured.</li>
+</ul>
+<div class="note note note_note" id="vsphere_prereq_all_installations_c__note_icw_b55_qbc"><span class="note__title">Note:</span> <span class="ph">NKP</span> uses the
+        vsphere CSI driver as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>. Use a Kubernetes CSI-compatible storage
+        that is suitable for production. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/storage/volumes/#volume-types</a>.</div>
+<p class="p">You can choose from any of the storage options available for Kubernetes. To disable the
+        default that Konvoy deploys, set the default StorageClass
+          <code class="ph codeph no-translate">localvolumeprovisioner</code> as non-default. Then, set your newly created
+        StorageClass as the default by following the commands in the Kubernetes documentation called
+        Changing the Default Storage Class (<a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/</a>).</p>
+</section>
+<section class="section" id="vsphere_prereq_all_installations_c__section_hrc_nrt_pbc"><h2 class="title sectiontitle">VMware vSphere Prerequisites</h2>
+<p class="p">Before installing, verify that your VMware vSphere Client environment (<a class="xref" href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/6-7/vsphere-virtual-machine-administration-guide-6-7.html" rel="external noopener" target="_blank">https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/6-7/vsphere-virtual-machine-administration-guide-6-7.html</a>) meets the following basic requirements:</p>
+<ul class="ul" id="vsphere_prereq_all_installations_c__ul_j4r_4rt_pbc">
+<li class="li">Access to a bastion VM or other network-connected host running vSphere Client version
+          7.0.3 or later.<ul class="ul" id="vsphere_prereq_all_installations_c__ul_k4r_4rt_pbc">
+<li class="li">You must reach the vSphere API endpoint from where the Konvoy command line interface
+              (CLI) runs.</li>
+</ul></li>
+<li class="li">vSphere account with credentials configured - this account must have Administrator
+          privileges.</li>
+<li class="li">A Red Hat subscription with a username and password for downloading DVD ISOs.</li>
+<li class="li">For air-gapped environments, a bastion VM host template with access to a configured
+          local registry. The recommended template naming pattern is <code class="ph codeph no-translate">../folder-name/<span class="ph no-translate">NKP</span>-e2e-bastion-template</code> or
+          similar. Each infrastructure provider has its own set of bastion host instructions. For
+          more information on <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Creating a Bastion Host</a>, see your provider’s
+          documentation: <ul class="ul">
+<li class="li">AWS: <a class="xref" href="https://aws.amazon.com/solutions/implementations/linux-bastion/" rel="external noopener" target="_blank">https://aws.amazon.com/solutions/implementations/linux-bastion/</a></li>
+<li class="li">Azure: <a class="xref" href="https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal</a></li>
+<li class="li">GCP: <a class="xref" href="https://blogs.vmware.com/cloud/2021/06/02/intro-google-cloud-vmware-engine-bastion-host-access-iap/" rel="external noopener" target="_blank">https://blogs.vmware.com/cloud/2021/06/02/intro-google-cloud-vmware-engine-bastion-host-access-iap/</a></li>
+<li class="li">vSphere: <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-6975426F-56D0-4FE2-8A58-580B40D2F667.html" rel="external noopener" target="_blank">https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-6975426F-56D0-4FE2-8A58-580B40D2F667.html</a></li>
+<li class="li">VMware: <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-6975426F-56D0-4FE2-8A58-580B40D2F667.html" rel="external noopener" target="_blank">https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.security.doc/GUID-6975426F-56D0-4FE2-8A58-580B40D2F667.html</a>.</li>
+</ul></li>
+<li class="li">Valid values for the following:<ul class="ul" id="vsphere_prereq_all_installations_c__ul_l4r_4rt_pbc">
+<li class="li">vCenter server URL.</li>
+<li class="li">Datacenter name.</li>
+<li class="li">Zone name that contains ESXi hosts for your cluster’s nodes. For more information,
+              see <a class="xref" href="https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.esxi.install.doc/GUID-B2F01BF5-078A-4C7E-B505-5DFFED0B8C38.html" rel="external noopener" target="_blank">https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.esxi.install.doc/GUID-B2F01BF5-078A-4C7E-B505-5DFFED0B8C38.html</a></li>
+<li class="li">Datastore name for the shared storage resource to be used for the VMs in the
+                cluster.<ul class="ul" id="vsphere_prereq_all_installations_c__ul_m4r_4rt_pbc">
+<li class="li">The use of Persistent Volumes in your cluster depends on Cloud Native Storage
+                  (CNS), which is available in vSphere v7.0.3 and later versions. CNS depends on
+                  this shared datastore’s configuration.</li>
+</ul></li>
+<li class="li">Datastore URL from the datastore record for the shared datastore you want your
+              cluster to use.<ul class="ul" id="vsphere_prereq_all_installations_c__ul_n4r_4rt_pbc">
+<li class="li">You need this URL value to ensure the correct Datastore is used when <span class="ph">NKP</span> creates VMs for your cluster
+                  in vSphere.</li>
+</ul></li>
+<li class="li">Folder name.</li>
+<li class="li">Base template names, such as base-rhel-8.</li>
+<li class="li">Name of a Virtual Network with DHCP enabled for air-gapped and non-air-gapped
+              environments.</li>
+<li class="li">Resource Pools - at least one resource pool is needed, with every host in the pool
+              having access to shared storage, such as VSAN.<ul class="ul" id="vsphere_prereq_all_installations_c__ul_o4r_4rt_pbc">
+<li class="li">Each host in the resource pool needs access to shared storage, such as NFS or
+                  VSAN, to use MachineDeployments and high-availability control planes.</li>
+</ul></li>
+</ul></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

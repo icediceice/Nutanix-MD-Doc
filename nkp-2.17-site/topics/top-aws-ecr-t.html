@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Using an Elastic Container Registry</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Cluster Creation Customization Choices</div>
+    <h1>AWS: Using an Elastic Container Registry</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use an AWS Elastic Container Registry (ECR) registry for both air-gapped and
+        non-air-gapped, if desired, environments.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Amazon Web Services (AWS) Elastic Container Registry (ECR) is supported as your
+                air-gapped image registry or a non-air-gapped registry mirror. <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) added support for using AWS
+                ECR as a default registry when uploading image bundles in AWS.</p>
+<p class="p">Because air-gapped environments do not have direct access to the Internet, you must
+                download, extract, and load several required images to your <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">local container registry</a>before installing
+                    <span class="ph no-translate">NKP</span>.</p>
+<p class="p">This page is to explain ECR specifics but assumes you have already <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">downloaded</a> and
+                    <a class="xref" href="top-custom-AWSAG-load-reg-t.html" title="Before creating an air-gapped Kubernetes cluster, you must load the required images in a local registry for the Konvoy component.">extracted</a> the bundle from the <a class="xref" href="top-aws-custom-AGinstall-c.html">Prerequisites</a>. The sections below explain
+                how you push the images to your AWS ECR registry and then use them to create a
+                cluster.</p>
+</section>
+<section class="section prereq" id="aws_ecr_t__prereq_npx_ssy_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="aws_ecr_t__ul_zf3_tsy_rbc">
+<li class="li">Ensure you have followed the steps to create proper permissions in <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">AWS Minimal Permissions and Role to Create
+                    Clusters</a></li>
+<li class="li">Ensure you have created <a class="xref" href="top-aws-cluster-iam-policies-roles-c.html">AWS Cluster IAM Policies, Roles, and
+                        Artifacts</a></li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Upload the Air-gapped Image Bundle to the Local ECR Registry
+                </span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">A cluster administrator uses <span class="ph no-translate">NKP</span> CLI commands to upload
+                    the image bundle to ECR with parameters.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="aws_ecr_t__codeblock_ekn_ysy_rbc"><code>nkp push bundle --bundle &lt;bundle&gt; --to-registry=&lt;ecr-registry-address&gt;/&lt;ecr-registry-name&gt;</code></pre>Parameter
+                    definitions.</div>
+<ul class="ul choices" id="aws_ecr_t__choices_v1p_1ty_rbc">
+<li class="li choice"><code class="ph codeph no-translate">--bundle &lt;bundle&gt;</code> the group of images. The example
+                        below is for the <span class="ph no-translate">NKP</span>
+                        air-gapped environment bundle. </li>
+<li class="li choice"><code class="ph codeph no-translate">--to-registry=&lt;ecr-registry-address&gt;/&lt;ecr-registry-name&gt;</code>
+                        to provide registry location for push</li>
+<li class="li choice">An example command would
+                        be:<pre class="pre codeblock no-translate" id="aws_ecr_t__codeblock_bvp_cty_rbc"><code>nkp push bundle --bundle container-images/konvoy-image-bundle-<var class="keyword varname no-translate">nkp-version</var>.tar --to-registry=333000009999.dkr.ecr.us-west-2.amazonaws.com/can-test</code></pre></li>
+<li class="li choice">You can also set an environment variable with your registry address for
+                            ECR.<pre class="pre codeblock no-translate" id="aws_ecr_t__codeblock_d3w_gty_rbc"><code>export REGISTRY_URL=&lt;ecr-registry-URI&gt;</code></pre><code class="ph codeph no-translate">REGISTRY_URL</code>:
+                        the address of an existing local registry accessible in the VPC that the new
+                        cluster nodes will be configured to use a mirror registry when pulling
+                            images.<p class="p">The environment where you run the <code class="ph codeph no-translate">nkp push</code>
+                            command must be authenticated with AWS to load your images into
+                        ECR.</p></li>
+</ul>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Air-gapped Environment Information regarding your AWS ECR
+                        Account</span>The cluster administrator uses existing <span class="ph no-translate">NKP</span> CLI commands to create
+                    the cluster and refer to their internal ECR for the image repository. The
+                    administrator does not need to provide static ECR registry credentials. See
+                        <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Use a Registry Mirror</a> and <a class="xref" href="top-eks-create-cluster-t.html" title="You can create EKS clusters from the Nutanix Kubernetes® Platform (NKP) UI or CLI.">Create an EKS Cluster from the CLI</a>
+                    for more details.</div>
+</div></div></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_w5v_4ty_rbc">
+<h2 class="title topictitle2" id="ariaid-title2">Exporting Variables to Use as Flags in Cluster Creation</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Below is an AWS ECR example:<code class="ph codeph no-translate">export
+                        REGISTRY_URL=&lt;ecr-registry-URI&gt;</code></p>
+</section>
+<section id="task_w5v_4ty_rbc__steps-unordered_rgq_qty_rbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ul class="ul steps-unordered" id="task_w5v_4ty_rbc__steps-unordered_rgq_qty_rbc"><li class="li step">
+<span class="ph cmd"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing local registry
+                        accessible in the VPC that the new cluster nodes will be configured to use a
+                        mirror registry when pulling images.</span>
+</li><li class="li step">
+<span class="ph cmd">Other local registries might use the options below.</span>
+<ol class="ol substeps" id="task_w5v_4ty_rbc__substeps_vxn_15y_rbc">
+<li class="li substep substepexpand">
+<span class="ph cmd">JFrog - <code class="ph codeph no-translate">REGISTRY_CA</code>: (optional) the path on the
+                                bastion machine <a class="xref" href="top-bastion-host-t.html" title="When creating an air-gapped cluster, the bastion Virtual Machine (VM) hosts the installation of the Nutanix Kubernetes Platform (NKP) Konvoy bundles, images, and the Docker or other local registry are needed to create and operate your cluster. In a given environment, the bastion VM must have access to the infrastructure provider’s Application Programming Interface (API).">Creating a Bastion Host</a> to the registry
+                                CA. This value is only needed if the registry uses a self-signed
+                                certificate and the AMIs are not already configured to trust this
+                                CA.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">REGISTRY_USERNAME</code>: optional, set to a user with
+                                pull access to this registry.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><code class="ph codeph no-translate">REGISTRY_PASSWORD</code>: optional if username is not
+                                set.</span>
+<div class="itemgroup info">For more information to set up a private registry with a registry
+                                mirror, see <a class="xref" href="top-use-registry-mirror-c.html">Using a Registry Mirror</a> for details
+                                on using that flag.</div>
+</li>
+</ol>
+</li></ul></section>
+</div>
+</article>
+</body>
+</html>

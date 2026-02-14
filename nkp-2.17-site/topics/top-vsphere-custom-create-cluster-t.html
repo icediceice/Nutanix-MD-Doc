@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere Non-Air-gapped: Creating a Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Installation in a Non-air-gapped Environment</div>
+    <h1>vSphere Non-Air-gapped: Creating a Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create a vSphere Management Cluster in a non-air-gapped environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Use this procedure to create a new Kubernetes cluster with <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>). </p>
+<p class="p">If you use these instructions to create a cluster on vSphere using the <span class="ph no-translate">NKP</span> default settings without any
+                edits to configuration files or additional flags, your cluster is deployed on a
+                three control plane nodes, and four worker nodes. First, you must name your cluster. </p>
+</section>
+<section class="section prereq" id="vsphere_create_mgmnt_cluster_t__prereq_h3q_5ml_5bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p"><span class="ph uicontrol no-translate">Name Your Cluster</span></p>
+</section>
+<section id="vsphere_create_mgmnt_cluster_t__steps_vd2_sh4_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="vsphere_create_mgmnt_cluster_t__steps_vd2_sh4_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Give your cluster a unique name suitable for your environment.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> A cluster name can include only the following characters:
+                <code class="ph codeph no-translate">a-z</code>, <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and
+                <code class="ph codeph no-translate">-</code>. The cluster creation fails if the name has uppercase letters.
+            For more instructions on naming, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank"> Object Names and IDs</a>.<p class="p">When specifying the
+                    <code class="ph codeph no-translate">cluster-name</code>, use the same <code class="ph codeph no-translate">cluster-name</code>
+                defined in your inventory objects to ensure consistency.</p>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=&lt;my-vsphere-cluster&gt;    </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a new vSphere Kubernetes cluster.</span>
+<div class="itemgroup info">To set the environment variables for vSphere use the command.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export VSPHERE_SERVER=&lt;example.vsphere.url&gt;
+export VSPHERE_USERNAME=&lt;user@example.vsphere.url&gt;
+export VSPHERE_PASSWORD=&lt;example_password&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note" id="vsphere_create_mgmnt_cluster_t__note_frl_ccl_rbc"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> uses the vSphere CSI driver as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>.
+                        Use a <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a> compatible storage
+                        that is suitable for production. For more information, see the Kubernetes
+                        documentation called Changing the Default Storage Class If you’re not using
+                        the default, you cannot deploy an alternate provider until after the
+                            <code class="ph codeph no-translate">nkp create cluster</code> is finished. However, this must be
+                        determined before the Kommander installation.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure your vSphere credentials are up-to-date by refreshing the credentials
+                    with the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_pbc_tml_5bc"><code>nkp update bootstrap credentials vsphere</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Generate the Kubernetes cluster objects by copying and editing this command to
+                    include the correct values, including the VM template name you assigned in the
+                    previous procedure.</span>
+<div class="itemgroup info">
+<div class="note important note_important"><span class="note__title">Important:</span> To increase Docker Hub's rate limit,
+            use your Docker Hub credentials when creating the cluster by setting the following flag
+            on the <code class="ph codeph no-translate">nkp create cluster</code>
+                command.<pre class="pre codeblock no-translate"><code>--registry-mirror-url=https://registry-1.docker.io
+--registry-mirror-username= 
+--registry-mirror-password=</code></pre><div class="p">Get the fingerprint using the following
+                command.<pre class="pre codeblock no-translate"><code>openssl s_client -connect &lt;vcenter-hostname&gt;:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -fingerprint -sha1</code></pre></div><div class="p">Add
+                the following option to the <span class="ph"></span>
+                create cluster
+                command.<pre class="pre codeblock no-translate"><code>--tls-thumb-print='Fingerprint from above command</code></pre></div></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Ensure your subnets do not overlap with your host subnet
+                        because they cannot be changed after cluster creation. If you need to change
+                        the Kubernetes subnets, you must do this at cluster creation. The default
+                            <a class="xref" href="top-subnets-pods-t.html" title="Describes how to change Pods and Services subnets during cluster creation.">subnets</a> used in <span class="ph no-translate">NKP</span> are:
+                        <pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_qbc_tml_5bc"><code>spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 192.168.0.0/16
+    services:
+      cidrBlocks:
+      - 10.96.0.0/12</code></pre></div>
+</div>
+<div class="itemgroup info">The following example shows a common configuration. Other options and their
+                    corresponding flags are available in the expands below the code and were also
+                    explained in <a class="xref" href="top-nkp-vsphere-cluster-custom-choices.html">vSphere Cluster Creation Customization Choices</a>.<p class="p">See
+                            <code class="ph codeph no-translate">dkp create cluster vsphere</code> reference for the full list
+                        of cluster creation flags.</p></div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_rbc_tml_5bc"><code>nkp create cluster vsphere \
+  --cluster-name ${CLUSTER_NAME} \
+  --network &lt;NETWORK_NAME&gt; \
+  --control-plane-endpoint-host &lt;xxx.yyy.zzz.000&gt; \
+  --data-center &lt;DATACENTER_NAME&gt; \
+  --data-store &lt;DATASTORE_NAME&gt; \
+  --folder &lt;FOLDER_NAME&gt; \
+  --server &lt;VCENTER_API_SERVER_URL&gt; \
+  --ssh-public-key-file &lt;SSH_PUBLIC_KEY_FILE&gt; \
+  --resource-pool &lt;RESOURE_POOL_NAME&gt; \
+  --virtual-ip-interface &lt;ip_interface_name&gt; \
+  --vm-template &lt;TEMPLATE_NAME&gt;
+  --dry-run \ 
+  --output=yaml \ 
+  &gt; ${CLUSTER_NAME}.yaml</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>
+</div>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">
+<div class="p">Flatcar OS use <code class="ph codeph no-translate">--os-hint</code> to instruct the bootstrap
+            cluster to make some changes related to the installation
+            paths.<pre class="pre codeblock no-translate"><code>--os-hint flatcar</code></pre></div>
+</li>
+<li class="li">
+<div class="p"><span class="ph uicontrol no-translate">Export Registry Variables and Flags for Cluster
+                Creation:</span>: If you have a local registry, you must provide additional
+            arguments when creating the cluster. These tell the cluster where to locate the local
+            registry to use by defining the URL. Set the needed environment variable(s) with your
+            registry
+                information:<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__d38e643"><code>export REGISTRY_URL=&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;
+export REGISTRY_CA=&lt;path to the CA on the bastion&gt;
+export REGISTRY_USERNAME=&lt;username&gt;
+export REGISTRY_PASSWORD=&lt;password&gt;</code></pre><ul class="ul" id="vsphere_create_mgmnt_cluster_t__d38e645">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing registry accessible in
+                    the VPC that the new cluster nodes will be configured to use a mirror registry
+                    when pulling images.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_CA</code>: (optional) the path on the bastion machine to the
+                    registry CA. Konvoy will configure the cluster nodes to trust this CA. This
+                    value is only needed if the registry is using a self-signed certificate and the
+                    AMIs are not already configured to trust this CA.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_USERNAME</code>: optional, set to a user that has pull access
+                    to this registry.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_PASSWORD</code>: optional if username is not set.</li>
+</ul>When creating the cluster, apply the variables you defined above during the
+                <code class="ph codeph no-translate">dkp create cluster</code> command with the flags needed for your
+            environment:<pre class="pre codeblock no-translate"><code>--registry-mirror-url=${REGISTRY_URL} \
+--registry-mirror-cacert=${REGISTRY_CA} \
+--registry-mirror-username=${REGISTRY_USERNAME} \
+--registry-mirror-password=${REGISTRY_PASSWORD}</code></pre></div>
+</li>
+<li class="li"><a class="xref" href="top-fips-requirements-r.html">FIPS Requirements</a></li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">HTTP Proxy</span>: See <a class="xref" href="top-create-a-cluster-https-proxy-c.html">Cluster Creation with HTTP or HTTPS Proxy</a>
+</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph uicontrol no-translate">Individual manifests using the Output Directory
+                                    flag</span>: You can create individual manifest files with
+                                different smaller manifests for ease in editing using the
+                                    <code class="ph codeph no-translate">--output-directory</code> flag. For more information,
+                                see <a class="xref" href="top-output-directory-flag-c.html">Output Directory Flag</a>.</p>
+<pre class="pre codeblock no-translate"><code>--output-directory=&lt;existing-directory&gt;</code></pre>
+<p class="p">Refer to the <a class="xref" href="top-nkp-vsphere-cluster-custom-choices.html">vSphere Cluster Creation Customization Choices</a>
+                                section for more information on how to use optional flags such as
+                                the <code class="ph codeph no-translate">--output-directory</code> flag.</p>
+</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Modify Control Plane Audit logs - Users can make modifications to
+                    the <code class="ph codeph no-translate">KubeadmControlplane</code> cluster-api object to configure
+                    different <code class="ph codeph no-translate">kubelet</code> options. See <a class="xref" href="top-config-crtl-plane-c.html">Control Plane Configuration</a> if you wish to configure your control
+                    plane beyond the existing options that are available from flags.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Inspect or edit the cluster objects. Familiarize yourself with the Cluster API
+                    before editing the cluster objects, as edits can prevent the cluster from
+                    deploying successfully. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the cluster from the objects generated from the <code class="ph codeph no-translate">dry
+                    run</code>. A warning will appear in the console if the resource already
+                    exists, requiring you to remove the resource or update your YAML.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_ubc_tml_5bc"><code>kubectl create -f ${CLUSTER_NAME}.yaml</code></pre>
+<div class="note note note_note" id="vsphere_create_mgmnt_cluster_t__note_vbc_tml_5bc"><span class="note__title">Note:</span> If you used the <code class="ph codeph no-translate">--output-directory</code>
+                        flag in your <code class="ph codeph no-translate">nkp create .. --dry-run</code> step above, create the
+                        cluster from the objects you created by specifying the directory:</div>
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_wbc_tml_5bc"><code>kubectl create -f &lt;existing-directory&gt;/.  </code></pre>
+<p class="p">Output:</p>
+<pre class="pre codeblock no-translate"><code>cluster.cluster.x-k8s.io/vsphere-example created
+cluster.infrastructure.cluster.x-k8s.io/vsphere-example created
+kubeadmcontrolplane.controlplane.cluster.x-k8s.io/vsphere-example-control-plane created
+machinedeployment.cluster.x-k8s.io/vsphere-example-mp-0 created
+kubeadmconfigtemplate.bootstrap.cluster.x-k8s.io/vsphere-example-mp-0 created</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the cluster control plan to be ready.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_xbc_tml_5bc"><code>kubectl wait --for=condition=ControlPlaneReady "clusters/${CLUSTER_NAME}" --timeout=20m</code></pre>
+<p class="p">Output:</p>
+<pre class="pre codeblock no-translate"><code>cluster.cluster.x-k8s.io/${CLUSTER_NAME} condition met</code></pre>
+<p class="p">The <code class="ph codeph no-translate">READY</code> status becomes <code class="ph codeph no-translate">True</code> after the
+                        cluster control-plane becomes Ready in one of the following steps.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After the objects are created on the API server, the Cluster API controllers
+                    reconcile them. They create infrastructure and machines. As they progress, they
+                    update the Status of each object. Konvoy provides a command to describe the
+                    current status of the cluster.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_ybc_tml_5bc"><code>nkp describe cluster -c ${CLUSTER_NAME}</code></pre>Output:<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_zbc_tml_5bc"><code>NAME                                                                READY  SEVERITY  REASON  SINCE  MESSAGE
+Cluster/nutanix-e2e-cluster_name-1                                     True                     13h
+├─ClusterInfrastructure - VSphereCluster/nutanix-e2e-cluster_name-1    True                     13h
+├─ControlPlane - KubeadmControlPlane/nutanix-control-plane             True                     13h
+│ ├─Machine/nutanix--control-plane-7llgd                               True                     13h
+│ ├─Machine/nutanix--control-plane-vncbl                               True                     13h
+│ └─Machine/nutanix--control-plane-wbgrm                               True                     13h
+└─Workers
+    └─MachineDeployment/nutanix--md-0                                  True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-67rv4                           True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-n2skc                           True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-nkftv                           True                     13h
+    └─Machine/nutanix--md-0-74c849dc8c-sqklv                           True                     13h</code></pre><div class="note note note_note" id="vsphere_create_mgmnt_cluster_t__note_acc_tml_5bc"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span>
+                        uses the vSphere CSI driver as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>.
+                        Use a Kubernetes CSI compatible storage that is suitable for production. For
+                        more information, see the Kubernetes documentation called Changing the
+                        Default Storage Class If you’re not using the default, you cannot deploy an
+                        alternate provider until after the <code class="ph codeph no-translate">nkp create cluster</code> is
+                        finished. However, this must be determined before the Kommander
+                        installation. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/storage/volumes/#volume-types</a> and <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/</a></div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check all machines has NODE_NAME assigned.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_ccc_tml_5bc"><code>kubectl get machines</code></pre>
+<p class="p">Output:</p>
+<pre class="pre codeblock no-translate"><code>NAME                                       CLUSTER              NODENAME                                       PROVIDERID                                       PHASE     AGE   VERSION
+nutanix-e2e-cluster-1-control-plane-7llgd     nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-control-plane-7llgd     vsphere://421638e2-e776-9af6-f683-5e105de5da5a   Running   13h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-control-plane-vncbl     nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-control-plane-vncbl     vsphere://42168835-7fef-95c4-3652-ebcad3e10d36   Running   13h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-control-plane-wbgrm     nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-control-plane-wbgrm     vsphere://421642df-afc4-b6c2-9e61-5b86e7c37eac   Running   13h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-md-0-74c849dc8c-67rv4   nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-md-0-74c849dc8c-67rv4   vsphere://4216f467-8483-73cb-a8b6-8d6a4a71e4b4   Running   14h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-md-0-74c849dc8c-n2skc   nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-md-0-74c849dc8c-n2skc   vsphere://42161cde-9904-4dd2-7a3e-cdfc7655f090   Running   14h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-md-0-74c849dc8c-nkftv   nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-md-0-74c849dc8c-nkftv   vsphere://42163a0d-eb8d-b5a6-82d5-188e24817c00   Running   14h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+nutanix-e2e-cluster-1-md-0-74c849dc8c-sqklv   nutanix-e2e-cluster-1   nutanix-e2e-cluster-1-md-0-74c849dc8c-sqklv   vsphere://42161dff-92a5-6da9-7ac1-e987e2c8fed2   Running   14h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the kubeadm control plane is ready with the command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_dcc_tml_5bc"><code>kubectl get kubeadmcontrolplane</code></pre>Output
+                    is similar
+                    to:<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_ecc_tml_5bc"><code>NAME                               CLUSTER              INITIALIZED   API SERVER AVAILABLE   REPLICAS   READY   UPDATED   UNAVAILABLE   AGE   VERSION
+nutanix-e2e-cluster-1-control-plane   nutanix-e2e-cluster-1   true          true                   3          3       3         0             14h   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Describe the kubeadm control plane and check its status and events with the
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_fcc_tml_5bc"><code>kubectl describe kubeadmcontrolplane</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">As they progress, the controllers also create Events, which you can list using
+                    the command</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="vsphere_create_mgmnt_cluster_t__codeblock_gcc_tml_5bc"><code>kubectl get events | grep ${CLUSTER_NAME}</code></pre>For
+                    brevity, this example uses <code class="ph codeph no-translate">grep</code>. You can also use separate
+                    commands to get Events for specific objects, such as <code class="ph codeph no-translate">kubectl get events
+                        --field-selector involvedObject.kind="VSphereCluster"</code> and
+                        <code class="ph codeph no-translate">kubectl get events --field-selector
+                        involvedObject.kind="VSphereMachine"</code>.</div>
+<div class="itemgroup info">
+<div class="note note note_note" id="vsphere_create_mgmnt_cluster_t__note_a1k_k2n_5bc"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> uses the AWS CSI driver as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>.
+                        Use a Kubernetes CSI compatible storage that is suitable for production. For
+                        more information, see the Kubernetes documentation called Changing the
+                        Default Storage Class at <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">https://kubernetes.io/docs/concepts/storage/volumes/#volume-types</a>. If you’re not using the default, you
+                        cannot deploy an alternate provider until after the <code class="ph codeph no-translate">nkp create
+                            cluster</code> is finished. However, this must be determined before
+                        the Kommander installation.</div>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Known Limitations</span><div class="note note note_note"><span class="note__title">Note:</span> Be aware of these limitations in
+                        the current release of <span class="ph no-translate">NKP</span> Konvoy.</div><ul class="ul">
+<li class="li">
+<ul class="ul">
+<li class="li">The <span class="ph no-translate">NKP</span>
+                                    Konvoy version used to create a bootstrap cluster must match the
+                                        <span class="ph no-translate">NKP</span>
+                                    Konvoy version used to create a managed cluster.</li>
+<li class="li"><span class="ph no-translate">NKP</span> Konvoy
+                                    supports deploying one managed cluster.</li>
+<li class="li"><span class="ph no-translate">NKP</span> Konvoy
+                                    generates a set of objects for one Node Pool.</li>
+<li class="li"><span class="ph no-translate">NKP</span> Konvoy
+                                    does not validate edits to cluster objects.</li>
+</ul>
+</li>
+</ul></div>
+<div class="itemgroup info">The optional next step is to <a class="xref" href="top-vsphere-make-cluster-self-managed-t.html" title="How to make a Kubernetes cluster manage itself.">vSphere Non-Air-gapped: Making the Cluster Self-Managed</a>. The step is optional
+                    because, as an example, if you are using an existing, self-managed cluster to
+                    create a managed cluster, you would not want the managed cluster to be
+                    self-managed.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

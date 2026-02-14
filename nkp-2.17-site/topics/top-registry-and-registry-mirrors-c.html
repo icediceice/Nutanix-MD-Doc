@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registry and Registry Mirrors</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Registry and Registry Mirrors</h1>
+  </header>
+<div class="body conbody">
+<p class="p">In an air-gapped environment, you need a local repository to store Helm charts, Docker
+      images, and other artifacts. In an environment with access to the Internet, you can retrieve
+      artifacts from specialized repositories dedicated to them, such as Docker images contained in
+      DockerHub and Helm Charts that come from a dedicated Helm Chart repository.</p>
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) supports operation with several local
+        <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Registry Mirror Tools</a>. </p>
+<ul class="ul" id="registry_and_registry_mirrors_c__ul_qqx_nsn_qbc">
+<li class="li"><span class="ph uicontrol no-translate">Registry Mirrors</span> are local copies of images from a public registry
+        that follow (or mirror) the file structure of a public registry. If you need to set up a
+        private registry with a registry mirror or details on using the flag(s), see <a class="xref" href="top-use-registry-mirror-c.html">Using a Registry Mirror</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Container registries</span> are collections of container repositories and
+        can also offer API paths and access rules.</li>
+<li class="li"><span class="ph uicontrol no-translate">Container repositories</span> are a collection of related container
+        images. The container image has everything the software might need to run, including code,
+        resources, and tools. Container repositories store container images for setup and
+        deployment, and you use the repositories to manage, pull, and push images during cluster
+        operations.</li>
+</ul>
+<p class="p">Kubernetes does not natively provide a registry for hosting the container images you will use
+      to run the applications you want to deploy on Kubernetes. Instead, Kubernetes requires you to
+      use an external solution to store and share container images. A variety of
+      Kubernetes-compatible registry options are compatible with <span class="ph no-translate">NKP</span>. </p>
+<section class="section" id="registry_and_registry_mirrors_c__section_ngj_vsn_qbc"><h2 class="title sectiontitle">How the Registry Mirror Works</h2>
+<p class="p">The first time you request an image from your local registry mirror, it pulls the image
+        from the public registry (such as Docker) and stores it locally before handing it back to
+        you. On subsequent requests, the local registry mirror can serve the image from its
+        storage.</p>
+</section>
+<section class="section" id="registry_and_registry_mirrors_c__section_pbq_xsn_qbc"><h2 class="title sectiontitle">Air-gapped vs. Non-air-gapped Environments</h2>
+<p class="p">In a non-air-gapped environment, you can access the Internet. You retrieve artifacts from
+        specialized repositories dedicated to them, such as Docker images contained in DockerHub and
+        Helm Charts that come from a dedicated Helm Chart repository. You can also create your local
+        repository to hold the downloaded container images needed or any custom images you have
+        created with the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> tool.</p>
+<p class="p">In an air-gapped environment, you need a local repository to store Helm charts, Docker
+        images, and other artifacts. Private registries provide security and privacy in enterprise
+        container image storage, whether hosted remotely or on-premises locally in an air-gapped
+        environment. <span class="ph no-translate">NKP</span> in an air-gapped
+        environment requires a local container registry of trusted images to enable production-level
+        Kubernetes cluster management. However, a local registry is also an option in a
+        non-air-gapped environment for speed and security.</p>
+<p class="p">If you want to use images from this local registry to deploy applications inside your
+        Kubernetes cluster, you will need to set up a secret for a private registry. The secret
+        contains your login data, which Kubernetes needs to connect to your private repository. It
+        is not required to <code class="ph codeph no-translate">export</code> any variables for most of the command examples.
+        However, the export, along with an arbitrary variable name, primarily clarifies what values
+        in the commands need to be substituted. Also, that makes it easier to copy and paste the
+        examples. Furthermore, if multiple steps in a procedure need you to specify a variable, you
+        export it once with the following <code class="ph codeph no-translate">export</code> command and then reuse it in
+        future commands.</p>
+<p class="p">For example,</p>
+<pre class="pre codeblock no-translate"><code>export REGISTRY_URL="&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;"</code></pre>
+<p class="p">To run the <code class="ph codeph no-translate">create cluster</code> command using that variable created above, use
+        the example command replacing <code class="ph codeph no-translate">azure</code> with your choice of provider
+          <code class="ph codeph no-translate">gcp</code>, <code class="ph codeph no-translate">vsphere</code>, <code class="ph codeph no-translate">vcd</code>,
+          <code class="ph codeph no-translate">pre-provisioned</code>, <code class="ph codeph no-translate">aws</code>:</p>
+<pre class="pre codeblock no-translate" id="registry_and_registry_mirrors_c__codeblock_pq5_jtn_qbc"><code>nkp create cluster azure --registry-mirror-url=${REGISTRY_URL}</code></pre>
+<p class="p">A cluster administrator uses <span class="ph no-translate">NKP</span> CLI
+        commands to upload the image bundle to your registry with the parameters:</p>
+<pre class="pre codeblock no-translate" id="registry_and_registry_mirrors_c__codeblock_vfp_mtn_qbc"><code>nkp push bundle --bundle &lt;bundle&gt; --to-registry=${REGISTRY_URL}</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">Parameter definitions:</span></p>
+<ul class="ul" id="registry_and_registry_mirrors_c__ul_otd_qtn_qbc">
+<li class="li"><code class="ph codeph no-translate">--bundle &lt;bundle&gt;</code> the group of images. The example below is for the
+            <span class="ph no-translate">NKP</span> air-gapped environment
+          bundle</li>
+<li class="li">Either use exported variable <code class="ph codeph no-translate">${REGISTRY_URL}</code> or
+            <code class="ph codeph no-translate">--to-registry=&lt;registry-address&gt;/&lt;registry-name&gt;</code> to provide
+          registry location for push</li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Command example: </span></p>
+<pre class="pre codeblock no-translate" id="registry_and_registry_mirrors_c__codeblock_n1t_stn_qbc"><code>nkp push bundle --bundle container-images/konvoy-image-bundle-<var class="keyword varname no-translate">nkp-version</var>.tar --to-registry=333000009999.dkr.ecr.us-west-2.amazonaws.com/can-test</code></pre>
+<p class="p">Any URL can contain an optional port specification. If no port is specified, then the
+        default port for the protocol is assumed. For example, for HTTPS protocol, port 443 is the
+        default, meaning these two URLs are equivalent:</p>
+<pre class="pre codeblock no-translate" id="registry_and_registry_mirrors_c__codeblock_wm1_vtn_qbc"><code>https://docs.nutanix.com
+https://docs.nutanix.com:443</code></pre>
+<p class="p">A port specification is only required if the URL target uses a port number other than the
+        default.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Related Information</h2>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Registry Mirror Tools</a></li>
+<li class="li"><a class="xref" href="top-use-registry-mirror-c.html">Using a Registry Mirror</a></li>
+<li class="li"><a class="xref" href="top-air-gap-seed-reg-t.html">Seeding the Registry for an Air-gapped Cluster</a></li>
+<li class="li"><a class="xref" href="top-downnload-images-into-your-registry-air-gapped-env-c.html" title="Because air-gapped environments do not have direct access to the Internet, you must download, extract, and load the required images before installing NKP.">Images Download into Your Registry: Air-gapped Environments</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

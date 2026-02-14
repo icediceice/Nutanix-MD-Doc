@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using SSH Fallback and Ansible</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Gather Environment Data for Nutanix NKP Support</div>
+    <h1>Using SSH Fallback and Ansible</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">In some cases, the Kubernetes API is unavailable for the cluster. In those cases, you
+                can collect node-level information using SSH access to the diagnosed nodes. Be aware
+                that not all clusters have SSH access configured. If they do not, then access using
+                SSH fallback is not possible.</p>
+<p class="p">To get node-level information from your cluster using SSH access, perform the
+                following steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">To specify the nodes to access for data collection, run the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp diagnose ssh &lt;path/to/ansible-inventory.yaml&gt;</code></pre>
+<p class="p">The <code class="ph codeph no-translate">ansible-inventory.yaml</code> file specifies the nodes to
+                        access for data collection.</p>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> This collector does not use the full Ansible
+                            <code class="ph codeph no-translate">inventory.yaml</code> format, only a limited subset to
+                        describe the infrastructure.</div>
+<p class="p">Only the following attributes of the <code class="ph codeph no-translate">ansible-inventory.yaml</code>
+                        are supported. All other group definitions are ignored.</p>
+<ul class="ul">
+<li class="li">Support for <code class="ph codeph no-translate">all</code> shared variables.</li>
+<li class="li">Support for <code class="ph codeph no-translate">hosts</code> key in <code class="ph codeph no-translate">all</code>
+                            groups.</li>
+<li class="li">Supported behavioral inventory is limited to:<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">ansible_host</code></li>
+<li class="li"><code class="ph codeph no-translate">ansible_port</code></li>
+<li class="li"><code class="ph codeph no-translate">ansible_user</code></li>
+<li class="li"><code class="ph codeph no-translate">ansible_ssh_private_key_file</code></li>
+</ul></li>
+</ul>
+<p class="p">The following is an example <code class="ph codeph no-translate">inventory.yaml</code> file:</p>
+<pre class="pre codeblock no-translate"><code>all:
+  vars:
+    ansible_user: centos
+  hosts:
+    host-1:
+      ansible_host: 192.168.10.1
+    host-2:
+      ansible_host: 192.168.10.22
+      ansible_port: 2222</code></pre>
+<div class="p">More information on these Ansible parameters can be found in the Ansible User
+                        Guide at <a class="xref" href="https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html#connecting-to-hosts-behavioral-inventory-parameters" rel="external noopener" target="_blank">https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html#connecting-to-hosts-behavioral-inventory-parameters</a>.<div class="note note note_note"><span class="note__title">Note:</span> All other group definitions are
+                            in the <code class="ph codeph no-translate">inventory.yaml</code> files are ignored.</div></div>
+</div>
+<div class="itemgroup info">
+<p class="p">Example:</p>
+<pre class="pre codeblock no-translate"><code>all:
+  vars:
+    ansible_user: centos
+  hosts:
+    host-1:
+      ansible_host: 192.168.10.1
+    host-2:
+      ansible_host: 192.168.10.22
+      ansible_port: 2222</code></pre>
+<p class="p">The fallback collector runs a bash script over SSH and copies the collected
+                        data. The format of the created bundle matches that of <code class="ph codeph no-translate">nkp
+                            diagnose</code> collector-generated bundles.</p>
+<p class="p">Example:</p>
+<pre class="pre codeblock no-translate"><code>
+node-diagnostics/&lt;HOSTNAME_PORT&gt;/data/
+        - dmesg
+        - ....</code></pre>
+<p class="p">Redactors are supported and are in the same format as the main <code class="ph codeph no-translate">nkp
+                            diagnose</code> command. Per node collection, timeouts are supported
+                        using the <code class="ph codeph no-translate">--timeout</code> parameter.</p>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

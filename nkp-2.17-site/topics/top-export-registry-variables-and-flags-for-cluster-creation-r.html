@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Export Registry Variables and Flags for Cluster Creation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers</div>
+    <h1>Export Registry Variables and Flags for Cluster Creation</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc"></p>
+<section class="section">
+<p class="p">If you have a local registry, you must provide additional arguments when creating the
+        cluster. These tell the cluster where to locate the local registry to use by defining the
+        URL. Set the needed environment variable(s) with your registry information:</p>
+<pre class="pre codeblock no-translate"><code>export REGISTRY_URL="&lt;https/http&gt;://&lt;registry-address&gt;:&lt;registry-port&gt;"
+export REGISTRY_CA=&lt;path to the CA on the bastion&gt;
+export REGISTRY_USERNAME=&lt;username&gt;
+export REGISTRY_USERNAME=&lt;password&gt;</code></pre>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing container registry accessible
+          in the VPC that the new cluster nodes will be configured to use a mirror registry when
+          pulling images.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_CA</code>: (optional) the path on the bastion machine to the
+          container registry CA. Konvoy will configure the cluster nodes to trust this CA. This
+          value is only needed if the registry is using a self-signed certificate and the AMIs are
+          not already configured to trust this CA.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_USERNAME</code>: optional, set to a user that has pull access to this
+          registry.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_PASSWORD</code>: optional if username is not set.</li>
+</ul>
+<p class="p">When creating the cluster, apply the variables you defined above during the <code class="ph codeph no-translate">nkp
+          create cluster</code> command with the flags needed for your environment:</p>
+<pre class="pre codeblock no-translate"><code>--registry-mirror-url=${REGISTRY_URL} \
+--registry-mirror-cacert=${REGISTRY_CA} \
+--registry-mirror-username=${REGISTRY_USERNAME} \
+--registry-mirror-password=${REGISTRY_PASSWORD}</code></pre>
+</section>
+</div>
+</body>
+</html>

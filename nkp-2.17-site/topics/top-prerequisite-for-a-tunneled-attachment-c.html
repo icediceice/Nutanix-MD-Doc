@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prerequisites for a Tunneled Attachment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>Prerequisites for a Tunneled Attachment</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Before you enable the tunnel attachment, ensure to:</p>
+<ul class="ul">
+<li class="li">Gain more understanding of this approach by reviewing <a class="xref" href="top-cluster-attachment-with-networkin-restrictions-t.html">Cluster Attachment with Networking Restrictions</a>.</li>
+<li class="li">Review the general requirements at <a class="xref" href="top-requirements-for-attaching-an-existing-cluster-c.html" title="The requirements for attaching an existing cluster are as follows:">Requirements for Attaching an Existing Cluster</a>.</li>
+<li class="li">Ensure that <code class="ph codeph no-translate">kubetunnel</code> is deployed on the Management Cluster. Use
+                the following command to check if <code class="ph codeph no-translate">kubetunnel</code> is deployed:
+                    <pre class="pre codeblock no-translate"><code>kubectl get appdeployments.apps.kommander.d2iq.io -n kommander kubetunnel</code></pre><p class="p">The
+                    output should look similar to this:
+                </p><pre class="pre codeblock no-translate"><code>NAME         APP                 AGE
+kubetunnel   kubetunnel-&lt;version&gt;   5h14m</code></pre></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> Kubetunnel is deployed by default. If you need to install it manually, see <a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a> and ensure you install it on the
+            Management cluster.</div>
+<table class="table frame-bottom" id="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title"><span class="ph uicontrol no-translate">Firewall Rules</span></span></caption><colgroup><col style="width:22.22222222222222%"/><col style="width:33.33333333333333%"/><col style="width:44.44444444444444%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__1"></th>
+<th class="entry" id="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__2">The ingress rule on the Management cluster network must
+                            allow:</th>
+<th class="entry" id="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__3">The egress rule on the Attached or Managed cluster private network
+                            must allow:</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__1">Protocol</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__2">HTTPS (TCP/443) and WebSocket</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__3">HTTPS (TCP/443) and WebSocket</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__1">Source</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__2">Any</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__3">Any node of the Attached or Managed cluster</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__1">Destination</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__2"><span class="ph no-translate">NKP</span> Traefik
+                            Service External IP/URL</td>
+<td class="entry" headers="prerequisite-for-a-tunneled-attachment-c__table_tfk_kw5_v4__entry__3"><span class="ph no-translate">NKP</span> Traefik
+                            Service on the Management cluster</td>
+</tr>
+</tbody></table>
+<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Tunnel Attachment</span>
+<a data-featherlight="../images/tunnel-attachemnent.png" href="../images/tunnel-attachemnent.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Tunnel Attachment" height="100%" src="../images/tunnel-attachemnent.png" width="590"/></a><br/>
+</figure>
+</div>
+</body>
+</html>

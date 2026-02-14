@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP: Scaling Down Node Pools</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Google Cloud Platform (GCP) Infrastructure / GCP Management Tools / GCP: Manage Node Pools</div>
+    <h1>GCP: Scaling Down Node Pools</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">While you can run Cluster Autoscaler, you can also manually scale your node pools
+        down when you need more finite control over your environment.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">If you require 10 machines to run a process, you can only manually set the scaling to
+                run those 10 machines. However, if also using the Cluster Autoscaler, you must stay
+                within your minimum and maximum bounds. This process allows you to scale
+                manually.</p>
+<p class="p">Environment variables, such as defining the node pool name, are set in the <a class="xref" href="top-create-aws-node-pools-t.html" title="Creating a node pool is useful when you need to run workloads that require machines with specific resources, such as a GPU, additional memory, or specialized network or storage hardware.">Prepare the
+                    Environment</a> section on the previous page. If needed, refer to that page
+                to set those variables.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">To scale down a node pool, run.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_tf2_dmm_sbc"><code>nkp scale nodepool ${NODEPOOL_NAME} --replicas=4 --cluster-name=${CLUSTER_NAME}</code></pre>Example
+                    output shows scaling is in
+                    progress.<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_hj2_pb1_sbc"><code>✓ Scaling node pool example to 4 replicas</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After a few minutes, you can list the node pools.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_lkq_qb1_sbc"><code>nkp get nodepools --cluster-name=${CLUSTER_NAME} --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+<p class="p">Example output showing that the number of DESIRED and READY replicas
+                        decreased to 4.</p>
+<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_tyg_cc1_sbc"><code>NODEPOOL                           DESIRED               READY               KUBERNETES VERSION               
+example                            4                     4                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;                      
+gcp-example-md-0                   4                     4                   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In a default cluster, the nodes to delete are selected at random. • CAPI’s
+                    delete policy controls this behavior. However, when using the <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) CLI to scale down a node
+                    pool, it is also possible to specify the Kubernetes Nodes you want to
+                    delete.</span>
+<div class="itemgroup info"><p class="p">To do this, set the flag <code class="ph codeph no-translate">--nodes-to-delete</code> with a list of
+                        nodes as below. This adds an annotation
+                            <code class="ph codeph no-translate">cluster.x-k8s.io/delete-machine=yes</code> to the matching
+                        Machine object that contains <code class="ph codeph no-translate">status.NodeRef</code> with the node
+                        names from
+                    <code class="ph codeph no-translate">--nodes-to-delete</code>.</p><pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_jkc_lc1_sbc"><code>nkp scale nodepools ${NODEPOOL_NAME} --replicas=3 --nodes-to-delete=&lt;&gt; --cluster-name=${CLUSTER_NAME}</code></pre>Output:<pre class="pre codeblock no-translate" id="scale_aws_node_pools_t__codeblock_uz2_mc1_sbc"><code>✓ Scaling node pool example to 3 replicas</code></pre></div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_yxs_ml2_32c">
+<h2 class="title topictitle2" id="ariaid-title2">Scaling Node Pools When Using Cluster Autoscaler </h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">If you configured <a class="xref" href="https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler/cloudprovider/clusterapi" rel="external noopener" target="_blank">the cluster autoscaler</a> for the
+                        <code class="ph codeph no-translate">demo-cluster-md-0</code> node pool, the value of
+                        <code class="ph codeph no-translate">--replicas</code> must be within the minimum and maximum
+                    bounds.</p>
+</section>
+<section><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">For example, assuming you have these annotations:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl annotate machinedeployment ${NODEPOOL_NAME} cluster.x-k8s.io/cluster-api-autoscaler-node-group-min-size=2
+kubectl annotate machinedeployment ${NODEPOOL_NAME} cluster.x-k8s.io/cluster-api-autoscaler-node-group-max-size=6</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Try to scale the node pool to 7 replicas with the command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp scale nodepool ${NODEPOOL_NAME} --replicas=7 --cluster-name=${CLUSTER_NAME}</code></pre>
+<p class="p">Which results in an error similar to:</p>
+<pre class="pre codeblock no-translate"><code> ✗ Scaling node pool example to 7 replicas
+failed to scale nodepool: scaling MachineDeployment is forbidden: desired replicas 7 is greater than the configured max size annotation cluster.x-k8s.io/cluster-api-autoscaler-node-group-max-size: 6</code></pre>
+</div>
+<div class="itemgroup info">Similarly, scaling down to a number of replicas less than the configured
+                            <code class="ph codeph no-translate">min-size</code> also returns an error.</div>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

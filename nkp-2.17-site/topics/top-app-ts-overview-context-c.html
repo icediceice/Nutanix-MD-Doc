@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Applications Context</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Application Troubleshooting</div>
+    <h1>Applications Context</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Application definitions originate from the source Git Repository(ies). They are configured
+      inside the cluster for Flux to consume. The controller that manages Git Repositories is the
+        <code class="ph codeph no-translate">source-controller</code> deployment in the <code class="ph codeph no-translate">kommander-flux</code>
+<span class="ph uicontrol no-translate">Namespace</span>.</p>
+<p class="p">Kommander Applications are deployed as AppDeployments and reference <code class="ph codeph no-translate">Apps</code> and
+        <code class="ph codeph no-translate">ClusterApps</code>. The controller that manages <code class="ph codeph no-translate">Apps</code>,
+        <code class="ph codeph no-translate">ClusterApps</code>, and <code class="ph codeph no-translate">AppDeployments</code> is the
+        <code class="ph codeph no-translate">kommander-appmanagement </code>deployment in the <code class="ph codeph no-translate">kommander</code>
+<span class="ph uicontrol no-translate">Namespace</span>. For more information on AppDeployments, see <a class="xref" href="top-applications-c.html" title="This section includes information on the applications you can deploy in NKP. When installing NKP, an AppDeployment resource is created for each enabled Platform Application.">Applications</a>.</p>
+<p class="p">Each AppDeployment creates a <code class="ph codeph no-translate">Kustomization</code>. The controller that manages
+        <code class="ph codeph no-translate">Kustomizations</code> is the <code class="ph codeph no-translate">kustomize-controller</code> in the
+        <code class="ph codeph no-translate">kommander-flux </code><span class="ph uicontrol no-translate">Namespace</span>.</p>
+<p class="p">Each <code class="ph codeph no-translate">Kustomization</code> typically deploys a few resources, with HelmRelease(s)
+      being the most notable. For the application functionality, these resources should always be
+      ready. Each HelmRelease also consumes a HelmChart. The controller that manages HelmReleases
+      and HelmCharts is the <code class="ph codeph no-translate">helm-controller</code> in the <code class="ph codeph no-translate">kommander-flux</code>
+<span class="ph uicontrol no-translate">Namespace</span>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> The <span class="ph no-translate">NKP</span> Release Notes on the Nutanix
+      Support Portal contains the current version information for Applications.</div>
+</div>
+</body>
+</html>

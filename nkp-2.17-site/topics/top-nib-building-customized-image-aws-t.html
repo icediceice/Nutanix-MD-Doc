@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Custom Image with AWS</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Building a Custom Image with AWS</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can build your own customized image with AWS based on your
+        requirements.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a custom OS image, you can use the <code class="ph codeph no-translate">nkp create image aws</code>
+            command with required flags, or follow the comprehensive procedure below to configure
+            all options using the environment variables:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the operating system:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export OS_TYPE=Operating System Type</code></pre>For more
+                    information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure AWS credentials:</span>
+<div class="itemgroup info">
+<p class="p" dir="ltr">The <span class="ph">NKP</span> CLI uses
+                        AWS credentials to access AWS services. You can provide credentials in one
+                        of the following ways:</p>
+<ul class="ul">
+<li class="li">Set the <code class="ph codeph no-translate">AWS_SHARED_CREDENTIALS_FILE</code> environment
+                            variable to point to your credentials file</li>
+<li class="li">Use the default location at <code class="ph codeph no-translate">~/.aws/credentials</code></li>
+</ul>
+<p class="p" dir="ltr"> The credentials file should contain your AWS access key ID and
+                        secret access key.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the AWS region:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export AWS_REGION=<var class="keyword varname no-translate">AWS region name</var></code></pre>Replace
+                        <code class="ph codeph no-translate">AWS region name</code> with the name of the AWS region where you
+                    want to create the Amazon Machine Image (AMI). For example,
+                        <code class="ph codeph no-translate">us-west-2</code>.<p class="p" dir="ltr"> The system creates the AMI in the
+                        specified AWS region.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) To specify a custom instance type:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export INSTANCE_TYPE=<var class="keyword varname no-translate">Instance type</var></code></pre>Replace
+                        <code class="ph codeph no-translate">Instance-type</code> with the AWS instance type to use for
+                    building the image. For example, <code class="ph codeph no-translate">t3.small</code>.<p class="p" dir="ltr"> If not
+                        specified, the default instance type is <code class="ph codeph no-translate">t3.small</code> for
+                        regular builds or <code class="ph codeph no-translate">g4dn.2xlarge</code> for GPU builds.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a source AMI:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export SOURCE_AMI=<var class="keyword varname no-translate">AMI ID</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">AMI ID</code> with the ID of the AMI to use as
+                        the source.</p>
+<p class="p" dir="ltr"> If not provided, a source AMI will be selected automatically based
+                        on the OS type.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Publish AMI to multiple regions:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export AMI_REGIONS=<var class="keyword varname no-translate">region1,region2,region3</var></code></pre>
+<p class="p" dir="ltr"> Replace <code class="ph codeph no-translate">region1,region2,region3</code> with a
+                        comma-separated list of AWS regions where you want to publish the AMI.</p>
+<p class="p" dir="ltr"> The AMI will be created in the primary region and then copied to
+                        the specified additional regions.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Create a package bundle:</span>
+<div class="itemgroup info">
+<p class="p"><span class="ph">NKP</span> requires Operating
+                        System packages to be available in the base image. These packages are
+                        available in the package repositories accessible over the internet. As
+                        air-gapped environments are restricted from accessing these package
+                        repositories, you must first create a package bundle where the repositories
+                        can be accessed. Then, transfer this bundle to an airgapped environment to
+                        build the OS image in an airgapped environment.</p>
+<p class="p">Download the <span class="ph">NKP</span> air-gapped
+                        bundle from the <a class="xref" href="https://portal.nutanix.com/page/downloads?product=nkp" rel="external noopener" target="_blank">Nutanix portal</a>. For more
+                        information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>. This air-gapped bundle
+                        contains the <span class="ph">NKP</span> artifacts
+                        to build the image. Run the following command in an environment with
+                        internet access to fetch and add the operating system packages, to create a
+                        package bundle for NKP.</p>
+<pre class="pre codeblock no-translate"><code>nkp create package-bundle ${OS_TYPE} --artifacts-directory <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var>
+${FIPS_ENABLED:+--fips}</code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">path_to_artifacts_bundle_DIR</var> with the path to the
+                        artifacts bundle directory.</p>
+<p class="p">The package bundle contains all the necessary packages and artifacts required
+                        to build an NKP compatible OS image in an air-gapped environment.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Required for air-gapped environment and optional for non-air-gapped
+                    environment) Set the artifacts directory:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export ARTIFACTS_DIRECTORY=<var class="keyword varname no-translate">Path to artifacts bundle directory</var></code></pre>
+<p class="p">Replace <var class="keyword varname no-translate">path_to_artifacts_bundle_directory</var> with the path
+                        to the artifacts bundle directory used in the previous step.</p>
+<p class="p" dir="ltr"> The artifacts directory contains the packages and artifacts
+                        required to build the OS image.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create an image for GPU workloads:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export GPU_ENABLED=true</code></pre>
+<p class="p" dir="ltr">When GPU is enabled, the default instance type changes to
+                            <code class="ph codeph no-translate">g4dn.2xlarge</code> (GPU-optimized instance).</p>
+<p class="p" dir="ltr"> The AWS Image Builder installs the necessary GPU drivers in the OS
+                        image.</p>
+<p class="p" dir="ltr"> For more information, see <a class="xref" href="top-create-gpu-image-t.html" title="To enable GPU passthrough or virtual GPU (vGPU) on a Nutanix cluster, create a GPU-compatible operating system image using the Nutanix Kubernetes Platform (NKP) image builder. The NKP image builder generates an operating system image with GPU support, specifying the GPU name, cluster, endpoint, and subnet. For custom VM images with pre-installed vGPU drivers, use the nkp-image-builder with appropriate flags.">Creating an Image for GPU Passthrough or Virtual GPU</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Create a FIPS compliant image:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export FIPS_ENABLED=true</code></pre><p class="p" dir="ltr">The AWS Image
+                        Builder creates a FIPS compliant OS image.</p>For more information about
+                    supported operating systems for AWS, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.<div class="note note note_note"><span class="note__title">Note:</span> For air-gapped FIPS images, ensure you have created a FIPS enabled
+                        OS package bundle.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an NKP compatible OS image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image aws ${OS_TYPE} \
+      ${ARTIFACTS_DIRECTORY:+--artifacts-directory ${ARTIFACTS_DIRECTORY}} \
+      ${GPU_ENABLED:+--gpu} \
+      ${FIPS_ENABLED:+--fips}
+      ${AWS_REGION:+--region ${AWS_REGION}}
+      ${INSTANCE_TYPE:+--instance-type ${INSTANCE_TYPE}} \
+      ${SOURCE_AMI:+--source-ami ${SOURCE_AMI}} \
+      ${AMI_REGIONS:+--ami-regions ${AMI_REGIONS}} \
+</code></pre>
+<p class="p" dir="ltr">The <span class="ph">NKP</span> CLI
+                        command creates an <span class="ph">NKP</span>
+                        compatible OS image with the configuration and environment variables that
+                        you exported in AWS. This image can be used to create new NKP clusters.</p>
+<div class="p">To view all the flags and their purpose, run the following
+                        command:<pre class="pre codeblock no-translate"><code>nkp create image aws --help</code></pre></div>
+<p class="p">For the steps to create a cluster and more information, see <a class="xref" href="top-aws-infrastructure-c.html" title="Configuration types for installing Nutanix Kubernetes Platform (NKP) on AWS Infrastructure.">AWS Infrastructure</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

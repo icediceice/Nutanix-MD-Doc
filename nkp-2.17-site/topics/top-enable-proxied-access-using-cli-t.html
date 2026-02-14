@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enabling a proxied access allows you to access Attached and Managed clusters that are
+        network-restricted, in a private network, firewalled, or at the edge.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This section only applies to clusters with networking restrictions that were attached
+                through a secure tunnel.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">You have attached a network-restricted cluster.</li>
+<li class="li">The Management and network-restricted cluster are on the same <span class="ph no-translate">NKP</span> version.</li>
+<li class="li">You have a domain that you can use to put on top of the network-restricted
+                    cluster’s domain to redirect user requests (Cluster Proxy Domain).</li>
+<li class="li">A DNS record to map your domain to your cluster. There are two supported options
+                    for this:<ul class="ul">
+<li class="li">Manual DNS record creation: <p class="p">Create a DNS record manually. The
+                                record’s A/CNAME value must point to the Management cluster’s
+                                Traefik IP address, URL, or domain. Use one record per proxied
+                                cluster.</p></li>
+<li class="li">Automatic DNS record creation: <p class="p">A service that creates and maintains
+                                your DNS record automatically. For this method, enable the
+                                external-dns service on the Management cluster before configuring
+                                the proxy. For more information, see <a class="xref" href="top-configure-external-dns-with-cli-mngt-or-essential-cluster-t.html" title="This page contains information on how to configure an external-dns service to manage DNS records automatically in your Management or Pro cluster.">Configuring External DNS with the CLI: Management or Pro Cluster</a>.</p></li>
+</ul></li>
+</ul>
+<p class="p">The following pages walk you through enabling the proxied access on the
+                network-restricted cluster. Establish the following environment variables on the
+                Management cluster. For more information on switching cluster contexts, see <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</p>
+<p class="p">The following commands allow you to run most commands without replacing the
+                information manually. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the name
+                    of your network-restricted cluster’s workspace namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the variable to the proxy domain through which your cluster should be
+                    available.</span>
+<div class="itemgroup info">TUNNEL_PROXY_EXTERNAL_DOMAIN=&lt;myclusterproxy.example.com&gt;</div>
+<div class="itemgroup info">
+<p class="p">If you want to use the <code class="ph codeph no-translate">external-dns</code> service, specify a
+                            <code class="ph codeph no-translate">TUNNEL_PROXY_EXTERNAL_DOMAIN</code> that is within the zones
+                        specified in the <code class="ph codeph no-translate">--domain-filter</code> argument of the
+                        external-dns deployment manifest stored on the Management cluster. </p>
+<p class="p">For example, if the filter is set to <code class="ph codeph no-translate">example.com</code>, a possible
+                        domain for the <code class="ph codeph no-translate">TUNNEL_PROXY_EXTERNAL_DOMAIN</code> is
+                            <code class="ph codeph no-translate">myclusterproxy.example.com</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Establish a variable that points to the name of the network-restricted
+                    cluster.</span>
+<div class="itemgroup info"> The name of the network-restricted cluster is established in the
+                    KommanderCluster
+                    object.<pre class="pre codeblock no-translate"><code>NETWORK_RESTRICTED_CLUSTER=&lt;name_of_restricted_cluster&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Given that each cluster can only have one proxy domain, reuse the name of the
+                    network-restricted cluster for the proxy object.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>TUNNEL_PROXY_NAME=${NETWORK_RESTRICTED_CLUSTER}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Obtain the name of the connector and set it to a variable.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>TUNNEL_CONNECTOR_NAME=$(kubectl get kommandercluster -n ${WORKSPACE_NAMESPACE} ${NETWORK_RESTRICTED_CLUSTER} -o template='{{ .spec.clusterTunnelConnectorRef.name }}')</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

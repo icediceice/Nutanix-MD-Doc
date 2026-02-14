@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loading Images for Deployments - Konvoy Pre-provisioned</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade: For Air-gapped Environments Only</div>
+    <h1>Loading Images for Deployments - Konvoy Pre-provisioned</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Copying the artifacts onto the cluster hosts before you begin the
+        upgrade.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For Pre-provisioned air-gapped environments only, you must run konvoy-image upload
+                artifacts to copy the artifacts (<a class="xref" href="top-pre_provAG-define-environ-t.html" title="Outlines how to fulfill the prerequisites for using pre-provisioned infrastructure when using an air-gapped environment.">Pre-provisioned Air-gapped: Prerequisites</a>)
+                onto the cluster hosts before you begin the upgrade the Cluster API (CAPI)
+                components (<a class="xref" href="top-up-ultimate-mgmt-cluster-capi-c.html">Ultimate: Upgrade the Management Cluster CAPI Components</a>)  process later in
+                the upgrade steps.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">The Kubernetes image bundle will be located in
+                        <code class="ph codeph no-translate">kib/artifacts/images</code>. Verify the image and artifacts
+                    exist.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">To verify the image bundles exist, use the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ ls kib/artifacts/images/
+kubernetes-images-<var class="keyword varname no-translate">kubernetes-version</var>-nutanix.1.tar kubernetes-images-<var class="keyword varname no-translate">kubernetes-version</var>-nutanix.1-fips.tar</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">To verify the artifacts for your OS exist in the directory and export
+                            the appropriate variables, use the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ ls artifacts/
+<var class="keyword varname no-translate">kubernetes-version</var>_centos_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz	    <var class="keyword varname no-translate">kubernetes-version</var>_redhat_<var class="keyword varname no-translate">OS-version</var>_x86_64_fips.tar.gz			    containerd-1.6.28-d2iq.1-rhel-<var class="keyword varname no-translate">OS-version</var>-x86_64_fips.tar.gz	pip-packages.tar.gz
+<var class="keyword varname no-translate">kubernetes-version</var>_centos_<var class="keyword varname no-translate">OS-version</var>_x86_64_fips.tar.gz  <var class="keyword varname no-translate">kubernetes-version</var>_rocky_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz			    containerd-1.6.28-d2iq.1-rocky-<var class="keyword varname no-translate">OS-version</var>-x86_64.tar.gz
+<var class="keyword varname no-translate">kubernetes-version</var>_redhat_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz	    <var class="keyword varname no-translate">kubernetes-version</var>_ubuntu_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz			    containerd-1.6.28-d2iq.1-rocky-<var class="keyword varname no-translate">OS-version</var>-x86_64.tar.gz
+<var class="keyword varname no-translate">kubernetes-version</var>_redhat_<var class="keyword varname no-translate">OS-version</var>_x86_64_fips.tar.gz  containerd-1.6.28-d2iq.1-ubuntu-<var class="keyword varname no-translate">OS-version</var>-x86_64.tar.gz
+<var class="keyword varname no-translate">kubernetes-version</var>_redhat_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz           images</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the bundle values with the name from the private registry location,
+                            use the <code class="ph codeph no-translate">export OS_PACKAGES_BUNDLE</code> command as shown in
+                            the example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export OS_PACKAGES_BUNDLE=<var class="keyword varname no-translate">name_of_the_OS_package</var>
+export CONTAINERD_BUNDLE=<var class="keyword varname no-translate">name_of_the_containerd_bundle</var></code></pre>
+<p class="p">For example, for RHEL, set the following:</p>
+<pre class="pre codeblock no-translate"><code>export OS_PACKAGES_BUNDLE=<var class="keyword varname no-translate">kubernetes-version</var>_redhat_<var class="keyword varname no-translate">OS-version</var>_x86_64.tar.gz
+export CONTAINERD_BUNDLE=containerd-1.7.22-nutanix.1-rhel-<var class="keyword varname no-translate">OS-version</var>-x86_64.tar.gz</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> For more information about the supported operating system, see
+                                    <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>. For more information
+                                about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Sample output after uploading the artifacts onto cluster hosts.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate"><code>konvoy-image upload artifacts \
+    --container-images-dir=./kib/artifacts/images/ \
+    --os-packages-bundle=./kib/artifacts/${OS_PACKAGES_BUNDLE} \
+    --containerd-bundle=./kib/artifacts/${CONTAINERD_BUNDLE} \
+    --pip-packages-bundle=./kib/artifacts/pip-packages.tar.gz</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

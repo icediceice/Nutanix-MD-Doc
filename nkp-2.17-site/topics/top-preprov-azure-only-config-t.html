@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned: Replacing the Driver with the Azure Disk CSI Driver</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Prerequisites and Environment Variables</div>
+    <h1>Pre-provisioned: Replacing the Driver with the Azure Disk CSI Driver</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After your bootstrap is running and your cluster is created, you will need to install
+        the Azure Disk CSI Driver on your pre-provisioned Azure Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">The <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) Pre-provisioned provider
+                installs by default the <a class="xref" href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" rel="external noopener" target="_blank">storage-local-static-provisioner</a> CSI
+                driver, which is not suitable for production environments. For this reason, it needs
+                to be replaced by the <a class="xref" href="https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/docs/install-azuredisk-csi-driver.md" rel="external noopener" target="_blank">Azure Disk CSI Driver</a>.</p>
+</section>
+<section class="section prereq" id="preprov_azure_only_config_t__prereq_yms_ckg_sbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul" id="preprov_azure_only_config_t__ul_lyh_2kg_sbc">
+<li class="li">An x86_64-based Linux or macOS machine.</li>
+<li class="li">Download the <code class="ph codeph no-translate">nkp</code> binary for Linux or macOS. To check which
+                    version of <span class="ph no-translate">NKP</span> you installed
+                    for compatibility reasons, run the <code class="ph codeph no-translate">nkp version</code> command.</li>
+<li class="li">A Container engine or runtime installed is required to install <span class="ph no-translate">NKP</span> and bootstrap:<ul class="ul" id="preprov_azure_only_config_t__ul_qg3_vt5_qbc">
+<li class="li">Docker container engine version 27.4.0 installed for Linux or MacOS. For
+                            more information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+<li class="li">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+</ul></li>
+<li class="li">CLI tool Kubectl is used to interact with the running cluster. <a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/tools/#kubectl</a></li>
+<li class="li">Azure CLI. For more information, see <a class="xref" href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli" rel="external noopener" target="_blank">https://docs.microsoft.com/en-us/cli/azure/install-azure-cli</a>.</li>
+<li class="li">A valid Azure account with credentials configured. For more information, see
+                        <a class="xref" href="https://learn.microsoft.com/en-us/azure/aks/concepts-identity" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/aks/concepts-identity</a>.</li>
+<li class="li">Create a custom Azure image using KIB. For more information, see <a class="xref" href="top-nib-building-customized-image-azure-t.html" title="You can build your own customized image with Azure based on your requirements.">Building a Custom Image with Azure</a>.</li>
+<li class="li">For air-gapped environments only:<ul class="ul" id="preprov_azure_only_config_t__ul_nyh_2kg_sbc">
+<li class="li">Ability to download artifacts from the internet and then copy those onto
+                            your Bastion machine.</li>
+<li class="li">Download the Complete <span class="ph no-translate">NKP</span> Air-gapped Bundle
+                            for this release -
+                                <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>.</li>
+<li class="li">An existing local registry to seed the air-gapped environment. For more
+                            information, see <a class="xref" href="top-registry-and-registry-mirrors-c.html">Registry and Registry Mirrors</a>.</li>
+</ul></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> On macOS, Docker runs in a virtual machine. Configure this virtual machine with at
+                least 8GB of memory.</div>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"><span class="ph uicontrol no-translate">Set Environment Variables with Credentials </span>- An Azure Service
+                Principal is needed for deploying resources.  To configure your Azure environment,
+                follow below.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to Azure using the command <code class="ph codeph no-translate">az login</code>.</span>
+<div class="itemgroup info">Example output:<pre class="pre codeblock no-translate" id="preprov_azure_only_config_t__codeblock_fnh_nkg_sbc"><code>[
+  {
+    "cloudName": "AzureCloud",
+    "homeTenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "id": "b1234567-abcd-11a1-a0a0-1234a5678b90",
+    "isDefault": true,
+    "managedByTenants": [],
+    "name": "Mesosphere Developer Subscription",
+    "state": "Enabled",
+    "tenantId": "a1234567-b132-1234-1a11-1234a5678b90",
+    "user": {
+      "name": "user@azuremesosphere.onmicrosoft.com",
+      "type": "user"
+    }
+  }
+]</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an Azure Service Principal (SP) by using the command <code class="ph codeph no-translate">az ad sp
+                        create-for-rbac --role contributor --name "$(whoami)-konvoy"
+                        --scopes=/subscriptions/$(az account show --query id -o tsv)</code>. </span>
+<div class="itemgroup info">This command will rotate the password if an SP with the name exists.</div>
+<div class="itemgroup info">Example output:<pre class="pre codeblock no-translate" id="preprov_azure_only_config_t__codeblock_ixc_skg_sbc"><code>{
+  "appId": "7654321a-1a23-567b-b789-0987b6543a21",
+  "displayName": "azure-cli-2021-03-09-23-17-06",
+  "password": "Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C",
+  "tenant": "a1234567-b132-1234-1a11-1234a5678b90"
+}</code></pre><ul class="ul">
+<li class="li">For air-gapped environments, you need to create a resource management
+                            private link (<a class="xref" href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal</a>) with a private endpoint to ensure
+                            the Azure CSI driver will run correctly in further steps. Private links
+                            enable you to access Azure services over a private endpoint in your
+                            virtual network. For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal</a>.<p class="p">To set up a private link
+                                resource, use the following process. </p><ol class="ol" id="preprov_azure_only_config_t__ol_v2d_tkg_sbc" type="a">
+<li class="li">Create a private resource management link using Azure CLI. For
+                                    more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-commands?tabs=azure-cli#create-resource-management-private-link" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-commands?tabs=azure-cli#create-resource-management-private-link</a></li>
+<li class="li">Create a private link association for the root management group,
+                                    which also references the resource ID for the resource
+                                    management private link. For more information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-commands?tabs=azure-cli#create-private-link-association" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-commands?tabs=azure-cli#create-private-link-association</a>.</li>
+<li class="li">Add a private endpoint referencing the resource management
+                                    private link using the Azure Documentation. For more
+                                    information, see <a class="xref" href="https://learn.microsoft.com/en-us/azure/private-link/create-private-endpoint-cli?tabs=dynamic-ip" rel="external noopener" target="_blank">https://learn.microsoft.com/en-us/azure/private-link/create-private-endpoint-cli?tabs=dynamic-ip</a>.</li>
+</ol></li>
+</ul></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the required environment variables.</span>
+<div class="itemgroup info">Example:<pre class="pre codeblock no-translate" id="preprov_azure_only_config_t__codeblock_chz_5kg_sbc"><code>export AZURE_SUBSCRIPTION_ID="&lt;id&gt;"       # b1234567-abcd-11a1-a0a0-1234a5678b90
+export AZURE_TENANT_ID="&lt;tenant&gt;"         # a1234567-b132-1234-1a11-1234a5678b90
+export AZURE_CLIENT_ID="&lt;appId&gt;"          # 7654321a-1a23-567b-b789-0987b6543a21
+export AZURE_CLIENT_SECRET="&lt;password&gt;"   # Z79yVstq_E.R0R7RUUck718vEHSuyhAB0C
+export AZURE_RESOURCE_GROUP="&lt;resource group name&gt;" # set to the name of the resource group
+export AZURE_LOCATION="westus"            # set to the location you are using</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set your KUBECONFIG environment variable using the command <code class="ph codeph no-translate">export
+                        kubeconfig=${CLUSTER_NAME}.conf</code></span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the Secret with the Azure credentials. The Azure CSI driver will use
+                    this.</span>
+<ol class="ol substeps" id="preprov_azure_only_config_t__substeps_dgw_xkg_sbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create an <code class="ph codeph no-translate">azure.json</code> file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="preprov_azure_only_config_t__codeblock_rlb_clg_sbc"><code>cat &lt;&lt;EOF &gt; azure.json
+{
+  "cloud": "AzurePublicCloud",
+  "tenantId": "$AZURE_TENANT_ID",
+  "subscriptionId": "$AZURE_SUBSCRIPTION_ID",
+  "aadClientId": "$AZURE_CLIENT_ID",
+  "aadClientSecret": "$AZURE_CLIENT_SECRET",
+  "resourceGroup": "$AZURE_RESOURCE_GROUP",
+  "location": "$AZURE_LOCATION"
+}
+EOF</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create the Secret using the command <code class="ph codeph no-translate" id="preprov_azure_only_config_t__codeblock_jln_2lg_sbc">kubectl create secret generic azure-cloud-provider
+                                --namespace=kube-system --type=Opaque
+                                --from-file=cloud-config=azure.json</code>.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install the Azure Disk CSI driver using the command <code class="ph codeph no-translate" id="preprov_azure_only_config_t__codeblock_rb4_glg_sbc">$ curl -skSL
+                            https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;/deploy/install-driver.sh
+                        | bash -s v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt; snapshot
+                    –</code>.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> For more information about the supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the status to see if the driver is ready for use using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n kube-system get pod -o wide --watch -l app=csi-azuredisk-controller
+kubectl -n kube-system get pod -o wide --watch -l app=csi-azuredisk-node</code></pre>
+</div>
+<div class="itemgroup stepresult">Kubernetes knows this is Azure disk and will create clusters on Azure.
+                </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the StorageClass for the Azure Disk CSI Driver using the command <code class="ph codeph no-translate" id="preprov_azure_only_config_t__codeblock_mhq_3lg_sbc">kubectl create -f
+                        https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/master/deploy/example/storageclass-azuredisk-csi.yaml</code>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Change the default storage class to this new StorageClass so that every new
+                    disk will be created in the Azure environment using the command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl patch sc/localvolumeprovisioner -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
+kubectl patch sc/managed-csi -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the StorageClass chosen is currently the default using the command
+                        <code class="ph codeph no-translate" id="preprov_azure_only_config_t__codeblock_dpy_klg_sbc">kubectl get storageclass</code>.</span>
+<div class="itemgroup info">For more information about Azure Disk CSI for persistent storage and changing
+                    the default StorageClass, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers in NKP</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

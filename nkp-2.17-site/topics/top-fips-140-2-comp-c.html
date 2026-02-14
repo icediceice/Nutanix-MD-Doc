@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIPS 140-3 Compliance</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations</div>
+    <h1>FIPS 140-3 Compliance</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Understand FIPS-140 operating mode and requirements.</p>
+<p class="p">Developed by a working group of government, industry operators, and vendors, the Federal
+      Information Processing Standard (FIPS), FIPS-140 defines security requirements for
+      cryptographic modules. FIPS defines what cryptographic cyphers can be used. Kubernetes uses
+      encryption by default between various components, and FIPS support ensures that the ciphers
+      used for those communications meet those standards. The standard provides a broad spectrum of
+      data sensitivity, transaction values, and various application environment security situations.
+      The standard specifies four security levels for each of the eleven requirement areas. Each
+      successive level offers increased security.</p>
+<p class="p">NIST introduced FIPS 140-3 validation by accredited third-party laboratories as a formal,
+      rigorous process to protect sensitive digitally stored information not under Federal security
+      classifications.</p>
+</div>
+</body>
+</html>

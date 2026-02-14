@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Platform Application Dependencies</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Platform Applications</div>
+    <h1>Project Platform Application Dependencies</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Dependencies between project platform applications.</p>
+<p class="p">There are many dependencies between the applications that are deployed to a project’s
+      attached clusters. It is important to note these dependencies when customizing the platform
+      applications to ensure that your services are properly deployed to the clusters. For more
+      information on how to customize platform applications, see <a class="xref" href="top-project-platform-apps-c.html">Project Platform Applications</a>.</p>
+<section class="section"><h2 class="title sectiontitle">Application Dependencies</h2>
+<p class="p">When deploying or troubleshooting applications, it helps to understand how applications
+        interact and may require other applications as dependencies.</p>
+<p class="p">If an application’s dependency does not successfully deploy, the application requiring that
+        dependency does not successfully deploy.</p>
+<p class="p">The following sections detail information about the platform applications.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Logging</h2>
+<p class="p">Collects logs over time from Kubernetes pods deployed in the project namespace. Also
+        provides the ability to visualize and query the aggregated logs.</p>
+<ul class="ul">
+<li class="li"><cite class="cite">project-logging</cite>: Defines resources for the Logging Operator which uses them
+          to direct the project’s logs to its respective Grafana Loki application. For more
+          information, see <a class="xref" href="https://grafana.com/oss/grafana/" rel="external noopener" target="_blank">https://grafana.com/oss/grafana/</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">project-grafana-loki</span>: A horizontally-scalable, highly-available,
+          multi-tenant log aggregation system inspired by Prometheus. For more information, see
+            <a class="xref" href="https://grafana.com/oss/loki/" rel="external noopener" target="_blank">https://grafana.com/oss/loki/</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">project-grafana-logging</span>: Logging dashboard used to view logs
+          aggregated to Grafana Loki. For more information, see <a class="xref" href="https://grafana.com/oss/grafana/" rel="external noopener" target="_blank">https://grafana.com/oss/grafana/</a>.</li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The project logging applications depend on the <a class="xref" href="top-enable-logging_apps-using-ui-t.html" title="How to enable the logging stack through the UI for Workspace-level logging">Enabling Logging Applications Using the UI</a> being deployed.</div>
+<table class="table frame-bottom" id="project-platform-app-dependencies-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Project Platform Application Dependencies</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__1">Application</th>
+<th class="entry" id="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__2">Required Dependencies</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__1">project-logging</td>
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__2">logging-operator (workspace)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__1">project-grafana-loki</td>
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__2">project-logging, grafana-loki (workspace), logging-operator (workspace)</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__1">project-grafana-logging</td>
+<td class="entry" headers="project-platform-app-dependencies-c__table_tfk_kw5_v4__entry__2">project-grafana-loki</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

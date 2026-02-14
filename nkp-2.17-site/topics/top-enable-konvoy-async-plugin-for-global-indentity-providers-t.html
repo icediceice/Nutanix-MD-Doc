@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the Konvoy Async Plugin for Global Identity Providers</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers / Kubectl API Access Using an Identity Provider</div>
+    <h1>Enabling the Konvoy Async Plugin for Global Identity Providers</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Enable the Konvoy Async Plugin to automatically update the token.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">You or a global admin must configure an identity provider to see this option. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the login URL. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To authenticate, select <span class="ph uicontrol no-translate">Konvoy credentials plugin
+                        instructions</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Follow the instructions on the displayed <span class="ph uicontrol no-translate">(Konvoy) Credentials plugin
+                        instructions</span>page.</span>
+<div class="itemgroup info">If you use <span class="ph uicontrol no-translate">Method 1</span> in the instructions documented in
+                    the <span class="ph uicontrol no-translate">(Konvoy) Credentials plugin instructions</span>, then
+                    download a <code class="ph codeph no-translate">kubeconfig</code> file that includes the contexts for all
+                    clusters.</div>
+<div class="itemgroup info">Alternatively,  to switch between clusters, you can use <span class="ph uicontrol no-translate">Method
+                        2</span> to create a <code class="ph codeph no-translate">kubeconfig</code> file per cluster and
+                    use the <code class="ph codeph no-translate">--kubeconfig=</code> flag or <code class="ph codeph no-translate">export
+                        KUBECONFIG=</code> commands.</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you choose <span class="ph uicontrol no-translate">Method 2</span>,
+            the <span class="ph uicontrol no-translate">Set profile name</span> field is not optional if you have
+                <span class="ph">multiple clusters</span> in your environment. Ensure you change the name of the
+            profile for each cluster for which you want to generate a <code class="ph codeph no-translate">kubeconfig</code>
+            file. Otherwise, all clusters will use the same token, which makes cluster
+            authentication vulnerable and can let users access clusters for which they do not have
+            authorization.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

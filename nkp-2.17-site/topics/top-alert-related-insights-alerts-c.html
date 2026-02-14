@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enable NKP-Related Insights Alerts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts</div>
+    <h1>Enable NKP-Related Insights Alerts</h1>
+  </header>
+<div class="body conbody">
+<p class="p">By default, <span class="ph no-translate">NKP Insights</span> analyzes your
+      environment and focuses on troubleshooting issues related to your organization’s workloads.
+      This default configuration provides a baseline or reference point that you can use to start
+      deploying workloads and observe the alerts they may cause.</p>
+<p class="p">However, to ensure compliance with CVE databases or monitor <span class="ph no-translate">NKP</span> resources and your workload resources,
+      you can allow <span class="ph no-translate">NKP Insights</span> to analyze
+      and create alerts for underlying <span class="ph no-translate">NKP</span>
+      resources and Kubernetes components.</p>
+<p class="p">You can do so by enabling customization of <span class="ph">NKP Insights</span> per workspace.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> <span class="ph no-translate">NKP Insights</span> displays alerts
+      related to <code class="ph codeph no-translate">DiskFull</code> and <code class="ph codeph no-translate">PVCFull</code>, regardless of whether they
+      are rooted in your environment’s underlying <span class="ph no-translate">NKP</span> resources, Kubernetes resources, or one
+      of your production workloads. Ensure you have allocated sufficient disk capacity and have
+      assigned adequate storage in your PVC objects to allow your environment to run uninterruptedly
+      and ensure no data is lost.</div>
+</div>
+</body>
+</html>

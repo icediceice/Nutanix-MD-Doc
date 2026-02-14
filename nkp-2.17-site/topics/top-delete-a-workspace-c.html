@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deleting a Workspace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces</div>
+    <h1>Deleting a Workspace</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">In <span class="ph no-translate">NKP</span>, you can delete existing
+        workspaces.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To delete a workspace:</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Workspaces can only be deleted if all the clusters in the workspace have been
+                deleted or detached.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">From the top menu bar, select <span class="ph uicontrol no-translate">Global</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the sidebar menu, select <span class="ph uicontrol no-translate">Workspaces</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the three-dot button to the right of the workspace you want to delete,
+                    and then click <span class="ph uicontrol no-translate">Delete</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Confirm the workspace deletion in the <span class="ph uicontrol no-translate">Delete Workspace</span>
+                    dialog box.</span>
+<div class="itemgroup info">The following procedures are supported for workspaces:<ul class="ul">
+<li class="li"><a class="xref" href="top-deploy-platform-app-using-cli-t.html" title="This topic describes how to use the CLI to enable an application to deploy to managed and attached clusters in a workspace.">Deploying Platform Applications Using CLI</a></li>
+<li class="li"><a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a></li>
+<li class="li"><a class="xref" href="top-platform-apps-dependencies-c.html" title="Platform applications deployed to management and workspace-attached clusters often depend on each other. When you customize these platform applications, identify and document their dependencies to ensure their successful deployment across clusters.">Platform Applications Dependencies For All Clusters</a></li>
+<li class="li"><a class="xref" href="top-workspace-platform-app-defaults-resource-req-c.html" title="Note the resource requirements for the workspace platform applications available within Nutanix Kubernetes Platform (NKP).">Workspace Platform Application Defaults and Resource Requirements</a></li>
+</ul></div>
+</li></ol></section>
+</div>
+</body>
+</html>

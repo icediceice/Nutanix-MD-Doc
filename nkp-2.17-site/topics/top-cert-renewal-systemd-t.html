@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Renewing the Control Plane Certificate Using Systemd Method</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Certificate Renewal</div>
+    <h1>Renewing the Control Plane Certificate Using Systemd Method</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) supports the automated renewal of
+        certificates on the control plane nodes before it expire. This process uses a
+            <code class="ph codeph no-translate">systemd</code> timer and service and applies to all infrastructure providers
+        except for Nutanix, Amazon Elastic Kubernetes Services (EKS), and Azure Kubernetes Services
+        (AKS).</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Before enabling the automated renewal of the control plane certificate, ensure that
+            you meet the following requirements:<ul class="ul">
+<li class="li">Install Python version 3.5 or later on all the control plane hosts</li>
+<li class="li">Complete creating a bootstrap cluster. <p class="p">For more information, see the
+                        procedure to create a bootstrap cluster for your infrastructure
+                        provider.</p></li>
+</ul></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create an <span class="ph no-translate">NKP</span> cluster with
+            automated renewal of control plane certificates using <code class="ph codeph no-translate">systemd</code> timer and
+            service, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">To enable the automated renewal of the control plane certificate, create an <span class="ph no-translate">NKP</span> cluster using the
+                        <code class="ph codeph no-translate">certificate-renew-interval</code> flag.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create cluster <var class="keyword varname no-translate">infrastructure-provider</var> --certificate-renew-interval=60 --cluster-name=long-running</code></pre>
+<p class="p">The supported infrastructure providers are Nutanix, AWS, Azure, GCP,
+                        Pre-provisioned, and vSphere.</p>
+<p class="p">The <code class="ph codeph no-translate">certificate-renew-interval</code> flag indicates the renewal
+                        interval in number of days at which Kubernetes managed PKI certificates
+                        renew automatically.</p>
+<p class="p">For example, a <code class="ph codeph no-translate">certificate-renew-interval</code> value of 60
+                        indicates that the certificate automatically renews every 60 days. A value
+                        of 0 disables the automated renewal of control plane certificate.</p>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Technical Details</span><p class="p">The following manifests on the
+                        control plane hosts are located at
+                            <code class="ph codeph no-translate">/etc/kubernetes/manifests</code>.</p><pre class="pre codeblock no-translate"><code>kube-controller-manager.yaml
+kube-apiserver.yaml
+kube-scheduler.yaml
+kube-proxy.yaml</code></pre><p class="p">You need SUDO access to modify these
+                        manifests.</p><p class="p">The following annotation indicates the time when each
+                        component was reset:</p><pre class="pre codeblock no-translate"><code>metadata:
+  annotations:
+    konvoy.d2iq.io/restartedAt: $(date +%s)</code></pre><p class="p">The
+                            <code class="ph codeph no-translate">systemd</code> method occurs only when the control plane
+                        certificates are older than the interval set at cluster creation. The
+                            <code class="ph codeph no-translate">systemd</code>
+<code class="ph codeph no-translate">timer</code> called <code class="ph codeph no-translate">renew-certs.timer</code> activates
+                        and triggers the associated <code class="ph codeph no-translate">systemd</code> service called
+                            <code class="ph codeph no-translate">renew-certs.service</code> on all the control plane
+                    hosts.</p></div>
+</div></div></section>
+</div>
+</body>
+</html>

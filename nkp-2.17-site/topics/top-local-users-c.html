@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local Users</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security</div>
+    <h1>Local Users</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Nutanix recommends configuring an external identity provider to manage access to your
+    cluster. </p>
+<p class="p">For an overview of the benefits, supported providers, and instructions on how to configure an
+      external identity provider, see Identity Providers.</p>
+<p class="p">However, you can create local users as an alternative, for example, when you want to test
+      RBAC policies quickly. <span class="ph no-translate">NKP</span> automatically
+      creates a unique local user, the <code class="ph codeph no-translate">admin</code> user, but you can create additional
+      local users and assign them other RBAC roles. </p>
+<p class="p">This section shows how to create and manage local users to access your Pro or
+      Management cluster.</p>
+<p class="p">There are two ways in which you can create local users: </p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-create-local-users-during-the-kommander-installation-t.html" title="Create local users after you install the Kommander component of NKP. If you have not already installed Kommander yet and want to create additional users during the installation.">Creating Local Users During the Kommander Installation</a></li>
+<li class="li"><a class="xref" href="top-create-local-users-after-the-kommander-installation-t.html" title="Create local users before you install the Kommander component of NKP. If you have already installed Kommander.">Creating Local Users After the Kommander Installation</a></li>
+</ul>
+</div>
+</body>
+</html>

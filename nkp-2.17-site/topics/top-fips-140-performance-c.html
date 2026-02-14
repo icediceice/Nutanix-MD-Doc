@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIPS 140 Mode Performance Impact</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Konvoy Configurations / FIPS 140-3 Compliance</div>
+    <h1>FIPS 140 Mode Performance Impact</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes the performance impact of operating your cluster in FIPS 140
+    mode.</p>
+<p class="p">The Go language cryptographic module, Goboring, relies on CGO’s foreign function interface to
+      call C-language functions exposed by the cryptographic module. Each call into the C library
+      starts with a base overhead of 200ns.</p>
+<p class="p">One benchmark finds that the time to encrypt a single AES-128 block increased from 13ns to
+      209ns over the internal Golang implementation. The preferred mode of Nutanix’s FIPS module is
+        <code class="ph codeph no-translate">TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384</code>.</p>
+<p class="p">The aggregate impact on a stable control plane seems to be an increase of around 10% CPU
+      utilization over default operation. Workloads that do not directly interact with the control
+      plane are not affected.</p>
+<p class="p">For more information, see <a class="xref" href="https://github.com/golang/go/issues/21525" rel="external noopener" target="_blank">https://github.com/golang/go/issues/21525</a>.</p>
+</div>
+</body>
+</html>

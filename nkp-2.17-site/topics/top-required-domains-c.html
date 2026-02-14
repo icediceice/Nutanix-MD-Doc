@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Required Domains</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking</div>
+    <h1>Required Domains</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">This section describes the required domains for <span class="ph no-translate">NKP</span>.</p>
+<div class="p">You must have access to the following domains through the customer networking rules so that
+      Kommander can download all required images.<div class="note note note_note"><span class="note__title">Note:</span> Enable all the listed domains, including
+        redirections and subdomains.</div></div>
+<ul class="ul">
+<li class="li">docker.io</li>
+<li class="li">gcr.io</li>
+<li class="li">k8s.gcr.io</li>
+<li class="li">mcr.microsoft.com</li>
+<li class="li">quay.io</li>
+<li class="li">us.gcr.io</li>
+<li class="li">registry.k8s.io</li>
+<li class="li">nvcr.io</li>
+<li class="li">pkg-containers.githubusercontent.com</li>
+<li class="li">charts.bitnami.com</li>
+<li class="li">charts.jetstack.io</li>
+<li class="li">charts.rook.io</li>
+<li class="li">cloudnative-pg.io</li>
+<li class="li">grafana.github.io</li>
+<li class="li">helm.goharbor.io</li>
+<li class="li">helm.ngc.nvidia.com</li>
+<li class="li">helm.traefik.io</li>
+<li class="li">jaegertracing.github.io</li>
+<li class="li">kiali.io</li>
+<li class="li">kubecost.github.io</li>
+<li class="li">kubernetes.github.io</li>
+<li class="li">mesosphere.github.io</li>
+<li class="li">open-policy-agent.github.io</li>
+<li class="li">prometheus-community.github.io</li>
+<li class="li">fluent.github.io</li>
+<li class="li">kube-logging.github.io</li>
+<li class="li">raw.githubusercontent.com</li>
+<li class="li">insights.nutanix.com</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">In an air-gapped installation, the required domains need not be accessible.</li>
+<li class="li">For the <span class="ph">NKP</span> Pulse to send its data to
+          Nutanix, you must have access to the following domain through the cluster networking
+          rules: <a class="xref" href="http://insights.nutanix.com/" rel="external noopener" target="_blank">insights.nutanix.com</a>. </li>
+</ul>
+</div>
+</div>
+</body>
+</html>

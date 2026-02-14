@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rook Ceph: Resource Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Storage for Applications / Rook Ceph in NKP</div>
+    <h1>Rook Ceph: Resource Requirements</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">The following is a non-exhaustive list of the resource requirements for long running
+    components of Ceph:</p>
+<table class="table frame-bottom" id="rook-ceph-resource-requirements-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__1">
+<p class="p">Type</p>
+</th>
+<th class="entry" id="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__2">
+<p class="p">Resources</p>
+</th>
+<th class="entry" id="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__3">Total</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__1">CPUs</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__2">
+<p class="p">100m x # of mgr instances (default 2)</p>
+<p class="p">250m x # of mon instances (default 3)</p>
+<p class="p">250m x # of osd instances (default 4)</p>
+<p class="p">100m x # of crashcollector instances (Daemonset that is., # of nodes)</p>
+<p class="p">250m x # of rados gateway replicas (default 2)</p>
+</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__3">~2000m CPU</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__1">Memory</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__2">
+<p class="p">512Mi x # of mgr instances (default 2)</p>
+<p class="p">512Gi x # of mon instances (default 3)</p>
+<p class="p">1Gi x # of osd instances (default 4)</p>
+<p class="p">500Mi x # of rados gateway replicas (default 2)</p>
+</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__3">~8Gi Memory</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__1">Disk</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__2">
+<p class="p">4 x 40Gi PVCs with <code class="ph codeph no-translate">Block</code> mode for ObjectStorageDaemons (see  <a class="xref" href="https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings" rel="external noopener" target="_blank">https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings</a>).</p>
+<p class="p">3 x 10Gi PVCs with <code class="ph codeph no-translate">Block</code> or <code class="ph codeph no-translate">FileSystem</code> mode for
+                Mons (see <a class="xref" href="https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#mon-settings" rel="external noopener" target="_blank">https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#mon-settings</a>).).</p>
+</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__3">190Gi </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__1">Nodes</td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__2">4 x nodes to satisfy the requirement of 4 x 40Gi PVCs with <code class="ph codeph no-translate">Block</code>
+              mode for ObjectStorageDaemons (see <a class="xref" href="https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings" rel="external noopener" target="_blank">https://rook.io/docs/rook/latest/CRDs/Cluster/ceph-cluster-crd/#storage-selection-settings</a>).
+                <p class="p">Each PVC has a toleration and a dynamic affinity.</p></td>
+<td class="entry" headers="rook-ceph-resource-requirements-r__table_tfk_kw5_v4__entry__3">4 Nodes</td>
+</tr>
+</tbody></table>
+<section class="section">
+<p class="p">Your default <code class="ph codeph no-translate">StorageClass</code> should support creation of
+          <code class="ph codeph no-translate">PersistentVolume</code>s  created by Ceph with that satisfy the
+          <code class="ph codeph no-translate">volumeMode: Block</code>.</p>
+</section>
+</div>
+</body>
+</html>

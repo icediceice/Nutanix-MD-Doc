@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a TunnelProxy Object</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions / Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</div>
+    <h1>Creating a TunnelProxy Object</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">In the Management cluster, create a <code class="ph codeph no-translate">TunnelProxy</code> object for
+                    your proxied cluster and assign it a unique domain. This domain forwards all
+                    user authentication requests through the Management cluster and is used to
+                    generate a URL that exposes the cluster's dashboards
+                        (<code class="ph codeph no-translate">clusterProxyDomain</code>).</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Do one of the following.</span>
+<ul class="ul choices">
+<li class="li choice">To back the domain, you require both a certificate and a DNS record. If
+                        you choose the default configuration, <span class="ph no-translate">NKP</span> will handle the
+                        certificate creation (self-signed certificate), but you must create a DNS
+                        record manually.</li>
+<li class="li choice">
+<p class="p">Alternatively, you can set up a different Certificate Authority to handle
+                            the certificate creation and rotation for your domain. You can also set
+                            up the <code class="ph codeph no-translate">external-dns</code> service to automatically create a
+                            DNS record.</p>
+</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Here are some examples of possible configuration combinations.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Ensure you set the required variables.</li>
+<li class="li">Ensure you run the following commands on the Management cluster. For
+                                more information on switching cluster contexts, <a class="xref" href="top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>.</li>
+</ul>
+<ul class="ul">
+<li class="li">Example 1: <a class="xref" href="top-example1-domain-with-default-certificate-and-automatic-dns-record-creation-r.html">Example 1: Domain with Default Certificate and Automatic DNS Record Creation (Requires External DNS)</a></li>
+<li class="li">Example 2: <a class="xref" href="top-example2-domain-with-default-certificate-and-default-dns-setup-r.html">Example 2: Domain with Default Certificate and Default DNS Setup (Requires Manually-created DNS)</a></li>
+<li class="li">Example 3: <a class="xref" href="top-example3-domain-with-auto-generated-acme-certificate-and-automatic-dns-record-creation-r.html">Example 3: Domain with Auto-generated ACME Certificate and Automatic DNS Record Creation (Requires External DNS)</a></li>
+<li class="li">Example 4: <a class="xref" href="top-example4-domain-with-custom-certificate-and-automatic-dns-record-creation-r.html">Example 4: Domain with Custom Certificate (Requires Certificate Secret) and Automatic DNS Record Creation (Requires External DNS)</a></li>
+</ul>
+</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

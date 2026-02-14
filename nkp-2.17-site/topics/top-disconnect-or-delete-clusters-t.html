@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disconnecting or Deleting Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management</div>
+    <h1>Disconnecting or Deleting Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Disconnect or delete a cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When you attach a cluster that was not created with Kommander, you can later detach
+                it. This does not alter the cluster's running state but simply removes it from the
+                    <span class="ph no-translate">NKP</span> UI. User workloads,
+                platform services, and other Kubernetes resources are not cleaned up at detach.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> After successfully detaching the cluster, manually disconnect the
+                attached cluster's Flux installation from the management Git repository. Otherwise,
+                changes to apps in the managed cluster's workspace will still be reflected on the
+                cluster you just detached. Ensure your <code class="ph codeph no-translate">nkp</code> configuration references
+                the target cluster. You can do this by setting the <code class="ph codeph no-translate">KUBECONFIG</code>
+                environment variable to the appropriate <code class="ph codeph no-translate">kubeconfig</code> file location.
+                For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/" rel="external noopener" target="_blank">https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/</a>. An alternative to initializing the
+                    <code class="ph codeph no-translate">KUBECONFIG</code> environment variable is to use the
+                    <code class="ph codeph no-translate">–kubeconfig=cluster_name.conf</code> flag. Then, run <code class="ph codeph no-translate">kubectl
+                    -n kommander-flux patch gitrepo management -p '{"spec":{"suspend":true}}' --type
+                    merge</code> to make the cluster's workloads not managed by Kommander,
+                anymore.</div>
+<p class="p">If you created a managed cluster with Kommander, you cannot disconnect it, but you
+                can delete it. This completely removes the cluster and all of its cloud assets. </p>
+<p class="p">We recommend deleting a managed cluster through the <span class="ph no-translate">NKP</span> UI.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you delete the Management (Konvoy) cluster, you can not use
+                Kommander to delete any Managed clusters created by Kommander. If you want to delete
+                all clusters, ensure you delete any Managed clusters before finally deleting the
+                Management cluster.</div>
+<p class="p"><span class="ph uicontrol no-translate">Statuses</span>: For a list of possible states a cluster can have
+                when it is getting disconnected or deleted, see <a class="xref" href="top-cluster-statuses-r.html" title="A cluster card’s status line displays both the current status and the version of Kubernetes running in the cluster.">Cluster Statuses</a>.</p>
+<p class="p"><span class="ph uicontrol no-translate">Troubleshooting</span>: I cannot detach an attached cluster that is
+                “Pending,” OR the cluster I deleted through the CLI still appears in the UI with an
+                “Error” state.</p>
+<p class="p">Sometimes, detaching or deleting a Kubernetes cluster causes that cluster to get
+                stuck in a “Pending” or “Error” state. This can happen because the wrong
+                    <code class="ph codeph no-translate">kubeconfig</code> file is used or the cluster is just not reachable.
+                In order to detach the cluster so it does not show in the UI, follow these
+                steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Determine the <code class="ph codeph no-translate">KommanderCluster</code> resource backing the cluster
+                    you tried to attach/detach.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n WORKSPACE_NAMESPACE get kommandercluster</code></pre>
+</div>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> with the actual current workspace
+                    name. You can find this name by going to
+                        <code class="ph codeph no-translate">https://YOUR_CLUSTER_DOMAIN_OR_IP_ADDRESS/nkp/kommander/dashboard/workspaces</code>
+                    in your browser.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n WORKSPACE_NAMESPACE delete kommandercluster CLUSTER_NAME</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If the resource does not go after a short time, remove its finalizers.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n WORKSPACE_NAMESPACE patch kommandercluster CLUSTER_NAME --type json -p '[{"op":"remove", "path":"/metadata/finalizers"}]'</code></pre>
+</div>
+<div class="itemgroup info">This removes the cluster from the <span class="ph no-translate">NKP</span> UI.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

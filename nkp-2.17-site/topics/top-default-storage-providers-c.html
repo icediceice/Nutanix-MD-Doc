@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Default Storage Providers</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / Storage</div>
+    <h1>Default Storage Providers</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When deploying <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) using a supported cloud provider (AWS,
+      Azure, or GCP), <span class="ph no-translate">NKP</span> automatically
+      configures native storage drivers for the target platform. In addition, <span class="ph no-translate">NKP</span> deploys a default storage class for
+      provisioning dynamic volumes creation. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/storage-classes/" rel="external noopener" target="_blank">Storage Classes</a> and <a class="xref" href="https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/" rel="external noopener" target="_blank">Dynamic Volume Provisioning</a></p>
+<p class="p">The following table lists the driver and default StorageClass for each supported cloud
+      provisioner:</p>
+<table class="table frame-bottom" id="default_storage_providers_c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Default StorageClass for Supported Cloud Provisioners</span></caption><colgroup><col style="width:14.285714285714285%"/><col style="width:28.57142857142857%"/><col style="width:28.57142857142857%"/><col style="width:28.57142857142857%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="default_storage_providers_c__table_tfk_kw5_v4__entry__1">Cloud Provisioner</th>
+<th class="entry" id="default_storage_providers_c__table_tfk_kw5_v4__entry__2">Version</th>
+<th class="entry" id="default_storage_providers_c__table_tfk_kw5_v4__entry__3">Driver</th>
+<th class="entry" id="default_storage_providers_c__table_tfk_kw5_v4__entry__4">Default Storage Class</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">Nutanix</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">3.3.8</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=CSI-Volume-Driver-v3_3:CSI-Volume-Driver-v3_3" rel="external noopener" target="_blank">nutanix-csi-driver</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">nutanix-volume</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">AWS</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">1.51</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://github.com/kubernetes-sigs/aws-ebs-csi-driver" rel="external noopener" target="_blank">aws-ebs-csi-driver</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">ebs-sc</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">Azure</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">1.33.5</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://github.com/kubernetes-sigs/azuredisk-csi-driver" rel="external noopener" target="_blank">azuredisk-csi-driver</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">azuredisk-sc</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">Pre-provisioned</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">2.8.0</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" rel="external noopener" target="_blank">local-static-provisioner</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">localvolumeprovisioner</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">vSphere</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">3.4.0</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://github.com/kubernetes-sigs/vsphere-csi-driver" rel="external noopener" target="_blank">vsphere-csi-driver</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">vsphere-raw-block-sc</code></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__1">GCP</td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__2"><code class="ph codeph no-translate">1.15.4</code></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__3"><a class="xref" href="https://github.com/kubernetes-sigs/gcp-compute-persistent-disk-csi-driver/releases/tag/v1.15.4" rel="external noopener" target="_blank">gcp-compute-persistent-disk-csi-driver</a></td>
+<td class="entry" headers="default_storage_providers_c__table_tfk_kw5_v4__entry__4"><code class="ph codeph no-translate">csi-gce-pd</code></td>
+</tr>
+</tbody></table>
+<div class="note note note_note" id="default_storage_providers_c__note_pr1_zll_pbc"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> uses the
+      local static provisioner as the default storage provider for pre-provisioned clusters.
+      However, <code class="ph codeph no-translate">localvolumeprovisioner</code> is not suitable for production use. Use a
+      Kubernetes CSI that is compatible with storage that is suitable for production.<p class="p">You can
+        choose from any storage option available for Kubernetes. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Types of Volumes</a>. To disable the default that <span class="ph no-translate">NKP</span> deploys, set the default StorageClass
+          <code class="ph codeph no-translate">localvolumeprovisioner</code> as non-default. Then, set the newly created
+        StorageClass to default by following the commands in the Changing the default StorageClass
+        topic in the Kubernetes documentation. For more information, see <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Default Storage Class</a>.</p><p class="p">When a default
+        StorageClass is specified, you can create PVCs without specifying the StorageClass. For
+        instance, to request a volume using the default provisioner, create a PVC with the following
+        configurations:</p><pre class="pre codeblock no-translate" id="default_storage_providers_c__codeblock_yjb_cml_pbc"><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: my-pv-claim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 4Gi</code></pre></div>
+<p class="p">To start the provisioning of a volume, launch a pod that references the PVC:</p>
+<pre class="pre codeblock no-translate" id="default_storage_providers_c__codeblock_hfq_dml_pbc"><code>...
+    volumeMounts:
+    - mountPath: /data
+      name: persistent-storage
+...
+  volumes:
+  - name: persistent-storage
+    persistentVolumeClaim:
+      claimName: my-pv-claim</code></pre>
+<div class="note note note_note" id="default_storage_providers_c__note_hx5_2ml_pbc"><span class="note__title">Note:</span> To specify a StorageClass that references a storage policy when
+      making a PVC and specify a name in <code class="ph codeph no-translate">storageClassName</code>. If left blank, the
+      default StorageClass is used. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/#class-1" rel="external noopener" target="_blank">Class</a>.</div>
+</div>
+</body>
+</html>

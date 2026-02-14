@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Infrastructure</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / NKP Concepts and Terms</div>
+    <h1>Pre-provisioned Infrastructure</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The pre-provisioned infrastructure allows the deployment of Kubernetes using <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) to pre-existing machines. Other
+      providers, such as <span class="ph no-translate">Nutanix AHV</span>, vSphere, AWS, or Azure, automatically provision the machines
+      before Kubernetes is deployed. On most infrastructures (including <span class="ph no-translate">Nutanix AHV</span> and cloud
+      providers), <span class="ph no-translate">NKP</span> provisions the actual nodes
+      automatically as part of deploying a cluster. It creates the virtual machine (VM) using the
+      appropriate image and then handles the networking and installation of Kubernetes.</p>
+<p class="p">However, <span class="ph no-translate">NKP</span> can also work with
+      pre-provisioned infrastructure in which you provision the VMs for the nodes. You can
+      pre-provision nodes for <span class="ph no-translate">NKP</span> on bare metal,
+      <span class="ph no-translate">Nutanix AHV</span>, or cloud. Pre-provisioned and vSphere combine the physical (on-premises bare
+      metal) and virtual machines (<span class="ph no-translate">Nutanix AHV</span>).</p>
+<section class="section" id="nkp_what_preprov_c__section_e42_xz3_kbc"><h2 class="title sectiontitle">Usage of Pre-provisioned Environments</h2>
+<p class="p">Pre-provisioned environments is often used in bare metal deployments, where you deploy your
+        OS (see <a class="xref" href="top-nkp-cluster-types-c.html">Cluster Types</a> (such as ﻿Red Hat Enterprise Linux (RHEL) or
+        Ubuntu, and so on) on physical machines. Creating a pre-provisioned cluster as an
+        Infrastructure Operations Manager, you are responsible for allocating compute resources,
+        setting up networking, and collecting IP and Secure Shell (SSH) information to <span class="ph">NKP</span>. You can then provide all the required
+        details to the pre-provisioned provider to deploy Kubernetes. These operations are done
+        manually or with the help of other tools.</p>
+<p class="p">In pre-provisioned environments, <span class="ph">NKP</span>
+        handles your cluster’s life cycle (installation, upgrade, node management, and so on). <span class="ph">NKP</span> installs Kubernetes, performs monitoring
+        and logging applications, and has its own UI.</p>
+<p class="p">The main use cases for the pre-provisioned provider are:</p>
+<ul class="ul" id="nkp_what_preprov_c__ul_mjl_zz3_kbc">
+<li class="li">On-premises clusters.</li>
+<li class="li">Cloud or Infrastructure as a Service (IaaS) environments that do not currently have a
+            <span class="ph no-translate">NKP</span>-supported infrastructure
+          provider.</li>
+<li class="li">Cloud environments, you must use pre-defined infrastructure instead of having one of the
+          supported cloud providers create it for you.</li>
+</ul>
+<p class="p">In an environment with access to the Internet, you can retrieve artifacts from specialized
+        repositories dedicated to them, such as docker images from the DockerHub and Helm Charts
+        from a dedicated Helm Chart repository. However, in an air-gapped environment, you need
+        local repositories to store Helm charts, docker images, and other artifacts. Tools such as
+        JFrog, Harbor, and Nexus handle multiple types of artifacts in a single local
+        repository.</p>
+</section>
+<section class="section" id="nkp_what_preprov_c__section_mjp_21j_kbc"><h2 class="title sectiontitle">Related Information</h2>
+<p class="p">For information on related topics or procedures see <a class="xref" href="top-preprov-install-options-c.html" title="Pre-provisioned infrastructure is provided for non-air-gapped and air-gapped environments.">Pre-provisioned Installation Options</a>.</p>
+</section>
+</div>
+</body>
+</html>

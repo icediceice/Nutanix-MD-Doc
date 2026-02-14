@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kubectl API Access Using an Identity Provider</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Operations / Identity Providers</div>
+    <h1>Kubectl API Access Using an Identity Provider</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">After installing <span class="ph no-translate">NKP</span>, a single user with admin rights and static credentials is
+    available. However, static credentials are hard to manage and replace.</p>
+<p class="p">To allow other users and user groups to access your environment, Nutanix recommends setting
+      up an external identity provider. Users added through an identity provider do not have static
+      credentials, but have to generate a token to gain access to your environment’s
+        <code class="ph codeph no-translate">kubectl</code> API. This token ensures that certificates are rotated continuously
+      for security reasons. </p>
+<p class="p">There are two options for the generation of this token: </p>
+<table class="table frame-bottom" id="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Token Generation</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:66.66666666666666%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__1">Method</th>
+<th class="entry" id="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__2">How Often Does the User Have to Generate a Token?</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__1">Generating a token</td>
+<td class="entry" headers="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__2">User must log in with credentials and manually generate a
+                <code class="ph codeph no-translate">kubeconfig</code> file with a fresh token every 24 hours. </td>
+</tr>
+<tr class="row">
+<td class="entry" headers="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__1">Enabling the Konvoy Async Plugin </td>
+<td class="entry" headers="kubectl-api-access-using-identity-provider-c__table_tfk_kw5_v4__entry__2">User configures the <code class="ph codeph no-translate">Konvoy Async Plugin</code> so the authentication is
+              routed through Dex's <code class="ph codeph no-translate">oidc</code> and the token is generated automatically.
+              By enabling the plugin, the user is routed to an additional login procedure for
+              authentication, but they no longer have to generate a token manually in the
+              UI.</td>
+</tr>
+</tbody></table>
+<p class="p">The instructions for either generating a token manually or enabling the Konvoy Async Plugin
+      differ slightly depending on whether you configured the identity provide globally for all the
+      workspaces, or individually for a single workspace.</p>
+</div>
+</body>
+</html>

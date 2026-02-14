@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments</div>
+    <h1>Security</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Security measures and best practices to ensure the secure and efficient operation of
+    FluxCD in multi-tenant environments on workload clusters.</p>
+<p class="p">This section details the security measures implemented within Project Deployments to ensure
+      secure multi-tenant deployments on workload clusters. These measures are designed to minimize
+      the risk of unauthorized access and maintain the integrity of individual tenant
+      environments.</p>
+<section class="section"><h2 class="title sectiontitle">Automated Service Account Generation and Namespace Restriction</h2>
+<p class="p">When a cluster administrator uses the NKP Project CD feature to manage Git repositories, a
+        dedicated service account is automatically generated. This service account with the same
+        name as the Project name is configured with limited RBAC permissions, restricting its access
+        solely to the namespace where the resources are provisioned. This service account is applied
+        on the root <var class="keyword varname no-translate">Kustomization</var> pointing to the GitRepository and all the
+        generated <var class="keyword varname no-translate">Kustomization</var> and <var class="keyword varname no-translate">HelmRelease</var> resources.
+        This prevents tenants from accessing or modifying resources outside their designated
+        namespace, ensuring isolation and avoiding potential conflicts.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Benefits of Namespace Restriction</h2>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Enhanced Security:</span> By limiting the service account's permissions
+          to a specific namespace, we prevent unauthorized access to cluster-scoped resources, such
+          as <var class="keyword varname no-translate">ClusterRoleBindings</var> and <var class="keyword varname no-translate">ClusterRoles</var>. This
+          mitigates privilege escalation risk and ensures tenants can only manage resources within
+          their environment.</li>
+<li class="li"><span class="ph uicontrol no-translate">Simplified Management:</span> The automated generation of the service
+          account with pre-configured, namespace-specific permissions simplifies the deployment
+          process for cluster administrators. They do not need to manually create and configure
+          service accounts for each tenant, reducing the administrative overhead.</li>
+<li class="li"><span class="ph uicontrol no-translate">Improved Isolation:</span> Namespace restriction ensures tenants operate
+          in isolated environments, preventing deployment interference and minimizing potential
+          security breaches' impact. If a security issue arises within one tenant's namespace, it is
+          contained within that namespace and does not affect other tenants.</li>
+</ul>
+</section>
+<section class="section"><h2 class="title sectiontitle">Best Practices for Multi-tenant Deployments</h2>
+<p class="p">In addition to the automated security measures, we recommend the following best practices
+        for secure multi-tenant deployments:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Regularly Review RBAC Permissions:</span> Periodically review the RBAC
+          permissions assigned to the automatically generated service accounts to ensure that they
+          align with the tenant's requirements and security policies.</li>
+<li class="li"><span class="ph uicontrol no-translate">Implement Network Policies:</span> Use network policies to control
+          traffic flow between namespaces and further enhance the isolation between tenants.</li>
+<li class="li"><span class="ph uicontrol no-translate">Monitor Resource Usage:</span> Monitor resource usage within each
+          namespace to identify potential anomalies and prevent resource starvation.</li>
+<li class="li"><span class="ph uicontrol no-translate">Gatekeeper Constraints:</span> To enforce rules at the resource level,
+          custom gatekeeper constraints must be implemented. This allows for fine-grained control
+          over resource creation and modification, further enhancing security and compliance.</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

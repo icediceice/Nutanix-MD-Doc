@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating an Image for GPU Passthrough or Virtual GPU</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs</div>
+    <h1>Creating an Image for GPU Passthrough or Virtual GPU</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To enable GPU passthrough or virtual GPU (vGPU) on a Nutanix cluster, create a
+        GPU-compatible operating system image using the <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) image builder. The <span class="ph">NKP</span> image builder generates an operating
+        system image with GPU support, specifying the GPU name, cluster, endpoint, and subnet. For
+        custom VM images with pre-installed vGPU drivers, use the <code class="ph codeph no-translate">nkp-image-builder</code>
+        with appropriate flags.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>Before creating a vGPU enabled operating system image, ensure that you meet the
+            following requirements:<ul class="ul">
+<li class="li">Access to the NVIDIA licensing portal.</li>
+<li class="li">Install the corresponding guest driver runfile for the NVIDIA vGPU host
+                    driver.</li>
+<li class="li">Install the NVIDIA vGPU host drivers on <span class="ph no-translate">Nutanix AHV</span>.</li>
+<li class="li">Choose the correct driver version. For more information, see <a class="xref" href="https://portal.nutanix.com/page/compatibility-interoperability-matrix/nvidia-drivers" rel="external noopener" target="_blank">Nutanix Compatibility Matrix</a>.</li>
+</ul><div class="note note note_note"><span class="note__title">Note:</span> vGPU is supported from <span class="ph">NKP</span>
+                version 2.16.0.</div></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a worker node with NVIDIA GPU passthrough or vGPU support, create an
+            image using NKP image builder with NVIDIA drivers enabled as follows:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to the <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To create a GPU passthrough image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix --gpu-name=${GPU_NAME} --cluster=${NUTANIX_CLUSTER_NAME} --endpoint=${NUTANIX_PC_ENDPOINT} --subnet=${NUTANIX_SUBNET}  ubuntu-<var class="keyword varname no-translate">OS-version</var></code></pre>
+<p class="p">For more information about supported operating system, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure that the subnet provided has external connectivity to configure the
+                        machine. If you are unable to create a machine in a subnet with external
+                        connectivity, use a bastion hots with the following flags.</div>
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix --gpu-name=${GPU_NAME} --cluster=${NUTANIX_CLUSTER_NAME} --endpoint=${NUTANIX_PC_ENDPOINT} --subnet=${NUTANIX_SUBNET} \
+    --bastion-host=${BASTION_IP} --bastion-username=${BASTION_SSH_USERNAME} --bastion-private-key-file=path/to/private_key.pem \
+    ubuntu-<var class="keyword varname no-translate">OS-version</var></code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">The commands returns the following output:</p>
+</div>
+<div class="itemgroup info"><samp class="ph systemoutput sysout">--&gt; nutanix.kib_image: <var class="keyword varname no-translate">&lt;Name of the GPU OS image
+                            created by NKP CLI&gt;</var></samp></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To create a custom VM image with vGPU drivers:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image nutanix \
+  --vgpu-runfile=/path/to/NVIDIA-Linux-x86_64-535.183.01-grid.run \
+  --subnet="${NUTANIX_SUBNET}" \
+  --gpu-name="${VGPU_PROFILE}" \
+  --cluster ncn-dev-sandbox-gpu \
+  --endpoint pc.dev.nkp.sh \
+  --output-directory=output_dir/ \
+  ubuntu-<var class="keyword varname no-translate">OS-version</var></code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

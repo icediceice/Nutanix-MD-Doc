@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling Pulse</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Pulse Telemetry in NKP / Configuring Pulse</div>
+    <h1>Enabling Pulse</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">When you log into <span class="ph">NKP</span> for the first
+        time, you will see the Pulse modal with an option to enable the same. Pulse, when enabled,
+        lets you share data about your application usage with Nutanix.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>Enabling Pulse in <span class="ph">NKP</span>. <div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">The Pulse tab is visible only to the global admin user. </li>
+<li class="li">You see the Pulse tab only if you are using the following licenses: Starter,
+                        Pro and Ultimate. </li>
+</ul>
+</div></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to <span class="ph">NKP</span> UI
+                    dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the workspace header drop-down, select <span class="ph uicontrol no-translate">Global</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the sidebar menu, select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Settings</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Pulse.</span></span> Screen to enable Pulse is displayed.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Enable</span>. A message confirms that the Pulse
+                    enablement is in progress.  </span>
+<div class="itemgroup stepresult">The <strong class="ph b">Pulse Status</strong> will be displayed after a few minutes.<div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> If the Pulse enablement fails, disable and re-enable the Pulse.</div>
+</div></div>
+</li></ol></section>
+</div>
+</body>
+</html>

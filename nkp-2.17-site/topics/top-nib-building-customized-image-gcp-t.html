@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Custom Image with GCP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Image Builder</div>
+    <h1>Building a Custom Image with GCP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can build your own customized image with GCP based on your
+        requirements.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To create a custom OS image, you can use the <code class="ph codeph no-translate">nkp create image gcp</code>
+            command with required flags, or follow the comprehensive procedure below to configure
+            all options using the environment variables:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the terminal with access to <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the operating system:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export OS_TYPE=Operating System Type</code></pre>For more
+                    information, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure GCP credentials:</span>
+<div class="itemgroup info">Set the <code class="ph codeph no-translate">GOOGLE_APPLICATION_CREDENTIALS</code> environment variable
+                    to point to your GCP service account key
+                    file:<pre class="pre codeblock no-translate"><code>export GOOGLE_APPLICATION_CREDENTIALS=Path to service account key file</code></pre>Replace
+                        <code class="ph codeph no-translate">Path to service account key file</code> with the path to your GCP
+                    service account JSON key file. The <span class="ph">NKP</span> CLI uses these credentials
+                    to access GCP services.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the GCP project ID:</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate"><code>export GCP_PROJECT_ID=GCP project ID
+</code></pre>Replace <code class="ph codeph no-translate">GCP project ID</code> with your GCP project ID where
+                    you want to create the image.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Choose the GCP region:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export GCP_REGION=GCP region</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">GCP region</code> with the GCP region where you
+                        want to launch the instance for building the image. For example,
+                            <code class="ph codeph no-translate">us-west1</code>.</p>
+<p class="p" dir="ltr"> If not specified, the default value is
+                        <code class="ph codeph no-translate">us-west1</code>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify a custom network:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export NETWORK=Network path</code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">Network path</code> with the path to the GCP
+                        network to create an image.</p>
+<p class="p" dir="ltr">The network path format is:
+                                <code class="ph codeph no-translate">projects/PROJECT_ID/global/networks/<var class="keyword varname no-translate">NETWORK_NAME</var></code></p>
+<p class="p" dir="ltr"> If not specified, the default network will be used.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Specify image storage locations:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export IMAGE_STORAGE_LOCATIONS=<var class="keyword varname no-translate">location1,location2,location3</var></code></pre>
+<p class="p" dir="ltr">Replace <code class="ph codeph no-translate">location1,location2,location3</code> with a
+                        comma-separated list of GCP locations where you want to store the image.</p>
+<p class="p" dir="ltr"> The image will be stored in the specified locations for better
+                        availability and performance.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an NKP compatible OS image:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create image gcp ${OS_TYPE} \
+     --project-id ${GCP_PROJECT_ID} \
+     ${GCP_REGION:+--region ${GCP_REGION}} \
+     ${NETWORK:+--network ${NETWORK}} \
+     ${IMAGE_STORAGE_LOCATIONS:+--image-storage-locations ${IMAGE_STORAGE_LOCATIONS}}
+</code></pre>
+<p class="p" dir="ltr">The <span class="ph">NKP</span> CLI
+                        command creates an <span class="ph">NKP</span>
+                        compatible OS image with the configuration and environment variables that
+                        you exported in GCP. This image can be used to create new NKP clusters.</p>
+<div class="p">To view all the flags and their purpose, run the following
+                        command:<pre class="pre codeblock no-translate"><code>nkp create image gcp --help</code></pre></div>
+<p class="p">For the steps to create a cluster, see <a class="xref" href="top-gcp-create-new-cluster-t.html" title="Create a Google Cloud Platform (GCP) Cluster in a non-air-gapped environment.">GCP Creating a Cluster</a>.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

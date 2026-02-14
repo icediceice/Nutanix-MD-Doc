@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Role Binding with VirtualGroup</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Role Bindings</div>
+    <h1>Role Binding with VirtualGroup</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">In <span class="ph no-translate">NKP</span>, <code class="ph codeph no-translate">VirtualGroup</code> is a list of subjects that can be assigned to
+    several different kinds of roles, including: </p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">ClusterRole</code> for cluster-scoped objects</li>
+<li class="li"><code class="ph codeph no-translate">WorkspaceRole</code> for workspace-scoped objects</li>
+<li class="li"><code class="ph codeph no-translate">ProjectRole</code> for project-scoped objects</li>
+</ul>
+<p class="p">In order to define which <code class="ph codeph no-translate">VirtualGroup</code>(s) is assigned to one of these roles,
+      administrators can create corresponding role bindings such as
+        <code class="ph codeph no-translate">VirtualGroupClusterRoleBinding</code>,
+        <code class="ph codeph no-translate">VirtualGroupWorkspaceRoleBinding</code>, and
+        <code class="ph codeph no-translate">VirtualGroupProjectRoleBinding</code>.</p>
+<p class="p">Note that for <code class="ph codeph no-translate">WorkspaceRole</code> and <code class="ph codeph no-translate">ProjectRole</code>, the referenced
+        <code class="ph codeph no-translate">VirtualGroup</code> and corresponding role and role binding objects need to be in
+      the same namespace. If they are not in the same namespace, the role will not bind to the
+        <code class="ph codeph no-translate">VirtualGroup</code> since it is assumed that the rules set in the role apply to
+      objects that live in that namespace. Whereas for <code class="ph codeph no-translate">ClusterRole</code> which is
+      cluster-scoped, the <code class="ph codeph no-translate">VirtualGroupClusterRoleBinding</code> is also cluster-scoped,
+      even though it references a namespace-scoped <code class="ph codeph no-translate">VirtualGroup</code>.</p>
+</div>
+</body>
+</html>

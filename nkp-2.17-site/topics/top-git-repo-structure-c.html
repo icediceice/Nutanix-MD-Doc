@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Git Repository Structure</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Custom Applications</div>
+    <h1>Git Repository Structure</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Git repositories must be structured in a specific manner for defined applications to
+    be processed by Kommander.</p>
+<p class="p">You must structure your Git repository based on the following guidelines, for your
+      applications to be processed properly by Kommander so that they can be deployed.</p>
+<section class="section"><h2 class="title sectiontitle">Git Repository Directory Structure</h2>
+<p class="p">Run the following command to generate a new Git repository for hosting your catalog
+        applications:</p>
+<pre class="pre codeblock no-translate"><code>mkdir -p /new/directory/for/catalog
+cd /new/directory/for/catalog
+nkp generate catalog-repository</code></pre>
+<p class="p">Run the following command, to generate a directory for your application version. You can
+        run this command multiple times (once for each version of a given application).</p>
+<pre class="pre codeblock no-translate"><code>nkp generate catalog-repository --apps &lt;app-name&gt;=&lt;app-version&gt;</code></pre>
+<p class="p">Above commands will generate following basic directory structure:</p>
+<pre class="pre codeblock no-translate"><code>...
+    ├── applications
+    │   └── &lt;app-name&gt;
+    │       └── &lt;app-version1&gt;
+    │           ├── helmrelease
+    │           │   ├── cm.yaml             // ConfigMap specifying default configuration overrides for HelmRelease
+    │           │   ├── helmrelease.yaml    // OCIRepository and HelmRelease
+    │           │   └── kustomization.yaml  // Kubernetes Kustomization file
+    │           ├── helmrelease.yaml        // FluxCD Kustomization file for the HelmRelease
+    │           ├── kustomization.yaml      // Kubernetes Kustomization file
+    │           └── metadata.yaml           // Application details
+    │       └── &lt;app-version2&gt;
+    │           ├── helmrelease
+    │           │   ├── cm.yaml
+    │           │   ├── helmrelease.yaml
+    │           │   └── kustomization.yaml
+    │           ├── helmrelease.yaml
+    │           ├── kustomization.yaml
+    │           └── metadata.yaml
+...</code></pre>
+<p class="p">Remember the following guidelines:</p>
+<ul class="ul">
+<li class="li">Define applications in the <code class="ph codeph no-translate">applications/</code> directory.</li>
+<li class="li">You can define multiple versions of an application, under different directories nested
+          under the <code class="ph codeph no-translate">applications/&lt;app name&gt;/</code> directory.</li>
+<li class="li">Populate the HelmRelease and OCIRepository details in the versioned directory
+            <code class="ph codeph no-translate">applications/&lt;app name&gt;/&lt;app version&gt;/helmrelease</code> in the
+            <code class="ph codeph no-translate">helmrelease.yaml</code> file. For more information, see <a class="xref" href="https://fluxcd.io/docs/components/helm/helmreleases/" rel="external noopener" target="_blank">HelmRelease</a>, <a class="xref" href="https://fluxcd.io/flux/components/source/ocirepositories/" rel="external noopener" target="_blank">OCIRepository</a> in the Flux documentation, and <a class="xref" href="https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/" rel="external noopener" target="_blank">The Kustomization File</a> in the SIG CLI
+          documentation.</li>
+<li class="li">Define the default values ConfigMap for <code class="ph codeph no-translate">HelmReleases</code> in the
+            <code class="ph codeph no-translate">applications/&lt;app name&gt;/&lt;app version&gt;/helmrelease/cm.yaml</code> file
+          accompanied by a <code class="ph codeph no-translate">kustomization.yaml</code> Kubernetes Kustomization file
+          pointing to the <code class="ph codeph no-translate">ConfigMap</code> file.</li>
+<li class="li">Define the <code class="ph codeph no-translate">metadata.yaml</code> of each application under the
+            <code class="ph codeph no-translate">applications/&lt;app name&gt;/&lt;app version&gt;</code> directory. For more
+          information, see <a class="xref" href="top-workspace-app-metadata-c.html" title="You can define how custom applications display in the NKP UI by defining a metadata.yaml file for each version of an application in the git repository. You must define this file at applications/&lt;app name&gt;/&lt;app version&gt;/metadata.yaml for it to process correctly.">Application Metadata</a>.</li>
+<li class="li">You can generate a new application version directory with the required layout and files
+          by
+          running:<pre class="pre codeblock no-translate"><code>nkp generate catalog-repository --apps=&lt;app-name&gt;=&lt;app-version&gt;</code></pre></li>
+</ul>
+<p class="p">For an example of how to structure catalog Git repositories, see <a class="xref" href="top-overview-app-structure-partner-catalog-c.html" title="This page details about the partner catalog application repository structure.">Overview of the Application Structure</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">OCI Repositories</h2>
+<p class="p">You must include the <code class="ph codeph no-translate">OCIRepository</code> that is referenced in each
+          <code class="ph codeph no-translate">HelmRelease</code>'s <code class="ph codeph no-translate">Chart</code> spec.</p>
+<p class="p">Each <code class="ph codeph no-translate">applications/&lt;app name&gt;/&lt;app
+          version&gt;/helmrelease/helmrelease.yaml</code> file must include YAML definition of the
+          <code class="ph codeph no-translate">OCIRepository</code> along with the HelmRelease definition. </p>
+<p class="p">For more information, see <a class="xref" href="https://fluxcd.io/flux/components/source/ocirepositories/" rel="external noopener" target="_blank">OCI Repository</a> in the Flux documentation.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Substitution Variables</h2>
+<p class="p">Some substitution variables are provided. For more information, see <a class="xref" href="https://fluxcd.io/docs/components/kustomize/kustomization/#variable-substitution" rel="external noopener" target="_blank">Kustomization</a> in the Flux documentation.</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">${releaseName}</code>: For each App deployment, this variable is set to the
+            <code class="ph codeph no-translate">AppDeployment</code> name. Use this variable to prefix the names of any
+          resources that are defined in the application directory in the Git repository so that
+          multiple instances of the same application can be deployed. If you create resources
+          without using the <code class="ph codeph no-translate">releaseName</code> prefix (or suffix) in the name field, there
+          can be conflicts if the same named resource is created in that same namespace.</li>
+<li class="li"><code class="ph codeph no-translate">${releaseNamespace}</code>: The namespace of the workspace.</li>
+<li class="li"><code class="ph codeph no-translate">${workspaceNamespace}</code>: The namespace of the workspace that the
+          Workspace belongs to.</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

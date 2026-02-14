@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Istio Using NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Networking / Istio as a Microservice</div>
+    <h1>Deploying Istio Using NKP</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Follow these steps to prepare <span class="ph no-translate">NKP</span>
+                to run Istio:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Review the list of available applications to obtain the current APP ID and
+                    version for Istio and its dependencies (see <a class="xref" href="top-platform-apps-dependencies-c.html" title="Platform applications deployed to management and workspace-attached clusters often depend on each other. When you customize these platform applications, identify and document their dependencies to ensure their successful deployment across clusters.">Platform Applications Dependencies For All Clusters</a>). You need this information to
+                    execute the following commands.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install Istio’s dependencies with an <code class="ph codeph no-translate">AppDeployment</code> resource. </span>
+<div class="itemgroup info">Replace the <code class="ph codeph no-translate">&lt;APPID&gt;</code> and
+                        <code class="ph codeph no-translate">&lt;APPID-version&gt;</code> variables with the information of the
+                    application.</div>
+<div class="itemgroup info">The required value for the <code class="ph codeph no-translate">--app</code> flag consists of the APP ID
+                    and version in the <code class="ph codeph no-translate">APPID-version</code> format. </div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment &lt;APPID&gt; --app &lt;APPID-version&gt; --workspace ${WORKSPACE_NAME}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Install Istio. </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment istio-helm --app <var class="keyword varname no-translate">&lt;APPID-version&gt;</var> --workspace ${WORKSPACE_NAME}</code></pre>
+</div>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">&lt;APPID-version&gt;</code> with the version of Istio you want
+                    to deploy. The version currently supported is 1.23.6, and above.</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Create the resource in the workspace you just created, which
+                                instructs Kommander to deploy the <code class="ph codeph no-translate">AppDeployment</code> to
+                                the <code class="ph codeph no-translate">KommanderCluster</code>s in the same workspace.</li>
+<li class="li">Observe that the <code class="ph codeph no-translate">nkp create</code> command must be run
+                                with the <code class="ph codeph no-translate">WORKSPACE_NAME</code> instead of the
+                                    <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> flag.</li>
+</ul>
+</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

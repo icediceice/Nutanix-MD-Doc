@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing AI Navigator RAG</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator RAG</div>
+    <h1>Installing AI Navigator RAG</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Describes how to install the AI Navigator RAG</p>
+<section class="section" id="ai_nav_install_c__section_ahd_bbn_jgc"><h2 class="title sectiontitle">Prerequisites to Install RAG</h2>
+<ul class="ul" id="ai_nav_install_c__ul_y2f_3wy_kgc">
+<li class="li">
+<p class="p">Ensure you have a <a class="xref" href="https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/endpoints?tabs=python#deployments" rel="external noopener" target="_blank">Deployment</a> and <a class="xref" href="https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/endpoints?tabs=python#endpoints" rel="external noopener" target="_blank">Endpoint</a> of Azure OpenAI Service.</p>
+</li>
+<li class="li">
+<p class="p">Ensure that you have the following details from the Azure OpenAI Service Deployment
+            :</p>
+<ul class="ul" id="ai_nav_install_c__ul_tg3_mwy_kgc">
+<li class="li">Azure OpenAI API Key</li>
+<li class="li">Model Name</li>
+<li class="li">Completion Model Deployment Name</li>
+<li class="li">Embeddings Model Name</li>
+<li class="li">Embeddings Model Deployment Name</li>
+<li class="li">API Endpoint</li>
+<li class="li">API Version</li>
+</ul>
+</li>
+</ul>
+<p class="p">The 2.16 release of AI Navigator is validated to work with the following:</p>
+<ul class="ul" id="ai_nav_install_c__ul_iqw_tl1_lgc">
+<li class="li">Model Name: gpt-4o-mini</li>
+<li class="li">Completion Model Name: gpt-4o-mini</li>
+<li class="li">Embeddings Model Name: text-embeding-ada-002</li>
+<li class="li">API Version: 2024-10-21</li>
+</ul>
+<p class="p">Values other than these are not validated for use with AI Navigator.</p>
+</section>
+<section class="section" id="ai_nav_install_c__section_jqw_tl1_lgc"><h2 class="title sectiontitle">Three steps to Enable AI Navigator RAG</h2>
+<p class="p">To enable the AI Navigator RAG App, you need to perform the following steps:</p>
+<ul class="ul" id="ai_nav_install_c__ul_yb5_wk1_lgc">
+<li class="li">Create a secret with Azure OpenAI API Key</li>
+<li class="li">Enable AI Navigator RAG App from NKP UI</li>
+<li class="li">Enable the local RAG integration for the AI Navigator App</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

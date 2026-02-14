@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere Air-gapped FIPS: Creating a CAPI VM Template</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / vSphere Installation Options / vSphere Air-gapped FIPS Installation</div>
+    <h1>vSphere Air-gapped FIPS: Creating a CAPI VM Template</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">The Konvoy Image Builder (KIB) uses the values in <code class="ph codeph no-translate">image.yaml</code> and the
+        input base OS image to create a vSphere template directly on the vCenter server.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You must have at least one image before creating a new cluster. If you have an image,
+                this step in your configuration is not required each time since that image can be
+                used to spin up a new cluster. However, if you need different images for different
+                environments or providers, you will need to create a new custom image. </p>
+<div class="p">Using KIB, you can create your VM template without requiring access to the internet
+                by providing an additional <code class="ph codeph no-translate">--override</code> flag.<div class="note note note_note" id="vsphere_create_vm_template_t__note_v5k_kmz_pbc"><span class="note__title">Note:</span> Users need to perform the steps in the topic <a class="xref" href="top-vsphere-create-image-c.html">vSphere: Creating an Image</a> before
+                    starting this procedure.</div></div>
+<p class="p">Check the <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p>
+<p class="p">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a> for your
+                provider.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Assuming you have downloaded
+                        <code class="ph codeph no-translate">nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code>,
+                    extract the tar file to a local directory.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="vsphere_create_vm_template_t__codeblock_vqb_vlz_pbc"><code>tar -xzvf nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz &amp;&amp; cd nkp-<var class="keyword varname no-translate">nkp-version</var>/kib</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You will need to fetch the distro packages as well as other artifacts. By
+                    fetching the distro packages from distro repositories, you get the latest
+                    security fixes available at machine image build time.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In your download location, there is a bundles directory with all the steps to
+                    create an OS package bundle for a particular OS. To create it, run the new <span class="ph no-translate">NKP</span> command
+                        <code class="ph codeph no-translate">create-package-bundle</code>. This builds an OS bundle using the
+                    Kubernetes version defined in
+                        <code class="ph codeph no-translate">ansible/group_vars/all/defaults.yaml</code>. </span>
+<div class="itemgroup info">Example
+                    command:<pre class="pre codeblock no-translate" id="vsphere_create_vm_template_t__codeblock_mc5_1mz_pbc"><code>./konvoy-image create-package-bundle --os redhat-<var class="keyword varname no-translate">OS-version</var> --output-directory=artifacts</code></pre></div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">Use `--fips` flag to build images for Federal Information Processing
+                        Standards (FIPS).</li>
+<li class="li">Export your RedHat subscription manager credentials for Red Hat Enterprise
+                        Linux (RHEL) OS.<p class="p">Example
+                        command:</p><pre class="pre codeblock no-translate"><code>export RHSM_ACTIVATION_KEY="-ci"
+export RHSM_ORG_ID="1232131"</code></pre>or
+                        <pre class="pre codeblock no-translate"><code>export RHSM_USER=""
+export RHSM_PASS=""</code></pre></li>
+</ul>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Follow the instructions to build a vSphere template below, and if applicable,
+                    set the override <code class="ph codeph no-translate">--overrides overrides/offline.yaml</code> flag
+                    described in Step 4 below.</span>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_inz_cty_pbc">
+<h2 class="title topictitle2" id="ariaid-title2">Creating a vSphere Template for Your Cluster from a Base OS Image</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Using the base OS image created in a previous procedure, <span class="ph no-translate">NKP</span> creates the new vSphere
+                    template directly on the vCenter server.</p>
+</section>
+<section id="task_inz_cty_pbc__steps_fhp_2ty_pbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_inz_cty_pbc__steps_fhp_2ty_pbc"><li class="li step stepexpand">
+<span class="ph cmd">Set the following vSphere environment variables on the bastion VM
+                        host.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_inz_cty_pbc__codeblock_v1p_gty_pbc"><code>export VSPHERE_SERVER=your_vCenter_APIserver_URL
+export VSPHERE_USERNAME=your_vCenter_user_name
+export VSPHERE_PASSWORD=your_vCenter_password</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the base OS image file created in the vSphere Client to your desired
+                        location on the bastion VM host and make a note of the path and file
+                        name.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an <code class="ph codeph no-translate">image.yaml</code> file and add the following variables
+                        for vSphere. <span class="ph">NKP</span> uses this
+                        file and these variables as inputs in the next step. To customize your
+                            <code class="ph codeph no-translate">image.yaml</code> file, refer to this section: <a class="xref" href="top-nib-building-customized-image-vsphere-t.html" title="You can build your own customized image with VMware vSphere based on your requirements.">Building a Custom Image with vSphere</a>.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="task_inz_cty_pbc__note_l42_pty_pbc"><span class="note__title">Note:</span> This example is for Ubuntu. You will need to
+                            replace the OS name below based on your OS. Also, refer to the example
+                            YAML files located here: <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/images/ova" rel="external noopener" target="_blank">OVA YAML</a>.</div>
+<pre class="pre codeblock no-translate" id="task_inz_cty_pbc__codeblock_qxb_4ty_pbc"><code>---
+download_images: true
+build_name: "ubuntu-&lt;<var class="keyword varname no-translate">OS-version</var>&gt;"
+packer_builder_type: "vsphere" 
+guestinfo_datasource_slug: "https://raw.githubusercontent.com/vmware/cloud-init-vmware-guestinfo"
+guestinfo_datasource_ref: "v1.4.0"
+guestinfo_datasource_script: "{{guestinfo_datasource_slug}}/{{guestinfo_datasource_ref}}/install.sh"
+packer:
+  cluster: "&lt;VSPHERE_CLUSTER_NAME&gt;"
+  datacenter: "&lt;VSPHERE_DATACENTER_NAME&gt;"
+  datastore: "&lt;VSPHERE_DATASTORE_NAME&gt;"
+  folder: "&lt;VSPHERE_FOLDER&gt;"
+  insecure_connection: "false"
+  network: "&lt;VSPHERE_NETWORK&gt;"
+  resource_pool: "&lt;VSPHERE_RESOURCE_POOL&gt;"
+  template: "os-qualification-templates/d2iq-base-Ubuntu-<var class="keyword varname no-translate">OS-version</var>" # change default value with your base template name
+  vsphere_guest_os_type: "other4xLinux64Guest"
+  guest_os_type: "ubuntu&lt;<var class="keyword varname no-translate">OS-version</var>&gt;-64"
+  # goss params
+  distribution: "ubuntu"
+  distribution_version: "<var class="keyword varname no-translate">OS-version</var>"
+# Use following overrides to select the authentication method that can be used with base template
+# ssh_username: ""  # can be exported as environment variable 'SSH_USERNAME'
+# ssh_password: "" # can be exported as environment variable 'SSH_PASSWORD'
+# ssh_private_key_file = "" # can be exported as environment variable 'SSH_PRIVATE_KEY_FILE'
+# ssh_agent_auth: false  # is set to true, ssh_password and ssh_private_key will be ignored</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a vSphere VM template with your variation of the following
+                        command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_inz_cty_pbc__codeblock_nkq_rty_pbc"><code>konvoy-image build images/ova/&lt;image.yaml&gt;</code></pre>
+</div>
+<div class="itemgroup info">Any additional configurations can be added to this command using
+                            <code class="ph codeph no-translate">--overrides</code> flags as shown below:</div>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Any credential overrides: <code class="ph codeph no-translate">--overrides
+                                    overrides.yaml</code>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">For FIPS, add this flag: <code class="ph codeph no-translate">--overrides
+                                    overrides/fips.yaml</code>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">For air-gapped, add this flag: <code class="ph codeph no-translate">--overrides
+                                    overrides/offline-fips.yaml</code></span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The Konvoy Image Builder (KIB) uses the values in
+                            <code class="ph codeph no-translate">image.yaml</code> and the input base<a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/images/ova" rel="external noopener" target="_blank"> OS image </a>to create a vSphere
+                        template directly on the vCenter server. This template contains the required
+                        artifacts needed to create a Kubernetes cluster. When KIB successfully
+                        provisions the OS image, it creates a manifest file. The
+                            <code class="ph codeph no-translate">artifact_id</code> field of this file contains the name of the
+                        AMI ID (AWS), template name (vSphere), or image name (GCP/Azure), for
+                        example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_inz_cty_pbc__codeblock_ckq_b5y_pbc"><code>{
+      "name": "vsphere-clone",
+      "builder_type": "vsphere-clone",
+      "build_time": 1644985039,
+      "files": null,
+      "artifact_id": "konvoy-ova-vsphere-rhel-<var class="keyword varname no-translate">OS-version</var>-<var class="keyword varname no-translate">kubernetes-version</var>-1644983717",
+      "packer_run_uuid": "260e8110-77f8-ca94-e29e-ac7a2ae779c8",
+      "custom_data": {
+        "build_date": "2022-02-16T03:55:17Z",
+        "build_name": "vsphere-rhel-<var class="keyword varname no-translate">OS-version</var>",
+        "build_timestamp": "1644983717",
+        [...]
+      }
+    }</code></pre>
+<div class="note tip note_tip" id="task_inz_cty_pbc__note_fnh_d5y_pbc"><span class="note__title">Tip:</span> Recommendation: Now that you can now
+                            see the template created in your vCenter, it is best to rename it to
+                                <code class="ph codeph no-translate">nkp-&lt;NKP_VERSION&gt;-k8s-&lt;K8S_VERSION&gt;-&lt;DISTRO&gt;</code>,
+                            like
+                                    <code class="ph codeph no-translate">nkp-<var class="keyword varname no-translate">nkp-version</var>-k8s-<var class="keyword varname no-translate">kubernetes-version</var>-ubuntu</code>
+                            to keep templates organized.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd"> The next steps are to deploy a <span class="ph no-translate">NKP</span> cluster using your
+                        vSphere template.</span>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Additional OS YAML files for
+                                copy/paste:</span><p class="p"><span class="ph uicontrol no-translate">RHEL</span></p><pre class="pre codeblock no-translate"><code>---
+download_images: true
+build_name: "rhel-<var class="keyword varname no-translate">OS-version</var>"
+packer_builder_type: "vsphere" 
+guestinfo_datasource_slug: "https://raw.githubusercontent.com/vmware/cloud-init-vmware-guestinfo"
+guestinfo_datasource_ref: "v1.4.0"
+guestinfo_datasource_script: "{{guestinfo_datasource_slug}}/{{guestinfo_datasource_ref}}/install.sh"
+packer:
+  cluster: ""
+  datacenter: ""
+  datastore: ""
+  folder: ""
+  insecure_connection: "false"
+  network: ""
+  resource_pool: ""
+  template: "base-rhel-<var class="keyword varname no-translate">OS-version</var>" # change default value with your base template name
+  vsphere_guest_os_type: "rhel&lt;<var class="keyword varname no-translate">OS-version</var>&gt;_64Guest"
+  guest_os_type: "rhel&lt;<var class="keyword varname no-translate">OS-version</var>&gt;-64"
+  # goss params
+  distribution: "RHEL"
+  distribution_version: "<var class="keyword varname no-translate">OS-version</var>"
+# Use following overrides to select the authentication method that can be used with base template
+# ssh_username: ""  # can be exported as environment variable 'SSH_USERNAME'
+# ssh_password: "" # can be exported as environment variable 'SSH_PASSWORD'
+# ssh_private_key_file = "" # can be exported as environment variable 'SSH_PRIVATE_KEY_FILE'
+# ssh_agent_auth: false  # is set to true, ssh_password and ssh_private_key will be ignored</code></pre><p class="p"><span class="ph uicontrol no-translate">Ubuntu
+                            </span></p><pre class="pre codeblock no-translate"><code>---
+download_images: true
+build_name: "ubuntu-<var class="keyword varname no-translate">OS-version</var>"
+packer_builder_type: "vsphere" 
+guestinfo_datasource_slug: "https://raw.githubusercontent.com/vmware/cloud-init-vmware-guestinfo"
+guestinfo_datasource_ref: "v1.4.0"
+guestinfo_datasource_script: "{{guestinfo_datasource_slug}}/{{guestinfo_datasource_ref}}/install.sh"
+packer:
+  cluster: ""
+  datacenter: ""
+  datastore: ""
+  folder: ""
+  insecure_connection: "false"
+  network: ""
+  resource_pool: ""
+  template: "base-ubuntu-<var class="keyword varname no-translate">OS-version</var>" # change default value with your base template name
+  vsphere_guest_os_type: "other4xLinux64Guest"
+  guest_os_type: "ubuntu&lt;<var class="keyword varname no-translate">OS-version</var>&gt;-64"
+  # goss params
+  distribution: "ubuntu"
+  distribution_version: "<var class="keyword varname no-translate">OS-version</var>"
+# Use following overrides to select the authentication method that can be used with base template
+# ssh_username: ""  # can be exported as environment variable 'SSH_USERNAME'
+# ssh_password: "" # can be exported as environment variable 'SSH_PASSWORD'
+# ssh_private_key_file = "" # can be exported as environment variable 'SSH_PRIVATE_KEY_FILE'
+# ssh_agent_auth: false  # is set to true, ssh_password and ssh_private_key will be ignored</code></pre><p class="p"><span class="ph uicontrol no-translate">Rocky
+                                Linux </span></p><pre class="pre codeblock no-translate"><code>---
+download_images: true
+build_name: "rocky-<var class="keyword varname no-translate">OS-version</var>"
+packer_builder_type: "vsphere" 
+guestinfo_datasource_slug: "https://raw.githubusercontent.com/vmware/cloud-init-vmware-guestinfo"
+guestinfo_datasource_ref: "v1.4.0"
+guestinfo_datasource_script: "{{guestinfo_datasource_slug}}/{{guestinfo_datasource_ref}}/install.sh"
+packer:
+  cluster: ""
+  datacenter: ""
+  datastore: ""
+  folder: ""
+  insecure_connection: "false"
+  network: ""
+  resource_pool: ""
+  template: "base-rocky-<var class="keyword varname no-translate">OS-version</var>" # change default value with your base template name
+  vsphere_guest_os_type: "other4xLinux64Guest"
+  guest_os_type: "rocky&lt;<var class="keyword varname no-translate">OS-version</var>&gt;-64"
+  # goss params
+  distribution: "rocky"
+  distribution_version: "<var class="keyword varname no-translate">OS-version</var>"
+# Use following overrides to select the authentication method that can be used with base template
+# ssh_username: ""  # can be exported as environment variable 'SSH_USERNAME'
+# ssh_password: "" # can be exported as environment variable 'SSH_PASSWORD'
+# ssh_private_key_file = "" # can be exported as environment variable 'SSH_PRIVATE_KEY_FILE'
+# ssh_agent_auth: false  # is set to true, ssh_password and ssh_private_key will be ignored
+</code></pre></div>
+</li></ol></section>
+</div>
+</article>
+</body>
+</html>

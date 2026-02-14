@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Custom AMI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Cluster Creation Customization Choices</div>
+    <h1>AWS: Custom AMI</h1>
+  </header>
+<div class="body conbody">
+<p class="p">To use a custom AMI when creating your cluster, you must create that AMI using <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> (NIB) first.</p>
+<p class="p">Then perform the export and name the custom AMI for use in the command <code class="ph codeph no-translate">nkp create
+        cluster</code> after this step: </p>
+<pre class="pre codeblock no-translate"><code>export AWS_AMI_ID=ami-&lt;ami-id-here&gt;</code></pre>
+<div class="note important note_important"><span class="note__title">Important:</span> The AMI must be created with Nutanix Image Builder in order to use the
+      registry mirror feature. For more information, see <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</div>
+<p class="p">Set the environment variable for the AMI you choose during the <code class="ph codeph no-translate">nkp create
+        cluster</code> command. This will output the generated manifest into a new file as shown
+      in the example command.</p>
+<pre class="pre codeblock no-translate"><code>nkp create cluster aws --cluster-name=${CLUSTER_NAME} \ 
+--ami=${AWS_AMI_ID} \ 
+--dry-run \ 
+--output=yaml \ 
+&gt; ${CLUSTER_NAME}.yaml</code></pre>
+<p class="p">This step will be performed during both <a class="xref" href="top-aws-custom-install-c.html">AWS Installation in a Non-air-gapped Environment</a> and <a class="xref" href="top-aws-custom-AGinstall-c.html">AWS Installation in an Air-gapped Environment</a> and explained prior to cluster creation on a page in
+      both of those scenarios:</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-aws-custom-AMI-cluster-t.html" title="The default Amazon Web Services (AWS) image is not recommended for use in production. Nutanix suggests using Konvoy Image Builder to create a custom AMI and take advantage of enhanced cluster operations.">AWS Non-Air-gapped: Using Custom AMI in Cluster Creation</a></li>
+<li class="li"><a class="xref" href="top-aws-custom-AMI-AGcluster-t.html" title="The default Amazon Web Services (AWS) image is not recommended for use in production. Nutanix suggests using Konvoy Image Builder to create a custom AMI and take advantage of enhanced cluster operations.">AWS Air-gapped: Using Custom AMI in Air-gapped Cluster Creation</a></li>
+</ul>
+</div>
+</body>
+</html>

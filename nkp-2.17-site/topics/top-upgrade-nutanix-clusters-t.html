@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrading Nutanix Clusters Using the Same VM Image</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Ultimate / Ultimate: Upgrade the Management and Workload Clusters on Nutanix Infrastructure</div>
+    <h1>Upgrading Nutanix Clusters Using the Same VM Image</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can upgrade clusters deployed on <span class="ph no-translate">Nutanix AHV</span> using the <code class="ph codeph no-translate">upgrade cluster
+            nutanix</code> command. Most clusters use the same VM image for the control plane and
+        workers. Only one VM image name is required.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before upgrading any Nutanix cluster:</p>
+<ul class="ul">
+<li class="li">Ensure that your environment meets the requirements. For more information about
+                    the requirements for your environment, see <a class="xref" href="top-nutanix-environment-prerequisites-c.html" title="Note the requirements for setting up the Nutanix infrastructure.">Nutanix Infrastructure Requirements</a>.</li>
+<li class="li">
+<ol class="ol">
+<li class="li">Create a VM image.<p class="p">The image must match the Kubernetes version of the
+                                new <span class="ph no-translate">NKP</span> release.
+                                If you use the pre-built image, then use the image that is included
+                                with the new <span class="ph no-translate">NKP</span>
+                                release. If you want to create your own image, then use the same
+                                    <code class="ph codeph no-translate">nkp</code> executable to run the <code class="ph codeph no-translate">upgrade
+                                    cluster nutanix</code> command. </p><p class="p">For more information,
+                                see <a class="xref" href="top-nutanix_image_builder-c.html" rel="external noopener" target="_blank">Nutanix Image
+                            Builder</a>.</p></li>
+<li class="li">Upgrade the management cluster before upgrading any workload
+                                cluster.<p class="p">Every <span class="ph no-translate">NKP</span> release updates the software that manages the clusters. This
+                                software is updated when you upgrade the management
+                            cluster.</p></li>
+<li class="li">Your <code class="ph codeph no-translate">KUBECONFIG</code> environment variable references the
+                                <code class="ph codeph no-translate">kubeconfig</code> for the management cluster.</li>
+</ol>
+</li>
+</ul>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To upgrade a Nutanix cluster using the same VM image, follow these steps:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the management cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="upgrade-nutanix-clusters-t__codeblock_vdv_3zh_1fc"><code>export MANAGEMENT_CLUSTER_NAME=&lt;name of your management cluster&gt;
+export VM_IMAGE_NAME=&lt;name of the Nutanix image to use&gt;
+
+nkp upgrade cluster nutanix \
+      --cluster-name ${MANAGEMENT_CLUSTER_NAME} \
+      --vm-image ${VM_IMAGE_NAME}</code></pre>
+<pre class="pre codeblock no-translate"><code>✓ Upgrading CAPI components
+✓ Updating ClusterClass resources
+✓ Upgrading the cluster</code></pre>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">The <code class="ph codeph no-translate">upgrade cluster nutanix</code> command upgrades the CAPI
+                            components which manage clusters.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Updates ClusterClass resources, that is, the configuration metadata
+                            common to clusters.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upgrades the addons, that is, the critical components like CNI and CSI,
+                            on the management cluster. </span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upgrades the control plane to use the new VM image and thereby, a new
+                            Kubernetes version. </span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upgrades the worker pools, one pool at a time, to use the new VM image
+                            and thereby, a new Kubernetes version.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Upgrade the managed cluster.</span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> Ensure to upgrade the management cluster before you upgrade a workload
+                        cluster.</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>$ kubectl get cluster -A</code></pre>
+<p class="p">For example:</p>
+<pre class="pre codeblock no-translate"><code>$ kubectl get cluster -A
+NAMESPACE               NAME           CLUSTERCLASS   PHASE         AGE     VERSION
+default                 nkp-mgt                       Provisioned   5d18h
+demo-zone-c4zz7-qjq6g   demo-prod-01   nkp-nutanix    Provisioned   3d1h    v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+<p class="p">Implies:</p>
+<pre class="pre codeblock no-translate"><code>WORKLOAD_CLUSTER_NAME=demo-prod-01
+WORKLOAD_CLUSTER_NAMESPACE=demo-zone-c4zz7-qjq6g</code></pre>
+<p class="p">Sample input:</p>
+<pre class="pre codeblock no-translate"><code>nkp upgrade cluster nutanix \
+--cluster-name ${<var class="keyword varname no-translate">WORKLOAD_CLUSTER_NAME</var>} \
+--vm-image ${<var class="keyword varname no-translate">VM_IMAGE_NAME</var>} -n ${<var class="keyword varname no-translate">WORKLOAD_CLUSTER_NAMESPACE</var>}</code></pre>
+<p class="p">Sample output:</p>
+<pre class="pre codeblock no-translate"><code> ✓ Upgrading the cluster</code></pre>
+</div>
+<div class="itemgroup info">First, this upgrades the control plane to use the new VM image and thereby, a
+                    new Kubernetes version. Second, it upgrades the worker pools, one pool at a
+                    time, to use the new VM image, and thereby a new Kubernetes version.</div>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Upgrades the addons, that is, the critical components like CNI and CSI,
+                            on the managed cluster. </span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upgrades the control plane to use the new VM image, a new Kubernetes
+                            version.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upgrades the workload pools.</span>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

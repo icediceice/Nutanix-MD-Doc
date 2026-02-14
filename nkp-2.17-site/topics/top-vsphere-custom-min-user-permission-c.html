@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere: Minimum User Permissions</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Prerequisites</div>
+    <h1>vSphere: Minimum User Permissions</h1>
+  </header>
+<div class="body conbody">
+<p class="p">When a user needs permissions less than Admin, a role must be created with those permissions. </p>
+<p class="p">In small vSphere environments, with just a few hosts, assigning the role or user at the top
+      level and propagating to child resources may be appropriate, as shown on this page in the
+      permissions tree below. </p>
+<p class="p">However, this is not always possible, as security teams will enforce strict restrictions on
+      who has access to specific resources.</p>
+<p class="p">The process for configuring a vSphere role with the permissions for provisioning nodes and
+      installing includes the following steps:</p>
+<ol class="ol" id="vsphere_min_user_permission_c__ol_y3l_zpt_pbc">
+<li class="li">Open a vSphere Client connection to the vCenter Server, described in the <a class="xref" href="top-vsphere-prerequisites-c.html">vSphere Prerequisites</a>.</li>
+<li class="li">Select <span class="ph uicontrol no-translate">Home</span> &gt; <span class="ph uicontrol no-translate">Administration</span> &gt;
+          <span class="ph uicontrol no-translate">Roles</span> &gt; <span class="ph uicontrol no-translate">Add Role</span>.</li>
+<li class="li">Give the new role a name, then select these Privileges:</li>
+</ol>
+<table class="table frame-top" id="vsphere_min_user_permission_c__table_qrb_tny_pbc"><caption></caption><colgroup><col style="width:2"/><col style="width:3"/><col/></colgroup><tbody class="tbody">
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Cns</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Searchable</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Datastore</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Allocate space </td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Low-level file operations</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Host</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">
+<ul class="ul" id="vsphere_min_user_permission_c__ul_rrb_tny_pbc">
+<li class="li">Configuration</li>
+</ul>
+</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Storage partition configuration</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Profile-driven storage</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Profile-driven storage view</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Network</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Assign network</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Resource</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> </td>
+<td class="entry rowsep-1">Assign virtual machine to resource pool.</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1" colspan="3">Virtual machine</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">
+<ul class="ul" id="vsphere_min_user_permission_c__ul_srb_tny_pbc">
+<li class="li">Change Configuration - from the list in that section, select these permissions
+                  below:</li>
+</ul>
+</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Add new disk</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Add existing disk</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Add or remove a device.</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Advanced configuration</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Change CPU count</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Change Memory</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1"> Change Settings</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Reload from path</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">Edit inventory</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Create from existing</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Remove</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">Interaction</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Power off</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Power on</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">Provisioning</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">Clone template</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1">X </td>
+<td class="entry rowsep-1">Deploy template</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1" colspan="2">Session</td>
+</tr>
+<tr class="row">
+<td class="entry rowsep-1"></td>
+<td class="entry rowsep-1"> X</td>
+<td class="entry rowsep-1">ValidateSession</td>
+</tr>
+</tbody></table>
+<p class="p">The table below describes the level at which these permissions are assigned.</p>
+<table class="table frame-bottom" id="vsphere_min_user_permission_c__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">Level</th>
+<th class="entry" id="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">Required</th>
+<th class="entry" id="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">Propogate to Child</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">vCenter Server (Top Level)</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">No</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">No</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">Data Center</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">Yes</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">No</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">Resource Pool</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">Yes</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">No</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">Folder</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">Yes</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">Yes</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__1">Template</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__2">Yes</td>
+<td class="entry" headers="vsphere_min_user_permission_c__table_tfk_kw5_v4__entry__3">No</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

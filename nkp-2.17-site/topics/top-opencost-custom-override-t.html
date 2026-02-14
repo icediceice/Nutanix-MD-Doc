@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Providing Custom Pricing Overrides for OpenCost</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Cost Monitoring</div>
+    <h1>Providing Custom Pricing Overrides for OpenCost</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc"> OpenCost supports accessing cloud costs across multiple accounts and providers,
+        including on-premises environments. Each cloud service provider has unique configuration
+        requirements, but OpenCost can aggregate costs from all providers into a single
+        view.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>In some cases, the default pricing from your cloud provider might not reflect your
+            actual rates. For example, you might:<ul class="ul">
+<li class="li">Negotiate custom pricing with your cloud infrastructure provider.</li>
+<li class="li">Act as an intermediary with rates that differ from list prices.</li>
+</ul><p class="p">To ensure accurate reporting, you can override cloud infrastructure provider
+                pricing by updating the local OpenCost Helm values file. The override must match the
+                name of the cloud provider you are customizing.</p><p class="p">To provide a custom overrides
+                pricing model, follow these steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create an override with the custom pricing model for your cloud infrastructure
+                    provider:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>opencost:
+  customPricing:
+    enabled: true
+    provider: custom
+    costModel:
+      description: &lt;Modified prices based on your actual pricing&gt;
+      CPU: 1.25
+      RAM: 0.50
+      storage: 0.25
+      GPU: 1.9</code></pre>
+<p class="p">For more information, see <a class="xref" href="https://opencost.io/docs/configuration/#custom-pricing" rel="external noopener" target="_blank">Custom Pricing</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>)  UI dashboard.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the workspace header drop-down list, select your target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the cluster widget, click <span class="ph uicontrol no-translate">View Details</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On the <span class="keyword wintitle no-translate">General Cluster Information</span> page, open the
+                        <span class="ph uicontrol no-translate">Enabled Applications</span> tab.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Navigate to <span class="ph uicontrol no-translate">OpenCost</span> and click <span class="ph uicontrol no-translate">View
+                        Details</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">OpenCost</span> application page, click the
+                        <span class="ph uicontrol no-translate">Configuration</span> tab.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the top right corner, click <span class="ph uicontrol no-translate">Edit</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Workspace Application Configuration Override</span>
+                    field, paste the custom pricing model for your cloud infrastructure
+                    provider.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup stepresult">
+<span class="ph no-translate">NKP</span> accurately calculates and
+                    displays the Kubernetes resource consumption of your cloud infrastructure in the
+                    OpenCost dashboard.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

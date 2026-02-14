@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installing NKP Insights in an Air-gapped Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / NKP Insights Bring Your Own Storage (BYOS) to Insights​ / Using an external S3-compatible object storage provider</div>
+    <h1>Installing NKP Insights in an Air-gapped Environment</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Follow the steps below to configure storage for <span class="ph no-translate">NKP Insights</span> in air-gapped
+                environments:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">In <code class="ph codeph no-translate">kommander.yaml</code>, enable <span class="ph">NKP Insights</span>
+                    by
+                    setting the following:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+  ...
+  nkp-insights-management:
+    enabled: true
+    # helm values here
+    backend:
+      s3:
+        port: 80
+        region: "us-east-1"
+        endpoint: "rook-ceph-rgw-nkp-object-store"
+        bucketSize: "1G"
+        storageClassName: nkp-object-store
+        enableObjectBucketClaim: true
+    cleanup:
+      insightsTTL: "168h"
+...
+catalog:
+  repositories:
+    - name: insights-catalog-applications
+      labels:
+        kommander.nutanix.io/workspace-default-catalog-repository: "true"
+        kommander.nutanix.io/gitapps-gitrepository-type: "nkp"
+      path: ./application-repositories/nkp-insights-v2.5.0.tar.gz
+   </code></pre>
+</div>
+</div></div></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>For more information, see the <cite class="cite">Install Air-gapped Kommander with <span class="ph no-translate">NKP Insights</span></cite>
+            in the Nutanix Kubernetes Platform Guide.</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modifying Severities of Polaris Insights</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Configuration Anomalies / Polaris</div>
+    <h1>Modifying Severities of Polaris Insights</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Polaris Audit specifies a default severity for each of these types:</p>
+<ul class="ul">
+<li class="li">Security:<a class="xref" href="https://polaris.docs.fairwinds.com/checks/security/" rel="external noopener" target="_blank">https://polaris.docs.fairwinds.com/checks/security/</a></li>
+<li class="li">Efficiency: <a class="xref" href="https://polaris.docs.fairwinds.com/checks/efficiency/" rel="external noopener" target="_blank">https://polaris.docs.fairwinds.com/checks/efficiency/</a></li>
+<li class="li">Reliability: <a class="xref" href="https://polaris.docs.fairwinds.com/checks/reliability/" rel="external noopener" target="_blank">https://polaris.docs.fairwinds.com/checks/reliability/</a></li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">You can change these defaults by modifying the Service configuration with the
+                    following values:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>polaris:
+  config:
+    # See https://github.com/FairwindsOps/polaris/blob/master/examples/config.yaml
+    checks:
+      # reliability
+      deploymentMissingReplicas: warning
+      priorityClassNotSet: ignore
+      tagNotSpecified: danger
+      pullPolicyNotAlways: warning
+      readinessProbeMissing: warning
+      livenessProbeMissing: warning
+      metadataAndNameMismatched: ignore
+      pdbDisruptionsIsZero: warning
+      missingPodDisruptionBudget: ignore
+
+      # efficiency
+      cpuRequestsMissing: warning
+      cpuLimitsMissing: warning
+      memoryRequestsMissing: warning
+      memoryLimitsMissing: warning
+      # security
+      hostIPCSet: danger
+      hostPIDSet: danger
+      notReadOnlyRootFilesystem: warning
+      privilegeEscalationAllowed: danger
+      runAsRootAllowed: danger
+      runAsPrivileged: danger
+      dangerousCapabilities: danger
+      insecureCapabilities: warning
+      hostNetworkSet: danger
+      hostPortSet: warning
+      tlsSettingsMissing: warning</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To modify an installation, select <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Workspace</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Applications</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">NKP-Insights</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Edit</span></span>. </span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> When you mark a Polaris Audit Insight alert as
+                            <span class="ph uicontrol no-translate">Not-Useful</span>, newly generated alerts are set to the
+                        lowest Notice severity.</div>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

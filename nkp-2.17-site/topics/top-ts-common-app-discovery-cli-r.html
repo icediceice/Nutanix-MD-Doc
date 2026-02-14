@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Application Discovery Commands</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Common Information Discovery Commands</div>
+    <h1>Application Discovery Commands</h1>
+  </header>
+<div class="body refbody">
+<section class="section">
+<p class="p">Application definitions originate from the source Git repository. These are configured in the
+        cluster for Flux to consume. You can use common <code class="ph codeph no-translate">kubectl</code> verbs to
+        investigate status and gather log data to help determine any problem areas.</p>
+</section>
+<table class="table frame-bottom" id="ts_common_app_discovery_cli_r__table_tfk_kw5_v4"><caption></caption><colgroup><col style="width:36.36363636363637%"/><col style="width:63.63636363636363%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Verb and Purpose</th>
+<th class="entry" id="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">Examples</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Investigate the Git repository using <code class="ph codeph no-translate">kubectl</code>.</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl get gitrepository -A</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl describe -n &lt;namespace&gt; gitrepository &lt;name&gt;</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Check the status logs of the <code class="ph codeph no-translate">source-controller</code> pod</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl describe -n kommander-flux deploy/source-controller</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl logs -n kommander-flux deploy/source-controller --tail -1</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Verify the status of the associated Apps, ClusterApps, and AppDeployments</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl get apps,clusterapps,appdeployments -A</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Check the status and logs of the <code class="ph codeph no-translate">kommander-appmanagement</code>
+              pod</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl describe -n kommander deploy/kommander-appmanagement</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl logs -n kommander deploy/kommander-appmanagement --tail -1</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1 ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate">Kustomizations</span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Check the status of all Kustomizations created by AppDeployment:</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl get kustomization -A</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl describe -n &lt;namespace&gt; kustomization &lt;name&gt;</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Check the status and logs of the <code class="ph codeph no-translate">kustomize-controller</code> pod since
+              it manages Kustomizations in the <code class="ph codeph no-translate">kommander-flux</code> Namespace.</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl describe -n kommander-flux deploy/kustomize-controller</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl logs -n kommander-flux deploy/kustomize-controller --tail -1</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" colspan="2" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1 ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2"><span class="ph uicontrol no-translate">HelmRelease</span></td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">HelmRelease(s) are deployed by each Kustomization, and for the Application to
+              function, these resources must be in the “Ready” state. To check:</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl get helmrelease -A</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl describe -n &lt;namespace&gt; helmrelrease &lt;name&gt;</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">Each HelmRelease also consumes a HelmChart. We can ensure the status of
+              HelmCharts with the following:</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl get helmchart -A</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl describe -n &lt;namespace&gt; helmchart &lt;name&gt;</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__1">The controller that manages HelmReleases and HelmCharts is the
+                <code class="ph codeph no-translate">helm-controller</code> in the <code class="ph codeph no-translate">kommander-flux</code> Namespace.
+              It can be helpful to check the status and logs of the <code class="ph codeph no-translate">helm-controller</code>
+              pod:</td>
+<td class="entry" headers="ts_common_app_discovery_cli_r__table_tfk_kw5_v4__entry__2">
+<pre class="pre codeblock no-translate"><code>kubectl describe -n kommander-flux deploy/helm-controller</code></pre>
+<p class="p">or</p>
+<pre class="pre codeblock no-translate"><code>kubectl logs -n kommander-flux deploy/helm-controller --tail -1</code></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

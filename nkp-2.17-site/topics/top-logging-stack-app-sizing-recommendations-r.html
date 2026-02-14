@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logging Stack Application Sizing Recommendations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Applications</div>
+    <h1>Logging Stack Application Sizing Recommendations</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Sizing recommendations for Logging Stack applications.</p>
+<section class="section">
+<p class="p">For information on how you customize your AppDeployments, see <a class="xref" href="top-appdeployment-resources-c.html" title="Use AppDeployments to deploy and customize platform, NKP catalog, and custom applications.">AppDeployment Resources</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> When configuring storage for <code class="ph codeph no-translate">logging-operator-logging-overrides</code>, ensure
+        that you create a ConfigMap in your workspace namespace for every cluster in that workspace.
+          <p class="p">Keep in mind that you can configure <code class="ph codeph no-translate">logging-operator-logging-overrides</code>
+          only through the CLI.</p></div>
+</section>
+<table class="table frame-bottom" id="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Table</span></caption><colgroup><col style="width:18.181818181818183%"/><col style="width:18.181818181818183%"/><col style="width:27.27272727272727%"/><col style="width:36.36363636363637%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__1">No. of Worker Nodes</th>
+<th class="entry" id="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__2">Log Generating Load</th>
+<th class="entry" id="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__3">Application</th>
+<th class="entry" id="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__4">Suggested Configuration</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__1" rowspan="2">50</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__2" rowspan="2">1.4 MB/s</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__3">Logging Operator Logging Override Config </td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__4">
+<pre class="pre codeblock no-translate"><code>values.yaml: |-
+  clusterOutputs:
+    - name: loki
+      spec:
+        loki:
+          # change ${WORKSPACE_NAMESPACE} to the actual value of your workspace namespace
+          url: http://grafana-loki-loki-distributed-gateway.${WORKSPACE_NAMESPACE}.svc.cluster.local:80
+          extract_kubernetes_labels: true
+          configure_kubernetes_labels: true
+          buffer:
+            disabled: true
+            retry_forever: false
+            retry_max_times: 5
+            flush_mode: interval
+            flush_interval: 10s
+            flush_thread_count: 8
+          extra_labels:
+            log_source: kubernetes_container
+  fluentbit:
+    inputTail:
+      Mem_Buf_Limit: 512MB
+
+  fluentd:
+    bufferStorageVolume:
+      emptyDir:
+        medium: Memory
+    disablePvc: true
+    scaling:
+      replicas: 10
+    resources:
+      requests:
+        memory: 1000Mi
+        cpu: 1000m
+      limits:
+        memory: 2000Mi
+        cpu: 1000m</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__3">Loki</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__4">
+<pre class="pre codeblock no-translate"><code>ingester:
+  replicas: 10
+distributor:
+  replicas: 2
+</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__1" rowspan="2">100</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__2" rowspan="2">8.5 MB/s</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__3">Logging Operator Logging Override Config</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__4">
+<pre class="pre codeblock no-translate"><code>values.yaml: |-
+  clusterOutputs:
+    - name: loki
+      spec:
+        loki:
+          # change ${WORKSPACE_NAMESPACE} to the actual value of your workspace namespace
+          url: http://grafana-loki-loki-distributed-gateway.${WORKSPACE_NAMESPACE}.svc.cluster.local:80
+          extract_kubernetes_labels: true
+          configure_kubernetes_labels: true
+          buffer:
+            disabled: true
+            retry_forever: false
+            retry_max_times: 5
+            flush_mode: interval
+            flush_interval: 10s
+            flush_thread_count: 8
+          extra_labels:
+            log_source: kubernetes_container
+  fluentbit:
+    inputTail:
+      Mem_Buf_Limit: 512MB
+
+  fluentd:
+    bufferStorageVolume:
+      emptyDir:
+        medium: Memory
+    disablePvc: true
+    scaling:
+      replicas: 15
+    resources:
+      requests:
+        memory: 1000Mi
+        cpu: 1000m
+      limits:
+        memory: 2000Mi
+        cpu: 1000m</code></pre>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__3">Loki Override Config</td>
+<td class="entry" headers="logging-stack-app-sizing-recommendations-r__table_tfk_kw5_v4__entry__4">
+<pre class="pre codeblock no-translate"><code>ingester:
+  replicas: 12
+distributor:
+  replicas: 3
+loki:
+  structuredConfig:
+    limits_config:
+      ingestion_rate_mb: 1024
+      ingestion_burst_size_mb: 1024
+      per_stream_rate_limit: 30MB
+      per_stream_rate_limit_burst: 60MB
+      max_streams_per_user: 0
+      max_global_streams_per_user: 0
+      max_label_names_per_series: 40
+gateway:
+  nginxConfig:
+    httpSnippet: |-
+      client_max_body_size 50M;
+    serverSnippet: |-
+      client_max_body_size 50M;</code></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+</body>
+</html>

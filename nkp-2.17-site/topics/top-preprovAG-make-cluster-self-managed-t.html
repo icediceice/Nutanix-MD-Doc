@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped: Making the New Cluster Self-Managed</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Installation in an Air-gapped Environment</div>
+    <h1>Pre-provisioned Air-gapped: Making the New Cluster Self-Managed</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to make a Kubernetes cluster manage itself.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"><span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) deploys all cluster life
+                cycle services to a bootstrap cluster, which then deploys a managed cluster. When
+                the managed cluster is ready, move the cluster life cycle services to the workload
+                cluster, which makes the managed cluster self-managed.</p>
+</section>
+<section class="section prereq" id="gcp_make_cluster_self_managed_t__prereq_pdq_lbq_rbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before starting, ensure you can create a managed cluster as described in the topic:
+                    <a class="xref" href="top-preprovNONAG-custom-create-cluster-t.html" title="Create a new Pre-provisioned Kubernetes cluster in a non-air-gapped environment.">Create a New
+                    Pre-provisioned Cluster</a>.</p>
+<div class="p">This page contains instructions on how to make your cluster self-managed. This is
+                necessary if there is only one cluster in your environment or if this cluster
+                becomes the Management cluster in a multi-cluster environment.<div class="note note note_note" id="gcp_make_cluster_self_managed_t__note_gtq_wbq_rbc"><span class="note__title">Note:</span> If you already have a self-managed or Management cluster
+                    in your environment, skip this page.</div></div>
+<p class="p"><span class="ph uicontrol no-translate">Make the New Kubernetes Cluster Manage Itself</span></p>
+<p class="p">Follow these steps to turn your new cluster into a <span class="ph uicontrol no-translate">Management
+                    Cluster</span> for an Ultimate license environment (or a free-standing Pro
+                Cluster): </p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you have not already retrieved the kubeconfig after creating the cluster, use
+                this command before proceeding:
+                <pre class="pre codeblock no-translate"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre></div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Deploy cluster life cycle services on the managed cluster.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_xlg_bcq_rbc"><code>nkp create capi-components --kubeconfig ${CLUSTER_NAME}.conf</code></pre>Output:<pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_yz1_ccq_rbc"><code>✓ Initializing new CAPI components</code></pre><div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Move the Cluster API objects from the bootstrap to the managed cluster. </span>
+<div class="itemgroup info">The cluster life cycle services on the managed cluster are ready, but the
+                    managed cluster configuration is on the bootstrap cluster. The move command
+                    moves the configuration, which takes the form of Cluster API Custom Resource
+                    objects, from the bootstrap to the managed cluster. This process is called a
+                    Pivot. For more information, see <a class="xref" href="https://cluster-api.sigs.k8s.io/reference/glossary.html?highlight=pivot#pivot" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/reference/glossary.html?highlight=pivot#pivot</a>. First unset the kubeconfig and then move
+                    the CAPI:</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>unset KUBECONFIG</code></pre>
+</div>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_msn_bjq_rbc"><code>nkp move capi-resources --to-kubeconfig ${CLUSTER_NAME}.conf</code></pre>Output:<pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_pnv_cjq_rbc"><code>✓ Moving cluster resources
+You can now view resources in the moved cluster by using the --kubeconfig flag with kubectl. For example: kubectl --kubeconfig=gcp-example.conf get nodes</code></pre><div class="note note note_note" id="gcp_make_cluster_self_managed_t__note_axb_2jq_rbc"><span class="note__title">Note:</span> To ensure only one set of cluster life cycle services
+                        manages the managed cluster, <span class="ph no-translate">NKP</span> first pauses the
+                        reconciliation of the objects on the bootstrap cluster, then creates the
+                        objects on the managed cluster. As <span class="ph no-translate">NKP</span> copies the objects,
+                        the cluster life cycle services on the managed cluster reconcile the
+                        objects. The managed cluster becomes self-managed after <span class="ph no-translate">NKP</span> creates all the
+                        objects. If it fails, the <code class="ph codeph no-translate">move</code> command can be safely
+                        retried.</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the cluster control-plane to be ready.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_f5s_gjq_rbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf wait --for=condition=ControlPlaneReady "clusters/${CLUSTER_NAME}" --timeout=20m</code></pre>Output:<pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_xns_hjq_rbc"><code>cluster.cluster.x-k8s.io/gcp-example condition met</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the cluster life cycle services on the managed cluster to check the
+                    managed cluster status. </span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> After moving the cluster life cycle services to the managed cluster,
+                        remember to use <span class="ph no-translate">NKP</span> with
+                        the managed cluster <code class="ph codeph no-translate">kubeconfig</code>.</div>
+</div>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_yq2_kjq_rbc"><code>nkp describe cluster --kubeconfig ${CLUSTER_NAME}.conf -c ${CLUSTER_NAME}</code></pre>Output:<pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_qmt_kjq_rbc"><code>NAME                                                                       READY  SEVERITY  REASON  SINCE  MESSAGE
+Cluster/preprovisioned-example                                             True                     2m31s         
+├─ClusterInfrastructure - PreprovisionedCluster/preprovisioned-example                                            
+├─ControlPlane - KubeadmControlPlane/preprovisioned-example-control-plane  True                     2m31s         
+│ ├─Machine/preprovisioned-example-control-plane-6g6nr                     True                     2m33s         
+│ ├─Machine/preprovisioned-example-control-plane-8lhcv                     True                     2m33s         
+│ └─Machine/preprovisioned-example-control-plane-kk2kg                     True                     2m33s         
+└─Workers                                                                                                
+  └─MachineDeployment/preprovisioned-example-md-0                          True                     2m34s         
+    └─Machine/preprovisioned-example-md-0-77f667cd9-tnctd                  True                     2m33s  </code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Remove the bootstrap cluster because the managed cluster is now
+                    self-managed.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_vvb_njq_rbc"><code>nkp delete bootstrap --kubeconfig $HOME/.kube/config
+</code></pre>Output:<pre class="pre codeblock no-translate" id="gcp_make_cluster_self_managed_t__codeblock_ils_cy2_sbc"><code>✓ Deleting bootstrap cluster</code></pre></div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_hd3_bkq_rbc">
+<h2 class="title topictitle2" id="ariaid-title2">Known Limitations</h2>
+<div class="body taskbody">
+<section id="task_hd3_bkq_rbc__steps-unordered_jqx_bkq_rbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ul class="ul steps-unordered" id="task_hd3_bkq_rbc__steps-unordered_jqx_bkq_rbc"><li class="li step">
+<span class="ph cmd"><span class="ph no-translate">NKP</span> only supports moving
+                        all namespaces in the cluster; <span class="ph no-translate">NKP</span> does not support
+                        migration of individual namespaces.</span>
+</li><li class="li step">
+<span class="ph cmd">Konvoy supports moving only one set of cluster objects from the bootstrap
+                        cluster to the managed cluster or vice-versa.</span>
+</li></ul></section>
+</div>
+</article>
+</body>
+</html>

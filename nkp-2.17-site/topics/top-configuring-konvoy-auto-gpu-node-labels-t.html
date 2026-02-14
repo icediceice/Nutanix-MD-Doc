@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Configuring Konvoy Automatic GPU Node Labels</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools / AWS: Installing GPUs in an AWS Environment</div>
+    <h1>AWS: Configuring Konvoy Automatic GPU Node Labels</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to configure GPU nodes.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When using GPU nodes, they must have the proper label identifying them as NVIDIA GPU
+                nodes. </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Node feature discovery (NFD), by default, labels PCI hardware as.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="configuring_konvoy_auto_gpu_node_labels_t__codeblock_wbh_y21_sbc"><code>"feature.node.kubernetes.io/pci-&lt;device label&gt;.present": "true"</code></pre>
+<p class="p">where <code class="ph codeph no-translate">&lt;device label&gt;</code> is by default as defined in this
+                        topic: <a class="xref" href="https://kubernetes-sigs.github.io/node-feature-discovery/v0.7/get-started/features.html#pci" rel="external noopener" target="_blank">https://kubernetes-sigs.github.io/node-feature-discovery/v0.7/get-started/features.html#pci</a></p>
+<pre class="pre codeblock no-translate" id="configuring_konvoy_auto_gpu_node_labels_t__codeblock_qsd_1f1_sbc"><code>&lt; class &gt; _ &lt; vendor &gt;</code></pre>
+<p class="p">However, because there is a wide variety of devices and their assigned PCI
+                        classes, you may find that the labels assigned to your GPU nodes do not
+                        always properly identify them as containing an NVIDIA GPU.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If the default detection does not work, you can manually change the daemonset
+                    that the GPU operator creates by running the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="configuring_konvoy_auto_gpu_node_labels_t__codeblock_mfv_bf1_sbc"><code>          nodeSelector:
+            feature.node.kubernetes.io/pci-&lt; class &gt; _ &lt; vendor&gt;.present: "true"</code></pre>
+<p class="p">where <code class="ph codeph no-translate">class</code> is any 4 digit number starting with
+                            <code class="ph codeph no-translate">03xy</code> and the vendor for NVIDIA is
+                        <code class="ph codeph no-translate">10de</code>. If this is already deployed, you can always change
+                        the <code class="ph codeph no-translate">daemonset</code> and change the <code class="ph codeph no-translate">nodeSelector</code>
+                        field so that it deploys to the right nodes.</p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

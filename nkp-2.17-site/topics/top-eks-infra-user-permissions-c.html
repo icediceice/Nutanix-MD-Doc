@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: Minimal User Permissions</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure / EKS: Prerequisites and Permissions</div>
+    <h1>EKS: Minimal User Permissions</h1>
+  </header>
+<div class="body conbody">
+<p class="p">The following is a CloudFormation stack that adds a policy named
+        <code class="ph codeph no-translate">eks-bootstrapper</code> to manage the EKS cluster to the
+        <code class="ph codeph no-translate">nkp-bootstrapper-role</code> created by the CloudFormation stack for AWS in the
+        <a class="xref" href="top-aws-min-permissions-role-create-clusters-t.html">Minimal Permissions and Role to Create Cluster</a> section. </p>
+<p class="p">Consult the <a class="xref" href="top-aws-leverage-create-cluster-role-t.html" title="Use the nkp-bootstrapper-role for various access forms."> Leveraging the Role </a> section for an example of using this role and
+      how a system administrator wants to expose using the permissions.</p>
+<p class="p"><span class="ph uicontrol no-translate">EKS CloudFormation Stack</span></p>
+<pre class="pre codeblock no-translate"><code>AWSTemplateFormatVersion: 2010-09-09
+Parameters:
+  existingBootstrapperRole:
+    Type: CommaDelimitedList
+    Description: 'Name of existing minimal role you want to add to add EKS cluster management permissions to'
+    Default: nkp-bootstrapper-role
+Resources:
+  EKSMinimumPermissions:
+    Properties:
+      Description: Minimal user policy to manage eks clusters
+      ManagedPolicyName: eks-bootstrapper
+      PolicyDocument:
+        Statement:
+          - Action:
+              - 'ssm:GetParameter'
+            Effect: Allow
+            Resource:
+              - 'arn:*:ssm:*:*:parameter/aws/service/eks/optimized-ami/*'
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:*:iam::*:role/aws-service-role/eks.amazonaws.com/AWSServiceRoleForAmazonEKS
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks-nodegroup.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:*:iam::*:role/aws-service-role/eks-nodegroup.amazonaws.com/AWSServiceRoleForAmazonEKSNodegroup
+          - Action:
+              - 'iam:CreateServiceLinkedRole'
+            Condition:
+              StringLike:
+                'iam:AWSServiceName': eks-fargate.amazonaws.com
+            Effect: Allow
+            Resource:
+              - &gt;-
+                arn:aws:iam::*:role/aws-service-role/eks-fargate-pods.amazonaws.com/AWSServiceRoleForAmazonEKSForFargate
+          - Action:
+              - 'iam:GetRole'
+              - 'iam:ListAttachedRolePolicies'
+            Effect: Allow
+            Resource:
+              - 'arn:*:iam::*:role/*'
+          - Action:
+              - 'iam:GetPolicy'
+            Effect: Allow
+            Resource:
+              - 'arn:aws:iam::aws:policy/AmazonEKSClusterPolicy'
+          - Action:
+              - 'eks:DescribeCluster'
+              - 'eks:ListClusters'
+              - 'eks:CreateCluster'
+              - 'eks:TagResource'
+              - 'eks:UpdateClusterVersion'
+              - 'eks:DeleteCluster'
+              - 'eks:UpdateClusterConfig'
+              - 'eks:UntagResource'
+              - 'eks:UpdateNodegroupVersion'
+              - 'eks:DescribeNodegroup'
+              - 'eks:DeleteNodegroup'
+              - 'eks:UpdateNodegroupConfig'
+              - 'eks:CreateNodegroup'
+              - 'eks:AssociateEncryptionConfig'
+              - 'eks:ListIdentityProviderConfigs'
+              - 'eks:AssociateIdentityProviderConfig'
+              - 'eks:DescribeIdentityProviderConfig'
+              - 'eks:DisassociateIdentityProviderConfig'
+            Effect: Allow
+            Resource:
+              - 'arn:*:eks:*:*:cluster/*'
+              - 'arn:*:eks:*:*:nodegroup/*/*/*'
+          - Action:
+              - 'ec2:AssociateVpcCidrBlock'
+              - 'ec2:DisassociateVpcCidrBlock'
+              - 'eks:ListAddons'
+              - 'eks:CreateAddon'
+              - 'eks:DescribeAddonVersions'
+              - 'eks:DescribeAddon'
+              - 'eks:DeleteAddon'
+              - 'eks:UpdateAddon'
+              - 'eks:TagResource'
+              - 'eks:DescribeFargateProfile'
+              - 'eks:CreateFargateProfile'
+              - 'eks:DeleteFargateProfile'
+            Effect: Allow
+            Resource:
+              - '*'
+          - Action:
+              - 'iam:PassRole'
+            Condition:
+              StringEquals:
+                'iam:PassedToService': eks.amazonaws.com
+            Effect: Allow
+            Resource:
+              - '*'
+          - Action:
+              - 'kms:CreateGrant'
+              - 'kms:DescribeKey'
+            Condition:
+              'ForAnyValue:StringLike':
+                'kms:ResourceAliases': alias/cluster-api-provider-aws-*
+            Effect: Allow
+            Resource:
+              - '*'
+        Version: 2012-10-17
+      Roles: !Ref existingBootstrapperRole
+    Type: 'AWS::IAM::ManagedPolicy'</code></pre>
+<div class="note note note_note"><span class="note__title">Note:</span> If your role is not named <code class="ph codeph no-translate">nkp-bootstrapper-role</code> , change the parameter in
+      line 6 of the file.</div>
+<p class="p">To create the resources in the <code class="ph codeph no-translate">cloudformation</code> stack, copy the contents above
+      into a file. Before executing the following command, replace <code class="ph codeph no-translate">MYFILENAME.yaml</code>
+      and <code class="ph codeph no-translate">MYSTACKNAME</code> with the intended values for your system.</p>
+<pre class="pre codeblock no-translate"><code>aws cloudformation create-stack --template-body=file://MYFILENAME.yaml 
+--stack-name=MYSTACKNAME --capabilities CAPABILITY_NAMED_IAM</code></pre>
+</div>
+</body>
+</html>

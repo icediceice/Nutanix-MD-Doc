@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating NKP-compatible Ceph Resources</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Storage for Applications / Bring Your Own Storage (BYOS) to NKP Clusters</div>
+    <h1>Creating NKP-compatible Ceph Resources</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This section walks you through the creation of <code class="ph codeph no-translate">CephObjectStore</code> and
+                then a set of <code class="ph codeph no-translate">ObjectBucketClaim</code>s, which can be consumed by either
+                    <code class="ph codeph no-translate">velero</code> and <code class="ph codeph no-translate">grafana-loki</code>.</p>
+<p class="p">Typically, Ceph is installed in the <code class="ph codeph no-translate">rook-ceph</code> namespace, which is
+                the default namespace if you have followed the Quickstart - Rook Ceph Documentation
+                guide. For more information, see <a class="xref" href="https://www.rook.io/docs/rook/v1.10/Getting-Started/quickstart/#create-a-ceph-cluster" rel="external noopener" target="_blank">https://www.rook.io/docs/rook/v1.10/Getting-Started/quickstart/#create-a-ceph-cluster</a>.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> This guide assumes your Ceph instance is installed in the
+                    <code class="ph codeph no-translate">rook-ceph</code> namespace. In subsequent steps, configure the
+                variable <code class="ph codeph no-translate">CEPH_NAMESPACE</code> as it applies to your environment.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create <code class="ph codeph no-translate">CephObjectStore</code>.</span>
+<div class="itemgroup info">There are two ways to install Ceph: </div>
+<ul class="ul choices">
+<li class="li choice">
+<p class="p">Using Helm Charts (For more information on Helm Chart, see <a class="xref" href="https://www.rook.io/docs/rook/v1.10/Helm-Charts/operator-chart/#release" rel="external noopener" target="_blank">https://www.rook.io/docs/rook/v1.10/Helm-Charts/operator-chart/#release</a>). </p>
+<p class="p">This section is relevant if you have installed Ceph using <code class="ph codeph no-translate">helm
+                                install</code> or some other managed Helm resource mechanism. </p>
+<p class="p">If you have applied any configuration overrides to your Rook Ceph
+                            operator, ensure it was deployed with
+                                <code class="ph codeph no-translate">currentNamespaceOnly</code> set to false (It is the
+                            default value, so unless you have applied any overrides, it will be
+                                <code class="ph codeph no-translate">false</code> by default). This ensures that the Ceph
+                            Operator in the <code class="ph codeph no-translate">rook-ceph</code> namespace is able to monitor
+                            and manage resources in other namespaces such as
+                                <code class="ph codeph no-translate">kommander</code>.</p>
+<div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">Ensure the following configuration for
+                                                  <code class="ph codeph no-translate">rook-ceph</code> Helm Chart is
+                                                completed. See <a class="xref" href="https://www.rook.io/docs/rook/v1.10/Helm-Charts/operator-chart/#configuration" rel="external noopener" target="_blank">https://www.rook.io/docs/rook/v1.10/Helm-Charts/operator-chart/#configuration</a>.<pre class="pre codeblock no-translate"><code># This is the default value, so need to overwrite if you are just using the defaults as-is
+currentNamespaceOnly: false</code></pre></li>
+<li class="li">You must enable the following configuration
+                                                overrides for the
+                                                <code class="ph codeph no-translate">rook-ceph-cluster</code>. See <a class="xref" href="https://www.rook.io/docs/rook/v1.10/Helm-Charts/ceph-cluster-chart/#ceph-object-stores" rel="external noopener" target="_blank">https://www.rook.io/docs/rook/v1.10/Helm-Charts/ceph-cluster-chart/#ceph-object-stores</a>.<pre class="pre codeblock no-translate"><code>cephObjectStores:
+  - name: nkp-object-store
+    # see https://github.com/rook/rook/blob/master/Documentation/CRDs/Object-Storage/ceph-object-store-crd.md#object-store-settings for available configuration
+    spec:
+      metadataPool:
+        # The failure domain: osd/host/(region or zone if available) - technically also any type in the crush map
+        failureDomain: osd
+        # Must use replicated pool ONLY. Erasure coding is not supported.
+        replicated:
+          size: 3
+      dataPool:
+        # The failure domain: osd/host/(region or zone if available) - technically also any type in the crush map
+        failureDomain: osd
+        # Data pool can use either replication OR erasure coding. Consider the following example scenarios:
+        # Erasure Coding is used here with 3 data chunks and 1 parity chunks which assumes 4 OSDs exist.
+        # Configure this according to your CephCluster specification.
+        erasureCoded:
+          dataChunks: 3
+          codingChunks: 1
+      preservePoolsOnDelete: false
+      gateway:
+        port: 80
+        instances: 2
+        priorityClassName: system-cluster-critical
+        resources:
+          limits:
+            cpu: "750m"
+            memory: "1Gi"
+          requests:
+            cpu: "250m"
+            memory: "500Mi"
+      healthCheck:
+        bucket:
+          interval: 60s
+    storageClass:
+      enabled: true
+      name: nkp-object-store
+      reclaimPolicy: Delete</code></pre></li>
+</ol>
+</li>
+</ul>
+</div>
+</div>
+</li>
+<li class="li choice">
+<p class="p">By directly applying Kubernetes manifests (For more information, see
+                                <a class="xref" href="top-byos-to-nkp-clusters-c.html">Bring Your Own Storage (BYOS) to NKP Clusters</a>:</p>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<p class="p"><span class="ph uicontrol no-translate">Managing resources directly</span></p>
+<ul class="ul">
+<li class="li">
+<ol class="ol" type="a">
+<li class="li">Set a variable to refer to the namespace the
+                                                <code class="ph codeph no-translate">AppDeployment</code>s are created in.
+                                                <div class="note note note_note"><span class="note__title">Note:</span>  This is the <code class="ph codeph no-translate">kommander</code>
+                                                namespace on the management cluster or
+                                                  <code class="ph codeph no-translate">Workspace</code> namespace on all other
+                                                clusters.</div><pre class="pre codeblock no-translate"><code>export CEPH_NAMESPACE=rook-ceph
+export NAMESPACE=kommander</code></pre></li>
+<li class="li">Create <code class="ph codeph no-translate">CephObjectStore</code> in the same
+                                            namespace as the<code class="ph codeph no-translate">
+                                            CephCluster</code>:<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: nkp-object-store
+  namespace: ${CEPH_NAMESPACE}
+spec:
+  metadataPool:
+    # The failure domain: osd/host/(region or zone if available) - technically, any type in the crush map
+    failureDomain: osd
+    # Must use replicated pool ONLY. Erasure coding is not supported.
+    replicated:
+      size: 3
+  dataPool:
+    # The failure domain: osd/host/(region or zone if available) - technically, any type in the crush map
+    failureDomain: osd
+    # Data pool can use either replication OR erasure coding. Consider the following example scenarios:
+    # Erasure Coding is used here with 3 data chunks and 1 parity chunks which assumes 4 OSDs exist.
+    # Configure this according to your CephCluster specification.
+    erasureCoded:
+      dataChunks: 3
+      codingChunks: 1
+  preservePoolsOnDelete: false
+  gateway:
+    port: 80
+    instances: 2
+    priorityClassName: system-cluster-critical
+    resources:
+      limits:
+        cpu: "750m"
+        memory: "1Gi"
+      requests:
+        cpu: "250m"
+        memory: "500Mi"
+  healthCheck:
+    bucket:
+      interval: 60s
+EOF</code></pre></li>
+<li class="li">Wait for the <code class="ph codeph no-translate">CephObjectStore</code> to be
+                                                <code class="ph codeph no-translate">Connected</code>:<pre class="pre codeblock no-translate"><code>$ kubectl get cephobjectstore -A       
+NAMESPACE   NAME               PHASE
+rook-ceph   nkp-object-store   Progressing
+...
+...
+rook-ceph   nkp-object-store   Connected</code></pre></li>
+<li class="li">Create a <code class="ph codeph no-translate">StorageClass</code> to consume the
+                                            object
+                                            storage:<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nkp-object-store
+parameters:
+  objectStoreName: nkp-object-store
+  objectStoreNamespace: ${CEPH_NAMESPACE}
+provisioner: ${CEPH_NAMESPACE}.ceph.rook.io/bucket
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+EOF</code></pre></li>
+</ol>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create <code class="ph codeph no-translate">ObjectBucketClaim</code>s.</span>
+<div class="itemgroup info">
+<p class="p">After connecting the Object Store, create the
+                            <code class="ph codeph no-translate">ObjectBucketClaim</code> in the same namespace as
+                            <code class="ph codeph no-translate">velero</code> and <code class="ph codeph no-translate">grafana-loki</code>. </p>
+<p class="p">This results in the creation of <code class="ph codeph no-translate">ObjectBucket</code> , that then
+                        creates <code class="ph codeph no-translate">Secret</code>s that are consumed by
+                            <code class="ph codeph no-translate">velero</code> and <code class="ph codeph no-translate">grafana-loki</code>.</p>
+</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">For <code class="ph codeph no-translate">grafana-loki</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: nkp-loki
+  namespace: ${NAMESPACE}
+spec:
+  additionalConfig:
+    maxSize: 80G
+  bucketName: nkp-loki
+  storageClassName: nkp-object-store
+EOF</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">For <code class="ph codeph no-translate">velero</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: nkp-velero
+  namespace: ${NAMESPACE}
+spec:
+  additionalConfig:
+    maxSize: 10G
+  bucketName: nkp-velero
+  storageClassName: nkp-object-store
+EOF</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the <code class="ph codeph no-translate">ObjectBucket</code>s to be <code class="ph codeph no-translate">Bound</code> by
+                    executing the following command:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get objectbucketclaim -n${NAMESPACE} -ocustom-columns='NAME:.metadata.name,PHASE:.status.phase'</code></pre>
+</div>
+<div class="itemgroup info">which should display something similar to: </div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME         PHASE
+nkp-loki     Bound
+nkp-velero   Bound</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

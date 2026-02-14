@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Nutanix Kubernetes Platform from Nutanix Marketplace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP</div>
+    <h1>Deploying Nutanix Kubernetes Platform from Nutanix Marketplace</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To deploy a management cluster for Nutanix Kubernetes Platform (NKP) as an
+        application from Nutanix Marketplace.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">
+<p class="p">Ensure that you have enabled Nutanix Marketplace.</p>
+</li>
+<li class="li">
+<p class="p">Verify the NKP image, and Kubernetes version in the overview section.</p>
+</li>
+<li class="li">
+<p class="p">You must have the required <a class="xref" href="top-prism-central-role-permissions-r.html" title="Note the Prism Central roles and permissions required for the Kubernetes cluster lifecycle on Nutanix Kubernetes Platform (NKP).">Prism Central Roles and Permissions for Nutanix Kubernetes Platform</a> to create a cluster.</p>
+</li>
+<li class="li">
+<p class="p">Ensure Valid Node OS images conforming to the Kubernetes version are
+                        available. For details on how to make these images available, see <a class="xref" href="top-nib-using_a_nutanix_image-t.html" title="Nutanix provides pre-built OS images with the tools and configurations required for NKP Kubernetes cluster deployment. These images are supported exclusively on Nutanix Infrastructure and eliminate the need to build custom images.">Using an Image provided by
+                            Nutanix</a>.</p>
+</li>
+<li class="li">
+<p class="p">In connected environments, please ensure reachability to the nutanix-portal
+                            (<a class="xref" href="http://download.nutanix.com/" rel="external noopener" target="_blank">download.nutanix.com</a>). This will ensure the
+                        Bastion VM image can be downloaded during deployment.</p>
+</li>
+<li class="li">
+<p class="p">Ensure 1 IP for Kubernetes API VIP.</p>
+</li>
+<li class="li">
+<p class="p">Ensure IPs for Kubernetes service load balancer.</p>
+</li>
+<li class="li">
+<p class="p">Ensure selected VLAN has a pool of free IPs (required for DHCP
+                        allocation).</p>
+</li>
+<li class="li">
+<p class="p">Selected subnet should have IPAM/DHCP enabled.</p>
+</li>
+<li class="li">
+<p class="p">NKP starter licenses support deployment of Rocky Linux images only. For any
+                        other image, including Ubuntu, you must have a NKP Pro or NKP Ultimate
+                        License.</p>
+</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">NKP deployment on Nutanix marketplace is not supported on X-Small <span class="ph no-translate">Prism Central</span>.</li>
+<li class="li">NKP cluster deployment is not supported on a dual stack enabled <span class="ph no-translate">Prism Central</span>.</li>
+</ul>
+</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to <span class="ph no-translate">Prism Central</span> as an administrator. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Admin Center </span>in the Application Switcher.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Marketplace</span> in the navigation bar.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the Nutanix Apps section, click <span class="ph uicontrol no-translate">Get</span> for the Nutanix
+                    Kubernetes Platform app.</span>
+<div class="itemgroup stepresult">The app details page opens.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Deploy</span>.</span>
+<div class="itemgroup stepresult">The deployment page is displayed</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Name &amp; Access</span> tab, fill in the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Enter the cluster name.</span>
+<div class="itemgroup info">
+<p class="p">This is the name assigned to the NKP cluster during deployment.</p>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Enter the SSH username and SSH Public Key</span>
+</li>
+</ol>
+<div class="itemgroup info">
+<p class="p">The SSH username and public key is applied to the bastion VM, as well as the
+                        control-plane and worker nodes. If the deployment fails, you can use these
+                        credentials to SSH into the bastion VM and extract the support bundle.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Provider</span> tab, enter the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Enter the <span class="ph no-translate">Prism Central</span> username and password of the user creating and
+                            managing the NKP cluster.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select the <span class="ph no-translate">Prism Element</span> name from the dropdown list. This list is
+                            based on the <span class="ph no-translate">Prism Central</span> credentials entered.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Resources</span> tab, enter the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Select the OS image.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Enter the values for the control plane nodes and worker nodes. </span>
+<div class="itemgroup info">
+<p class="p">The recommended values are pre-filled.</p>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Storage</span> tab, enter the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Select the Nutanix storage container.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select the Reclaim policy.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select the Hypervisor attached volume.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Network &amp; Proxy</span> tab, enter the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Select the subnets that are configured with either Nutanix IPAM or
+                            DHCP. They should also be connected to the control plane and worker node
+                            pools.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Enter details of the Control Plane Endpoint IP and Port. The IP details
+                            entered here must be unused, and must be outside the scope of Nutanix
+                            IPAM and DHCP.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Enter details of the K8s load balancer Service IP Range.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Enter details of the Kubernetes Pod Network and Service CIDR. Ensure
+                            the subnets do not overlap with your host subnet as it cannot be changed
+                            after creation of the cluster. If you select a non-default CIDR, you
+                            must update the new CIDR value in the no-proxy list.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Enter details of the Internet proxy for HTTP, HTTPS or if there is no
+                            proxy. See <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a> for more details
+                            on the flags and format to be used.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Registry</span> tab, enter the details:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep">
+<span class="ph cmd">Enter the Image Registry Mirror details or, the Private Registry
+                            details. If you do not enter the details of the Registry, an Air-gapped
+                            cluster is deployed.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Next</span>.</span>
+<div class="itemgroup stepresult">After deployment, the NKP App appears on the <span class="ph uicontrol no-translate">My
+                        Apps</span> page. You can select the <span class="ph uicontrol no-translate">NKP Cluster</span>
+                    in the application switcher to open and manage the app.<p class="p">During deployment of
+                        the NKP instance, a bastion host VM tile is temporarily visible. This is
+                        cleared on successful deployment. In case of a failure, you can delete the
+                        failed NKP application instance which also cleans the bastion VM for this
+                        instance.</p></div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>
+<ul class="ul">
+<li class="li">
+<p class="p">The dashboard can be launched from the NKP application page after
+                        deployment.</p>
+</li>
+<li class="li">
+<p class="p">You can download the kubeconfig to connect with or manage the cluster, or to
+                        create worker clusters. See <a class="xref" href="top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>
+                        for more details. </p>
+</li>
+<li class="li">For license update or activation, you must use the <span class="ph uicontrol no-translate">Cluster
+                        UUID</span>, and not the <span class="ph uicontrol no-translate">Application UUID</span>
+                    details.</li>
+<li class="li">
+<p class="p"><span class="ph synph"><span class="keyword kwd">Upgrade:</span></span> To upgrade NKP, see <a class="xref" href="top-ug-nkp-c.html" title="Describe upgrade prerequisites and paths for upgrading your air-gapped and non-air-gapped environments to the current NKP version that is compatible with the latest Kubernetes version.">Upgrade NKP</a>. </p>
+<div class="note note note_note"><span class="note__title">Note:</span>  NKP upgrade through Nutanix marketplace is not supported.</div>
+</li>
+<li class="li">
+<p class="p"><span class="ph synph"><span class="keyword kwd">Refresh:</span></span> When you upgrade the cluster manually, you
+                        can select the <span class="ph uicontrol no-translate">Refresh</span> option to view the latest
+                        cluster and Kubernetes details as well as the upgraded version details in
+                        the widget.</p>
+</li>
+<li class="li">
+<p class="p"><span class="ph synph"><span class="keyword kwd">Delete a cluster:</span></span> If you have to delete a cluster,
+                        to avoid a failure you must ensure this cluster is not managing another
+                        cluster or workload. In the App widget, select the
+                            <span class="ph uicontrol no-translate">delete</span> option to delete the selected cluster.</p>
+<p class="p">If there is an error during the <span class="ph uicontrol no-translate">delete</span> operation, you
+                        can initiate the <span class="ph uicontrol no-translate">soft-delete</span> option which ignores the
+                        failures and clears the application tiles from Nutanix Marketplace</p>
+</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

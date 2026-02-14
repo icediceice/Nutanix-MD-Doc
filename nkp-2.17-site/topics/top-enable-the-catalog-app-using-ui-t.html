@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enabling the Catalog Application Using the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Deployment of Catalog Applications in Workspaces</div>
+    <h1>Enabling the Catalog Application Using the UI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Before you begin, you must have:</p>
+<ul class="ul">
+<li class="li">A running cluster with Kommander installed. The cluster must be on a supported
+                    Kubernetes version for this release of NKP  and also compatible with the catalog
+                    application version you want to install.</li>
+<li class="li">Attach an Existing Kubernetes Cluster section of the documentation completed.
+                    For more information, see <a class="xref" href="top-kubernetes-cluster-attachment-c.html" title="Attach an existing Kubernetes cluster using kubeconfig">Attaching an Existing Kubernetes Cluster</a>.</li>
+<li class="li">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to the name of
+                    the workspace’s namespace the attached cluster exists
+                    in.<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre></li>
+<li class="li">A Git Repository. After creating a GitRepository, use either the <span class="ph no-translate">NKP</span> UI or the CLI to enable
+                    your catalog applications. For more information, see <a class="xref" href="top-create-a-git-repo-t.html" title="Use CLI to create a Flux OCIRepository resource in your workspace or project that acts as a source for your catalog applications.">Creating a Catalog Collection or an Application</a>.<div class="note warning note_warning"><span class="note__title">Warning:</span> From within a
+                        workspace, you can enable applications to deploy. Verify that an application
+                        has successfully deployed through the CLI.</div></li>
+</ul>
+</section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Follow these steps to enable your catalog applications from the <span class="ph no-translate">NKP</span> UI:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Ultimate only</span>: From the top menu bar, select your
+                    target workspace.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the sidebar menu to browse the available applications from your configured
+                    repositories and select <span class="ph uicontrol no-translate">Applications</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the three dot button on the required application tile and select
+                        <span class="ph uicontrol no-translate">Enable</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If available, select a version from the dropdown list. </span>
+<div class="itemgroup info">This dropdown list will only be visible if there is more than one
+                    version.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) If you want to override the default configuration values, copy your
+                    customized values into the text editor under <span class="ph uicontrol no-translate">Workspace
+                        Configuration</span> or upload your YAML file that contains the
+                    values.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>someField: someValue</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Confirm the details are correct, and then click
+                    <span class="ph uicontrol no-translate">Enable</span>.</span>
+<div class="itemgroup info">For all applications, you must provide a display name and an ID which is
+                    automatically generated based on what you enter for the display name, unless or
+                    until you edit the ID directly. The ID must be compliant with <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names" rel="external noopener" target="_blank">Kubernetes DNS subdomain name validation
+                        rules</a> in the Kubernetes documentation.</div>
+<div class="itemgroup info">Alternately, you can use the CLI to enable your catalog applications.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

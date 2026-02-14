@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adding Custom Dashboards</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Monitoring and Alerts / Grafana Dashboards</div>
+    <h1>Adding Custom Dashboards</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">In Kommander, you can define your own custom dashboards. You can use a few methods to
+                import dashboards to Grafana. For more information, see <a class="xref" href="https://github.com/grafana/helm-charts/tree/main/charts/grafana#import-dashboards" rel="external noopener" target="_blank">https://github.com/grafana/helm-charts/tree/main/charts/grafana#import-dashboards</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">One method is to use ConfigMaps to import dashboards. Below are steps on how to
+                    create a ConfigMap with your dashboard definition.</span>
+<div class="itemgroup info">For more information, see <a class="xref" href="https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards" rel="external noopener" target="_blank">https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards</a>.</div>
+<div class="itemgroup info">For simplicity, this section assumes the desired dashboard definition is in
+                        <code class="ph codeph no-translate">json</code> format.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>{
+    "annotations": {
+        "list": []
+    },
+    "description": "etcd sample Grafana dashboard with Prometheus",
+    "editable": true,
+    "gnetId": null,
+    "hideControls": false,
+    "id": 6,
+    "links": [],
+    "refresh": false,
+    ...
+}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After creating your custom dashboard json, insert it into a ConfigMap and save
+                    it as <code class="ph codeph no-translate">etcd-custom-dashboard.yaml</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: etcd-custom-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  etcd.json: |
+    {
+        "annotations": {
+            "list": []
+        },
+        "description": "etcd sample Grafana dashboard with Prometheus",
+        "editable": true,
+        "gnetId": null,
+        "hideControls": false,
+        "id": 6,
+        "links": [],
+        "refresh": false,
+        ...
+    }</code></pre>
+</div>
+<div class="itemgroup info">Apply the ConfigMap, which automatically gets imported to Grafana using the
+                    Grafana dashboard sidecar (see <a class="xref" href="https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards" rel="external noopener" target="_blank">https://github.com/grafana/helm-charts/tree/main/charts/grafana#sidecar-for-dashboards</a>).</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f etcd-custom-dashboard.yaml</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

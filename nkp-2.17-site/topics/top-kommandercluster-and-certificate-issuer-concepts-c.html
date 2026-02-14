@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KommanderCluster and Certificate Issuer Concepts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Custom Domains and Certificates Configuration for All Cluster Types</div>
+    <h1>KommanderCluster and Certificate Issuer Concepts</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This topic provides information about KommanderCluster and Certificate Issuer.</p>
+<section class="section"><h2 class="title sectiontitle"><code class="ph codeph no-translate">KommanderCluster</code> Object </h2>
+<p class="p">The <code class="ph codeph no-translate">KommanderCluster</code> resource is an object that contains key information
+        for all types of clusters that are part of your environment, such as:</p>
+<ul class="ul">
+<li class="li">Cluster access and endpoint information</li>
+<li class="li">Cluster attachment information</li>
+<li class="li">Cluster status and configuration information</li>
+</ul>
+</section>
+<section class="section" id="kommandercluster-and-certificate-issuer-concepts-c__Issuer-Objects_-_inlineExtension_hardBreak_Issuer_-ClusterIssuer-or-certificateSecret"><h2 class="title sectiontitle">Issuer Objects: <code class="ph codeph no-translate">Issuer</code>, <code class="ph codeph no-translate">ClusterIssuer</code> or
+          <code class="ph codeph no-translate">certificateSecret</code></h2>
+<p class="p">If you use a certificate issued and managed automatically by <code class="ph codeph no-translate">cert-manager</code>,
+        you need an <code class="ph codeph no-translate">Issuer</code> or <code class="ph codeph no-translate">ClusterIssuer</code>that you reference in
+        your <code class="ph codeph no-translate">KommanderCluster</code> resource. The referenced object must contain
+        information about your certificate provider.</p>
+<p class="p">If you want to use a manually-created certificate, you need a
+          <code class="ph codeph no-translate">certificateSecret</code> that you reference in your
+          <code class="ph codeph no-translate">KommanderCluster</code> resource.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Location of the <code class="ph codeph no-translate">KommanderCluster</code> and Issuer Objects: Management,
+        Managed or Attached Cluster</h2>
+<p class="p">In the Management or Pro cluster, both the <code class="ph codeph no-translate">KommanderCluster</code> and issuer
+        objects are stored on the same cluster. The issuer can be referenced as an
+          <code class="ph codeph no-translate">Issuer</code>, <code class="ph codeph no-translate">ClusterIssuer</code> , or
+          <code class="ph codeph no-translate">certificateSecret</code>.</p>
+<p class="p">In the Managed and attached clusters, the <code class="ph codeph no-translate">KommanderCluster</code> object is
+        stored on the Management cluster. The <code class="ph codeph no-translate">Issuer</code>,
+          <code class="ph codeph no-translate">ClusterIssuer</code> , or <code class="ph codeph no-translate">certificateSecret</code> is stored on the
+        Managed or Attached cluster.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">HTTP or DNS Solver</h2>
+<p class="p">When configuring a certificate for your <span class="ph no-translate">NKP</span> cluster, you can set up an HTTP solver or a DNS solver. The HTTP protocol exposes your
+        cluster to the public Internet, whereas DNS keeps your traffic hidden. If you use HTTP, your
+        cluster must be publicly accessible (through the ingress or load balancer). If you use DNS,
+        this is not a requirement. For HTTP and DNS configuration options, see <a class="xref" href="top-advanced-config-clusterissuer-c.html" title="When you enable ACME to understand the basic concepts for certificate configuration. by default NKP generates an ACME-supported certificate with an HTTP01 solver that is provided by Let’s Encrypt.">Advanced Configuration: ClusterIssuer</a>.</p>
+<p class="p">If you are enabling access for a network-restricted cluster, this configuration is
+        restricted to DNS. For more information, see <a class="xref" href="top-proxied-access-to-network-restricted-clusters-c.html">Proxied Access to Network-Restricted Clusters</a>.</p>
+</section>
+</div>
+</body>
+</html>

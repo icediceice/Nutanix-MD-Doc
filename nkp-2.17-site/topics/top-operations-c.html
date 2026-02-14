@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Operations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management</div>
+    <h1>Operations</h1>
+  </header>
+<div class="body conbody">
+<p class="p">You can manage your cluster and deployed applications using platform applications.</p>
+<p class="p">After you deploy an <span class="ph no-translate">NKP</span> cluster and the platform applications you want to use, you are ready
+      to begin managing cluster operations and their application workloads to optimize your
+      organization’s productivity.</p>
+<p class="p">In most cases, a production cluster requires additional advanced configuration tailored for
+      your environment, ongoing maintenance, authentication and authorization, and other common
+      activities. For example, it is important to monitor cluster activity and collect metrics to
+      ensure application performance and response time, evaluate network traffic patterns, manage
+      user access to services, and verify workload distribution and efficiency.</p>
+<p class="p">In addition to the configurations, you can also control the appearance of your <span class="ph no-translate">NKP</span> UI by adding banners and footers. There
+      are different options available depending on the <span class="ph no-translate">NKP</span> level that you license and install.</p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-access-control-c.html">Access Control</a></li>
+<li class="li"><a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a></li>
+<li class="li"><a class="xref" href="top-kubectl-api-access-using-identity-provider-c.html" title="After installing NKP, a single user with admin rights and static credentials is available. However, static credentials are hard to manage and replace.">Kubectl API Access Using an Identity Provider</a></li>
+<li class="li"><a class="xref" href="top-infrastructure-providers-c.html" title="Infrastructure providers, such as Nutanix, AWS, Azure, and vSphere, provide the infrastructure for your management clusters. You can include many accounts for a single infrastructure provider. To automate cluster provisioning and cluster management in the Nutanix Kubernetes® Platform (NKP) user interface, NKP requires authentication keys and credentials for your preferred infrastructure provider.">Infrastructure Providers</a></li>
+<li class="li"><a class="xref" href="top-header-footer-logo-implementation-c.html" title="Use the customizable Banners page to add header banners, footer banners, and select the colors for them. You can define header and/or footer banners for your NKP pages and turn them on and off, as needed.">Header, Footer, and Logo Implementation</a></li>
+</ul>
+</div>
+</body>
+</html>

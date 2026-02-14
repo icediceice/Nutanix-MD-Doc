@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kafka Operator in a Workspace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications</div>
+    <h1>Kafka Operator in a Workspace</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Apache Kafka is an open-source distributed event streaming platform used for
+    high-performance data pipelines, streaming analytics, data integration, and mission-critical
+    applications. The Kafka Operator is a Kubernetes operator to automate provisioning, management,
+    autoscaling, and operations of Apache Kafka clusters deployed to Kubernetes. It works by
+    watching custom resources, such as <code class="ph codeph no-translate">KafkaClusters</code>, <code class="ph codeph no-translate">KafkaUsers</code>,
+    and <code class="ph codeph no-translate">KafkaTopics</code>, to provision underlying Kubernetes resources (that is
+      <code class="ph codeph no-translate">StatefulSets</code>) required for a production-ready Kafka Cluster. </p>
+<section class="section"><h2 class="title sectiontitle">Usage of Custom Image for a Zookeeper Cluster</h2>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you use a custom version of KafkaCluster with
+          <code class="ph codeph no-translate">cruise.control</code>, ensure you use the custom resource image version
+          <code class="ph codeph no-translate">2.5.123</code> in the <code class="ph codeph no-translate">.cruiseControlConfig.image</code> field for both
+        air-gapped and non-air-gapped environments.</div>
+<p class="p">To avoid the critical CVEs associated with the official kafka image in version
+          <code class="ph codeph no-translate">v0.25.1</code>, a custom image must be specified when creating a zookeeper
+        cluster.</p>
+<p class="p">Specify the following custom values in <code class="ph codeph no-translate">KafkaCluster</code>
+<code class="ph codeph no-translate">CRD</code>: </p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">.spec.clusterImage</code> to
+            <code class="ph codeph no-translate">ghcr.io/banzaicloud/kafka:2.13-3.4.1</code></li>
+<li class="li"><code class="ph codeph no-translate">.spec.cruiseControlConfig.initContainers[*].image</code> to
+            <code class="ph codeph no-translate">ghcr.io/banzaicloud/cruise-control:2.5.123</code></li>
+</ul>
+<p class="p"><span class="ph uicontrol no-translate">Resources</span></p>
+<ul class="ul">
+<li class="li"><a class="xref" href="https://banzaicloud.com/docs/supertubes/kafka-operator/" rel="external noopener" target="_blank">Kafka Operator Documentation</a></li>
+<li class="li"><a class="xref" href="https://github.com/banzaicloud/koperator" rel="external noopener" target="_blank">Kafka Operator GitHub Repository</a></li>
+<li class="li"><a class="xref" href="https://github.com/banzaicloud/koperator/tree/master/config/samples" rel="external noopener" target="_blank">Sample Kafka Operator Custom Resources</a></li>
+<li class="li"><a class="xref" href="https://kafka.apache.org/documentation/" rel="external noopener" target="_blank">Apache Kafka Documentation</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

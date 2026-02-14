@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grafana Loki</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Logging / Logging Stack Scaling</div>
+    <h1>Grafana Loki</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc"><span class="ph no-translate">NKP</span> deploys Loki in Microservice
+    mode. This provides you with the highest flexibility in terms of scaling. </p>
+<p class="p">For more information on Microservice mode, see <a class="xref" href="https://grafana.com/docs/loki/latest/get-started/deployment-modes/#microservices-mode" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/get-started/deployment-modes/#microservices-mode</a>.</p>
+<p class="p">In a high log traffic environment, Nutanix recommends:</p>
+<ul class="ul">
+<li class="li">Ingester should be the first component to be considered for scaling up. </li>
+<li class="li">Distributor should be scaled up only when the existing Distributor is experiencing stress
+        due to high computing resource usage. <ul class="ul">
+<li class="li">Usually, the number of Distributor pods should be much lower than the number of
+            Ingester pods.</li>
+</ul></li>
+</ul>
+<section class="section"><h2 class="title sectiontitle">Grafana Dashboard</h2>
+<p class="p">In <span class="ph no-translate">NKP</span>, if <code class="ph codeph no-translate">Prometheus
+          Monitoring</code> (kube-prometheus-stack) platform app is enabled, you can view the Loki
+        dashboards in Grafana UI.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Example Configuration</h2>
+<p class="p">You can see an example configuration of the logging operator in <a class="xref" href="top-logging-stack-app-sizing-recommendations-r.html" title="Sizing recommendations for Logging Stack applications.">Logging Stack Application Sizing Recommendations</a>.</p>
+<p class="p">For more information: </p>
+<ul class="ul">
+<li class="li">On Loki components, see <a class="xref" href="https://grafana.com/docs/loki/latest/fundamentals/architecture/components/" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/fundamentals/architecture/components/</a></li>
+<li class="li">On Scale Loki, see <a class="xref" href="https://grafana.com/docs/loki/latest/operations/scalability/" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/operations/scalability/</a></li>
+<li class="li">On Label best practices, see <a class="xref" href="https://grafana.com/docs/loki/latest/best-practices/" rel="external noopener" target="_blank">https://grafana.com/docs/loki/latest/best-practices/</a>.</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

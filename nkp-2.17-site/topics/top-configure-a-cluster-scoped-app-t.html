@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring a Cluster-scoped Application</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Applications / Cluster-scoped Application Configuration from the NKP UI</div>
+    <h1>Configuring a Cluster-scoped Application</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">For scenarios where applications require different configurations on a per-cluster
+                basis, navigate to the <span class="ph uicontrol no-translate">Applications</span> page and select
+                    <span class="ph uicontrol no-translate">Edit</span> from the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Iconography:Nutanix-Iconography" rel="external noopener" target="_blank">triple dot vertical</a> icon of the
+                appropriate application to return to the application enablement page.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the cluster(s) that you want to deploy the application to. </span>
+<div class="itemgroup info">The available clusters can be sorted by <span class="ph uicontrol no-translate">Name</span>,
+                        <span class="ph uicontrol no-translate">Type</span>, <span class="ph uicontrol no-translate">Provider</span> and any
+                        <span class="ph uicontrol no-translate">Labels</span> you’ve added.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">The <span class="ph uicontrol no-translate">Applications</span> page contains two separate types of
+                    code editors, where you can enter your specified overrides and
+                    configurations.</span>
+<ul class="ul choices">
+<li class="li choice"><span class="ph uicontrol no-translate">Workspace Application Configuration</span>: A
+                        workspace-level code editor that applies all configurations and overrides to
+                        the entirety of the workspace and its clusters for this
+                        application.</li>
+<li class="li choice"><span class="ph uicontrol no-translate">Cluster Application Configuration Override</span>: A
+                        cluster-scoped code editor that applies configurations and overrides to the
+                        cluster specified. These customizations will merge with the workspace
+                        application configuration. If there is no cluster-scoped configuration, the
+                        workspace configuration applies.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">If you already have a configuration to apply in a text or <code class="ph codeph no-translate">.yaml
+                    </code>file, you can upload the file by selecting <span class="ph uicontrol no-translate">Upload
+                        File.</span> If you want to download the displayed set of
+                    configurations, select <span class="ph uicontrol no-translate">Download File</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Finish configuring the cluster-scoped applications by selecting
+                        <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup stepresult">You are automatically redirected to either the
+                        <span class="ph uicontrol no-translate">Applications</span> or <span class="ph uicontrol no-translate">View Details</span>
+                    page. To view the custom configurations of the application in the cluster,
+                    select the <span class="ph uicontrol no-translate">Configurations</span> tab on the details page of the
+                        application.<div class="note note note_note"><span class="note__title">Note:</span> Editing is disabled in the code boxes displayed in the
+                        application’s details page. To edit the configuration, click
+                            <span class="ph uicontrol no-translate">Edit</span> in the top right of the page and repeat the
+                        steps in this section.</div></div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP: Using Nutanix Image Builder</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Google Cloud Platform (GCP) Infrastructure / GCP Prerequisites</div>
+    <h1>GCP: Using Nutanix Image Builder</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This procedure describes using the Nutanix Image Builder (NIB) to create a Cluster
+      API-compliant GCP image. GCP images contain configuration information and software to create a
+      specific, pre-configured operating environment. For example, you can create a GCP image of
+      your computer system settings and software. Then, replicate the GCP image and distribute it to
+      others to use a replica of your computer system settings and software. NIB uses variable
+      overrides to specify your new GCP image base and container images.</p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Google Cloud Platform does not publish images. You must first build the
+      image using Nutanix Image Builder. Explore the Customize your Image topic for more options.
+      For more information regarding using the image in creating clusters, refer to the GCP
+      Infrastructure section of the documentation.</div>
+<section class="section"><h2 class="title sectiontitle"><span class="ph no-translate">NKP</span> Prerequisites</h2>
+<p class="p">Before you begin, you must:</p>
+<ul class="ul">
+<li class="li">Download the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> bundle for your <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) version.</li>
+<li class="li">Check the <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure
+            Operating Systems</a>.</li>
+<li class="li">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a> for your
+          provider.</li>
+<li class="li">Create a working Docker or other registry setup.</li>
+<li class="li">On Debian-based Linux distributions, install a version of the cri-tools package
+          compatible with the Kubernetes and container runtime versions. For more information, see
+            <a class="xref" href="https://github.com/kubernetes-sigs/cri-tools" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cri-tools</a>.</li>
+<li class="li">Verify that your Google Cloud project does not enable the Enable OS Login feature. See
+          below for more information:</li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> GCP projects may have the Enable OS Login feature enabled by default. If
+        this feature is enabled, NIB cannot <code class="ph codeph no-translate">ssh</code> to the VM instances it creates, and
+        the image creation fails. <p class="p">To check if it is enabled, use the Google commands to inspect
+          the metadata configured in your project. If you find the <code class="ph codeph no-translate">enable-oslogin</code>
+          flag set to TRUE, you must remove or set it to FALSE to use NIB. For more information on
+          Set and Remove Custom Metadata, see <a class="xref" href="https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#console_2" rel="external noopener" target="_blank">https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#console_2</a></p></div>
+</section>
+<section class="section"><h2 class="title sectiontitle">GCP Prerequisite Roles</h2>
+<p class="p">If you are creating your image on either a non-GCP instance or one that does not have the
+        required <a class="xref" href="top-gcp-roles-c.html">GCP: Roles</a>, you must either:</p>
+<ul class="ul">
+<li class="li">Create a GCP service account. For more information, see <a class="xref" href="https://cloud.google.com/iam/docs/service-account-overview" rel="external noopener" target="_blank">https://cloud.google.com/iam/docs/service-account-overview</a>.</li>
+<li class="li">If you have already created a service account, retrieve the credentials for an existing
+          service account.</li>
+<li class="li">Export the static credentials that you will use to create the cluster using the
+          command.<pre class="pre codeblock no-translate"><code>export GCP_B64ENCODED_CREDENTIALS=$(base64 &lt; "${GOOGLE_APPLICATION_CREDENTIALS}" | tr -d '\n')</code></pre></li>
+</ul>
+<div class="note tip note_tip"><span class="note__title">Tip:</span> Make sure to rotate static credentials for increased security.</div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Build the GCP Image</h2>
+<p class="p"></p>
+<ol class="ol">
+<li class="li">Run the <code class="ph codeph no-translate">konvoy-image</code> command to build and validate the
+          image:<pre class="pre codeblock no-translate"><code>./konvoy-image build gcp --project-id ${GCP_PROJECT} --network ${NETWORK_NAME} images/gcp/ubuntu-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre></li>
+<li class="li">NIB will run and print out the name of the created image, you will use this name when
+          creating a Kubernetes cluster. See sample output below:<pre class="pre codeblock no-translate"><code>...
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Deleting instance...
+    ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Instance has been deleted!
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Creating image...
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Deleting disk...
+    ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Disk has been deleted!
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Running post-processor: manifest
+Build 'ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419' finished after 7 minutes 46 seconds.
+
+==&gt; Wait completed after 7 minutes 46 seconds
+
+==&gt; Builds finished. The artifacts of successful builds are:
+--&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: A disk image was created: konvoy-ubuntu-<var class="keyword varname no-translate">OS-version</var>-1-23-7-1658523168
+--&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: A disk image was created: konvoy-ubuntu-<var class="keyword varname no-translate">OS-version</var>-1-23-7-1658523168</code></pre><div class="note note note_note"><span class="note__title">Note:</span> Ensure
+            you have named the correct <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/images/gcp" rel="external noopener" target="_blank">YAML file for your OS</a> in the
+              <code class="ph codeph no-translate">konvoy-image build</code> command.</div></li>
+<li class="li">To find a list of images you have created in your account, run the following
+          command:<pre class="pre codeblock no-translate"><code>gcloud compute images list --no-standard-images</code></pre></li>
+</ol>
+</section>
+<section class="section"><h2 class="title sectiontitle">Create a Network (Optional)</h2>
+<p class="p">Building an image requires a <a class="xref" href="https://cloud.google.com/vpc/docs/vpc" rel="external noopener" target="_blank">Network</a> with firewall rules that allow SSH access to
+        the VM instance. </p>
+<ol class="ol">
+<li class="li">Set your GCP Project ID for your <code class="ph codeph no-translate">gcp</code> account unless already set
+          previously:<pre class="pre codeblock no-translate"><code>export GCP_PROJECT=&lt;your GCP project ID&gt;</code></pre></li>
+<li class="li">Run the following to create a new
+          network:<pre class="pre codeblock no-translate"><code>export NETWORK_NAME=nib-ssh-network
+gcloud compute networks create "${NETWORK_NAME}" --project="${GCP_PROJECT}" --subnet-mode=auto --mtu=1460 --bgp-routing-mode=regional</code></pre></li>
+<li class="li">Create the firewall rule to allow Ingress access on port
+          22:<pre class="pre codeblock no-translate"><code>gcloud compute firewall-rules create "${NETWORK_NAME}-allow-ssh" --project="${GCP_PROJECT}" --network="projects/${GCP_PROJECT}/global/networks/${NETWORK_NAME}" --description="Allows TCP connections from any source to any instance on the network using port 22." --direction=INGRESS --priority=65534 --source-ranges=0.0.0.0/0 --action=ALLOW --rules=tcp:22</code></pre></li>
+</ol>
+<p class="p">With your NIB image now created, you can now move on to create your cluster and set up your
+          <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">Cluster
+          API</a> (CAPI) controllers.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a> has a more detailed section in the
+        documentation if you need to refer there for compatible versions with DKP and other specific
+        information.</div>
+</section>
+</div>
+</body>
+</html>

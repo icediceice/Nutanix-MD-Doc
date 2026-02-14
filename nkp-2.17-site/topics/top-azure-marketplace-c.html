@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure: Marketplace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Azure Infrastructure / Azure Cluster Creation Customization Choices</div>
+    <h1>Azure: Marketplace</h1>
+  </header>
+<div class="body conbody">
+<p class="p">To allow <span class="ph">Nutanix Kubernetes Platform</span> (<span class="ph">NKP</span>) to create a cluster with
+      Marketplace-based images, such as Rocky Linux, you must specify them with flags. </p>
+<p class="p">If these fields were specified in the override file during image creation <a class="xref" href="top-nib-building-customized-image-azure-t.html" title="You can build your own customized image with Azure based on your requirements.">image creation</a>, the flags must be
+      used in cluster creation:</p>
+<ul class="ul" id="azure_marketplace_c__ul_bls_x1t_5bc">
+<li class="li"><code class="ph codeph no-translate">--plan-offer</code>, <code class="ph codeph no-translate">--plan-publisher</code> and
+          <code class="ph codeph no-translate">--plan-sku</code><pre class="pre codeblock no-translate"><code>--plan-offer rockylinux-<var class="keyword varname no-translate">OS-version</var>
+--plan-publisher erockyenterprisesoftwarefoundationinc1653071250513
+--plan-sku rockylinux-<var class="keyword varname no-translate">OS-version</var></code></pre><p class="p">For more information
+          about the supported Operating System, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>.</p></li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you see a similar error to "Creating a virtual machine from Marketplace
+      image or a custom image sourced from a Marketplace image requires Plan information in the
+      request." when creating a cluster, you must also set the following flags
+        <code class="ph codeph no-translate">--plan-offer</code>, <code class="ph codeph no-translate">--plan-publisher</code>,
+        <code class="ph codeph no-translate">--plan-sku</code>. For example, when creating a cluster with Rocky Linux VMs, add
+      the following flags to your <code class="ph codeph no-translate">nkp create cluster azure</code> command:
+        <code class="ph codeph no-translate">--plan-offer</code>, <code class="ph codeph no-translate">--plan-publisher</code> and
+        <code class="ph codeph no-translate">--plan-sku</code></div>
+<p class="p">Conversely, if you do not use these fields when you create a machine image with KIB, you do
+      not need to set these flags when you create your cluster with <span class="ph no-translate">NKP</span>.</p>
+<pre class="pre codeblock no-translate"><code>---
+download_images: true
+
+packer:
+  distribution: "rockylinux-<var class="keyword varname no-translate">OS-version</var>"                # Offer
+  distribution_version: "rockylinux-<var class="keyword varname no-translate">OS-version</var>"  # SKU
+  # Azure Rocky linux official image: https://portal.azure.com/#view/Microsoft_Azure_Marketplace/GalleryItemDetailsBladeNopdl/id/erockyenterprisesoftwarefoundationinc1653071250513.rockylinux-<var class="keyword varname no-translate">OS-version</var>
+  image_publisher: "erockyenterprisesoftwarefoundationinc1653071250513"
+  image_version: "latest"
+  ssh_username: "azureuser"
+  plan_image_sku: "rockylinux-<var class="keyword varname no-translate">OS-version</var>" # SKU
+  plan_image_offer: "rockylinux-<var class="keyword varname no-translate">OS-version</var>" # offer
+  plan_image_publisher: "erockyenterprisesoftwarefoundationinc1653071250513" # publisher
+
+build_name: "rocky-<var class="keyword varname no-translate">OS-version</var>-az"
+packer_builder_type: "azure"
+python_path: ""</code></pre>
+<p class="p">See the following for images: </p>
+<ul class="ul">
+<li class="li">Azure Marketplace: <a class="xref" href="https://azuremarketplace.microsoft.com/en-us/marketplace/apps?search=procomputers&amp;page=1" rel="external noopener" target="_blank">https://azuremarketplace.microsoft.com/en-us/marketplace/apps?search=procomputers&amp;page=1</a></li>
+<li class="li">Rocky Linux: <a class="xref" href="https://forums.rockylinux.org/t/azure-rocky-image-on-marketplace/5230" rel="external noopener" target="_blank">https://forums.rockylinux.org/t/azure-rocky-image-on-marketplace/5230</a></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Starter: For Air-gapped Environments Only</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Upgrade NKP / Upgrade NKP Starter</div>
+    <h1>NKP Starter: For Air-gapped Environments Only</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">If you are operating in an air-gapped environment, you must configure access to
+    container images through one of the registry types, such as a local registry mirror or an
+    internal registry mirror.</p>
+<p class="p">The registry types must contain all the necessary installation images, including the
+      Kommander images. For more information on the registry types, see <a class="xref" href="top-nkp-AG-or-NonAG-c.html">Air-Gapped or Non-Air-Gapped Environment</a>. This section guides you through the process of pushing the
+      necessary images to these registries.</p>
+<ul class="ul">
+<li class="li">Download the complete <span class="ph no-translate">NKP</span> air-gapped
+        bundle:<pre class="pre codeblock no-translate"><code>nkp-air-gapped-bundle_<var class="keyword varname no-translate">nkp-version</var>_linux_amd64.tar.gz</code></pre>For
+        more information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</li>
+<li class="li">Ensure that your Starter cluster can connect to the registry mirror.</li>
+<li class="li">Extract the air-gapped images and set up the variables. For more information, see <a class="xref" href="top-ug-nkp-ag-extract-image-t.html" title="Work flow for extracting the image bundled into your registry mirror.">Extracting Air-gapped Images and Setting Variables</a></li>
+<li class="li">Load the air-gapped image bundle into your registry mirror. For more information, see
+          <a class="xref" href="top-ug-nkp-ag-load-pr-konvoy-c.html" title="If you are in an air-gapped environment, before creating or upgrading a Kubernetes cluster, you need to load the required images in a local registry mirror or an internal registry mirror, based on how you created the cluster.">Load Images to your Registry</a>.</li>
+</ul>
+</div>
+</body>
+</html>

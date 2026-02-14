@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Viewing Alerts</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Certificate Renewal</div>
+    <h1>Viewing Alerts</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">When you create a cluster, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>), automatically sets the control
+        plane certificate renewal to 180 days by default. You can configure a custom interval to
+        automatically renew the control plane certificate before it expires. Based on the expiry
+        status and renewal interval, <span class="ph no-translate">NKP</span> displays
+        alerts with different severity levels, including informational, warning, and critical alerts
+        in the Kommander user interface.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">If you enable automated renewal of the control plane certificate during cluster
+                creation, the Kommander user interface displays the following alerts:</p><ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Renews in (X) day</span>: Triggers between one and seven days
+                    before automatic renewal. <p class="p">(X) indicates one to seven days.</p></li>
+<li class="li"><span class="ph uicontrol no-translate">Renewal In Progress</span>: Triggers on the renewal day.</li>
+<li class="li"><span class="ph uicontrol no-translate">Renewal Might Fail</span>: Triggers as the renewal interval
+                    advances and one or more nodes fail to complete automated certificate
+                    renewal.</li>
+<li class="li"><span class="ph uicontrol no-translate">Expired</span>: Triggers when the automated certificate renewal
+                    fails and the certificate expires.</li>
+</ul><p class="p">If you disable or when <span class="ph no-translate">NKP</span>
+                does not support automated renewal of the control plane certificate during cluster
+                creation, the Kommander user interface displays the following alerts:</p><ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Auto-Renewal Disabled</span>: Triggers when you disable
+                    automated renewal of control plane certificates. </li>
+<li class="li"><span class="ph uicontrol no-translate">Unknown</span>: Displays when <span class="ph no-translate">NKP</span> does not support
+                    automated renewal or cannot retrieve the renewal information.<div class="note note note_note"><span class="note__title">Note:</span> <span class="ph no-translate">NKP</span> does not support
+                        automated renewal of control plane certificates for the attached
+                        clusters.</div></li>
+</ul>To view the alerts, follow these steps:</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Log in to the <span class="ph no-translate">NKP</span> user
+                    interface.</span>
+<div class="itemgroup info">By default, the <span class="ph uicontrol no-translate">Dashboard</span> displays both management and
+                    managed clusters.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the left navigation menu, click <span class="ph uicontrol no-translate">Clusters</span>.</span>
+<div class="itemgroup info">
+<p class="p">You can view the alerts on the following pages:</p>
+<ul class="ul">
+<li class="li">To filter the cluster widget based on the severity of certificate alert,
+                            click <span class="ph uicontrol no-translate">All</span>, <span class="ph uicontrol no-translate">Errors</span>,
+                                <span class="ph uicontrol no-translate">Warning</span>, or <span class="ph uicontrol no-translate">Notice</span> tab.<ul class="ul">
+<li class="li">To view all the alerts, click <span class="ph uicontrol no-translate">All</span>.</li>
+<li class="li">When the certificate renewal fails, <span class="ph no-translate">NKP</span> displays
+                                    the alerts in <span class="ph uicontrol no-translate">Errors</span>.</li>
+<li class="li">When the certificate might fail, <span class="ph no-translate">NKP</span> displays
+                                    the alerts in <span class="ph uicontrol no-translate">Warning</span>.</li>
+<li class="li">When the certificate renewal is in X number of days or in
+                                    progress, <span class="ph no-translate">NKP</span>
+                                    displays the alerts in <span class="ph uicontrol no-translate">Notice</span>.</li>
+</ul></li>
+<li class="li">In the cluster (management or managed) widget, click the
+                                <span class="ph uicontrol no-translate">Certificate</span> button.<p class="p">A dialog box displays
+                                an appropriate alert message based on the alert.</p><div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">The <span class="ph uicontrol no-translate">Certificate</span> button appears in the
+                                        widget when seven or fewer days remain before renewal.</li>
+<li class="li">The <span class="ph uicontrol no-translate">Certificate</span> button is greyed out
+                                        when you disable or when <span class="ph no-translate">NKP</span> does
+                                        not support automated renewal.</li>
+</ul>
+</div></li>
+<li class="li">In the <span class="ph uicontrol no-translate">Management Cluster</span> or managed cluster
+                            widget, click <span class="ph uicontrol no-translate">View Details</span>.<p class="p">In the
+                                    <span class="ph uicontrol no-translate">General Cluster Information</span> page, click
+                                the alert message such as:</p><ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Renews in 7 days</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Renewal In Progress</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Renewal Might Fail</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Expired</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Auto-Renewal Disabled</span></li>
+<li class="li"><span class="ph uicontrol no-translate">Unknown</span></li>
+</ul><p class="p">A dialog box displays an appropriate alert message based on the
+                                alert.</p></li>
+<li class="li">To view the expiry and automated renewal information of a control plane
+                            certificate, go to <span class="ph uicontrol no-translate">Management Cluster</span> or managed
+                            cluster widget, click <span class="ph uicontrol no-translate">View Details</span> and select the
+                                <span class="ph uicontrol no-translate">Configuration</span> tab.<figure class="fig fignone"><span class="figcap"><span class="fig--title-label">Figure. </span>Certificate Renewal Alerts</span>
+<a data-featherlight="../images/certificate-renewal-alerts.png" href="../images/certificate-renewal-alerts.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="The General Cluster Information page displays certificate renewal alerts, expiry details, and automated renewal status for the control plane certificate." height="100%" src="../images/certificate-renewal-alerts.png" width="590"/></a><br/><br/>
+</figure></li>
+</ul>
+<p class="p">If you disable automated renewal of the control plane certificate, Nutanix
+                        recommends that you either enable automated renewal or manually renew the
+                        control plane certificate.</p>
+<p class="p">If <span class="ph no-translate">NKP</span> does not support
+                        automated renewal of the control plane certificate, it triggers an alert
+                            <span class="ph uicontrol no-translate">Unknown</span>. Nutanix recommends that you manually
+                        renew the control plane certificate.</p>
+<p class="p">If the automated control plane certificate renewal fails or passes its expiry
+                        date, Nutanix recommends that you manually renew it. </p>
+<p class="p">For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0VO0000008jJJ0AY" rel="external noopener" target="_blank">KB 19301</a>.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) To view the certificate alerts in the
+                        <span class="ph uicontrol no-translate">Prometheus</span> user interface, follow these steps:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Management Cluster</span> widget, click
+                                <span class="ph uicontrol no-translate">View Details</span>.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Enabled Applications</span> tab, go to
+                                <span class="ph uicontrol no-translate">Prometheus</span> widget and click
+                                <span class="ph uicontrol no-translate">Dashboard</span>.</span>
+<div class="itemgroup stepresult">The <span class="ph uicontrol no-translate">Prometheus</span> application is
+                            launched.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Go to the <span class="ph uicontrol no-translate">Alerts</span> tab.</span>
+<div class="itemgroup stepresult">The <span class="ph uicontrol no-translate">Alerts</span> tab displays all the active
+                            and inactive
+                            <span class="ph uicontrol no-translate">AutoRenewalCertificateAlerts</span>.</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To view the certificate alerts in <span class="ph no-translate">NKP Insights</span>, see <a class="xref" href="top-insight-alerts-c.html" title="Nutanix Kubernetes Platform Insights (NKP Insights) alerts help you monitor anomalies across clusters. Each alert persists for 72 hours unless they are updated. If the anomaly recurs after expiration, the alert reappears automatically.">Nutanix Kubernetes Platform Insights Alerts</a>.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disabling NKP-managed Ceph</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Storage for Applications / Bring Your Own Storage (BYOS) to NKP Clusters</div>
+    <h1>Disabling NKP-managed Ceph</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Process for disabling <code class="ph codeph no-translate">rook-ceph</code> on any infrastructure.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To uninstall a healthy <code class="ph codeph no-translate">rook-ceph</code> instance on any cluster (applicable
+                for all infrastructures) you must delete the <code class="ph codeph no-translate">rook-ceph</code>-cluster
+                followed by <code class="ph codeph no-translate">rook-ceph</code> operator. The deletion order is important to
+                ensure that no resources are left behind.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Remove <code class="ph codeph no-translate">rook-ceph</code>-cluster AppDeployment on management
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code># Delete rook-ceph-cluster appdeployment
+kubectl delete appdeployment -n &lt;WORKSPACE_NAMESPACE&gt; rook-ceph-cluster</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the CephCluster to be removed. Run the following command on the
+                    workload cluster, or management cluster if you are running this against
+                    it.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl wait --for=delete cephclusters --all -n &lt;WORKSPACE_NAMESPACE&gt; --timeout=1200s --kubeconfig &lt;kubeconfig-of-your-cluster&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">After CephCluster resource is removed, proceed to removal of
+                        <code class="ph codeph no-translate">rook-ceph</code>-cluster AppDeployment on management
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code># Delete the operator
+kubectl delete appdeployment -n &lt;WORKSPACE_NAMESPACE&gt; rook-ceph</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If you have an installation configuration file (which is the case for
+                        non-Nutanix infra), to disable <code class="ph codeph no-translate">rook-ceph</code> in the installer
+                        config to prevent <span class="ph">NKP</span> from
+                        installing a Ceph Cluster, edit your installation config
+                        file:<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+ rook-ceph:
+  enabled: false
+ rook-ceph-cluster:
+  enabled: false
+ ...
+...</code></pre></div>
+</div>
+<div class="itemgroup info">The <span class="ph">NKP</span> instances of velero
+                    and grafana-loki rely on the storage provided by Ceph. Before installing the
+                    Kommander component of <span class="ph">NKP</span>, be
+                    sure to configure appropriate Ceph resources for their usage as detailed in the
+                    next section.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

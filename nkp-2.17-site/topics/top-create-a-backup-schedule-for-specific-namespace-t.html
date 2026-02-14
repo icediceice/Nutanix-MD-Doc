@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Backup Schedule for a Specific Namespace</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Backup / Backup Operations</div>
+    <h1>Creating a Backup Schedule for a Specific Namespace</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">You can also create backup schedules for specific namespaces.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Creating a backup for a specific namespace can be useful for clusters running
+                    multiple apps operated by multiple teams. For example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>velero create schedule &lt;backup-schedule-name&gt; \
+--include-namespaces=kube-system,kube-public,kommander \
+--snapshot-volumes=false \
+--schedule="@every 24h"</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">The Velero command line interface provides many more options worth exploring.
+                        For more information on disaster recovery, see <a class="xref" href="https://velero.io/docs/v0.11.0/disaster-case/" rel="external noopener" target="_blank">https://velero.io/docs/v0.11.0/disaster-case/</a>. For more information on cluster migration, see
+                            <a class="xref" href="https://velero.io/docs/v0.11.0/migration-case/" rel="external noopener" target="_blank">https://velero.io/docs/v0.11.0/migration-case/</a>.</p>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

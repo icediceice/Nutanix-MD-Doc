@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kommander Installation Based on Your Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration</div>
+    <h1>Kommander Installation Based on Your Environment</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">This section provides installation instructions for the Kommander component of <span class="ph no-translate">NKP</span>
+    according to your environment type. </p>
+<p class="p">Before you install the Kommander component, perform the following checks:</p>
+<section class="section"><h2 class="title sectiontitle">Is Your environment Air-gapped or Non-Air-gapped?</h2>
+<p class="p">In an <span class="ph uicontrol no-translate">air-gapped environment</span>, your environment is isolated from
+        unsecured networks, like the Internet. </p>
+<p class="p">In a <span class="ph uicontrol no-translate">non-air-gapped environment</span>, your environment has two-way access
+        to and from the Internet.</p>
+<p class="p">For more information, see <a class="xref" href="top-install-kommander-in-air-gapped-env-t.html" title="Follow these steps to install the Kommander component of NKP in an air-gapped environment.">Installing Kommander in an Air-gapped Environment</a> and
+          <a class="xref" href="top-install-kommander-in-non-air-gapped-env-t.html" title="Install the Kommander components of NKP non-air-gapped environments.">Installing Kommander in a Non-Air-gapped Environment</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">What License do you Have?</h2>
+<p class="p"><span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Pro</span> and
+            <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Government</span>
+        Pro are self-managed single-cluster Kubernetes solutions that give you a feature-rich,
+        easy-to-deploy, and easy-to-manage entry-level cloud container platform. The <span class="ph no-translate">NKP</span> Pro and <span class="ph no-translate">NKP</span> Gov licenses give the user access to
+        the entire Konvoy cluster environment, as well as manage the Kommander platform application
+        manager.</p>
+<p class="p"><span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Ultimate</span> and
+            <span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span> Government Advanced
+        </span>are multi-cluster solutions centered around a management cluster that manage
+        multiple attached or managed Kubernetes clusters through a centralized management dashboard.
+        For this license type, you will determine whether or not to use the <a class="xref" href="top-workspace-catalog-apps-c.html" title="Catalog applications are any third-party or open source applications that appear in the Catalog. These applications are deployed to be used for customer workloads. Nutanix provides Workspace Catalog Applications for use in your environment.">Workspace Catalog Applications</a>.</p>
+<p class="p">For more information, see <a class="xref" href="top-nkp-license-c.html" title="This chapter describes the Nutanix Kubernetes Platform (NKP) licenses. The license type you subscribe to determines what NKP features are available to you.">Licenses</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Do you want to enable <span class="ph no-translate">NKP Insights</span>?</h2>
+<p class="p"><span class="ph no-translate">NKP</span> Insights is a predictive analytics
+        capability that detects anomalies that occur either in the present or future and generates
+        an alert in the <span class="ph no-translate">NKP</span> UI. </p>
+<p class="p">For more information, see <a class="xref" href="top-nutanix-kubernetes-insights-c.html">Nutanix Kubernetes Platform Insights Guide</a>.</p>
+</section>
+<section class="section"><h2 class="title sectiontitle">Decide Whether to Install the AI Navigator Application</h2>
+<p class="p">The AI Navigator is an AI chatbot that offers real-time, interactive communication to
+        answer a wide range of user queries, spanning basic instructions to complex functionalities.
+          <span class="ph no-translate">NKP</span> installs this application by
+        default in non-air-gapped environments. However, you can disable it, if desired, as part of
+        the installation of the <span class="ph no-translate">NKP</span> Kommander
+        component. </p>
+<p class="p">Typically, we recommend that you generate a Kommander configuration file so that you can
+        customize the configuration prior to installing Kommander. You can use this method to
+        disable AI Navigator. If you prefer to use a CLI approach to the installation, there is also
+        a flag for disabling the application.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> For security purposes, AI Navigator is not installed for air-gapped environments.</div>
+</section>
+<section class="section"><h2 class="title sectiontitle">Installation Type Based on Your Environment</h2>
+<p class="p">Select the installation type according to your environment: </p>
+<ul class="ul">
+<li class="li"><a class="xref" href="top-install-kommander-in-air-gapped-env-t.html" title="Follow these steps to install the Kommander component of NKP in an air-gapped environment.">Installing Kommander in an Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-non-air-gapped-env-t.html" title="Install the Kommander components of NKP non-air-gapped environments.">Installing Kommander in a Non-Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-pre-prov-air-gapped-env-t.html" title="Follow these steps to install the Kommander component of NKP in a Pre-provisioned environment.">Installing Kommander in a Pre-provisioned Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-pre-prov-non-air-gapped-env-t.html" title="Install the Kommander components of NKP.">Installing Kommander in a Pre-provisioned, Non-Air-gapped Environment</a></li>
+<li class="li"><a class="xref" href="top-install-kommander-in-small-env-t.html" title="You can install the Kommander component of NKP on a small, single-cluster environment with smaller memory, storage, and CPU requirements for testing and demo purposes. This topic describes methods for installing Kommander in these environments.">Installing Kommander in a Small Environment</a></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

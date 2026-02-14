@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EKS: IAM User and Role Access for Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / EKS Infrastructure / EKS: Creating an EKS Cluster from the UI</div>
+    <h1>EKS: IAM User and Role Access for Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">IAM-Based Cluster Access​​Short Description: Configure your EKS cluster so admins can
+        monitor all actions.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When creating an EKS cluster through the UI, the <code class="ph codeph no-translate">kubeconfig</code> returned
+                using the download <code class="ph codeph no-translate">kubeconfig</code> button allows access for 15 minutes.
+                To follow best practices for AWS security, </p>
+<p class="p">​​configure access to the EKS cluster using the IAM role or user-based
+                authentication. This allows account administrators to monitor all actions made. </p>
+<p class="p">To enable IAM-based cluster access, follow the steps below:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Download the <code class="ph codeph no-translate">kubeconfig</code> by selecting the Download
+                        <code class="ph codeph no-translate">kubeconfig</code> button on the top section of the UI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Using that <code class="ph codeph no-translate">kubeconfig</code>, edit the config map with a command
+                    similar to the example.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl --kubeconfig=MYCLUSTER.conf edit cm -n kube-system aws-auth</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Modify the <code class="ph codeph no-translate">mapRoles</code> and <code class="ph codeph no-translate">mapUsers</code> objects
+                    according to the permissions as needed. The following example shows mapping the
+                        <code class="ph codeph no-translate">arn:aws:iam::MYAWSACCOUNTID:role/PowerUser</code> role to the
+                        <code class="ph codeph no-translate">systems:masters</code> on the Kubernetes cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: v1
+data:
+  mapRoles: |
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::MYAWSACCOUNTID:role/nodes.cluster-api-provider-aws.sigs.k8s.io
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:masters
+      rolearn: arn:aws:iam::MYAWSACCOUNTID:role/PowerUser
+      username: admin
+kind: ConfigMap</code></pre>
+<p class="p">For more information, see: </p>
+<ul class="ul">
+<li class="li">Enabling IAM user and role access: <a class="xref" href="https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/eks/latest/userguide/add-user-role.html</a>.</li>
+<li class="li">Kubernetes RBAC guide:<a class="xref" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" rel="external noopener" target="_blank">https://kubernetes.io/docs/reference/access-authn-authz/rbac/</a>.</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From your management cluster, run the <code class="ph codeph no-translate">nkp get kubeconfig</code>
+                    command to fetch a kubeconfig that uses IAM-based permissions.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp get kubeconfig -c ${EKS_CLUSTER_NAME} -n ${KOMMANDER_WORKSPACE_NAMESPACE} &gt;&gt;
+ ${EKS_CLUSTER_NAME}.conf</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

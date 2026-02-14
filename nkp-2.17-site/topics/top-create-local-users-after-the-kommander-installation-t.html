@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating Local Users After the Kommander Installation</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Security / Local Users</div>
+    <h1>Creating Local Users After the Kommander Installation</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create local users before you install the Kommander component of <span class="ph no-translate">NKP</span>. If you have already installed
+        Kommander.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Nutanix does not recommend creating local users for production
+                clusters. See for instructions on how to configure an external identity provider to
+                manage your users.</div>
+<p class="p">Customize the Dex AppDeployment, and add a <code class="ph codeph no-translate">configOverrides</code>
+                section:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">configMap</code> resource with the credentials of the new
+                    local user</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Replace <code class="ph codeph no-translate">&lt;example_email&gt;</code> with the user's email
+                            address or username.</li>
+<li class="li">Replace <code class="ph codeph no-translate">&lt;password_bcrypt_hash&gt;</code> with the bcrypt hash
+                            of the password you want to assign. <p class="p">You can use the htpasswd CLI to
+                                create the hash of a specific password. For example, by running
+                                    <code class="ph codeph no-translate">htpasswd -bnBC 10 "" password | tr -d ':\n' &amp;&amp;
+                                    echo</code>, you can generate the hash for the password
+                                “password”.</p></li>
+</ul>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dex-overrides
+  namespace: kommander
+data:
+  values.yaml: |
+    config:
+      staticPasswords:
+      - email: &lt;example_email&gt; 
+        hash: &lt;password_bcrypt_hash&gt;
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Open the Dex AppDeployment to edit it.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl edit -n kommander appdeployment dex</code></pre>
+</div>
+<div class="itemgroup info">The editor displays the AppDeployment. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Copy the following values and paste them in a location in the file where they
+                    are nested in the <code class="ph codeph no-translate">spec</code> field.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>  configOverrides:
+    name: dex-overrides</code></pre>
+</div>
+<div class="itemgroup info">Example: <pre class="pre codeblock no-translate"><code>apiVersion: apps.kommander.d2iq.io/v1alpha3
+kind: AppDeployment
+metadata:
+...
+spec:
+  appRef:
+    kind: ClusterApp
+    name: dex-2.11.1
+  clusterConfigOverrides:
+  - clusterSelector:
+      matchExpressions:
+      - key: kommander.d2iq.io/cluster-name
+        operator: In
+        values:
+        - host-cluster
+    configMapName: dex-kommander-overrides
+  configOverrides: # Copy and paste this section.
+    name: dex-overrides
+status:
+...</code></pre></div>
+<div class="itemgroup info">Editing the AppDeployment restarts the HelmRelease for Dex. The new users will
+                    be created after the reconciliation. However, the user creation is not completed
+                    until you assign it permissions.<div class="note note note_note"><span class="note__title">Note:</span> You have created a user that does not have
+                        any permissions to see or manage your <span class="ph no-translate">NKP</span> cluster
+                        yet.</div><p class="p">To complete the configuration, see <a class="xref" href="top-add-rbac-roles-to-local-users-t.html" title="Manage access to your cluster and its resources by assigning Kubernetes RBAC roles to local users.">Adding RBAC Roles to Local Users</a>.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

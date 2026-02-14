@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logging into the UI with Kommander</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Installation Based on Your Environment</div>
+    <h1>Logging into the UI with Kommander</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Logging into the UI with Kommander</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">By default, you can log on to the UI in Kommander with the credentials given
+                    using this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp open dashboard --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can also retrieve your credentials at any time using the following
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n kommander get secret nkp-credentials -o go-template='Username: {{.data.username|base64decode}}{{ "\n"}}Password: {{.data.password|base64decode}}{{ "\n"}}'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can also retrieve the URL used for accessing the UI using the following
+                    command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n kommander get svc kommander-traefik -o go-template='https://{{with index .status.loadBalancer.ingress 0}}{{or .hostname .ip}}{{end}}/nkp/kommander/dashboard{{ "\n"}}'</code></pre>
+</div>
+<div class="itemgroup info">You should only use these static credentials to access the UI and configure an
+                    external identity provider. For more information, see <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a>. Treat the backup as backup credentials
+                    rather than use them for normal access. </div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You rotate the password using the following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp experimental rotate dashboard-password</code></pre>
+</div>
+<div class="itemgroup info">The output displays the new password.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>Password: kqZ31lMBSCLcBjUKVwLJMQL2PxalipIzZw5Pjyw09wDqjWV3dz2wPSSBYi09JGJp</code></pre>
+</div>
+<div class="itemgroup info">You can perform the following operations on <a class="xref" href="top-identity-providers-c.html" title="You can grant access to users in your organization.">Identity Providers</a>:<ul class="ul">
+<li class="li">Create an Identity Provider</li>
+<li class="li">Temporarily Disable an Identity Provider</li>
+<li class="li">Create Groups</li>
+</ul></div>
+</li></ol></section>
+</div>
+</body>
+</html>

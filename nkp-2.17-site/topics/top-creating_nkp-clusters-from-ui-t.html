@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Creating NKP Non-air-gapped Clusters from the UI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Installation in a Non-air-gapped Environment / AWS Non-Air-gapped: Creating a Cluster</div>
+    <h1>AWS: Creating NKP Non-air-gapped Clusters from the UI</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">A guide for creating <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) clusters on the AWS
+        console.</p>
+<section class="section prereq" id="creating_nkp_clusters_from_ui_t__prereq_fkc_gcq_tbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">Configure an <a class="xref" href="top-aws-infrastructure-c.html" title="Configuration types for installing Nutanix Kubernetes Platform (NKP) on AWS Infrastructure.">AWS Infrastructure</a>, or add
+                credentials using <a class="xref" href="top-config-aws-infra-provider-with-user-role-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create an AWS infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">AWS
+                    role credentials</a>.</p>
+<p class="p"><span class="ph uicontrol no-translate">Simplified Cluster Creation on AWS in the UI</span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step">
+<span class="ph cmd">In the selected workspace Dashboard, select the <span class="ph uicontrol no-translate">Add
+                        Cluster</span> option in the Actions dropdown menu at the top
+                    right.</span>
+</li><li class="li step">
+<span class="ph cmd">On the <span class="ph uicontrol no-translate">Add Cluster</span> page, select the <span class="ph uicontrol no-translate">Create
+                            <span class="ph no-translate">NKP</span>
+                        Cluster</span>.</span>
+</li><li class="li step">
+<span class="ph cmd">Provide some basic cluster details within the form.</span>
+<ol class="ol substeps" id="creating_nkp_clusters_from_ui_t__substeps_dgl_3dq_tbc" type="a">
+<li class="li substep">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Workspace</span>: The workspace where this cluster
+                            belongs (if within the Global workspace).</span>
+</li>
+<li class="li substep">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Kubernetes Version</span>: The initial Kubernetes
+                            version will be installed on the cluster.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Name</span>: A valid Kubernetes name for the
+                            cluster.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Add Labels</span>: By default, your cluster has labels
+                            that reflect the infrastructure provider provisioning. For example, your
+                            AWS cluster have a label for the datacenter region and provider: aws.
+                            Cluster labels are matched to the selectors created for Projects.
+                            Changing a cluster label may add or remove the cluster from
+                            projects.</span>
+</li>
+</ol>
+</li><li class="li step">
+<span class="ph cmd">Select the pre-configured <a class="xref" href="top-aws-infrastructure-c.html" title="Configuration types for installing Nutanix Kubernetes Platform (NKP) on AWS Infrastructure.">AWS
+                        Infrastructure</a> or <a class="xref" href="top-config-aws-infra-provider-with-user-role-t.html" title="If you have Nutanix Kubernetes® Platform (NKP) Pro or Ultimate licenses, you can create an AWS infrastructure provider in the NKP user interface. NKP enables to you add multiple infrastructure providers based on your license type. NKP Pro supports multi-cluster environment with a single management cluster with one or more attached or managed clusters of the same infrastructure provider. NKP Ultimate supports a multi-cluster environment with a single management cluster with one or more attached or managed clusters of multiple infrastructure providers.">AWS role
+                        credentials</a> to display the remaining options specific to AWS.</span>
+<ol class="ol substeps" id="creating_nkp_clusters_from_ui_t__substeps_wzv_4dq_tbc" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Region</span>: Select a datacenter region or specify a
+                            custom region.</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Configure Node Pools</span>: Specify pools of nodes,
+                            their machine types, quantity, and the IAM instance profile.</span>
+<div class="itemgroup info">
+<ul class="ul" id="creating_nkp_clusters_from_ui_t__ul_rbd_rdq_tbc">
+<li class="li"><span class="ph uicontrol no-translate">Machine Type</span>: Machine instance type.</li>
+<li class="li"><span class="ph uicontrol no-translate">Quantity</span>: Number of nodes. The control
+                                    plane must be an odd number.</li>
+<li class="li"><span class="ph uicontrol no-translate">IAM instance profile</span>: Name the IAM
+                                    instance profile to assign to the machines.</li>
+</ul>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">AMI Image</span>: You specify the AMI as part of each
+                            pool by using either group of fields but not both groups.</span>
+<ul class="ul choices" id="creating_nkp_clusters_from_ui_t__choices_btf_d2q_tbc">
+<li class="li choice">AMI ID specifying by name.<p class="p"><span class="ph uicontrol no-translate">AMI ID</span>: AMI
+                                    ID to use for all nodes.</p></li>
+<li class="li choice">AMI ID for lookup - Owner ID, Base OS, Lookup Format (all fields
+                                are required, if any are used) <p class="p"><span class="ph uicontrol no-translate">Base OS</span>:
+                                    Base OS for Lookup search.</p><p class="p"><span class="ph uicontrol no-translate">Lookup
+                                        Format</span>: Lookup Format string to generate AMI
+                                    search name from.</p><p class="p"><span class="ph uicontrol no-translate">Owner ID</span>: Owner
+                                    ID for AMI Lookup search.</p></li>
+</ul>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Worker Availability Zone</span>: Worker Zones for a
+                            region (worker nodes only).</span>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Add Infrastructure Provider Tags</span>: Specify tags
+                            applied on all resources created in your infrastructure for this
+                            cluster. Different infrastructure providers have varying restrictions on
+                            the usable tags. See the AWS Tags User Guide for more information on
+                            using tags in AWS.</span>
+</li>
+</ol>
+</li><li class="li step">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Create</span> to begin provisioning the cluster. This
+                    step may take a few minutes, taking time for the cluster to be ready and fully
+                    deploy its components. The cluster automatically tries to join and resolve after
+                    it is fully provisioned.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

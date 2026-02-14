@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating a Catalog Collection or an Application</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Workspaces / Workspace Catalog Applications / Custom Applications</div>
+    <h1>Creating a Catalog Collection or an Application</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use CLI to create a Flux OCIRepository resource in your workspace or project that
+        acts as a source for your catalog applications.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Create an OCIRepository in the workspace or project namespace.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">To build an OCI artifact from your catalog git repository run the following
+                    command. This generates a <span class="ph filepath no-translate">.tar</span> file locally.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create catalog-bundle --collection-tag &lt;tag&gt;</code></pre>
+</div>
+<div class="itemgroup stepresult">Above command will bundle up all versions of all applications in the
+                    current directory. <div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">To include only selected applications use <code class="ph codeph no-translate">--apps</code>
+                                flag.</li>
+<li class="li">To include the container images use <code class="ph codeph no-translate">--airgapped</code>
+                                flag. This is required for air-gapped environments.</li>
+</ul>
+</div></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Push the OCI artifact to a registry that is accessible to the cluster. The
+                    registry used must be OCI Compliant.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp push bundle --bundle &lt;path-to-file-generated-above.tar&gt; --to-registry &lt;your-registry-url&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You can either create a catalog collection (group of applications) or just one
+                    application in your <span class="ph no-translate">NKP</span>
+                    Cluster. Note that creating a catalog in the Kommander workspace will
+                    automatically propagate it to all other <code class="ph codeph no-translate">workspaces/projects/</code>.
+                    If you prefer to limit the scope of catalog to a single
+                        <code class="ph codeph no-translate">workspace</code> or <code class="ph codeph no-translate">project</code>, use the
+                        <code class="ph codeph no-translate">--workspace</code> or <code class="ph codeph no-translate">--project</code> flags
+                    accordingly. Run either one of the following commands:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Create a Catalog
+                            Collection<pre class="pre codeblock no-translate"><code>nkp create catalog-collection --url oci://&lt;registry-url&gt;/&lt;repo-name&gt;/collection --workspace &lt;workspace-or-project-namespace&gt; --tag &lt;tag&gt;</code></pre></li>
+<li class="li">Create a Catalog
+                            Application<pre class="pre codeblock no-translate"><code>nkp create catalog-collection --url oci://&lt;registry-url&gt;/&lt;repo-name&gt;/&lt;app-name&gt; --workspace &lt;workspace-or-project-namespace&gt; --tag &lt;app-version&gt;</code></pre></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Optionally, ensure the status of the <code class="ph codeph no-translate">OCIRepository</code> signals a
+                    ready state.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get ocirepository -n &lt;workspace-or-project-namespace&gt;${WORKSPACE_NAMESPACE} &lt;name-printed-in-above-create-command&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">The repository commit also displays the ready state.</p>
+<pre class="pre codeblock no-translate"><code>NAME                    URL                                       READY   STATUS                                                                                               AGE
+example-repo      https://github.com/example-org/example-repo     True stored artifact for digest '2.16@sha256:c7cbee436dc81ac09c7b985696ba798c4d55f6964634c0f1e89e282e632aaaf3'        1m</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

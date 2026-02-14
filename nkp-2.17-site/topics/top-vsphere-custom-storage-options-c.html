@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere: Infrastructure Storage Options</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Prerequisites</div>
+    <h1>vSphere: Infrastructure Storage Options</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Explore storage options and considerations for using <span class="ph no-translate">NKP</span> with VMware vSphere.</p>
+<p class="p">The vSphere Container Storage plugin (<a class="xref" href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/container-storage-plugin/2-0/getting-started-with-vmware-vsphere-container-storage-plug-in-2-0.html" rel="external noopener" target="_blank">https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/container-storage-plugin/2-0/getting-started-with-vmware-vsphere-container-storage-plug-in-2-0.html</a>) supports shared NFS, vNFS, and vSAN. You must provision
+      your storage options in vCenter before creating a CAPI image (<a class="xref" href="top-vsphere-custom-create-vm-template-t.html" title="The Konvoy Image Builder (KIB) uses the values in image.yaml and the input base OS image to create a vSphere template directly on the vCenter server.">vSphere Non-Air-gapped: Creating a CAPI VM Template</a> or <a class="xref" href="top-vsphereAG-custom-create-vm-template-t.html" title="The Konvoy Image Builder (KIB) uses the values in image.yaml and the input base OS image to create a vSphere template directly on the vCenter server.">vSphere Air-gapped: Creating an Air-gapped CAPI VM Template</a>) in <span class="ph no-translate">NKP</span> for use with vSphere.</p>
+<p class="p"><span class="ph">NKP</span> has integrated the CSI 2.x driver used
+      in vSphere. When creating your <span class="ph">NKP</span> cluster,
+        <span class="ph">NKP</span> uses whatever configuration you
+      provide for the Datastore name. vSAN is not required. Using NFS can reduce the tagging and
+      permission granting needed to configure your cluster.</p>
+</div>
+</body>
+</html>

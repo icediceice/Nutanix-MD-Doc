@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Making NKP Insights Treat Components of a Non-default Kommander Application as Part of NKP</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Nutanix Kubernetes Platform Insights Guide / Nutanix Kubernetes Platform Insights Alerts / Enable NKP-Related Insights Alerts</div>
+    <h1>Making NKP Insights Treat Components of a Non-default Kommander Application as Part of NKP</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Add an identification rule to make <span class="ph no-translate">NKP Insights</span> treat an AppDeployment
+        as part of NKP. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Properties of a generated Insight Alert, such as the description, severity, and
+                content of the Details page, depend on whether <span class="ph">NKP Insights</span> treats the
+                affected Kubernetes resource as an <span class="ph">NKP</span> component.</p>
+<p class="p">Typically, Insights identifies instances of Platform and Default Ultimate Catalog
+                Applications using default AppDeployment names as parts of <span class="ph">NKP</span> and treats Kubernetes
+                resources that belong to this application as <span class="ph">NKP</span> components. (A default
+                AppDeployment name is the one that coincides with an App ID of an App/ClusterApp;
+                for example, a default AppDeployment name of a ClusterApp named
+                “kube-prometheus-stack-0.46.8” is “kube-prometheus-stack.”). For more information,
+                see <a class="xref" href="top-platform-apps-c.html" title="When attaching a cluster, Nutanix Kubernetes Platform (NKP) deploys certain platform applications on the newly attached cluster. Operators can use the NKP UI to customize which platform applications to deploy to the attached clusters in a given workspace. For more information and to check the defaults and their current versions, see NKP Release Notes on the Nutanix Support Portal.">Platform Applications</a>.</p>
+<p class="p">To make <span class="ph no-translate">NKP Insights</span> treat as
+                part of <span class="ph no-translate">NKP</span> an AppDeployment with
+                a name that is not present among the default names, Add an identification rule to
+                configuration overrides of the <span class="ph no-translate">NKP Insights</span> application that
+                runs in the workspace of that AppDeployment.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Replace <kbd class="ph userinput no-translate">APPDEPLOYMENT_NAME</kbd> value in the
+                        <span class="ph uicontrol no-translate">nameRegexp</span> field with the name of the
+                        <kbd class="ph userinput no-translate">AppDeployment</kbd>.</span>
+<div class="itemgroup info">
+<p class="p">The following example shows a configuration override that assumes you don’t
+                        have other configuration overrides set for the <span class="ph">NKP Insights</span> app. The
+                        rule named
+                            <kbd class="ph userinput no-translate">Kustomization-custom-app-APPDEPLOYMENT_NAME</kbd>
+                        instructs <span class="ph">NKP Insights</span>
+                        running on clusters in this workspace to treat any Kubernetes resources
+                        directly or indirectly owned by a Flux Kustomization named
+                            <kbd class="ph userinput no-translate">APPDEPLOYMENT_NAME</kbd> on an attached cluster as
+                        components of an <span class="ph">NKP</span>
+                        application, and adjust properties and content of generated Insight Alerts
+                        accordingly.</p>
+<pre class="pre codeblock no-translate"><code>backend:
+  engineConfig:
+    nkpIdentification:
+      appRoots:
+        Kustomization-custom-app-APPDEPLOYMENT_NAME:
+          groupKind:
+            group: kustomize.toolkit.fluxcd.io
+            kind: Kustomization
+          nameRegexp: APPDEPLOYMENT_NAME
+</code></pre>
+</div>
+</div></div></section>
+</div>
+</body>
+</html>

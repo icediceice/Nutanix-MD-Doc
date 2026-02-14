@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with GCP: Configuring Velero</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with Google Cloud Storage Platform</div>
+    <h1>Velero with GCP: Configuring Velero</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Customize Velero to allow the configuration of a non-default backup
+        location.</p>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create a <code class="ph codeph no-translate">ConfigMap</code> to enable Velero to use GCS buckets as
+                    backup storage location.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: velero-overrides
+data:
+  values.yaml: |
+    initContainers:
+      - name: velero-plugin-for-gcp
+        image: velero/velero-plugin-for-gcp:v1.5.0
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+          - mountPath: /target
+            name: plugins
+    credentials:
+      extraSecretRef: velero-gcp-credentials
+EOF    </code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Patch the Velero <code class="ph codeph no-translate">AppDeployment</code> to reference the created
+                        <code class="ph codeph no-translate">ConfigMap</code> with the Velero overrides.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">To update Velero in all clusters in a workspace: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF | kubectl -n ${WORKSPACE_NAMESPACE} patch appdeployment velero --type="merge" --patch-file=/dev/stdin
+spec:
+  configOverrides:
+    name: velero-overrides
+EOF</code></pre>
+</div>
+<div class="itemgroup info">To update Velero for a specific cluster in a workspace and customize
+                            an application per cluster, see <a class="xref" href="top-customize-an-app-per-cluster-t.html" title="You can customize the application for each cluster occurrence of said application. If you want to customize the application for a cluster that is not yet attached, refer to the instructions below, so the application is deployed with the custom configuration during attachment.">Customizing an Application Per Cluster</a>.</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the <code class="ph codeph no-translate">ConfigMap</code> on the <code class="ph codeph no-translate">HelmRelease</code>
+                    object.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get hr -n kommander velero -o jsonpath='{.spec.valuesFrom[?(@.name=="velero-overrides")]}'</code></pre>
+</div>
+<div class="itemgroup info">The output looks like this if the deployment is
+                    successful:<pre class="pre codeblock no-translate"><code>{"kind":"ConfigMap","name":"velero-overrides"}</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the Velero pod is running.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get pods -A --kubeconfig=${CLUSTER_NAME}.conf |grep velero</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

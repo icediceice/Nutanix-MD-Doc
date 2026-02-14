@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Types</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP / NKP Concepts and Terms</div>
+    <h1>Cluster Types</h1>
+  </header>
+<div class="body conbody">
+<p class="p">Cluster types such as Management clusters, Managed clusters, and Attached clusters are key
+      concepts in understanding and getting the most out of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>). </p>
+<section class="section" id="nkp_cluster_types_c__section_mwk_qsk_pbc"><h2 class="title sectiontitle">Multi-cluster Environment</h2>
+<ul class="ul" id="nkp_cluster_types_c__ul_lyw_rsk_pbc">
+<li class="li"><span class="ph uicontrol no-translate">Management Cluster (All <span class="ph no-translate">NKP</span> editions)</span>: Is the cluster where you install <span class="ph no-translate">NKP</span>, and it is self-managed. In a
+          multi-cluster environment, the Management cluster also manages other clusters. Customers
+          are encouraged to run workloads on <span class="ph uicontrol no-translate">Managed</span> and
+            <span class="ph uicontrol no-translate">Attached</span> clusters, not on the <span class="ph uicontrol no-translate">Management</span>
+          cluster except in single-cluster environments. For more information, see <a class="xref" href="top-nkp-license-c.html" title="This chapter describes the Nutanix Kubernetes Platform (NKP) licenses. The license type you subscribe to determines what NKP features are available to you.">License Packaging</a>.</li>
+<li class="li"><span class="ph uicontrol no-translate">Managed Cluster (All <span class="ph no-translate">NKP</span>
+            editions)</span>: Also called an “<span class="ph no-translate">NKP</span> cluster,” this is a type of workload
+          cluster that you can create with <span class="ph no-translate">NKP</span>.
+          The <span class="ph no-translate">NKP</span> Management cluster manages its
+          infrastructure, its life cycle, and its applications.</li>
+<li class="li"><span class="ph uicontrol no-translate">Attached Cluster (<span class="ph no-translate">NKP</span>
+            Ultimate only)</span>: This is a type of managed cluster that is created outside
+          of <span class="ph no-translate">NKP</span> but is then connected to the <span class="ph no-translate">NKP</span> Management Cluster so that <span class="ph no-translate">NKP</span> can manage it's applications. The
+          lifecycle will not be managed by <span class="ph no-translate">NKP</span>.
+            <figure class="fig fignone" id="nkp_cluster_types_c__fig_cfh_xxk_5bc"><span class="figcap"><span class="fig--title-label">Figure. </span>Multi-cluster Environment</span>
+<a data-featherlight="../images/multi-cluster-environment.png" href="../images/multi-cluster-environment.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Multi-cluster Environment" height="100%" src="../images/multi-cluster-environment.png" width="590"/></a><br/><br/>
+</figure></li>
+</ul>
+</section>
+<section class="section" id="nkp_cluster_types_c__section_em4_1tk_pbc"><h2 class="title sectiontitle">Single-cluster Environment</h2>
+<p class="p">The initial <span class="ph no-translate">NKP</span> cluster is a stand-alone
+        cluster. It is self-managed and capable of handling its own scaling, upgrades, and
+        life-cycle. For more information, see <a class="xref" href="top-self-managed-cluster-c.html">Self-Managed Cluster</a>. In this
+        single-cluster environment, all workloads are run on your single <span class="ph no-translate">NKP</span> cluster. In distributed environments
+        with limited or unreliable connections, you can have separate <span class="ph no-translate">NKP</span> instances, each with its own
+        license.</p>
+<p class="p">If you expect to have more than one NKP cluster, we recommend using an architecture
+        including an NKP Management cluster and running the applications in the NKP Managed
+        clusters.</p>
+<figure class="fig fignone" id="nkp_cluster_types_c__fig_a1b_1yk_5bc"><span class="figcap"><span class="fig--title-label">Figure. </span>Single-cluster Environment</span>
+<a data-featherlight="../images/single-cluster-env.png" href="../images/single-cluster-env.png"><span class="figcap" style="font-weight:initial">Click to enlarge</span><img alt="Single Cluster Environment" height="100%" src="../images/single-cluster-env.png" width="590"/></a><br/><br/>
+</figure>
+</section>
+</div>
+</body>
+</html>

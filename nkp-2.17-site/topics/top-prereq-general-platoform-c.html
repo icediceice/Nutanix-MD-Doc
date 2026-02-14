@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>General Nutanix Kubernetes Platform Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Nutanix Kubernetes Platform Requirements</div>
+    <h1>General Nutanix Kubernetes Platform Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the general requirements for <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>).</p>
+<p class="p">Before using <span class="ph no-translate">NKP</span> to create a Nutanix
+      cluster, ensure that your environment meets the following requirements:</p>
+<ul class="ul">
+<li class="li">Your host must be a x86_64-based Linux or macOS machine. For Linux hosts, cgroups v2 is
+        required and must be enabled on the host.</li>
+<li class="li">Download the <span class="ph no-translate">NKP</span> binaries from the
+        Nutanix Support Portal. <p class="p">For more information, see <a class="xref" href="top-download-nkp-t.html" title="You can download NKP from the Nutanix Support portal.">Downloading NKP</a>.</p></li>
+<li class="li">Ensure that you install a container engine or runtime based on your operating system for
+        setting up the <span class="ph no-translate">NKP</span> and bootstrap cluster:<ul class="ul">
+<li class="li">For Linux or macOS, a Docker container engine version 27.4.0 is required. <p class="p">For more
+              information, see <a class="xref" href="https://docs.docker.com/get-started/get-docker/" rel="external noopener" target="_blank">Get Docker</a>.</p></li>
+<li class="li">For Linux machines, a Podman version 4.0 or later is required. <p class="p">For more
+              information, see <a class="xref" href="https://podman.io/docs/installation" rel="external noopener" target="_blank">Podman Installation Instructions</a>. </p><p class="p">For more
+              information on host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">Host Requirements</a>.</p></li>
+</ul></li>
+<li class="li">Your environment must include a container registry to store and manage container
+        images.</li>
+<li class="li">A <span class="ph">Nutanix <span class="ph no-translate">Prism Central</span></span> account credentials with the required roles and permissions. For more information,
+        see <a class="xref" href="top-prism-central-role-permissions-r.html" rel="external noopener" target="_blank">Prism Central Role and Permission Requirements</a>.</li>
+<li class="li"><span class="ph no-translate">NKP</span> uses the Nutanix Container Storage
+        Interface (CSI) Volume Driver 3.0 as the default storage provider. For more information on
+        the default storage providers, see <a class="xref" href="top-default-storage-providers-c.html">Default Storage Providers</a>.<p class="p">For
+          production environments, ensure that you choose the compatible storage from any of the
+          available storage options. For more information, see <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Types of volumes</a>.</p><p class="p">To disable the default
+            <code class="ph codeph no-translate">StorageClass</code> deployed by Konvoy:</p><ol class="ol">
+<li class="li">Set the default <code class="ph codeph no-translate">StorageClass</code> to <cite class="cite">non-default</cite>.</li>
+<li class="li">Set your newly created <code class="ph codeph no-translate">StorageClass</code> as the <cite class="cite">default</cite>.</li>
+</ol><p class="p">For more information on changing the default storage class, see <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Change the default StorageClass</a>.</p></li>
+</ul>
+</div>
+</body>
+</html>

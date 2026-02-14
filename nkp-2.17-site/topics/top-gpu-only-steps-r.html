@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-provisioned Air-gapped: GPU-only Steps</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Pre-provisioned Infrastructure / Pre-provisioned Installation in an Air-gapped Environment</div>
+    <h1>Pre-provisioned Air-gapped: GPU-only Steps</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Additional steps are required if using GPU:</p>
+<section class="section">
+<div class="note note note_note"><span class="note__title">Note:</span> If the <a class="xref" href="https://docs.nvidia.com/datacenter/tesla/tesla-installation-notes/index.html#runfile" rel="external noopener" target="_blank">NVIDIA runfile</a> installer has not been downloaded,
+        then retrieve and install the download first by running the following command. The first
+        line in the command below downloads the runfile, the second saves the runfile and the third
+        line places it in the artifacts directory.</div>
+<pre class="pre codeblock no-translate"><code>curl -O https://download.nvidia.com/XFree86/Linux-x86_64/535.261.03/NVIDIA-Linux-x86_64-535.261.03.run
+mv NVIDIA-Linux-x86_64-535.261.03.run artifacts</code></pre>
+<p class="p">1. Create an inventory for GPU Nodes.</p>
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF &gt;  gpu_inventory.yaml 
+all:
+  vars:
+    ansible_port: 22
+    ansible_ssh_private_key_file: $SSH_PRIVATE_KEY_FILE
+    ansible_user: $SSH_USER
+
+  hosts:
+    $GPU_WORKER_1_ADDRESS:
+      ansible_host: $GPU_WORKER_1_ADDRESS
+EOF</code></pre>
+<p class="p">2. Save the <code class="ph codeph no-translate">gpu_inventory.yaml</code> file in the
+          <code class="ph codeph no-translate">./image-artifacts/</code> directory</p>
+<p class="p">3. Upload the <code class="ph codeph no-translate">gpu_inventory.yaml</code>, along with the bundle artifacts to the
+        gpu nodepool with the <code class="ph codeph no-translate">nvidia-runfile</code> flag. If you have more than one node
+        in the nodepool, you must comma-separate your hosts. For example,
+        --ssh-host='&lt;vm-ip-address-1&gt;','&lt;vm-ip-address-2&gt;','&lt;vm-ip-address-3&gt;'):</p>
+<pre class="pre codeblock no-translate"><code>./nkp upload image-artifacts \
+ --artifacts-directory=./image-artifacts/ \
+ --ssh-host='&lt;vm-ip-address-1&gt;' \
+ --ssh-username=&lt;ssh-username&gt; \
+ --ssh-private-key-file=&lt;ssh_key&gt; \
+ --nvidia-runfile=./image-artifacts/NVIDIA-Linux-x86_64-535.261.03.run</code></pre>
+</section>
+</div>
+</body>
+</html>

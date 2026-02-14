@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Kubernetes Platform Managed Cluster Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</div>
+    <h1>Nutanix Kubernetes Platform Managed Cluster Requirements</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Note the requirements for the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) managed clusters.</p>
+<section class="section" id="managed_cluster_req_c__section_nv3_1ks_pbc"><h2 class="title sectiontitle">Minimum Recommendation for Managed Clusters</h2>
+<p class="p">To create additional clusters in your Nutanix environment, ensure that you have at least
+        the following minimum recommended resources:</p>
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">Worker Nodes</span>: The default installation includes at least four
+          worker nodes with the following specifications:<ul class="ul" id="managed_cluster_req_c__ul_t33_dks_pbc">
+<li class="li">8 CPU cores each</li>
+<li class="li">12 GiB of memory</li>
+<li class="li">A storage class and disk mounts that accommodate at least four persistent
+              volumes</li>
+</ul><div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> You need four worker nodes to support the upgrades to <code class="ph codeph no-translate">rook-ceph</code>
+              platform application. <code class="ph codeph no-translate">rook-ceph</code> supports the logging stack,
+                <code class="ph codeph no-translate">velero</code> backup tool, and <span class="ph no-translate">NKP</span> Insights. If you disable
+                <code class="ph codeph no-translate">rook-ceph</code> platform application, you need only three worker
+              nodes.</div>
+</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Control Plane Nodes</span>: The default installation includes at least
+          three control plane nodes with the following specifications:<ul class="ul" id="managed_cluster_req_c__ul_aqv_3ks_pbc">
+<li class="li">4 CPU cores each</li>
+<li class="li">12 GiB of memory</li>
+</ul><div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> While one control plane node is acceptable for a non-critical test environment,
+              any production workload cluster must have at least three control plane nodes.</div>
+</div></li>
+<li class="li"><span class="ph uicontrol no-translate">Cluster</span>: Requires a default storage class and three volumes of
+          10GiB, 100GiB, and 10GiB or the ability to create those volumes based on the storage
+          class. <p class="p">Create a volume based on the storage class.</p><pre class="pre codeblock no-translate"><code>$ kubectl get pv -A
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                                      STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-01497817-b03a-4572-80e3-37839e29e116   10Gi       RWO            Delete           Bound    york-ws/opencost-pvc                                       ebs-sc         &lt;unset&gt;                          151m
+pvc-82461b4c-51e6-4f5f-b1c9-04cbf5f5eb40   100Gi      RWO            Delete           Bound    york-ws/db-prometheus-kube-prometheus-stack-prometheus-0   ebs-sc         &lt;unset&gt;                          151m
+pvc-8a70db2f-101a-4d09-8fd3-2bc0b649df3d   10Gi       RWO            Delete           Bound    york-ws/kube-prometheus-stack-grafana                      ebs-sc         &lt;unset&gt;                          151m</code></pre><div class="p">
+<div class="note note note_note"><span class="note__title">Note:</span> Actual workload clusters might demand more resources based on the usage.</div>
+</div></li>
+</ul>
+</section>
+</div>
+</body>
+</html>

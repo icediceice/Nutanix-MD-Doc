@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NTP Servers Configuration for Nutanix NKP Clusters in Air-Gapped Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</div>
+    <h1>NTP Servers Configuration for Nutanix NKP Clusters in Air-Gapped Environment</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">Configure Network Time Protocol (NTP) on <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) clusters to synchronize system time
+    is mandatory across all the nodes in an air-gapped environment.</p>
+<p class="p">Configure NTP servers on Nutanix <span class="ph no-translate">NKP</span>
+      clusters if you cannot use the default public NTP servers that are set in the operating system
+      or prefer to use your own custom NTP server in non-air-gapped environments.</p>
+<p class="p">Use one of the following ways to configure the NTP servers on Nutanix <span class="ph no-translate">NKP</span> clusters in an air-gapped
+      environment:</p>
+<ul class="ul">
+<li class="li"><strong class="ph b">DaemonSet method:</strong><p class="p">You can use a DaemonSet to update and configure NTP servers on
+          all the nodes, even when new nodes are added, existing nodes are updated, or removed. The
+          DaemonSet method updates the NTP Servers on the underlying nodes dynamically. Nutanix
+          recommends that you use the DaemonSet method because it automates the NTP configuration
+          and is reliable after upgrading <span class="ph no-translate">NKP</span>.
+          For more information, see <a class="xref" href="top-create-daemon-set-t.html" title="Configure NTP servers using an in-cluster DaemonSet.">Configuring NTP Servers Using an In-cluster DaemonSet</a>.</p></li>
+<li class="li"><strong class="ph b">Modified the KubeadmConfigTemplate:</strong><p class="p">You can use KubeadmConfigTemplate to
+          configure NTP if you need advanced customization. However, a risk exists that your
+          configured templates might be overwritten when upgrading <span class="ph no-translate">NKP</span>. If the customized NTP settings are
+          overwritten, you might need to reconfigure the settings after the upgrade. If you do not
+          want to give DaemonSet access to your node filesystem, you can use the
+          KubeadmConfigTemplate to configure NTP servers. For more information, see <a class="xref" href="top-Use-kubeadmconfig-template-t.html" title="Configure Network Time Protocol (NTP) servers using a KubeadmConfigTemplate in the cluster API, which manages Kubernetes clusters.">Configuring NTP Servers Using KubeadmConfig Template</a>.</p></li>
+</ul>
+</div>
+</body>
+</html>

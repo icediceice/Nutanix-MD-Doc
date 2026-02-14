@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gathering information using the ExecCopyFromHost Collector</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Troubleshooting Guide / Gather Environment Data for Nutanix NKP Support / Create Diagnostic Bundles using Custom Collectors / Customizations</div>
+    <h1>Gathering information using the ExecCopyFromHost Collector</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This collector is explicitly created to gather host-level information from cluster
+                nodes. The collector allows you to run a provided container image in a privileged
+                mode as a root user, with additional Linux capabilities and the host filesystem
+                mounted in the container.</p>
+<p class="p">You can collect host-level information other than copying host-level files. (This is
+                already possible with the <code class="ph codeph no-translate">CopyFromHost</code> collector.) Like the
+                    <code class="ph codeph no-translate">CopyFromHost</code> collector, this collector runs as a Kubernetes
+                    <code class="ph codeph no-translate">DaemonSet</code> executed on all nodes in the system. The data
+                produced by the container are copied from a pre-defined directory into the
+                diagnostics bundle under each node name. The name of the parent directory in the
+                diagnostics bundle is determined by the name of the collector specified in its
+                configuration.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">The data written into the diagnostics bundle follows this format
+                        <code class="ph codeph no-translate">&lt;collector-name&gt; / &lt;node-name&gt; / data /
+                        (file1|file2|...)</code></span>
+<div class="itemgroup info">
+<p class="p">The following is a sample configuration file:</p>
+<pre class="pre codeblock no-translate"><code>spec:
+  collectors:
+    - execCopyFromHost:
+        name: node-diagnostics
+        image: mesosphere/nkp-diagnostics-node-collector:latest
+        timeout: 30s
+        command:
+          - "/bin/bash"
+          - "-c"
+          - "/diagnostics/container.sh --hostroot /host --hostpath ${PATH} --outputroot /output"
+        workingDir: "/diagnostics"
+        includeControlPlane: true
+        privileged: true
+        capabilities:
+          - AUDIT_CONTROL
+          - AUDIT_READ
+          - BLOCK_SUSPEND
+          - BPF
+          - CHECKPOINT_RESTORE
+          - DAC_READ_SEARCH
+          - IPC_LOCK
+          - IPC_OWNER
+          - LEASE
+          - LINUX_IMMUTABLE
+          - MAC_ADMIN
+          - MAC_OVERRIDE
+          - NET_ADMIN
+          - NET_BROADCAST
+          - PERFMON
+          - SYS_ADMIN
+          - SYS_BOOT
+          - SYS_MODULE
+          - SYS_NICE
+          - SYS_PACCT
+          - SYS_PTRACE
+          - SYS_RAWIO
+          - SYS_RESOURCE
+          - SYS_TIME
+          - SYS_TTY_CONFIG
+          - SYSLOG
+          - WAKE_ALARM
+        extractArchive: true</code></pre>
+<p class="p">The following is an example of the data produced by running this
+                        collector:</p>
+<pre class="pre codeblock no-translate"><code>├── node-diagnostics
+│   ├── troubleshoot-control-plane
+│   │   └── data
+│   │       ├── certs_expiration_kubeadm
+│   │       ├── containerd_config.toml
+                ...
+│   │       └── whoami_validate
+│   └── troubleshoot-worker
+│       └── data
+│           ├── containerd_config.toml
+│           ├── containers_crictl
+                ...
+│           └── whoami_validate</code></pre>
+<p class="p">If an error occurs while collecting node diagnostics, the
+                            <code class="ph codeph no-translate">node-diagnostics/&lt;node&gt;/pod-collector.json</code> file
+                        contains the serialized JSON representations of the running pod. This helps
+                        debug the reasons for the collection failure. The
+                            <code class="ph codeph no-translate">node-diagnostics/&lt;node&gt;/pod-collector.log</code> file
+                        contains standard output from the collector container that runs the
+                        diagnostics script. In addition, the command may also produce certain
+                            <code class="ph codeph no-translate">-error.txt</code> files. <code class="ph codeph no-translate">file-copy-error.txt</code>
+                        and <code class="ph codeph no-translate">pod-collector-files-copy-error.txt</code> are two file
+                        examples. These files contain error messages generated while fetching log
+                        files from the collector.</p>
+<p class="p">When using this collector for node-level information, you must run additional
+                        docker containers and must have the following docker images:</p>
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">mesosphere/pause-alpine:3.2</code></li>
+<li class="li"><code class="ph codeph no-translate">mesosphere/nkp-diagnostics-node-collector:$(nkp-diagnose
+                                version)</code></li>
+</ul>
+<p class="p">For more information on the configuration options, see the
+                            <code class="ph codeph no-translate">ExecCopyFromHost</code> in the
+                            <code class="ph codeph no-translate">pkg/apis/troubleshoot/v1beta2/exec_copy_from_host.go</code>
+                        file.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) If there is a timeout, do the following:</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Run the <code class="ph codeph no-translate">diagnose</code> command:</span>
+<div class="itemgroup info"> If there is a timeout, the following is
+                            displayed:<pre class="pre codeblock no-translate"><code>Collecting support bundle node-diagnostics 
+failed to run collector: exec-copy-from-host/node-diagnostics: timeout</code></pre></div>
+<div class="itemgroup info">This collector copies data collected from cluster nodes to the
+                            diagnostics bundle. This collector  is configured to run for 30 seconds
+                            by default . Depending on the cluster size, the size of the collected
+                            data, and the network connection speed between the CLI environment and
+                            the cluster, 30 seconds may not be enough to copy the data. </div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Do one of the following: </span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Configure the <code class="ph codeph no-translate">timeout</code> field to higher value. </li>
+<li class="li">Configure the <code class="ph codeph no-translate">timeout</code> field to 0.<p class="p">The timeout
+                                        is removed. The  collector copies data
+                                    successfully.</p></li>
+</ul>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

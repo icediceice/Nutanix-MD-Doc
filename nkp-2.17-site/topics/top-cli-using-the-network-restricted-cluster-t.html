@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Using the Network-restricted Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions</div>
+    <h1>Using the Network-restricted Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To access services running on the remote, edge, or network-restricted cluster from
+                the Management cluster, connect to the tunnel proxy.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">You can use these three methods.</span>
+<ul class="ul choices">
+<li class="li choice">If the client program supports the use of a <code class="ph codeph no-translate">kubeconfig</code>
+                        file, use the network-restricted cluster’s kubeconfig.</li>
+<li class="li choice">If the client program supports SOCKS5 proxies, use the proxy
+                        directly.</li>
+<li class="li choice">Otherwise, deploy a proxy server on the Management cluster.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd"><span class="ph uicontrol no-translate">Network-restricted Cluster Service</span>: These sections
+                    require a service to run on the Attached or Managed network-restricted
+                    cluster.</span>
+<div class="itemgroup info">As an example, start the following service.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>service_namespace=test
+service_name=webserver
+service_port=8888
+service_endpoint=${service_name}.${service_namespace}.svc.cluster.local:${service_port}
+
+cat &gt; nginx.yaml &lt;&lt;EOF
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${service_namespace}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: ${service_namespace}
+  name: nginx-deployment
+  labels:
+    app: nginx-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx-app
+  template:
+    metadata:
+      labels:
+        app: nginx-app
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.14.2
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: ${service_namespace}
+  name: ${service_name}
+spec:
+  selector:
+    app: nginx-app
+  type: ClusterIP
+  ports:
+  - targetPort: 80
+    port: ${service_port}
+EOF
+
+kubectl apply -f nginx.yaml
+
+kubectl rollout status deploy -n ${service_namespace} nginx-deployment</code></pre>
+</div>
+<div class="itemgroup info">On the Attached or Managed cluster, a client Job can access this service
+                    using.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &gt; curl.yaml &lt;&lt;EOF
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: curl
+spec:
+  template:
+    spec:
+      containers:
+      - name: curl
+        image: curlimages/curl:7.76.0
+        command: ["curl", "--silent", "--show-error", "http://${service_endpoint}"]
+      restartPolicy: Never
+  backoffLimit: 4
+EOF
+
+kubectl apply -f curl.yaml
+
+kubectl wait --for=condition=complete job curl
+
+podname=$(kubectl get pods --selector=job-name=curl --field-selector=status.phase=Succeeded -o jsonpath='{.items[0].metadata.name}')
+
+kubectl logs ${podname}</code></pre>
+</div>
+<div class="itemgroup info">The final command returns the default Nginx web page.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;title&gt;Welcome to nginx!&lt;/title&gt;
+&lt;style&gt;
+    body {
+        width: 35em;
+        margin: 0 auto;
+        font-family: Tahoma, Verdana, Arial, sans-serif;
+    }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Welcome to nginx!&lt;/h1&gt;
+&lt;p&gt;If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.&lt;/p&gt;
+
+&lt;p&gt;For online documentation and support, see
+&lt;a href="http://nginx.org/"&gt;nginx.org&lt;/a&gt;.&lt;br/&gt;
+Commercial support is available at
+&lt;a href="http://nginx.com/"&gt;nginx.com&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;&lt;em&gt;Thank you for using nginx.&lt;/em&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">What to do next</h2></div>(Optional): If you want to manage the attached cluster from the Management cluster,
+                <a class="xref" href="top-enable-proxied-access-using-ui-t.html" title="Enable proxied access using the UI.">Enabling Proxied Access Using the UI</a>.</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accessing a Managed or Attached Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster</div>
+    <h1>Accessing a Managed or Attached Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">How to access a Managed or Attached cluster with credentials</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Access your Clusters Using your UI Administrator Credentials.</p>
+<p class="p">After the cluster is attached, retrieve a custom <code class="ph codeph no-translate">kubeconfig</code> file
+                from the UI.</p>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Nutanix support is unable to recover forgotten credentials. Prevent
+                Kommander UI lockouts with the following best practices.<ul class="ul">
+<li class="li">Backup the kubeconfig file.</li>
+<li class="li">Save your credentials.</li>
+<li class="li">Configure an IDP (identity provider) instead of using a username and
+                        password credentials. </li>
+</ul></div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the username in the top right corner, and then select
+                        <span class="ph uicontrol no-translate">Generate Token</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Select the cluster name and follow the instructions to assemble a
+                        <code class="ph codeph no-translate">kubeconfig</code> for accessing its Kubernetes API. </span>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If the UI prompts you to log inlog on, use the credentials you normally
+                        use to access the UI.</div>
+</div>
+<div class="itemgroup info">You can also retrieve a custom <code class="ph codeph no-translate">kubeconfig</code> file by visiting
+                    the <code class="ph codeph no-translate">/token</code> endpoint on the Kommander cluster domain (example
+                    URL:
+                        <code class="ph codeph no-translate">https://your-server-name.your-region-2.elb.service.com/token/</code>.
+                    Selecting the cluster’s name displays the instructions to assemble a
+                        <code class="ph codeph no-translate">kubeconfig</code> for accessing its Kubernetes API.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

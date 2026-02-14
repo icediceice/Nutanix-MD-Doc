@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS Air-gapped FIPS: Creating the Management Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AWS Installation Options / AWS Air-gapped with FIPS Installation</div>
+    <h1>AWS Air-gapped FIPS: Creating the Management Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Create an AWS Management Cluster in an air-gapped environment using FIPS.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Create a new self-managed AWS Kubernetes cluster in an Air-gapped FIPS environment on
+                your AWS infrastructure. A self-managed cluster refers to one in which the CAPI
+                resources and controllers that describe and manage it are running on the same
+                cluster they are managing.</p>
+<div class="note important note_important"><span class="note__title">Important:</span> To increase Docker Hub's rate limit,
+            use your Docker Hub credentials when creating the cluster by setting the following flag
+            on the <code class="ph codeph no-translate">nkp create cluster</code>
+                command.<pre class="pre codeblock no-translate"><code>--registry-mirror-url=https://registry-1.docker.io
+--registry-mirror-username= 
+--registry-mirror-password=</code></pre><div class="p">Get the fingerprint using the following
+                command.<pre class="pre codeblock no-translate"><code>openssl s_client -connect &lt;vcenter-hostname&gt;:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -fingerprint -sha1</code></pre></div><div class="p">Add
+                the following option to the <span class="ph"></span>
+                create cluster
+                command.<pre class="pre codeblock no-translate"><code>--tls-thumb-print='Fingerprint from above command</code></pre></div></div>
+<p class="p">If you use these instructions to create a cluster on AWS using the <span class="ph no-translate">NKP</span> default settings without any
+                edits to configuration files or additional flags, your cluster is deployed on a
+                three control plane nodes, and four worker nodes. </p>
+<p class="p"><span class="ph no-translate">NKP</span> uses AWS CSI as the <a class="xref" href="top-default-storage-providers-c.html">default storage provider</a>. You can use a <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a> compatible storage solution
+                that is suitable for production. See the Kubernetes documentation called <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Changing the Default Storage Class</a> for
+                more information.</p>
+</section>
+<section class="section prereq" id="aws_custom_create_mgmtcluster_t__prereq_fkv_wzm_5bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">First you must name your cluster.</p>
+</section>
+<section id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="aws_custom_create_mgmtcluster_t__steps_vd2_sh4_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Give your cluster a unique name suitable for your environment.</span>
+<div class="itemgroup info">In AWS it is critical that the name is unique, as no two clusters in the same
+                    AWS account can have the same name.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variable: </span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_tfx_tf4_4bc"><code>export CLUSTER_NAME=&lt;aws-example&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> A cluster name can include only the following characters:
+                <code class="ph codeph no-translate">a-z</code>, <code class="ph codeph no-translate">0-9</code>, <code class="ph codeph no-translate">.</code>, and
+                <code class="ph codeph no-translate">-</code>. The cluster creation fails if the name has uppercase letters.
+            For more instructions on naming, see <a class="xref" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/" rel="external noopener" target="_blank"> Object Names and IDs</a>.<p class="p">When specifying the
+                    <code class="ph codeph no-translate">cluster-name</code>, use the same <code class="ph codeph no-translate">cluster-name</code>
+                defined in your inventory objects to ensure consistency.</p>
+</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export variables for the existing infrastructure details.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_w3q_nbn_5bc"><code>export AWS_VPC_ID=&lt;vpc-...&gt;
+export AWS_SUBNET_IDS=&lt;subnet-...,subnet-...,subnet-...&gt;
+export AWS_ADDITIONAL_SECURITY_GROUPS=&lt;sg-...&gt;
+export AWS_AMI_ID=&lt;ami-...&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">AWS_VPC_ID</code>: the VPC ID where the cluster will be
+                            created. The VPC requires the following AWS VPC Endpoints to be already present:<ul class="ul">
+<li class="li"><code class="ph codeph no-translate">ec2</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.ec2</code></li>
+<li class="li"><code class="ph codeph no-translate">elasticloadbalancing</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.elasticloadbalancing</code></li>
+<li class="li"><code class="ph codeph no-translate">secretsmanager</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.secretsmanager</code></li>
+<li class="li"><code class="ph codeph no-translate">autoscaling</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.autoscaling</code></li>
+<li class="li"><code class="ph codeph no-translate">ecr</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.ecr.api</code> -
+                                        <code class="ph codeph no-translate">(authentication)</code></li>
+<li class="li"><code class="ph codeph no-translate">ecr</code> -
+                                        <code class="ph codeph no-translate">com.amazonaws.{region}.ecr.dkr</code> -
+                                        <code class="ph codeph no-translate">(data transfer)</code></li>
+</ul><p class="p">More details about AWS service using an interface VPC endpoint
+                                and AWS VPC endpoints list at <a class="xref" href="https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html</a> and <a class="xref" href="https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html</a> respectively.</p></li>
+<li class="li"><code class="ph codeph no-translate">AWS_SUBNET_IDS</code>: a comma-separated list of one or more
+                            private Subnet IDs with each one in a different Availability Zone. The
+                            cluster control-plane and worker nodes will automatically be spread
+                            across these Subnets.</li>
+<li class="li"><code class="ph codeph no-translate">AWS_ADDITIONAL_SECURITY_GROUPS</code>: a comma-separated list
+                            of one or more Security Groups IDs to use in addition to the ones
+                            automatically created by CAPA. For more information, see <a class="xref" href="https://github.com/kubernetes-sigs/cluster-api-provider-aws" rel="external noopener" target="_blank">https://github.com/kubernetes-sigs/cluster-api-provider-aws</a>.</li>
+<li class="li"><code class="ph codeph no-translate">AWS_AMI_ID</code>: the AMI ID to use for control-plane and
+                            worker nodes. The AMI must be created by the
+                                <code class="ph codeph no-translate">konvoy-image-builder.</code></li>
+</ul>
+</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> In previous <span class="ph">NKP</span> releases, AMI images
+                        provided by the upstream CAPA project were used if you did not specify an
+                        AMI. However, the upstream images are not recommended for production and may
+                        not always be available. Therefore, <span class="ph">NKP</span> now requires you to
+                        specify an AMI when creating a cluster. To create an AMI, use <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">You must tag the subnets</span>
+<div class="itemgroup info">
+<p class="p">You must tag the subnets as described below to allow for Kubernetes to create
+                        External Load Balancers (ELBs) for services of type
+                            <code class="ph codeph no-translate">LoadBalancer</code> in those subnets. If the subnets are not
+                        tagged, they will not receive an ELB and the following error displays:</p>
+<pre class="pre codeblock no-translate"><code>Error syncing load balancer, failed to ensure load balancer; could not find
+        any suitable subnets for creating the ELB.</code></pre>
+<p class="p">The tags should be set as follows, where <code class="ph codeph no-translate">&lt;CLUSTER_NAME&gt;</code>
+                        corresponds to the name set in <code class="ph codeph no-translate">CLUSTER_NAME</code> environment
+                        variable:</p>
+<pre class="pre codeblock no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_uqd_ym4_4bc"><code>kubernetes.io/cluster = &lt;CLUSTER_NAME&gt;
+kubernetes.io/cluster/&lt;CLUSTER_NAME&gt; = owned
+kubernetes.io/role/internal-elb = 1</code></pre>
+</div>
+<div class="itemgroup info">(Optional) Registry Mirror - Configure your cluster to use an existing local
+                    registry as a mirror when attempting to pull images. Below is an AWS ECR example
+                    where <code class="ph codeph no-translate">REGISTRY_URL</code>is the address of an existing local registry
+                    accessible in the VPC that the new cluster nodes will be configured to use a
+                    mirror registry when pulling images.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">(Optional) Configure your cluster to use an existing container registry as a
+                    mirror when attempting to pull images. The example below is for AWS ECR:</span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> If you do not already have a local registry set up, see
+                            <a class="xref" href="top-reg-mirror-tools-c.html" title="Using an external solution for storing and sharing container images.">Registry Mirror Tools</a>.</div>
+</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> The AMI must be created with Nutanix Image Builder in order
+                        to use the registry mirror feature.</div>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="aws_custom_create_mgmtcluster_t__codeblock_gqs_qn4_4bc"><code>export REGISTRY_URL=&lt;ecr-registry-URI&gt;</code></pre>
+</div>
+<div class="itemgroup info">
+<ul class="ul" id="aws_custom_create_mgmtcluster_t__ul_lff_wm4_4bc">
+<li class="li"><code class="ph codeph no-translate">REGISTRY_URL</code>: the address of an existing registry
+                            accessible in the VPC that the new cluster nodes will be configured to
+                            use a mirror registry when pulling images.</li>
+<li class="li">Other local registries may use the options below:<ul class="ul">
+<li class="li">JFrog - <code class="ph codeph no-translate">REGISTRY_CA</code>: (optional) the path on the
+                                    bastion machine to the registry CA. This value is only needed if
+                                    the registry is using a self-signed certificate and the AMIs are
+                                    not already configured to trust this CA.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_USERNAME</code>: optional, set to a user that
+                                    has pull access to this registry.</li>
+<li class="li"><code class="ph codeph no-translate">REGISTRY_PASSWORD</code>: optional if username is not
+                                    set.</li>
+</ul></li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a Kubernetes cluster. </span>
+<div class="itemgroup info">The following example shows a common configuration. For the complete list of
+                    cluster creation options, see the <code class="ph codeph no-translate">nkp create cluster aws</code> CLI
+                    Command reference.</div>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> <span class="ph no-translate">NKP</span> uses
+                        local static provisioner as the default storage provider. However,
+                            <code class="ph codeph no-translate">localvolumeprovisioner</code> is not suitable for production
+                        use. You should use a <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">Kubernetes CSI</a> compatible storage
+                        that is suitable for production.</div>
+</div>
+<div class="itemgroup info">You can choose from any of the <a class="xref" href="https://kubernetes.io/docs/concepts/storage/volumes/#volume-types" rel="external noopener" target="_blank">storage options</a> available for
+                    Kubernetes. To disable the default that Konvoy deploys, set the default
+                    StorageClass <code class="ph codeph no-translate">localvolumeprovisioner</code> as non-default. Then set
+                    your newly created StorageClass to be the default by following the commands in
+                    the Kubernetes documentation called <a class="xref" href="https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/" rel="external noopener" target="_blank">Changing the Default Storage
+                    Class</a>.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Do one of the following:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li">Option 1 - Run this command to create your Kubernetes cluster using any
+                            relevant flags for Option One explained above providing the AMI
+                            ID:<pre class="pre codeblock no-translate"><code>nkp create cluster aws --cluster-name=${CLUSTER_NAME} \
+--additional-tags=owner=$(whoami) \
+--with-aws-bootstrap-credentials=true \
+--vpc-id=${AWS_VPC_ID} \
+--ami=${AWS_AMI_ID} \
+--subnet-ids=${AWS_SUBNET_IDS} \
+--internal-load-balancer=true \
+--additional-security-group-ids=${AWS_ADDITIONAL_SECURITY_GROUPS} \
+--registry-mirror-url=${REGISTRY_URL} \
+--registry-mirror-cacert=${REGISTRY_CA} \
+--registry-mirror-username=${REGISTRY_USERNAME} \
+--registry-mirror-password=${REGISTRY_PASSWORD} \
+--kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 \
+--etcd-version=<var class="keyword varname no-translate">etcd-version</var>+fips.0 \
+--kubernetes-image-repository=docker.io/mesosphere \
+--self-managed</code></pre></li>
+<li class="li">Option 2 - Run the command as shown from the explanation above to allow
+                            discovery of your
+                            AMI:<pre class="pre codeblock no-translate"><code>dkp create cluster aws --cluster-name=${CLUSTER_NAME} \
+--additional-tags=owner=$(whoami) \
+--with-aws-bootstrap-credentials=true \
+--vpc-id=${AWS_VPC_ID} \
+--ami=${AWS_AMI_ID} \
+--ami-owner AWS_ACCOUNT_ID \
+--ami-base-os ubuntu-<var class="keyword varname no-translate">OS-version</var> \
+--ami-format 'example-{{.BaseOS}}-?{{.K8sVersion}}-*' \
+--subnet-ids=${AWS_SUBNET_IDS} \
+--internal-load-balancer=true \
+--additional-security-group-ids=${AWS_ADDITIONAL_SECURITY_GROUPS} \
+--registry-mirror-url=${REGISTRY_URL} \
+--registry-mirror-cacert=${REGISTRY_CA} \
+--registry-mirror-username=${REGISTRY_USERNAME} \
+--registry-mirror-password=${REGISTRY_PASSWORD} \
+--kubernetes-version=v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;+fips.0 \
+--etcd-version=<var class="keyword varname no-translate">etcd-version</var>+fips.0 \
+--kubernetes-image-repository=docker.io/mesosphere \
+--self-managed</code></pre></li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> For more information about the supported operating system, see <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>. For more information about the
+                        supported Kubernetes version, see <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a>. For more
+                        information about the supported etcd version, see <span class="ph no-translate">NKP</span> Release Notes on the
+                        Nutanix Support Portal.</div>
+</div>
+<div class="itemgroup info">
+<div class="p">Flatcar OS use <code class="ph codeph no-translate">--os-hint</code> to instruct the bootstrap
+            cluster to make some changes related to the installation
+            paths.<pre class="pre codeblock no-translate"><code>--os-hint flatcar</code></pre></div>
+</div>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If your environment uses HTTP or HTTPS proxies, include
+            the flags <code class="ph codeph no-translate">--http-proxy</code>, - <code class="ph codeph no-translate">-https-proxy</code>, and
+                <code class="ph codeph no-translate">--no-proxy</code> with their values in the command to ensure it runs
+            successfully. For more information, see <a class="xref" href="top-configuring-http-proxy-c.html" title="HTTP and HTTPS proxy settings are needed when creating an NKP Cluster in an environment where internet access requires going through a proxy.">Configuring an HTTP or HTTPS Proxy</a>.</div>
+</div>
+<div class="itemgroup info"><span class="ph uicontrol no-translate">Cluster Verification</span><p class="p">If you want to monitor or verify
+                        the installation of your clusters, refer to: <a class="xref" href="top-verify-cluster-nkp-install-c.html">Cluster and NKP Installation Verification</a> and <a class="xref" href="top-install-nkp-t.html" title="The topic lists the basic package requirements for your environment to perform a successful installation of Nutanix Kubernetes Platform (NKP). Next, install NKP, and then you can begin any custom configurations based on your environment.">Installing NKP</a>.</p></div>
+<div class="itemgroup info">You can find a customizable YAML and other custom instructions in <a class="xref" href="top-aws-create-new-AGcluster-t.html" title="Create an AWS Cluster in an air-gapped environment.">AWS Air-gapped: Creating a New Cluster</a>.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

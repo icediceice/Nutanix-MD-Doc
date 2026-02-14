@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTTP Proxy Configuration Considerations</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Additional Kommander Configuration / Kommander Customizations</div>
+    <h1>HTTP Proxy Configuration Considerations</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">To ensure that core components work correctly, always add these addresses to the
+      <code class="ph codeph no-translate">noProxy</code>:</p>
+<ul class="ul">
+<li class="li">Loopback addresses (<code class="ph codeph no-translate">127.0.0.1</code> and <code class="ph codeph no-translate">localhost</code>)</li>
+<li class="li">Kubernetes API Server addresses</li>
+<li class="li">Kubernetes Pod IP addresses (for example, <code class="ph codeph no-translate">192.168.0.0/16</code>). This comes
+        from two places:<ul class="ul">
+<li class="li">Calico pod CIDR - Defaults to <code class="ph codeph no-translate">192.168.0.0/16</code></li>
+<li class="li">The <code class="ph codeph no-translate">podSubnet</code> is configured in CAPI objects and needs to match above
+            Calico's - Defaults to <code class="ph codeph no-translate">192.168.0.0/16</code> (same as above)</li>
+</ul></li>
+<li class="li">Kubernetes Service addresses (for example, <code class="ph codeph no-translate">10.96.0.0/12</code>,
+          <code class="ph codeph no-translate">kubernetes</code>, <code class="ph codeph no-translate">kubernetes.default</code>,
+          <code class="ph codeph no-translate">kubernetes.default.svc</code>, <code class="ph codeph no-translate">kubernetes.default.svc.cluster</code>,
+          <code class="ph codeph no-translate">kubernetes.default.svc.cluster.local</code>, <code class="ph codeph no-translate">.svc</code>,
+          <code class="ph codeph no-translate">.svc.cluster</code>, <code class="ph codeph no-translate">.svc.cluster.local</code>,
+          <code class="ph codeph no-translate">.svc.cluster.local.</code>)</li>
+<li class="li">Auto-IP addresses <code class="ph codeph no-translate">169.254.169.254,169.254.0.0/24</code></li>
+</ul>
+<p class="p">In addition to the values above, the following settings are needed when installing on
+      AWS:</p>
+<ul class="ul">
+<li class="li">The default VPC CIDR range of <code class="ph codeph no-translate">10.0.0.0/16</code></li>
+<li class="li"><code class="ph codeph no-translate">kube-apiserver</code> internal/external ELB address</li>
+</ul>
+<div class="note warning note_warning"><span class="note__title">Warning:</span>
+<ul class="ul">
+<li class="li">The <code class="ph codeph no-translate">NO_PROXY</code> variable contains the Kubernetes Services CIDR. This
+          example uses the default CIDR, <code class="ph codeph no-translate">10.96.0.0/12</code>. If your cluster's CIDR is
+          different, update the value in the <code class="ph codeph no-translate">NO_PROXY</code> field.</li>
+<li class="li">Based on the order in which the Gatekeeper Deployment is Ready (in relation to other
+          Deployments), not all the core services are guaranteed to be mutated with the proxy
+          environment variables. Only the user user-deployed workloads are guaranteed to be mutated
+          with the proxy environment variables. If you need a core service to be mutated with your
+          proxy environment variables, you can restart the AppDeployment for that core service.</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

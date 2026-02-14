@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creating the Operating System Package Bundle</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites</div>
+    <h1>Creating the Operating System Package Bundle</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Package the operating system dependencies into a package bundle for deploying the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>You can complete perform this procedure using a machine with access to the
+            internet, or access to the operating system package repositories to download the
+            operating system packages. <p class="p">To create an operating system package bundle, follow these
+                steps:</p></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open a terminal with access to the <span class="ph">NKP</span> CLI.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create an operating system package bundle.</span>
+<div class="itemgroup info">
+<p class="p">Use a sub-directory of the extracted air-gapped bundle to store the operating
+                        system package bundle:</p>
+<pre class="pre codeblock no-translate"><code>export OS_BUNDLE_DIR=nkp-<var class="keyword varname no-translate">nkp_version</var>/kib/artifacts</code></pre>
+<p class="p">For Ubuntu 22.04:</p>
+<pre class="pre codeblock no-translate"><code>export OS=ubuntu-22.04
+nkp create package-bundle --artifacts-directory ${OS_BUNDLE_DIR} ${OS}
+</code></pre>
+<p class="p">For Rocky 9.6:</p>
+<pre class="pre codeblock no-translate"><code>export OS=rocky-9.6
+nkp create package-bundle --artifacts-directory ${OS_BUNDLE_DIR} ${OS}</code></pre>
+<p class="p">For RHEL 8.10:</p>
+<pre class="pre codeblock no-translate"><code>export OS_BUNDLE_DIR=kib/artifacts
+export OS=rhel-8.10
+
+export RHSM_ORG_ID=&lt;your-RHSM-id&gt;
+export RHSM_ACTIVATION_KEY=&lt;your-RHSM-Activation-key&gt;
+
+nkp create package-bundle --artifacts-directory ${OS_BUNDLE_DIR} ${OS}</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

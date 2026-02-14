@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP Non-Air-gapped: Exploring the GCP Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Google Cloud Platform (GCP) Infrastructure / GCP Installation in a Non-air-gapped Environment</div>
+    <h1>GCP Non-Air-gapped: Exploring the GCP Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">This guide explains how to use the command line to interact with your newly deployed
+        Kubernetes cluster. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before you start, make sure you have created a managed cluster, as described in
+                    <a class="xref" href="top-gcp-create-new-cluster-t.html" title="Create a Google Cloud Platform (GCP) Cluster in a non-air-gapped environment.">Create
+                    a New GCP Cluster</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">When the managed cluster is created, the cluster life cycle services generate
+                    a <code class="ph codeph no-translate">kubeconfig</code> file for the managed cluster and write it to a
+                    Secret. The <code class="ph codeph no-translate">kubeconfig</code> file is scoped to the cluster
+                    administrator. Get a <code class="ph codeph no-translate">kubeconfig</code> file for the workload
+                    cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_ldp_2lq_rbc"><code>nkp get kubeconfig -c ${CLUSTER_NAME} &gt; ${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify the API server is up by listing the nodes.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_o2f_klq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get nodes</code></pre><div class="note note note_note"><span class="note__title">Note:</span> The
+                        Status may take a few minutes to move to <code class="ph codeph no-translate">Ready</code> while the
+                        Pod network is deployed. The node status will change to
+                            <code class="ph codeph no-translate">Ready</code> soon after the <code class="ph codeph no-translate">calico-node</code>
+                        DaemonSet Pods are
+                    Ready.</div>Output:<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_um1_mlq_rbc"><code>NAME                              STATUS   ROLES                  AGE     VERSION
+gcp-example-control-plane-9z77w   Ready    control-plane,master   4m44s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-control-plane-rtj9h   Ready    control-plane,master   104s    v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-control-plane-zbf9w   Ready    control-plane,master   3m23s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-md-0-88c46            Ready    &lt;none&gt;                 3m28s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-md-0-fp8s7            Ready    &lt;none&gt;                 3m28s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-md-0-qvnx7            Ready    &lt;none&gt;                 3m28s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+gcp-example-md-0-wjdrg            Ready    &lt;none&gt;                 3m27s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">List the Pods with the command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_fwf_4lq_rbc"><code>kubectl --kubeconfig=${CLUSTER_NAME}.conf get pods -A</code></pre>Verify
+                    the
+                    output:<pre class="pre codeblock no-translate" id="gcp_explore_cluster_t__codeblock_vys_plq_rbc"><code>NAMESPACE                           NAME                                                            READY   STATUS    RESTARTS       AGE
+calico-system                       calico-kube-controllers-577c696df9-v2nzv                        1/1     Running   0              5m23s
+calico-system                       calico-node-4x5rk                                               1/1     Running   0              4m22s
+calico-system                       calico-node-cxsgc                                               1/1     Running   0              4m23s
+calico-system                       calico-node-dvlnm                                               1/1     Running   0              4m23s
+calico-system                       calico-node-h6nlt                                               1/1     Running   0              4m23s
+calico-system                       calico-node-jmkwq                                               1/1     Running   0              5m23s
+calico-system                       calico-node-tnf54                                               1/1     Running   0              4m18s
+calico-system                       calico-node-v6bwq                                               1/1     Running   0              2m39s
+calico-system                       calico-typha-6d8c94bfdf-dkfvq                                   1/1     Running   0              5m23s
+calico-system                       calico-typha-6d8c94bfdf-fdfn2                                   1/1     Running   0              3m43s
+calico-system                       calico-typha-6d8c94bfdf-kjgzj                                   1/1     Running   0              3m43s
+capa-system                         capa-controller-manager-6468bc488-w7nj9                         1/1     Running   0              67s
+capg-system                         capg-controller-manager-5fb47f869b-6jgms                        1/1     Running   0              53s
+capi-kubeadm-bootstrap-system       capi-kubeadm-bootstrap-controller-manager-65ffc94457-7cjdn      1/1     Running   0              74s
+capi-kubeadm-control-plane-system   capi-kubeadm-control-plane-controller-manager-bc7b688d4-vv8wg   1/1     Running   0              72s
+capi-system                         capi-controller-manager-dbfc7b49-dzvw8                          1/1     Running   0              77s
+cappp-system                        cappp-controller-manager-8444d67568-rmms2                       1/1     Running   0              59s
+capv-system                         capv-controller-manager-58b8ccf868-rbscn                        1/1     Running   0              56s
+capz-system                         capz-controller-manager-6467f986d8-dnvj4                        1/1     Running   0              62s
+cert-manager                        cert-manager-6888d6b69b-7b7m9                                   1/1     Running   0              91s
+cert-manager                        cert-manager-cainjector-76f7798c9-gnp8f                         1/1     Running   0              91s
+cert-manager                        cert-manager-webhook-7d4b5d8484-gn5dr                           1/1     Running   0              91s
+gce-pd-csi-driver                   csi-gce-pd-controller-5bd587fbfb-lrx29                          5/5     Running   0              5m40s
+gce-pd-csi-driver                   csi-gce-pd-node-4cgd8                                           2/2     Running   0              4m22s
+gce-pd-csi-driver                   csi-gce-pd-node-5qsfk                                           2/2     Running   0              4m23s
+gce-pd-csi-driver                   csi-gce-pd-node-5w4bq                                           2/2     Running   0              4m18s
+gce-pd-csi-driver                   csi-gce-pd-node-fbdbw                                           2/2     Running   0              4m23s
+gce-pd-csi-driver                   csi-gce-pd-node-h82lx                                           2/2     Running   0              4m23s
+gce-pd-csi-driver                   csi-gce-pd-node-jzq58                                           2/2     Running   0              5m39s
+gce-pd-csi-driver                   csi-gce-pd-node-k6bz9                                           2/2     Running   0              2m39s
+kube-system                         cluster-autoscaler-7f695dc48f-v5kvh                             1/1     Running   0              5m40s
+kube-system                         coredns-64897985d-hbkqd                                         1/1     Running   0              5m38s
+kube-system                         coredns-64897985d-m8g5j                                         1/1     Running   0              5m38s
+kube-system                         etcd-gcp-example-control-plane-9z77w                            1/1     Running   0              5m32s
+kube-system                         etcd-gcp-example-control-plane-rtj9h                            1/1     Running   0              2m37s
+kube-system                         etcd-gcp-example-control-plane-zbf9w                            1/1     Running   0              4m17s
+kube-system                         kube-apiserver-gcp-example-control-plane-9z77w                  1/1     Running   0              5m32s
+kube-system                         kube-apiserver-gcp-example-control-plane-rtj9h                  1/1     Running   0              2m38s
+kube-system                         kube-apiserver-gcp-example-control-plane-zbf9w                  1/1     Running   0              4m17s
+kube-system                         kube-controller-manager-gcp-example-control-plane-9z77w         1/1     Running   0              5m33s
+kube-system                         kube-controller-manager-gcp-example-control-plane-rtj9h         1/1     Running   0              2m37s
+kube-system                         kube-controller-manager-gcp-example-control-plane-zbf9w         1/1     Running   0              4m17s
+kube-system                         kube-proxy-bskz2                                                1/1     Running   0              4m18s
+kube-system                         kube-proxy-gdkn5                                                1/1     Running   0              4m23s
+kube-system                         kube-proxy-knvb9                                                1/1     Running   0              4m22s
+kube-system                         kube-proxy-tcj7r                                                1/1     Running   0              4m23s
+kube-system                         kube-proxy-thdpl                                                1/1     Running   0              5m38s
+kube-system                         kube-proxy-txxmb                                                1/1     Running   0              4m23s
+kube-system                         kube-proxy-vq6kv                                                1/1     Running   0              2m39s
+kube-system                         kube-scheduler-gcp-example-control-plane-9z77w                  1/1     Running   0              5m33s
+kube-system                         kube-scheduler-gcp-example-control-plane-rtj9h                  1/1     Running   0              2m37s
+kube-system                         kube-scheduler-gcp-example-control-plane-zbf9w                  1/1     Running   0              4m17s
+node-feature-discovery              node-feature-discovery-master-7d5985467-lh7dc                   1/1     Running   0              5m40s
+node-feature-discovery              node-feature-discovery-worker-5qtvg                             1/1     Running   0              3m40s
+node-feature-discovery              node-feature-discovery-worker-66rwx                             1/1     Running   0              3m40s
+node-feature-discovery              node-feature-discovery-worker-7h92d                             1/1     Running   0              3m35s
+node-feature-discovery              node-feature-discovery-worker-b4666                             1/1     Running   0              3m40s
+tigera-operator                     tigera-operator-5f9bdc5c59-j9tnr                                1/1     Running   0              5m38s</code></pre></div>
+</li></ol></section>
+</div>
+</body>
+</html>

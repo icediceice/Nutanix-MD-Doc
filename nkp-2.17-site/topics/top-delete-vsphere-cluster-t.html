@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vSphere: Deleting a Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / vSphere Infrastructure / vSphere Management Tools</div>
+    <h1>vSphere: Deleting a Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Deleting a vsphere cluster.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<div class="note note note_note"><span class="note__title">Note:</span> A self-managed managed cluster cannot delete itself. If your managed cluster is
+                self-managed, you must first create a bootstrap cluster and move the cluster life
+                cycle services to it before deleting the managed cluster.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">If you did not make your managed cluster self-managed, as described in <a class="xref" href="top-aws-make-cluster-self-managed-t.html" title="How to make a Kubernetes cluster manage itself.">Make New Cluster Self-Managed</a>, proceed to the instructions for
+                    Delete the managed cluster.</span>
+</div></div></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_hgy_yqz_rbc">
+<h2 class="title topictitle2" id="ariaid-title2">Create a Bootstrap Cluster and Move CAPI Resources</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Follow these steps to create a bootstrap cluster and move CAPI resources:</p>
+</section>
+<section id="task_hgy_yqz_rbc__steps_ihv_1rz_rbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_hgy_yqz_rbc__steps_ihv_1rz_rbc"><li class="li step stepexpand">
+<span class="ph cmd">The bootstrap cluster will host the Cluster API controllers that reconcile
+                        the cluster objects marked for deletion. Create a bootstrap cluster. To
+                        avoid using the wrong kubeconfig, the following steps use explicit
+                        kubeconfig paths and contexts.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_f2c_grz_rbc"><code>nkp create bootstrap --kubeconfig $HOME/.kube/config --with-vSphere-bootstrap-credentials=true</code></pre>
+<p class="p">The output resembles this example:</p>
+<pre class="pre codeblock no-translate"><code>✓ Creating a bootstrap cluster
+✓ Initializing new CAPI components</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Move the Cluster API objects from the workload to the bootstrap cluster:
+                        The cluster life cycle services on the bootstrap cluster are ready, but the
+                        managed cluster configuration is on the managed cluster. The move command
+                        moves the configuration, which takes the form of Cluster API Custom Resource
+                        objects, from the workload to the bootstrap cluster. This process is also
+                        called a Pivot (<a class="xref" href="https://cluster-api.sigs.k8s.io/reference/glossary.html?highlight=pivot#pivot" rel="external noopener" target="_blank">https://cluster-api.sigs.k8s.io/reference/glossary.html?highlight=pivot#pivot</a>).</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_zrw_hrz_rbc"><code>nkp move capi-resources \
+	--from-kubeconfig ${CLUSTER_NAME}.conf \
+	--from-context ${CLUSTER_NAME}-admin@${CLUSTER_NAME} \
+	--to-kubeconfig $HOME/.kube/config \
+	--to-context kind-konvoy-capi-bootstrapper</code></pre>Output:<pre class="pre codeblock no-translate"><code>INFO[2021-06-09T11:47:11-07:00] Running pivot command                         fromClusterKubeconfig=aws-example.conf fromClusterContext= src="move/move.go:83" toClusterKubeconfig=/home/clusteradmin/.kube/config toClusterContext=
+INFO[2021-06-09T11:47:36-07:00] Pivot operation complete.                     src="move/move.go:108"
+INFO[2021-06-09T11:47:36-07:00] You can now view resources in the moved cluster by using the --kubeconfig flag with kubectl. For example: kubectl --kubeconfig=/home/clusteradmin/.kube/config get nodes  src="move/move.go:155"</code></pre><pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_ynv_3rz_rbc"><code>✓ Moving cluster resources
+You can now view resources in the moved cluster by using the --kubeconfig flag with kubectl. For example: kubectl --kubeconfig $HOME/.kube/config get nodes</code></pre></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the cluster life cycle services on the managed cluster to check the
+                        managed cluster’s status.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_xxm_krz_rbc"><code>nkp describe cluster --kubeconfig $HOME/.kube/config -c ${CLUSTER_NAME}</code></pre>Output:<pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_exk_lrz_rbc"><code>NAME                                                                READY  SEVERITY  REASON  SINCE  MESSAGE
+Cluster/nutanix-e2e-cluster_name-1                                     True                     13h
+├─ClusterInfrastructure - VSphereCluster/nutanix-e2e-cluster_name-1    True                     13h
+├─ControlPlane - KubeadmControlPlane/nutanix-control-plane             True                     13h
+│ ├─Machine/nutanix--control-plane-7llgd                               True                     13h
+│ ├─Machine/nutanix--control-plane-vncbl                               True                     13h
+│ └─Machine/nutanix--control-plane-wbgrm                               True                     13h
+└─Workers
+    └─MachineDeployment/nutanix--md-0                                  True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-67rv4                           True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-n2skc                           True                     13h
+    ├─Machine/nutanix--md-0-74c849dc8c-nkftv                           True                     13h
+    └─Machine/nutanix--md-0-74c849dc8c-sqklv                           True                     13h</code></pre></div>
+<div class="itemgroup info">After moving the cluster lifecycle services to the managed cluster,
+                        remember to use <code class="ph codeph no-translate">nkp</code> with the managed cluster kubeconfig.
+                        Use DKP with the bootstrap cluster to delete the managed cluster.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Wait for the cluster control-plane to be ready.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_j3f_nrz_rbc"><code>kubectl --kubeconfig $HOME/.kube/config wait --for=condition=controlplaneready "clusters/${CLUSTER_NAME}" --timeout=20m</code></pre>Output:<pre class="pre codeblock no-translate" id="task_hgy_yqz_rbc__codeblock_zvv_nrz_rbc"><code>cluster.cluster.x-k8s.io/vSphere-example condition met</code></pre></div>
+<div class="itemgroup info">
+<div class="note note note_note" id="task_hgy_yqz_rbc__note_jzp_srz_rbc"><span class="note__title">Note:</span> Persistent Volumes (PVs) are not deleted
+                            automatically by design to preserve your data. However, the PVs take up
+                            storage space if not deleted. You must delete PVs manually. Information
+                            for backup of a cluster and PVs is on the <a class="xref" href="top-cluster-apps-and-persistent-volumes-backup-c.html">Back up
+                                your Cluster's Applications and Persistent Volumes</a>
+                            page.</div>
+</div>
+</li></ol></section>
+</div>
+<article aria-labelledby="ariaid-title3" class="topic task nested2" id="task_mby_prz_rbc">
+<h3 class="title topictitle3" id="ariaid-title3">Deleting the Workload Cluster</h3>
+<div class="body taskbody">
+<section id="task_mby_prz_rbc__steps_eyz_qrz_rbc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">Procedure</h4></div><ol class="ol steps" id="task_mby_prz_rbc__steps_eyz_qrz_rbc"><li class="li step stepexpand">
+<span class="ph cmd">Make sure your vSphere credentials are up to date. Refresh the
+                            credentials using this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_mby_prz_rbc__codeblock_ug5_rrz_rbc"><code>nkp update bootstrap credentials vSphere --kubeconfig $HOME/.kube/config</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To delete a cluster, Use <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> delete cluster</code> and pass
+                            in the name of the cluster you are trying to delete with
+                                <code class="ph codeph no-translate">--cluster-name</code> flag. Use <code class="ph codeph no-translate">kubectl get
+                                clusters</code> to get those details
+                                (<code class="ph codeph no-translate">--cluster-name</code> and <code class="ph codeph no-translate">--namespace</code>)
+                            of the Kubernetes cluster to delete it.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_mby_prz_rbc__codeblock_ns5_yrz_rbc"><code>kubectl get clusters</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the Kubernetes cluster and wait a few minutes.</span>
+<div class="itemgroup info"><div class="note note note_note" id="task_mby_prz_rbc__note_ofm_1sz_rbc"><span class="note__title">Note:</span> Before deleting the cluster, <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) deletes all
+                                Services of type LoadBalancer on the cluster. A vSphere Classic ELB
+                                backs each Service. Deleting the Service deletes the ELB that backs
+                                it. To skip this step, use the flag
+                                    <code class="ph codeph no-translate">--delete-kubernetes-resources=false</code>. Do not
+                                skip this step if <span class="ph no-translate">NKP</span> manages the
+                                VPC. When <span class="ph no-translate">NKP</span>
+                                deletes the cluster, it deletes the VPC. If the VPC has any vSphere
+                                Classic ELBs, vSphere does not allow the VPC to be deleted, and <span class="ph no-translate">NKP</span> cannot delete
+                                the
+                                cluster.</div><pre class="pre codeblock no-translate" id="task_mby_prz_rbc__codeblock_a3g_1sz_rbc"><code>nkp delete cluster --cluster-name=${CLUSTER_NAME} --kubeconfig $HOME/.kube/config</code></pre>Output:<pre class="pre codeblock no-translate" id="task_mby_prz_rbc__codeblock_m1k_csz_rbc"><code>INFO[2022-03-30T11:53:42-07:00] Running cluster delete command                clusterName=nutanix-e2e-cluster-1 managementClusterKubeconfig= namespace=default src="cluster/delete.go:95"
+INFO[2022-03-30T11:53:42-07:00] Waiting for cluster to be fully deleted       src="cluster/delete.go:123"
+INFO[2022-03-30T12:14:03-07:00] Deleted default/nutanix-e2e-cluster-1 cluster  src="cluster/delete.go:129"</code></pre><p class="p">After
+                                the managed cluster is deleted, you can delete the bootstrap
+                                cluster.</p></div>
+</li></ol></section>
+</div>
+<article aria-labelledby="ariaid-title4" class="topic task nested3" id="task_nvp_dsz_rbc">
+<h4 class="title topictitle4" id="ariaid-title4">Deleting the Bootstrap Cluster</h4>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h5 class="sectiontitle tasklabel">About this task</h5></div>After you have moved the workload resources back to a bootstrap cluster
+                        and deleted the managed cluster, you no longer need the bootstrap cluster.
+                        You can safely delete the bootstrap cluster with these steps:</section>
+<section id="task_nvp_dsz_rbc__steps_g4s_fsz_rbc"><div class="tasklabel"><h5 class="sectiontitle tasklabel">Procedure</h5></div><ol class="ol steps" id="task_nvp_dsz_rbc__steps_g4s_fsz_rbc"><li class="li step stepexpand">
+<span class="ph cmd">Make sure your vSphere credentials are up to date. Refresh the
+                                credentials using this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_nvp_dsz_rbc__codeblock_x4t_gsz_rbc"><code>nkp update bootstrap credentials vSphere --kubeconfig $HOME/.kube/config</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the bootstrap cluster.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="task_nvp_dsz_rbc__codeblock_lqz_hsz_rbc"><code>nkp delete bootstrap --kubeconfig $HOME/.kube/config</code></pre>Output:<pre class="pre codeblock no-translate"><code>INFO[2021-06-09T12:15:20-07:00] Deleting bootstrap cluster                    src="bootstrap/bootstrap.go:182"</code></pre><pre class="pre codeblock no-translate" id="task_nvp_dsz_rbc__codeblock_dct_3sz_rbc"><code>✓ Deleting bootstrap cluster</code></pre></div>
+</li></ol></section>
+<section class="section postreq"><div class="tasklabel"><h5 class="sectiontitle tasklabel">What to do next</h5></div>
+<p class="p">Once your cluster is built in the Konvoy component of <span class="ph no-translate">NKP</span> for your
+                            infrastructure/environment, you will install the Kommander component of
+                                <span class="ph no-translate">NKP</span> to see your
+                            dashboard and continue customization. For more information, see <a class="xref" href="top-kommander-customizations-c.html" title="You can customize the Kommander component of DKP during initial installation or after deployment using the Nutanix Kubernetes® Platform (NKP) CLI.">Kommander Customizations</a>.</p>
+<p class="p"><span class="ph uicontrol no-translate">Known Limitations</span></p>
+<p class="p">The <span class="ph no-translate">NKP</span> Konvoy version
+                            used to create the managed cluster must match the <span class="ph no-translate">NKP</span> Konvoy version
+                            used to delete the managed cluster.</p>
+<div class="note note note_note"><span class="note__title">Note:</span> Be aware of these limitations in the current release of <span class="ph no-translate">NKP</span> Konvoy.</div>
+</section>
+</div>
+</article>
+</article>
+</article>
+</body>
+</html>

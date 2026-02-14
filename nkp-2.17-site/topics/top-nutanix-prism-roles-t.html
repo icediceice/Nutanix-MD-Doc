@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring the Role with an Authorization Policy</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Prism Central Requirements for Nutanix Kubernetes Platform Installation / Prism Central Role Management</div>
+    <h1>Configuring the Role with an Authorization Policy</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Use <span class="ph no-translate">Prism Central</span> to create an authorization policy to assign the system-defined
+        roles. </p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">When you provision Kubernetes clusters with <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) on a Nutanix infrastructure,
+                a pre-defined role that includes the minimum permissions to deploy clusters is also
+                provisioned. For more information, see <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide:mul-authorization-policy-configure-iam-pc-t.html" rel="external noopener" target="_blank">Configuring an Authorization Policy</a> in the
+                    <cite class="cite">Security Guide</cite>.</p>
+<p class="p">To configure the role with an authorization policy, follow these steps:</p>
+</section>
+<section id="vsphere_roles_t__steps_xbw_sst_pbc"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps" id="vsphere_roles_t__steps_xbw_sst_pbc"><li class="li step stepexpand">
+<span class="ph cmd">Log in to <span class="ph no-translate">Prism Central</span> as an administrator.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">From the <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Prism-Central-Guide:mul-pc-appswitcher-c.html" rel="external noopener" target="_blank">Application Switcher Function</a>, select
+                        <span class="ph uicontrol no-translate">Admin Center</span>. </span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">IAM</span> and go to <span class="ph uicontrol no-translate">Authorization
+                        Policies</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Create New Authorization Policy</span>. </span>
+<div class="itemgroup stepresult">The <span class="keyword wintitle no-translate">Create New Authorization Policy</span> window
+                    appears.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Choose Role</span> section, enter a role name in the
+                        <span class="ph uicontrol no-translate">Select the role to add to this policy</span> field and click
+                        <span class="ph uicontrol no-translate">Next</span>. </span>
+<div class="itemgroup info">You can enter the name of any built-in or custom roles.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Define Scope</span> section, select one of the following
+                    options:</span>
+<ul class="ul choices" id="vsphere_roles_t__choices_od2_bsv_vbc">
+<li class="li choice"><span class="ph uicontrol no-translate">Full Access</span>: Grants all existing users access to
+                        all entity types in the associated role.</li>
+<li class="li choice"><span class="ph uicontrol no-translate">Configure Access</span>: Provides you the option to
+                        configure the entity types and instances for the added users in the
+                        associated role.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Next</span>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">In the <span class="ph uicontrol no-translate">Assign Users</span> section, select one of the following
+                    options:</span>
+<ul class="ul choices" id="vsphere_roles_t__choices_vgz_3sv_vbc">
+<li class="li choice">From the dropdown list, select <span class="ph uicontrol no-translate">Local User</span> to add
+                        a local user or group to the policy. </li>
+<li class="li choice">From the dropdown list, select the available directory to add a
+                        directory user or group.</li>
+</ul>
+<div class="itemgroup info">
+<p class="p">To search for a user or group, type the first few letters of the name in the
+                        text field.</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Click <span class="ph uicontrol no-translate">Save</span>.</span>
+<div class="itemgroup info">For more information on displaying role permissions for any built-in role, see
+                        <a class="xref" href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide:ssp-ssp-displaying-permissions-role-pc-t.html#ntask_q1c_swg_mbb" rel="external noopener" target="_blank">Viewing Role Permissions</a>. in the
+                        <cite class="cite">Security Guide</cite>.</div>
+<div class="itemgroup stepresult"><span class="ph no-translate">Prism Central</span> saves the authorization policy and lists it in the
+                        <span class="ph uicontrol no-translate">Authorization Policies</span> page.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

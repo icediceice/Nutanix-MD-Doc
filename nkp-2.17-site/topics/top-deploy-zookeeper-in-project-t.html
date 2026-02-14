@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying ZooKeeper in a Project</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Catalog Applications / Project-level NKP Applications</div>
+    <h1>Deploying ZooKeeper in a Project</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To get started with creating ZooKeeper clusters in your project namespace, you first
+        need to deploy the Zookeeper operator in the workspace where the project exists.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After you deploy the ZooKeeper operator, you can create ZooKeeper Clusters by
+                applying a <code class="ph codeph no-translate">ZookeeperCluster</code> custom resource on each attached
+                cluster in a project’s namespace.</p>
+<p class="p">A Helm chart exists in the ZooKeeper operator repository that can assist with
+                deploying ZooKeeper clusters. For more information, see <a class="xref" href="https://github.com/pravega/zookeeper-operator/tree/master/charts/zookeeper" rel="external noopener" target="_blank">https://github.com/pravega/zookeeper-operator/tree/master/charts/zookeeper</a>. </p>
+<div class="note note note_note"><span class="note__title">Note:</span> If you need to manage these custom resources across all clusters in a project, it
+                is recommended you use <a class="xref" href="top-project-deployments-c.html" title="Use Project Deployments to manage GitOps based Continuous Deployments.">Project Deployments</a> which enables you
+                to leverage GitOps to deploy the resources. Otherwise, you will need to create the
+                resources manually in each cluster.</div>
+<p class="p">Follow these steps to deploy a ZooKeeper cluster in a project namespace. This
+                procedure results in a running ZooKeeper cluster, ready for use in your project’s
+                namespace.</p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">You must first deploy the Zookeeper operator. For more information, see <a class="xref" href="top-zookeeper-operator-in-workspace-c.html" title="ZooKeeper is a centralized service for maintaining configuration information, naming, providing distributed synchronization, and providing group services. The ZooKeeper operator is a Kubernetes operator that handles the provisioning and management of ZooKeeper clusters. It works by watching custom resources, such as ZookeeperClusters, to provision the underlying Kubernetes resources (StatefulSets) required for a production-ready ZooKeeper Cluster">Zookeeper Operator in Workspace</a>.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">PROJECT_NAMESPACE</code> environment variable to the name of
+                    your project’s namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=&lt;project namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a ZooKeeper Cluster custom resource in your project namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -f - &lt;&lt;EOF
+apiVersion: zookeeper.pravega.io/v1beta1
+kind: ZookeeperCluster
+metadata:
+  name: zookeeper
+  namespace: ${PROJECT_NAMESPACE}
+spec:
+  replicas: 1
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the status of your ZooKeeper cluster using
+                    <code class="ph codeph no-translate">kubectl</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get zookeeperclusters -n ${PROJECT_NAMESPACE}</code></pre>
+</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME        REPLICAS   READY REPLICAS    VERSION   DESIRED VERSION   INTERNAL ENDPOINT    EXTERNAL ENDPOINT   AGE
+zookeeper   1          1                 0.2.15    0.2.15            10.100.200.18:2181   N/A                 94s</code></pre>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

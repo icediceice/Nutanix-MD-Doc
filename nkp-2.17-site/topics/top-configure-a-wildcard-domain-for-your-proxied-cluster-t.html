@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuring a Wildcard Domain for Your Proxied Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Cluster Management / Attaching an Existing Kubernetes Cluster / Cluster Attachment with Networking Restrictions / Enabling Proxied Access Using the UI</div>
+    <h1>Configuring a Wildcard Domain for Your Proxied Cluster</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Wildcard domains are helpful in multi-cluster environments. When you set up a
+                wildcard domain, every time you attach an additional network-restricted cluster
+                through a proxy, the <span class="ph no-translate">NKP</span> UI
+                pre-fills a domain for the cluster automatically. </p>
+<p class="p">After you set up a wildcard domain in the <code class="ph codeph no-translate">kommander.yaml</code> as
+                explained in the following section, <span class="ph no-translate">NKP</span> will suggest domains for
+                attached clusters automatically based on the wildcard domain + the name of the
+                cluster, for example: </p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="li stepsection">
+<table class="table frame-bottom" id="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">Wildcard Domain</span></caption><colgroup><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/><col style="width:33.33333333333333%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__1">Wildcard Domain</th>
+<th class="entry" id="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__2">Cluster Name</th>
+<th class="entry" id="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__3">Cluster Domain</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__1">*.example.com</td>
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__2">development.cluster</td>
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__3">development.cluster.example.com</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__1">*.example.com</td>
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__2">janedoe</td>
+<td class="entry" headers="configure-a-wildcard-domain-for-your-proxied-cluster-t__table_tfk_kw5_v4__entry__3">janedoe.example.com</td>
+</tr>
+</tbody></table>
+<p class="p">To Set up a wildcard domain:</p>
+</div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Open the <code class="ph codeph no-translate">kommander.yaml</code> file.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">If you have not installed the Kommander component yet, initialize the
+                            configuration file, so you can edit it in the following steps. </span>
+<div class="itemgroup info">
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Initialize this file only once. Otherwise, you will
+                                overwrite previous customizations.</div>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">If you have installed the Kommander component already, open the
+                            existing <code class="ph codeph no-translate">kommander.yaml</code> with the editor of your
+                            choice.</span>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Adjust the <code class="ph codeph no-translate">apps</code> section of your
+                        <code class="ph codeph no-translate">kommander.yaml</code> file to include these values.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>apiVersion: config.kommander.mesosphere.io/v1alpha1
+kind: Installation
+apps:
+[...]
+  kubetunnel:
+    enabled: true
+    values: |
+      proxiedAccess:
+         clusterDomainWildcard: "*.example.com"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the configuration file to install or update the Kommander component.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp install kommander --installer-config kommander.yaml --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+<div class="itemgroup info">Whenever you attach a network-restricted cluster, the UI will suggest a new
+                    domain based on the wildcard domain and cluster name.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure a DNS Record or DNS Service.</span>
+<div class="itemgroup info">The clusters will not be available through the established domain until you
+                    manually create a DNS record or enable <code class="ph codeph no-translate">external-dns</code> to
+                    automatically manage the creation of records. <p class="p">Nutanix recommends enabling the
+                        External DNS service to manage your records automatically. However, you can
+                        choose to create your records manually.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying Kafka in a Project</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Catalog Applications / Project-level NKP Applications</div>
+    <h1>Deploying Kafka in a Project</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">After you deploy the Kafka operator, you can create Kafka clusters by applying a
+            <code class="ph codeph no-translate">KafkaCluster</code> custom resource on each attached cluster in a project’s
+        namespace.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p"> Refer to the Kafka operator repository for examples of the custom resources and
+                their configurations. For more information, see <a class="xref" href="https://github.com/banzaicloud/koperator/tree/master/config/samples" rel="external noopener" target="_blank">https://github.com/banzaicloud/koperator/tree/master/config/samples</a>. </p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">To get started with creating and managing a Kafka Cluster in a project, you must:</p>
+<ul class="ul">
+<li class="li">Deploy the Kafka operator in the workspace where the project exists. See <a class="xref" href="top-kafka-operator-in-workspace-c.html" title="Apache Kafka is an open-source distributed event streaming platform used for high-performance data pipelines, streaming analytics, data integration, and mission-critical applications. The Kafka Operator is a Kubernetes operator to automate provisioning, management, autoscaling, and operations of Apache Kafka clusters deployed to Kubernetes. It works by watching custom resources, such as KafkaClusters, KafkaUsers, and KafkaTopics, to provision underlying Kubernetes resources (that is StatefulSets) required for a production-ready Kafka Cluster.">Kafka Operator in a Workspace</a>.</li>
+<li class="li">Deploy the ZooKeeper operator the workspace where the project exists. See <a class="xref" href="top-zookeeper-operator-in-workspace-c.html" title="ZooKeeper is a centralized service for maintaining configuration information, naming, providing distributed synchronization, and providing group services. The ZooKeeper operator is a Kubernetes operator that handles the provisioning and management of ZooKeeper clusters. It works by watching custom resources, such as ZookeeperClusters, to provision the underlying Kubernetes resources (StatefulSets) required for a production-ready ZooKeeper Cluster">Zookeeper Operator in Workspace</a>.</li>
+<li class="li">Deploy the ZooKeeper operator in the workspace where the project exists. Deploy
+                    Zookeeper in a Project in the same project where you want to enable Kafka. See
+                        <a class="xref" href="top-deploy-zookeeper-in-project-t.html" title="To get started with creating ZooKeeper clusters in your project namespace, you first need to deploy the Zookeeper operator in the workspace where the project exists.">Deploying ZooKeeper in a Project</a>.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> If you need to manage these custom resources across all clusters in a project, it
+                is recommended you use project deployments which enables you to leverage GitOps to
+                deploy the resources. Otherwise, you must create the custom resources manually in
+                each cluster.</div>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure you deployed Zookeeper in a project. </span>
+<div class="itemgroup info">See <a class="xref" href="top-deploy-zookeeper-in-project-t.html" title="To get started with creating ZooKeeper clusters in your project namespace, you first need to deploy the Zookeeper operator in the workspace where the project exists.">Deploying ZooKeeper in a Project</a></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">PROJECT_NAMESPACE</code> environment variable to the name of
+                    your project’s namespace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export PROJECT_NAMESPACE=&lt;project namespace&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Obtain the Kafka Operator version you deployed in the workspace.</span>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">&lt;target_namespace&gt;</code> with the namespace where you
+                    deployed Kafka.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl get appdeployments.apps.kommander.d2iq.io -n &lt;target_namespace&gt; -o template="{{ .spec.appRef.name }}" kafka-operator</code></pre>
+</div>
+<div class="itemgroup stepresult">The output prints the Kafka Operator version.</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Use the Kafka Operator version to download the
+                        <code class="ph codeph no-translate">simplekafkacluster.yaml</code> file you require.</span>
+<div class="itemgroup info">
+<p class="p">In the following URL, replace <code class="ph codeph no-translate">/v0.25.1/</code> with the Kafka
+                        version you obtained in the previous step and download the file.</p>
+<pre class="pre codeblock no-translate"><code>https://raw.githubusercontent.com/banzaicloud/koperator/0.25.1/config/samples/simplekafkacluster.yaml</code></pre>
+<p class="p">In order to use a CVE-free kafka image, set <code class="ph codeph no-translate">clusterImage</code>
+                        value to <code class="ph codeph no-translate">ghcr.io/banzaicloud/kafka:2.13-3.4.1</code> (similarly to
+                        workspace installation in ).</p>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Open and edit the downloaded file to use the correct Zookeeper Cluster
+                    address.</span>
+<div class="itemgroup info">Replace <code class="ph codeph no-translate">&lt;project_namespace&gt;</code> with the target project
+                    namespace.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>zkAddresses:
+    - "zookeeper-client.&lt;project_namespace&gt;:2181"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Apply the <code class="ph codeph no-translate">KafkaCluster</code> configuration to your project’s
+                    namespace:.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl apply -n ${PROJECT_NAMESPACE} -f simplekafkacluster.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the status of your Kafka cluster using <code class="ph codeph no-translate">kubectl</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl -n ${PROJECT_NAMESPACE} get kafkaclusters </code></pre>
+</div>
+<div class="itemgroup info">The output should look similar to this.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>NAME    CLUSTER STATE    CLUSTER ALERT COUNT   LAST SUCCESSFUL UPGRADE   UPGRADE ERROR COUNT   AGE
+kafka   ClusterRunning   0                                               0                     79m</code></pre>
+</div>
+<div class="itemgroup info">
+<p class="p">With both the ZooKeeper cluster and Kafka cluster running in your project’s
+                        namespace, refer to the Kafka Operator documentation. When performing those
+                        steps, ensure you substitute: <code class="ph codeph no-translate">zookeeper-client.&lt;project
+                            namespace&gt;:2181</code> anywhere that the zookeeper client address is
+                        mentioned. For more information on how to test and verify they are working
+                        as expected, see <a class="xref" href="https://banzaicloud.com/docs/supertubes/kafka-operator/test/" rel="external noopener" target="_blank">Kafka Operator documentation</a>. </p>
+</div>
+</li></ol></section>
+</div>
+</body>
+</html>

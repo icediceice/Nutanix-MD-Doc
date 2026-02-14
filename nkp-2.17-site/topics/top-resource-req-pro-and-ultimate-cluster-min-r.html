@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pro and Ultimate Nutanix Kubernetes Platform Cluster Minimum Requirements</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Installing Nutanix Kubernetes Platform on Nutanix Infrastructure / Nutanix Kubernetes Platform Installation Prerequisites / Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</div>
+    <h1>Pro and Ultimate Nutanix Kubernetes Platform Cluster Minimum Requirements</h1>
+  </header>
+<div class="body refbody"><p class="shortdesc">Note the minimum requirements for Pro and Ultimate <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) management cluster.</p>
+<section class="section">
+<p class="p">The exact number of worker nodes required for your environment might vary depending on the
+        workload of your cluster and the size of the nodes. The default configuration is set to
+        three control plane nodes to provide high availability. If you follow the instructions to
+        create a cluster using the default <span class="ph no-translate">NKP</span>
+        settings without modifying the configuration files or additional flags, you can deploy the
+        cluster with three control plane nodes and four worker nodes, matching the requirements in
+        the <cite class="cite">General Resource Requirements for Pro and Ultimate Clusters</cite> table.</p>
+<div class="note caution note_caution"><span class="note__title">Caution:</span> You can create a working <span class="ph no-translate">NKP</span> management cluster with a single
+        control plane node. However, if the single control plane node faces corruption or failure,
+        it results in the loss of the entire cluster.</div>
+</section>
+<section class="section">
+<p class="p">To install Pro and Ultimate <span class="ph no-translate">NKP</span> clusters
+        with minimum resources, review the requirements table before starting the installation.</p>
+<table class="table frame-bottom" id="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4"><caption><span class="table--title-label">Table 1. </span><span class="title">General Resource Requirements for Pro and Ultimate Clusters</span></caption><colgroup><col style="width:25%"/><col style="width:37.5%"/><col style="width:37.5%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">Resource</th>
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">Control Plane Node</th>
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">Worker Node</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">Minimum node requirements</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">3</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">4</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">vCPU count</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">4</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">8</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">Memory</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">16 GiB</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">32 GiB</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">Disk volume</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">
+<p class="p">Approximately 80 GiB: Used for <code class="ph codeph no-translate">/var/lib/kubelet</code> and
+                    <code class="ph codeph no-translate">/var/lib/containerd</code></p>
+</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">
+<p class="p">Approximately 80 GiB: Used for <code class="ph codeph no-translate">/var/lib/kubelet</code> and
+                    <code class="ph codeph no-translate">/var/lib/containerd</code>
+</p>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__1">Root volume</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__2">Disk usage must be below 85%</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__table_tfk_kw5_v4__entry__3">Disk usage must be below 85%</td>
+</tr>
+</tbody></table>
+<table class="table frame-bottom"><caption><span class="table--title-label">Table 2. </span><span class="title">Resource Requirements for Managed Clusters</span></caption><colgroup><col style="width:25%"/><col style="width:37.5%"/><col style="width:37.5%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__entry__19">Resource</th>
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__entry__20">Control Plane Node</th>
+<th class="entry" id="resource_req_pro_and_ultimate_cluster_min_r__entry__21">Worker Node</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__19">Minimum node requirements</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__20">3</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__21">4</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__19">vCPU count</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__20">4</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__21">8</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__19">Memory</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__20">12 GiB</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__21">12 GiB</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__19">Disk volume</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__20">
+<p class="p">Approximately 80 GiB: Used for <code class="ph codeph no-translate">/var/lib/kubelet</code> and
+                    <code class="ph codeph no-translate">/var/lib/containerd</code></p>
+</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__21">
+<p class="p">Approximately 80 GiB: Used for <code class="ph codeph no-translate">/var/lib/kubelet</code> and
+                    <code class="ph codeph no-translate">/var/lib/containerd</code></p>
+</td>
+</tr>
+<tr class="row">
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__19">Root volume</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__20">Disk usage must be below 85%</td>
+<td class="entry" headers="resource_req_pro_and_ultimate_cluster_min_r__entry__21">Disk usage must be below 85%</td>
+</tr>
+</tbody></table>
+</section>
+</div>
+</body>
+</html>

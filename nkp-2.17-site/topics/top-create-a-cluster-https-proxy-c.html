@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cluster Creation with HTTP or HTTPS Proxy</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / Universal Configurations for all Infrastructure Providers / Configuring an HTTP or HTTPS Proxy</div>
+    <h1>Cluster Creation with HTTP or HTTPS Proxy</h1>
+  </header>
+<div class="body conbody">
+<p class="p">During cluster creation, you might need to configure the control plane and worker nodes to
+      use an HTTP proxy. This can occur during installation of the Konvoy component of <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) or when creating a managed cluster.</p>
+<p class="p">If you require HTTP proxy configurations, you can apply them during the <code class="ph codeph no-translate"><span class="ph no-translate">NKP</span> create cluster</code> operation by
+      adding the appropriate flags to the command example below:</p>
+<table class="table frame-top"><caption><span class="table--title-label">Table 1. </span><span class="title">Nutanix Infrastructure</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry colsep-1 rowsep-1" id="create_a_cluster_https_proxy_c__entry__1">Proxy configuration</th>
+<th class="entry colsep-1 rowsep-1" id="create_a_cluster_https_proxy_c__entry__2">Flag</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__1">HTTP proxy for all nodes in the cluster</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__2"><code class="ph codeph no-translate">--http-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__1">HTTPS proxy for all nodes in the cluster</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__2"><code class="ph codeph no-translate">--https-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__1">No Proxy list for all nodes in the cluster</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__2"><code class="ph codeph no-translate">--no-proxy strings</code></td>
+</tr>
+</tbody></table>
+<table class="table frame-top"><caption><span class="table--title-label">Table 2. </span><span class="title">AWS, Azure, GCP, VSphere, and Preprovisoned Infrastructures</span></caption><colgroup><col style="width:50%"/><col style="width:50%"/></colgroup><thead class="thead">
+<tr class="row">
+<th class="entry colsep-1 rowsep-1" id="create_a_cluster_https_proxy_c__entry__9">Proxy configuration</th>
+<th class="entry colsep-1 rowsep-1" id="create_a_cluster_https_proxy_c__entry__10">Flag</th>
+</tr>
+</thead><tbody class="tbody">
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">HTTP proxy for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--control-plane-http-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">HTTPS proxy for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--control-plane-https-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">No Proxy list for control plane machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--control-plane-no-proxy strings</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">HTTP proxy for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--worker-http-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">HTTPS proxy for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--worker-https-proxy string</code></td>
+</tr>
+<tr class="row">
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__9">No Proxy list for worker machines</td>
+<td class="entry colsep-1 rowsep-1" headers="create_a_cluster_https_proxy_c__entry__10"><code class="ph codeph no-translate">--worker-no-proxy strings</code></td>
+</tr>
+</tbody></table>
+<div class="note note note_note"><span class="note__title">Note:</span> Using an HTTP override file, you must apply the same configuration to any custom machine
+      images built with the Nutanix Image Builder (NIB).</div>
+<section class="section" id="create_a_cluster_https_proxy_c__section_hnq_cqn_qbc"><h2 class="title sectiontitle">Configure the Control Plane and Worker Nodes to Use HTTP/S Proxy</h2>
+<p class="p">This method uses environment variables to configure the HTTP proxy values. (You are not
+        required to use this method.) </p>
+<p class="p">Review this sample code to configure environment variables for the control plane and worker
+        nodes, considering the list of considerations that follow the sample.</p>
+<pre class="pre codeblock no-translate" id="create_a_cluster_https_proxy_c__codeblock_sxj_2qn_qbc"><code>export HTTP_PROXY=http://example.org:8080
+export HTTPS_PROXY=http://example.org:8080
+export 
+NO_PROXY="example.org,example.com,example.net,localhost,127.0.0.1,10.96.0.0/12,192.168.0.0/16,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local,169.254.169.254,.elb.amazonaws.com"
+export WORKER_HTTP_PROXY=http://example.org:8080
+export WORKER_HTTPS_PROXY=http://example.org:8080
+export 
+WORKER_NO_PROXY="example.org,example.com,example.net,localhost,127.0.0.1,10.96.0.0/12,192.168.0.0/16,kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local,.svc,.svc.cluster,.svc.cluster.local,169.254.169.254,.elb.amazonaws.com"</code></pre>
+<p class="p"><span class="ph uicontrol no-translate">HTTP proxy configuration considerations to ensure the core components work
+          correctly</span></p>
+<ul class="ul" id="create_a_cluster_https_proxy_c__ul_b5t_fqn_qbc">
+<li class="li">Replace <code class="ph codeph no-translate">example.org,example.com,example.net</code> with your internal
+          addresses</li>
+<li class="li"><code class="ph codeph no-translate">localhost</code> and <code class="ph codeph no-translate">127.0.0.1</code> addresses that can be accessed
+          directly, not through the proxy.</li>
+<li class="li"><code class="ph codeph no-translate">10.96.0.0/12</code> is the default Kubernetes service subnet</li>
+<li class="li"><code class="ph codeph no-translate">192.168.0.0/16</code> is the default Kubernetes pod subnet</li>
+<li class="li"><code class="ph codeph no-translate">kubernetes,kubernetes.default,kubernetes.default.svc,kubernetes.default.svc.cluster,kubernetes.default.svc.cluster.local</code>
+          are the internal Kubernetes kube-apiserver services</li>
+<li class="li">The entries <code class="ph codeph no-translate">.svc,.svc.cluster,.svc.cluster.local</code> are the internal
+          Kubernetes services</li>
+<li class="li">Auto-IP addresses <code class="ph codeph no-translate">169.254.169.254</code> for any cloud provider<ul class="ul" id="create_a_cluster_https_proxy_c__ul_gmp_pdk_rbc">
+<li class="li"><code class="ph codeph no-translate">169.254.169.254</code> is the AWS metadata server</li>
+<li class="li"><code class="ph codeph no-translate">.elb.amazonaws.com</code> is for the worker nodes to allow them to
+              communicate directly to the kube-apiserver ELB</li>
+</ul></li>
+</ul>
+</section>
+<section class="section" id="create_a_cluster_https_proxy_c__section_grk_3qn_qbc"><h2 class="title sectiontitle">Example of Creating a Cluster Using the Configured HTTP Proxy Variables</h2>
+<p class="p">Nutanix Infrastructure: The following is an example of a <code class="ph codeph no-translate">nkp create
+          cluster...</code> command that uses the values set in the environment variables from the
+        code sample.</p>
+<pre class="pre codeblock no-translate"><code>nkp create cluster nutanix \
+  --cluster-name ${CLUSTER_NAME} \
+  --http-proxy="${HTTP_PROXY}" \
+  --https-proxy="${HTTPS_PROXY}" \
+  --no-proxy="${NO_PROXY}"</code></pre>
+<p class="p">AWS, Azure, GCP, VSphere, and Preprovisoned Infrastructures: The following is an example of
+        a <code class="ph codeph no-translate">nkp create cluster...</code> command that uses the values set in the environment
+        variables from the code sample above. Use the appropriate infrastructure provider name in
+        line 1 from the choices listed:</p>
+<pre class="pre codeblock no-translate" id="create_a_cluster_https_proxy_c__codeblock_psd_kqn_qbc"><code>
+nkp create cluster [aws, azure, gcp, preprovisoned, vsphere] \
+  --cluster-name ${CLUSTER_NAME} \
+  --control-plane-http-proxy="${HTTP_PROXY}" \
+  --control-plane-https-proxy="${HTTPS_PROXY}" \
+  --control-plane-no-proxy="${NO_PROXY}" \
+  --worker-http-proxy="${WORKER_HTTP_PROXY}" \
+  --worker-https-proxy="${WORKER_HTTPS_PROXY}" \
+  --worker-no-proxy="${WORKER_NO_PROXY}"</code></pre>
+</section>
+</div>
+</body>
+</html>

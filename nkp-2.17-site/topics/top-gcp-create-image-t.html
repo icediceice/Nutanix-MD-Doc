@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GCP: Creating an Image</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / GCP Installation Options</div>
+    <h1>GCP: Creating an Image</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Learn how to build a custom image for use with <span class="ph no-translate">NKP</span>.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">This procedure describes how to use the <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>
+                (KIB) to create a <a class="xref" href="https://cluster-api.sigs.k8s.io/" rel="external noopener" target="_blank">Cluster API</a> compliant GCP image. GCP images contain
+                configuration information and software to create a specific, pre-configured,
+                operating environment. For example, you can create a GCP image of your current
+                computer system settings and software. The GCP image can then be replicated and
+                distributed, creating your computer system for other users. </p>
+<div class="note warning note_warning"><span class="note__title">Warning:</span> Google Cloud Platform does not publish images. You must first build
+                the image using <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>. Explore the Customize
+                your Image topic for more options. For more information regarding using the image in
+                creating clusters, refer to the GCP Infrastructure section of the
+                documentation.</div>
+<p class="p"><span class="ph uicontrol no-translate"><span class="ph no-translate">NKP</span>
+                    Prerequisites</span></p>
+<p class="p">The prerequisites to use Nutanix Image Builder are:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Download the NIB bundle for your version of <span class="ph">NKP</span> for your OS.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the <a class="xref" href="top-nkp-supported-OS-c.html">Supported Infrastructure
+                        Operating Systems</a>.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Check the <a class="xref" href="top-ug-nkp-compat-supported-k8-versions-r.html" title="Table mapping the supported Kubernetes® version by provisioner to Nutanix Kubernetes® Platform (NKP.">Supported Kubernetes Cluster Versions</a> for your
+                    Provider.</span>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a working registry.</span>
+<ul class="ul choices" id="aws_create_an_image__choices_qp1_p3j_4bc">
+<li class="li choice">Podman Version 4.0 or later for Linux. For more information, see <a class="xref" href="https://podman.io/getting-started/installation" rel="external noopener" target="_blank">https://podman.io/getting-started/installation</a>. For host requirements, see <a class="xref" href="https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements" rel="external noopener" target="_blank">https://kind.sigs.k8s.io/docs/user/rootless/#host-requirements</a>.</li>
+<li class="li choice">Docker container engine version 27.4.0 installed for Linux or MacOS. For
+                        more information, see <a class="xref" href="https://docs.docker.com/get-docker/" rel="external noopener" target="_blank">https://docs.docker.com/get-docker/</a>.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">On Debian-based Linux distributions, install a version of the cri-tools package
+                    known to be compatible with both the Kubernetes and container runtime
+                    versions.</span>
+<div class="itemgroup info">
+<div class="note warning note_warning" id="aws_create_an_image__note_vwq_4k5_qbc"><span class="note__title">Warning:</span> The Enable OS Login feature is
+                        sometimes enabled by default in GCP projects. If the OS login feature is
+                        enabled, NIB will not be able to <code class="ph codeph no-translate">ssh</code> to the VM instances it
+                        creates and will not be able to create an image successfully. <p class="p">To check if
+                            it is enabled, use the commands on this page <a class="xref" href="https://cloud.google.com/compute/docs/metadata/setting-custom-metadata#console_2" rel="external noopener" target="_blank">Set and remove custom metadata |
+                                Compute Engine Documentation | Google Cloud</a> to inspect the
+                            metadata configured in your project. If you find the
+                                <code class="ph codeph no-translate">enable-oslogin</code> flag set to TRUE, you must remove
+                            (or set it to FALSE) to use NIB successfully.</p></div>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that your Google Cloud project does not have the Enable OS Login feature
+                    enabled. See below for more information.</span>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_a1m_ly3_4bc">
+<h2 class="title topictitle2" id="ariaid-title2">GCP Prerequisite Roles</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">If not done previously during Nutanix Image Builder download in Prerequisites,
+                    extract the bundle and <code class="ph codeph no-translate">cd</code> into the extracted
+                        <code class="ph codeph no-translate">konvoy-image-bundle-$VERSION</code> folder. Otherwise, proceed to
+                    the steps below.</p>
+</section>
+<section id="task_a1m_ly3_4bc__steps_bhv_qy3_4bc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_a1m_ly3_4bc__steps_bhv_qy3_4bc"><li class="li step stepexpand">
+<span class="ph cmd">If you are creating your image on either a non-GCP instance or one that
+                        does not have the required roles, you must either: </span>
+<ul class="ul choices">
+<li class="li choice">Create a <a class="xref" href="https://cloud.google.com/iam/docs/service-account-overview" rel="external noopener" target="_blank">GCP service account</a>.</li>
+<li class="li choice">If you have already created a service account, retrieve the
+                            credentials for an existing service account.</li>
+</ul>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export the static credentials that will be used to create the
+                        cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_a1m_ly3_4bc__codeblock_f5c_gm5_qbc"><code>export GCP_B64ENCODED_CREDENTIALS=$(base64 &lt; "${GOOGLE_APPLICATION_CREDENTIALS}" | tr -d '\n')</code></pre>
+</div>
+<div class="itemgroup info">Make sure to rotate static credentials for increased security.</div>
+</li></ol></section>
+</div>
+<article aria-labelledby="ariaid-title3" class="topic task nested2" id="task_ccs_tz3_4bc">
+<h3 class="title topictitle3" id="ariaid-title3">Build the GCP Image</h3>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h4 class="sectiontitle tasklabel">About this task</h4></div>
+<p class="p">Depending on which version of NKP you are running, steps and flags will be
+                        different. </p>
+</section>
+<section id="task_ccs_tz3_4bc__steps_mrp_wz3_4bc"><div class="tasklabel"><h4 class="sectiontitle tasklabel">Procedure</h4></div><ol class="ol steps" id="task_ccs_tz3_4bc__steps_mrp_wz3_4bc"><li class="li step stepexpand">
+<span class="ph cmd">Run the <code class="ph codeph no-translate">konvoy-image</code> command to build and validate the
+                            image.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_ryb_tkj_4bc"><code>./konvoy-image build gcp --project-id ${GCP_PROJECT} --network ${NETWORK_NAME} images/gcp/ubuntu-<var class="keyword varname no-translate">OS-version</var>.yaml</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">NIB will run and print out the name of the created image; you will use
+                            this name when creating a Kubernetes cluster. See the sample output
+                            below.</span>
+<div class="itemgroup info">
+<div class="note note note_note" id="task_ccs_tz3_4bc__note_hk5_qm5_qbc"><span class="note__title">Note:</span> Ensure you have named the correct <a class="xref" href="https://github.com/mesosphere/konvoy-image-builder/tree/main/images/gcp" rel="external noopener" target="_blank">YAML file for your OS</a> in
+                                the <code class="ph codeph no-translate">konvoy-image build</code> command.</div>
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_dql_nm5_qbc"><code>...
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Deleting instance...
+    ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Instance has been deleted!
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Creating image...
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Deleting disk...
+    ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Disk has been deleted!
+==&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: Running post-processor: manifest
+Build 'ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419' finished after 7 minutes 46 seconds.
+
+==&gt; Wait completed after 7 minutes 46 seconds
+
+==&gt; Builds finished. The artifacts of successful builds are:
+--&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: A disk image was created: konvoy-ubuntu-<var class="keyword varname no-translate">OS-version</var>-1-23-7-1658523168
+--&gt; ubuntu-<var class="keyword varname no-translate">OS-version</var>-focal-v20220419: A disk image was created: konvoy-ubuntu-<var class="keyword varname no-translate">OS-version</var>-1-23-7-1658523168</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">To find a list of images you have created in your account, run the
+                            following command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ccs_tz3_4bc__codeblock_ckc_pm5_qbc"><code>gcloud compute images list --no-standard-images</code></pre>
+</div>
+</li></ol></section>
+</div>
+</article>
+</article>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitOps</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Deployments</div>
+    <h1>GitOps</h1>
+  </header>
+<div class="body conbody"><p class="shortdesc">GitOps is a modern software deployment strategy. The configuration that describes
+    how your application is deployed to a cluster are stored in a Git repository. The configuration
+    is continuously synchronized from the Git repository to the cluster, ensuring that the specified
+    state of the cluster always matches what is defined in the “GitOps” Git repository.</p>
+<p class="p">The benefits of using a GitOps deployment strategy are:</p>
+<ul class="ul">
+<li class="li">Familiar, collaborative change and review process. Engineers are intimately familiar with
+        Git-based workflows: branches, pull requests, code reviews, etc. GitOps leverages this
+        experience to control the deployment of software and updates to catch issues early.</li>
+<li class="li">Clear change log and audit trail. The Git commit log serves as an audit trail to answer
+        the question: “who changed what, and when?” Having such information available, you can
+        contact the right people when fixing or prioritizing a production incident to determine the
+        why and correctly resolve the issue as quickly as possible. Additionally, Kommander’s CD
+        component (Flux CD) maintains a separate audit trail in the form of Kubernetes Events, as
+        changes to a Git repository don’t include exactly when those changes were deployed.</li>
+<li class="li">Avoid configuration drift. The scope of manual changes made by operators expands over
+        time. It soon becomes difficult to know which cluster configuration is critical and which is
+        left over from temporary workarounds or live debugging. Over time, changing a project
+        configuration or replicating a deployment to a new environment becomes a daunting task.
+        GitOps supports simple, reproducible deployment to multiple different clusters by having a
+        single source of truth for cluster and application configuration.</li>
+</ul>
+<p class="p">That said, there are some cases when live debugging is necessary in order to resolve an
+      incident in the minimum amount of time. In such cases, pull-request-based workflow adds
+      precious time to resolution for critical production outages. Kommander’s CD strategy supports
+      this scenario by letting you disable the auto sync feature. After auto sync is disabled, Flux
+      will stop synchronizing the cluster state from the GitOps git repository. This lets you use
+        <code class="ph codeph no-translate">kubectl</code>, <code class="ph codeph no-translate">helm</code>, or whichever tool you need to resolve the
+      issue.</p>
+</div>
+</body>
+</html>

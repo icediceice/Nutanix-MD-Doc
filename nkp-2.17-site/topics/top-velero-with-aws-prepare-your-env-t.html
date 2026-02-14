@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Velero with AWS: Preparing your Environment</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Backup and Restore / Velero Configuration / Usage of Velero with AWS S3 Buckets</div>
+    <h1>Velero with AWS: Preparing your Environment</h1>
+  </header>
+<div class="body taskbody">
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<ul class="ul">
+<li class="li">Ensure you have installed Velero (included in the default <span class="ph no-translate">NKP</span>
+                    installation).</li>
+<li class="li">Ensure you have installed the Velero CLI. For more information, see <a class="xref" href="top-velero-installation-using-cli-c.html">Velero Installation Using CLI</a>.</li>
+<li class="li">Ensure that you have created an S3 bucket with AWS. For more information, <a class="xref" href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/creating-bucket.html" rel="external noopener" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/creating-bucket.html</a>.</li>
+</ul>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Set the environment variables.</span>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">BUCKET</code> environment variable to the name of the
+                            S3 bucket you want to use as backup storage.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export BUCKET=&lt;aws-bucket-name&gt;</code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">WORKSPACE_NAMESPACE</code> environment variable to
+                            the name of the workspace’s namespace. Replace
+                                <code class="ph codeph no-translate">&lt;workspace_namespace&gt;</code> with the name of the
+                            target workspace.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export WORKSPACE_NAMESPACE=&lt;workspace_namespace&gt;</code></pre>
+</div>
+<div class="itemgroup info">This can be the <code class="ph codeph no-translate">kommander</code> namespace for the
+                            Management cluster or any other additional workspace namespace for
+                            attached or managed clusters. To list all available workspace
+                            namespaces, use the <code class="ph codeph no-translate">kubectl get kommandercluster -A</code>
+                            command.</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Set the <code class="ph codeph no-translate">CLUSTER_NAME</code> environment variable. Replace
+                                <code class="ph codeph no-translate">&lt;target_cluster&gt;</code> with the name of the cluster
+                            where you want to set up Velero.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>export CLUSTER_NAME=&lt;target_cluster&gt;</code></pre>
+</div>
+</li>
+</ol>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Prepare your AWS credentials.</span>
+<div class="itemgroup info">For details on how to use IAM roles instead of static credentials, see <a class="xref" href="https://github.com/vmware-tanzu/velero-plugin-for-aws" rel="external noopener" target="_blank">https://github.com/vmware-tanzu/velero-plugin-for-aws</a>.</div>
+<ol class="ol substeps" type="a">
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a file containing your static AWS credentials.</span>
+<div class="itemgroup info">In this example, the file’s name is
+                            <code class="ph codeph no-translate">aws-credentials</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt; EOF &gt; aws-credentials
+[default]
+aws_access_key_id=&lt;REDACTED&gt;
+aws_secret_access_key=&lt;REDACTED&gt;
+EOF </code></pre>
+</div>
+</li>
+<li class="li substep substepexpand">
+<span class="ph cmd">Create a secret on the cluster where you are installing and configuring
+                            Velero by referencing the file created in the previous step. This can be
+                            the Management, a Managed, or an Attached cluster.</span>
+<div class="itemgroup info">In this example, the secret’s name is
+                                <code class="ph codeph no-translate">velero-aws-credentials</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>kubectl create secret generic -n ${WORKSPACE_NAMESPACE} velero-aws-credentials --from-file=aws=aws-credentials --kubeconfig=${CLUSTER_NAME}.conf</code></pre>
+</div>
+</li>
+</ol>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Selecting the Correct Toolkit Version for Attached or Managed Clusters</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / GPUs / Enabling the NVIDIA Platform Application on Attached or Managed Clusters</div>
+    <h1>Selecting the Correct Toolkit Version for Attached or Managed Clusters</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">To complete the GPU configuration on attached or managed clusters (workspace
+        customization), you must select the appropriate toolkit version for the NVIDIA GPU operator.
+        The NVIDIA Container Toolkit enables users to run GPU-accelerated containers. The toolkit
+        includes a container runtime library and supporting utilities that automatically configures
+        containers to use NVIDIA GPUs.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>To select the correct toolkit version for your attached or managed clusters, follow
+            these steps:<div class="note note note_note"><span class="note__title">Note:</span>
+<ul class="ul">
+<li class="li">To use the CLI to customize the platform application on a workspace, see
+                            <a class="xref" href="top-appdeployment-resources-c.html" title="Use AppDeployments to deploy and customize platform, NKP catalog, and custom applications.">AppDeployment Resources</a>.</li>
+<li class="li">If a specific attached or managed clusters in the workspace require
+                        different configurations, see <a class="xref" href="top-customize-an-app-per-cluster-t.html" title="You can customize the application for each cluster occurrence of said application. If you want to customize the application for a cluster that is not yet attached, refer to the instructions below, so the application is deployed with the custom configuration during attachment.">Customizing an Application Per Cluster</a>.</li>
+</ul>
+</div></section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Select the correct Toolkit version based on your operating system and create a
+                        <code class="ph codeph no-translate">ConfigMap</code> with the configuration override values:</span>
+<div class="itemgroup info">
+<ul class="ul">
+<li class="li"><span class="ph uicontrol no-translate">RHEL 8.10</span>: If you use RHEL 8.10 as the base
+                            operating system for your GPU enabled nodes, set the
+                                <code class="ph codeph no-translate">toolkit.version</code> parameter in your
+                                <code class="ph codeph no-translate">install.yaml</code>
+                            file:<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: nvidia-gpu-operator-overrides-attached
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubi8
+EOF</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">RHEL 9.6</span>: If you use RHEL 9.6 as the base
+                            operating system for your GPU enabled nodes, set the
+                                <code class="ph codeph no-translate">toolkit.version</code> parameter in your
+                                <code class="ph codeph no-translate">install.yaml</code>
+                            file:<pre class="pre codeblock no-translate" id="select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t__codeblock_krc_fmf_qhc"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: nvidia-gpu-operator-overrides-attached
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubi8
+EOF</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Ubuntu 22.04</span>: If you use Ubuntu 22.04 as the base
+                            operating system for your GPU enabled nodes, set the
+                                <code class="ph codeph no-translate">toolkit.version</code> parameter in your
+                                <code class="ph codeph no-translate">install.yaml</code>
+                            file:<pre class="pre codeblock no-translate" id="select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t__codeblock_ih2_z2f_qhc"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: nvidia-gpu-operator-overrides-attached
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubuntu20.04
+EOF</code></pre></li>
+<li class="li"><span class="ph uicontrol no-translate">Ubuntu 24.04</span>: If you use Ubuntu 24.04 as the base
+                            operating system for your GPU enabled nodes, set the
+                                <code class="ph codeph no-translate">toolkit.version</code> parameter in your
+                                <code class="ph codeph no-translate">install.yaml</code>
+                            file:<pre class="pre codeblock no-translate" id="select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t__codeblock_k32_z2f_qhc"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${WORKSPACE_NAMESPACE}
+  name: nvidia-gpu-operator-overrides-attached
+data:
+  values.yaml: |
+    toolkit:
+      version: v1.17.8-ubuntu20.04
+EOF</code></pre></li>
+<li class="li">
+<div class="note note note_note" id="select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t__note_jh2_z2f_qhc"><span class="note__title">Note:</span> The NVIDIA container toolkit for all
+                                supported Ubuntu versions has the suffix
+                                    <code class="ph codeph no-translate">-ubuntu20.04</code>.</div>
+</li>
+</ul>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Based on the scope of the overrides, note the name of the
+                        <code class="ph codeph no-translate">ConfigMap</code> (for example,
+                        <code class="ph codeph no-translate">nvidia-gpu-operator-overrides-attached</code>) and use it to set
+                    the necessary <code class="ph codeph no-translate">nvidia-gpu-operator</code>
+<code class="ph codeph no-translate">AppDeployment</code> specification fields. Alternatively, you can use
+                    the <span class="ph no-translate">Nutanix Kubernetes Platform</span> (<span class="ph no-translate">NKP</span>) user interface to pass
+                    the configuration overrides for the application on each workspace or
+                    cluster.</span>
+</li></ol></section>
+</div>
+</body>
+</html>

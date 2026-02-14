@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AWS: Replacing an AWS Node</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Custom Installation and Infrastructure Tools / AWS Infrastructure / AWS Management Tools</div>
+    <h1>AWS: Replacing an AWS Node</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">In certain situations, you may want to delete a worker node and have Cluster API
+        replace it with a newly provisioned machine.</p>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div></section>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">Before you begin, you must:</p>
+<ul class="ul">
+<li class="li">Create a managed cluster.</li>
+<li class="li">Make the new cluster self-managed.</li>
+</ul>
+<p class="p">Identify the name of the node to delete.</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">List the nodes.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_l1n_wg1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get nodes</code></pre>
+<p class="p">The output from this command resembles the following:</p>
+<pre class="pre codeblock no-translate"><code>NAME                                         STATUS   ROLES                  AGE   VERSION
+ip-10-0-100-85.us-west-2.compute.internal    Ready    &lt;none&gt;                 16m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-106-183.us-west-2.compute.internal   Ready    control-plane,master   15m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-158-104.us-west-2.compute.internal   Ready    control-plane,master   17m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-203-138.us-west-2.compute.internal   Ready    control-plane,master   16m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-70-169.us-west-2.compute.internal    Ready    &lt;none&gt;                 16m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-77-176.us-west-2.compute.internal    Ready    &lt;none&gt;                 16m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-96-61.us-west-2.compute.internal     Ready    &lt;none&gt;                 16m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Export a variable with the node name for the next steps. </span>
+<div class="itemgroup info">This example uses the name
+                        <code class="ph codeph no-translate">ip-10-0-100-85.us-west-2.compute.internal</code>.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_idp_zg1_sbc"><code>export NAME_NODE_TO_DELETE="&lt;ip-10-0-100-85.us-west-2.compute.internal&gt;"</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Delete the Machine resource.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_gvy_1h1_sbc"><code>export NAME_MACHINE_TO_DELETE=$(kubectl --kubeconfig ${CLUSTER_NAME}.conf get machine -ojsonpath="{.items[?(@.status.nodeRef.name==\"$NAME_NODE_TO_DELETE\")].metadata.name}")
+kubectl --kubeconfig ${CLUSTER_NAME}.conf delete machine "$NAME_MACHINE_TO_DELETE"</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_n31_ch1_sbc"><code>machine.cluster.x-k8s.io "aws-example-1-md-0-cb9c9bbf7-t894m" deleted</code></pre><p class="p">The
+                        command will not return immediately. It will return after the Machine
+                        resource has been deleted.</p><p class="p">A few minutes after the machine resource is
+                        deleted, the corresponding node resource is also deleted.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Observe that the Machine resource is being replaced using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_azd_2h1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get machinedeployment</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_cs4_fh1_sbc"><code>NAME               CLUSTER       REPLICAS   READY   UPDATED   UNAVAILABLE   PHASE       AGE     VERSION
+aws-example-md-0   aws-example   4          3       4         1             ScalingUp   7m53s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre><p class="p">In
+                        this example, there are two replicas, but only 1 is ready. One replica is
+                        unavailable, and the <code class="ph codeph no-translate">ScalingUp</code> phase means a new Machine is
+                        being created.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify the replacement Machine using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_lc5_gh1_sbc"><code>export NAME_NEW_MACHINE=$(kubectl --kubeconfig ${CLUSTER_NAME}.conf get machines \
+    -l=cluster.x-k8s.io/deployment-name=${CLUSTER_NAME}-md-0 \
+    -ojsonpath='{.items[?(@.status.phase=="Running")].metadata.name}{"\n"}')
+echo "$NAME_NEW_MACHINE"</code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_thb_3h1_sbc"><code>aws-example-md-0-cb9c9bbf7-hcl8z aws-example-md-0-cb9c9bbf7-rtdqw aws-example-md-0-cb9c9bbf7-td29r aws-example-md-0-cb9c9bbf7-w64kg</code></pre><p class="p">If
+                        the output is empty, the new Machine has probably exited the
+                            <code class="ph codeph no-translate">Provisioning</code> phase and entered the
+                            <code class="ph codeph no-translate">Running</code> phase.</p></div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Identify the replacement Node using this command.</span>
+<div class="itemgroup info"><pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_mnj_kh1_sbc"><code>kubectl --kubeconfig ${CLUSTER_NAME}.conf get nodes </code></pre>Output:<pre class="pre codeblock no-translate" id="replace_aws_node_t__codeblock_qwv_kh1_sbc"><code>NAME                                         STATUS   ROLES                  AGE   VERSION
+ip-10-0-106-183.us-west-2.compute.internal   Ready    control-plane,master   20m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-158-104.us-west-2.compute.internal   Ready    control-plane,master   23m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-203-138.us-west-2.compute.internal   Ready    control-plane,master   22m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-70-169.us-west-2.compute.internal    Ready    &lt;none&gt;                 22m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-77-176.us-west-2.compute.internal    Ready    &lt;none&gt;                 22m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-86-58.us-west-2.compute.internal     Ready    &lt;none&gt;                 57s   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;
+ip-10-0-96-61.us-west-2.compute.internal     Ready    &lt;none&gt;                 22m   v&lt;<var class="keyword varname no-translate">kubernetes-version</var>&gt;</code></pre><p class="p">If
+                        the output is empty, the Node resource is not yet available or does not yet
+                        have the expected annotation. Wait a few minutes, then repeat the
+                        command.</p></div>
+</li></ol></section>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disabling AI Navigator</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / AI Navigator / AI Navigator Installation and Upgrades</div>
+    <h1>Disabling AI Navigator</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">Disable AI Navigator app using the UI or CLI.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To disable AI Navigator perform one of the following tasks:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><div class="ol steps"><div class="li step p">
+<span class="ph cmd">Do one of the following:</span>
+<ul class="ul choices" id="ai_nav_disable_t__choices_q3l_rwf_jgc">
+<li class="li choice">From the NKP UI : Navigate to the Management Cluster Workspace, Click on <span class="ph menucascade no-translate"><span class="ph uicontrol no-translate">Applications</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">View Details</span><abbr title="and then"> &gt; </abbr><span class="ph uicontrol no-translate">Disable</span></span>.</li>
+<li class="li choice">From the CLI : Issue the following command on the NKP Management
+                        Cluster: <code class="ph codeph no-translate">`kubectl delete appdeployment ai-navigator-app -n
+                            kommander`</code>.</li>
+</ul>
+</div></div></section>
+</div>
+</body>
+</html>

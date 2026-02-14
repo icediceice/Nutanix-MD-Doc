@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploying the Project Platform Application With Custom Configuration Using the CLI</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Cluster Operations Management / Projects / Project Applications / Project Platform Applications</div>
+    <h1>Deploying the Project Platform Application With Custom Configuration Using the CLI</h1>
+  </header>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">To perform custom configuration using the CLI:</p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">AppDeployment</code> and provide the name of a
+                        <code class="ph codeph no-translate">ConfigMap</code>, which provides custom configuration on top of
+                    the default configuration.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>nkp create appdeployment project-grafana-logging --app project-grafana-logging-6.38.1 --config-overrides project-grafana-logging-overrides --workspace ${WORKSPACE_NAME} --project ${PROJECT_NAMESPACE}</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create the <code class="ph codeph no-translate">ConfigMap</code> with the name provided in the step above,
+                    with the custom configuration.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate"><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: ${PROJECT_NAMESPACE}
+  name: project-grafana-logging-overrides
+data:
+  values.yaml: |
+    datasources:
+      datasources.yaml:
+        apiVersion: 1
+        datasources:
+        - name: Loki
+          type: loki
+          url: "http://project-grafana-loki-loki-distributed-gateway"
+          access: proxy
+          isDefault: false
+EOF</code></pre>
+</div>
+<div class="itemgroup info">Kommander waits for the <code class="ph codeph no-translate">ConfigMap</code> to be present before
+                    deploying the <code class="ph codeph no-translate">AppDeployment</code> to the managed or attached
+                    clusters.</div>
+</li></ol></section>
+</div>
+</body>
+</html>

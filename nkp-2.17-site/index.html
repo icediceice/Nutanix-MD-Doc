@@ -1,0 +1,3378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutanix Kubernetes® Platform Guide</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .meta { color: var(--muted); font-size: 12px; }
+    h1 { margin: 0 0 6px 0; font-size: 28px; }
+    ul { list-style: none; padding-left: 18px; }
+    li { margin: 4px 0; }
+    a { color: #0b63ce; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .pub { margin-top: 10px; }
+    .note { padding: 10px 12px; border: 1px solid var(--border); background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nutanix Kubernetes® Platform Guide</h1>
+    <div class="meta">Offline export generated from Nutanix document JSON.</div>
+  </header>
+  <div class="note">
+    Some external links may still point to the Nutanix portal.
+  </div>
+  <div class="pub"><div id="publication-headers" style="text-align:center">
+<h3>Nutanix Kubernetes Platform 2.17</h3>
+<p>Product Release Date: 2026-01-07</p>
+<p>Last updated: 2026-02-13</p>
+</div></div>
+  <h2>Table of Contents</h2>
+<ul>
+  <li><a href="topics/top-Overview.html">Nutanix Kubernetes® Platform Overview</a>
+<ul>
+  <li><a href="topics/top-architecture-nkp-c.html">Architecture</a>
+  </li>
+  <li><a href="topics/top-nkp-supported-OS-c.html">Supported Infrastructure Operating Systems</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-download-nkp-t.html">Downloading NKP</a>
+  </li>
+  <li><a href="topics/top-get-started-nkp-t.html">Getting Started with NKP</a>
+<ul>
+  <li><a href="topics/top-nkp-concepts-terms-c.html">NKP Concepts and Terms</a>
+<ul>
+  <li><a href="topics/top-nkp-cluster-types-c.html">Cluster Types</a>
+<ul>
+  <li><a href="topics/top-self-managed-cluster-c.html">Self-Managed Cluster</a>
+  </li>
+  <li><a href="topics/top-network-restricted-cluster-c.html">Network-Restricted Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-capi-concepts-c.html">CAPI Concepts and Terms</a>
+  </li>
+  <li><a href="topics/top-nkp-AG-or-NonAG-c.html">Air-Gapped or Non-Air-Gapped Environment</a>
+  </li>
+  <li><a href="topics/top-nkp-what-preprov-c.html">Pre-provisioned Infrastructure</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-license-c.html">Licenses</a>
+<ul>
+  <li><a href="topics/top-nkp-starter-c.html">NKP Starter License</a>
+  </li>
+  <li><a href="topics/top-nkp-pro-c.html">NKP Pro License</a>
+  </li>
+  <li><a href="topics/top-nkp-ultimate-c.html">NKP Ultimate License</a>
+  </li>
+  <li><a href="topics/top-add-nkp-license-t.html">Adding an NKP License Through the UI</a>
+  </li>
+  <li><a href="topics/top-add-nkp-license-alternate-method-t.html">Adding an NKP License (Alternate Methods)</a>
+  </li>
+  <li><a href="topics/top-delete-nkp-license-t.html">Removing an NKP License Through the UI</a>
+  </li>
+  <li><a href="topics/top-delete-nkp-license-cli-t.html">Removing an NKP License Through the CLI</a>
+  </li>
+  <li><a href="topics/top-nkp-full-stack-license-c.html">NKP Full Stack License</a>
+<ul>
+  <li><a href="topics/top-enable-nkpfs-on-nkp.html">Enabling NKP Full Stack Licenses on NKP</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-provide-context-kubeconfig-c.html">Commands within a kubeconfig File</a>
+  </li>
+  <li><a href="topics/top-storage-c.html">Storage</a>
+<ul>
+  <li><a href="topics/top-default-storage-providers-c.html">Default Storage Providers</a>
+<ul>
+  <li><a href="topics/top-enable-storage-volume-expansion-t.html">Enabling Expansion of Storage Volumes</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-change-manage-storageclasses-c.html">Change or Manage Multiple StorageClasses</a>
+  </li>
+  <li><a href="topics/top-driver-information-c.html">Driver Information</a>
+  </li>
+  <li><a href="topics/top-provision-static-local-volume-t.html">Provisioning a Static Local Volume</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-nkp-t.html">Installing NKP</a>
+  </li>
+  <li><a href="topics/top-deploy-nkp-marketplace-t.html">Deploying Nutanix Kubernetes Platform from Nutanix Marketplace</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>
+<ul>
+  <li><a href="topics/top-nutanix-basic-install-options-c.html">Nutanix Installation Options</a>
+  </li>
+  <li><a href="topics/top-preprov-install-options-c.html">Pre-provisioned Installation Options</a>
+<ul>
+  <li><a href="topics/top-preprov-nonAG-install.html">Pre-provisioned Non-Air-gapped Installation</a>
+<ul>
+  <li><a href="topics/top-preprov-define-infra-t.html">Pre-provisioned: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-preprovNONAG-define-cp-endpoint-c.html">Pre-provisioned: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovNONAG-create-mgnt-cluster-t.html">Pre-provisioned: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-configure-metallb-c.html">Pre-provisioned: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprov-install-komm-t.html">Pre-provisioned: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-verify-komm-login-ui-t.html">Pre-provisioned: Verifying your Installation</a>
+  </li>
+  <li><a href="topics/top-komm-login-ui-t.html">Pre-provisioned: Logging In To the UI</a>
+  </li>
+  <li><a href="topics/top-preprov-create-managed-clusters-nkp-cli-t.html">Pre-provisioned: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprov-AG-install-c.html">Pre-provisioned Air-gapped Installation</a>
+<ul>
+  <li><a href="topics/top-nkp-preprovAG-configure-env-c.html">Pre-provisioned Air-gapped: Configuring the Environment</a>
+  </li>
+  <li><a href="topics/top-nkp-basic-preprovAG-load-reg-t.html">Pre-provisioned Air-gapped: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-preprovAG-define-infra-c.html">Pre-provisioned Air-gapped: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovAG-define-cp-endpoint-c.html">Pre-provisioned Air-gapped: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-preprovAG-basic-create-mgmnt-cluster-t.html">Pre-provisioned Air-gapped: Creating a Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-AGconfigure-metallb-c.html">Pre-provisioned Air-gapped: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprov-AGinstall-komm-t.html">Pre-provisioned Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovAG-verify-komm-login-ui-t.html">Pre-provisioned Air-gapped: Verifying your Installation and Logging In To the UI</a>
+  </li>
+  <li><a href="topics/top-preprovAG-create-managed-clusters-nkp-cli-t.html">Pre-provisioned Air-gapped: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprov-nonAG-FIPS-install-c.html">Pre-provisioned FIPS Installation</a>
+<ul>
+  <li><a href="topics/top-preprovFIPS-define-infra-t.html">Pre-provisioned FIPS: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-preprovNONAG-FIPSdefine-cp-endpoint-c.html">Pre-provisioned FIPS: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovNONAG-FIPScreate-mgnt-cluster-t.html">Pre-provisioned FIPS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-FIPSconfigure-metallb-c.html">Pre-provisioned FIPS: Configuring the MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovFIPS-install-komm-t.html">Pre-provisioned FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovFIPS-verify-komm-login-ui-t.html">Pre-provisioned FIPS: Verifying your Installation and Logging In To the UI</a>
+  </li>
+  <li><a href="topics/top-preprovFIPS-create-managed-clusters-nkp-cli-t.html">Pre-provisioned FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprovAG-FIPS-install-c.html">Pre-provisioned FIPS Air-gapped Installation</a>
+<ul>
+  <li><a href="topics/top-nkp-preprovAGFIPS-configure-env-c.html">Pre-provisioned Air-gapped FIPS: Configuring the Environment</a>
+  </li>
+  <li><a href="topics/top-nkp-basic-preprovAG-FIPSload-reg-t.html">Pre-provisioned Air-gapped FIPS: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-preprovAG-FIPSdefine-infra-c.html">Pre-provisioned Air-gapped FIPS: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovAG-FIPSdefine-cp-endpoint-c.html">Pre-provisioned Air-gapped FIPS: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-preprovAG-FIPS-basic-create-mgmnt-cluster-t.html">Pre-provisioned Air-gapped FIPS: Creating a Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-AG-FIPSconfigure-metallb-c.html">Pre-provisioned Air-gapped FIPS: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovFIPS-AGinstall-komm-t.html">Pre-provisioned Air-gapped FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovFIPSAG-verify-komm-login-ui-t.html">Pre-provisioned Air-gapped FIPS: Verifying your Installation and Logging In To the UI</a>
+  </li>
+  <li><a href="topics/top-preprovAGFIPS-create-managed-clusters-nkp-cli-t.html">Pre-provisioned Air-gapped FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprov-GPU-install-c.html">Pre-provisioned with GPU Installation</a>
+<ul>
+  <li><a href="topics/top-preprov-gpu-nodepool-secrets-overrides.html">Pre-provisioned GPU: Nodepool Secrets and Overrides</a>
+  </li>
+  <li><a href="topics/top-preprovGPU-define-infra-t.html">Pre-provisioned GPU: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-preprovNONAG-GPUdefine-cp-endpoint-c.html">Pre-provisioned GPU: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovNONAG-GPUcreate-mgnt-cluster-t.html">Pre-provisioned GPU: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-GPUconfigure-metallb-c.html">Pre-provisioned GPU: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovGPU-install-komm-t.html">Pre-provisioned GPU: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovGPU-verify-komm-login-ui-t.html">Pre-provisioned GPU: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-preprovGPU-create-managed-clusters-nkp-cli-t.html">Pre-provisioned GPU: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprovAG-GPU-install-c.html">Pre-provisioned Air-gapped with GPU Installation</a>
+<ul>
+  <li><a href="topics/top-nkp-preprovAGGPU-configure-env-c.html">Pre-provisioned Air-gapped GPU: Configuring the Environment</a>
+  </li>
+  <li><a href="topics/top-nkp-basic-preprovAG-GPUload-reg-t.html">Pre-provisioned Air-gapped GPU: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-preprov-AGgpu-nodepool-secrets-overrides-t.html">Pre-provisioned Air-gapped GPU: Nodepool Secrets and Overrides</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovAG-GPUdefine-infra-c.html">Pre-provisioned Air-gapped GPU: Defining the Infrastructure</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovAG-GPUdefine-cp-endpoint-c.html">Pre-provisioned Air-gapped GPU: Defining the Control Plane Endpoint</a>
+  </li>
+  <li><a href="topics/top-preprovAG-GPU-basic-create-mgmnt-cluster-t.html">Pre-provisioned Air-gapped GPU: Creating a Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-AG-GPUconfigure-metallb-c.html">Pre-provisioned Air-gapped GPU: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-preprovGPU-AGinstall-komm-t.html">Pre-provisioned Air-gapped GPU: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovAGGPU-verify-komm-login-ui-t.html">Pre-provisioned Air-gapped GPU: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-preprovAGGPU-create-managed-clusters-nkp-cli-t.html">Pre-provisioned Air-gapped GPU: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-install-options-c.html">AWS Installation Options</a>
+<ul>
+  <li><a href="topics/top-aws-install-c.html">AWS Installation</a>
+<ul>
+  <li><a href="topics/top-aws-create-image-t.html">AWS: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-aws-create-mgmtcluster-t.html">AWS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-aws-install-komm-t.html">AWS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-aws-verify-komm-login-ui-t.html">AWS: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-aws-create-managed-clusters-nkp-cli-t.html">AWS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-AGinstall-c.html">AWS Air-gapped Installation</a>
+<ul>
+  <li><a href="topics/top-awsAG-create-image-t.html">AWS Air-gapped: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-nkp-basic-AWSAG-load-reg-t.html">AWS Air-gapped: Load the Registry</a>
+  </li>
+  <li><a href="topics/top-awsAG-create-mgmtcluster-t.html">AWS Air-gapped: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-awsAG-install-komm-t.html">AWS Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-awsAG-verify-komm-login-ui-t.html">AWS Air-gapped: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-awsAG-create-managed-clusters-nkp-cli-t.html">AWS Air-gapped: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-awsFIPS-install-c.html">AWS with FIPS Installation</a>
+<ul>
+  <li><a href="topics/top-awsFIPS-create-image-t.html">AWS FIPS: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-awsFIPS-create-mgmtcluster-t.html">AWS FIPS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-awsFIPS-install-komm-t.html">AWS FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-awsFIPS-verify-komm-login-ui-t.html">AWS FIPS: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-awsFIPS-create-managed-clusters-nkp-cli-t.html">AWS FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-AGFIPSinstall-c.html">AWS Air-gapped with FIPS Installation</a>
+<ul>
+  <li><a href="topics/top-awsAGFIPS-create-image-t.html">AWS Air-gapped FIPS: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-basic-AWSAGFIPS-load-reg-t.html">AWS Air-gapped FIPS: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-awsAGFIPS-create-mgmtcluster-t.html">AWS Air-gapped FIPS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-awsAGFIPS-install-komm-t.html">AWS Air-gapped FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-awsAGFIPS-verify-komm-login-ui-t.html">AWS Air-gapped FIPS: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-awsAGFIPS-create-managed-clusters-nkp-cli-t.html">AWS Air-gapped FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-awsGPU-install-c.html">AWS with GPU Installation</a>
+<ul>
+  <li><a href="topics/top-awsGPU-node-label-config-c.html">AWS with GPU: Using Node Label Auto Configuration</a>
+  </li>
+  <li><a href="topics/top-awsGPU-create-image-t.html">AWS with GPU: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-awsGPU-create-mgmtcluster-t.html">AWS with GPU: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-awsGPU-install-komm-t.html">AWS with GPU: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-awsGPU-verify-komm-login-ui-t.html">AWS with GPU: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-awsGPU-create-managed-clusters-nkp-cli-t.html">AWS with GPU: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-AGGPUinstall-c.html">AWS Air-gapped with GPU Installation</a>
+<ul>
+  <li><a href="topics/top-awsAGGPU-node-label-config-c.html">AWS Air-gapped with GPU: Using Node Label Auto Configuration</a>
+  </li>
+  <li><a href="topics/top-awsAGGPU-create-image-t.html">AWS Air-gapped with GPU: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-basic-awsAGGPU-load-reg-t.html">AWS Air-gapped with GPU: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-awsAGGPU-create-mgmtcluster-t.html">AWS Air-gapped with GPU: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-awsAGGPU-install-komm-t.html">AWS Air-gapped with GPU: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-awsAGGPU-verify-komm-login-ui-t.html">AWS Air-gapped with GPU: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-awsAGGPU-create-managed-clusters-nkp-cli-t.html">AWS Air-gapped GPU: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-install-options-c.html">EKS Installation Options</a>
+<ul>
+  <li><a href="topics/top-eks-install-c.html">EKS Installation</a>
+  </li>
+  <li><a href="topics/top-eks-min-user-perm-cluster-creation-c.html">EKS: Minimal User Permission for Cluster Creation</a>
+  </li>
+  <li><a href="topics/top-eks-cluster-iam-policies-roles-c.html">EKS: Cluster IAM Policies and Roles</a>
+  </li>
+  <li><a href="topics/top-eks-create-image-c.html">EKS: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-eks-create-cluster-t.html">EKS: Creating an EKS Cluster</a>
+<ul>
+  <li><a href="topics/top-create-eks-cluster-from-cli-t.html">Creating a Managed EKS Cluster from the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-grant-cluster-access-t.html">EKS: Granting Cluster Access</a>
+  </li>
+  <li><a href="topics/top-eks-retrieve-kubeconfig-eks-cluster-t.html">EKS: Retrieving kubeconfig for EKS Cluster</a>
+  </li>
+  <li><a href="topics/top-eks-attach-cluster-t.html">EKS: Attach a Cluster</a>
+<ul>
+  <li><a href="topics/top-eks-attach-cluster-from-ui-t.html">EKS: Attaching a Cluster from the UI Dashboard</a>
+  </li>
+  <li><a href="topics/top-eks-attach-manually-using-cli-t.html">EKS: Attaching a Cluster Manually Using the CLI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-install-options-c.html">vSphere Installation Options</a>
+<ul>
+  <li><a href="topics/top-vsphere-prereq-all-installations-c.html">vSphere Prerequisites: All Installation Types</a>
+<ul>
+  <li><a href="topics/top-vsphere-roles-t.html">vSphere Roles</a>
+<ul>
+  <li><a href="topics/top-vsphere-create-four-roles-t.html">vSphere: Create the Four Roles</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-min-user-permission-c.html">vSphere: Minimum User Permissions</a>
+  </li>
+  <li><a href="topics/top-vsphere-storage-options-c.html">vSphere Storage Options</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-install-c.html">vSphere Installation</a>
+<ul>
+  <li><a href="topics/top-vsphere-image-creation-overview-c.html">vSphere: Image Creation Overview</a>
+  </li>
+  <li><a href="topics/top-vsphere-create-image-c.html">vSphere: BaseOS Image in vCenter</a>
+  </li>
+  <li><a href="topics/top-vsphere-create-vm-template-t.html">vSphere: Creating a CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-vsphere-create-mgmnt-cluster-t.html">vSphere: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphere-configure-metallb-t.html">vSphere: Configure MetalLB</a>
+  </li>
+  <li><a href="topics/top-nkp-vsphere-install-komm-t.html">vSphere: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphere-verify-komm-login-ui-t.html">vSphere: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-vsphere-create-managed-clusters-nkp-cli-t.html">vSphere: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphereAG-install-c.html">vSphere Air-gapped Installation</a>
+<ul>
+  <li><a href="topics/top-vsphereAG-image-creation-overview-c.html">vSphere Air-gapped: Image Creation Overview</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-create-image-c.html">vSphere Air-gapped: BaseOS Image in vCenter</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-load-registry-t.html">vSphere Air-gapped: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-create-vm-template-t.html">vSphere Air-gapped: Creating a CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-create-mgmnt-cluster-t.html">vSphere Air-gapped: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-configure-metallb-t.html">vSphere Air-gapped: Configure MetalLB</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-install-komm-t.html">vSphere Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-verify-komm-login-ui-t.html">vSphere Air-gapped: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-create-managed-clusters-nkp-cli-t.html">vSphere Air-gapped: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-install-c.html">vSphere with FIPS Installation</a>
+<ul>
+  <li><a href="topics/top-vsphereFIPS-image-creation-overview-c.html">vSphere FIPS: Image Creation Overview</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-create-image-c.html">vSphere FIPS: BaseOS Image in vCenter</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-create-vm-template-t.html">vSphere FIPS: Creating a CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-create-mgmnt-cluster-t.html">vSphere FIPS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-configure-metallb-t.html">vSphere FIPS: Configure MetalLB</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-install-komm-t.html">vSphere FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-verify-komm-login-ui-t.html">vSphere FIPS: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-vsphereFIPS-create-managed-clusters-nkp-cli-t.html">vSphere FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-install-c.html">vSphere Air-gapped FIPS Installation</a>
+<ul>
+  <li><a href="topics/top-vsphereAGFIPS-image-creation-overview-c.html">vSphere Air-gapped FIPS: Image Creation Overview</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-create-image-c.html">vSphere Air-gapped FIPS: BaseOS Image in vCenter</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-load-registry-t.html">vSphere Air-gapped FIPS: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-create-vm-template-t.html">vSphere Air-gapped FIPS: Creating a CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-create-mgmnt-cluster-t.html">vSphere Air-gapped FIPS: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-configure-metallb-t.html">vSphere Air-gapped FIPS: Configure MetalLB</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-install-komm-t.html">vSphere Air-gapped FIPS: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-verify-komm-login-ui-t.html">vSphere Air-gapped FIPS: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-vsphereAGFIPS-create-managed-clusters-nkp-cli-t.html">vSphere Air-gapped FIPS: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-azure-install-options-c.html">Azure Installation Options</a>
+<ul>
+  <li><a href="topics/top-azure-install-c.html">Azure Installation</a>
+  </li>
+  <li><a href="topics/top-azure-create-image-t.html">Azure: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-azure-create-mgmtcluster-t.html">Azure: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-nkp-azure-install-komm-t.html">Azure: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-azure-verify-komm-login-ui-t.html">Azure: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-azure-create-managed-clusters-nkp-cli-t.html">Azure: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-install-options-c.html">AKS Installation Options</a>
+<ul>
+  <li><a href="topics/top-aks-install-c.html">AKS Installation</a>
+  </li>
+  <li><a href="topics/top-aks-create-an-image-c.html">AKS: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-aks-create-cluster-t.html">AKS: Creating an AKS Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-retrieve-kubeconfig-t.html">AKS: Retrieving kubeconfig for AKS Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-attach-cluster-t.html">AKS: Attach a Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gcp-install-options-c.html">GCP Installation Options</a>
+<ul>
+  <li><a href="topics/top-gcp-install-c.html">GCP Installation</a>
+  </li>
+  <li><a href="topics/top-gcp-create-image-t.html">GCP: Creating an Image</a>
+  </li>
+  <li><a href="topics/top-gcp-create-mgmtcluster-t.html">GCP: Creating the Management Cluster</a>
+  </li>
+  <li><a href="topics/top-gcp-install-komm-t.html">GCP: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-gcp-verify-komm-login-ui-t.html">GCP: Verifying your Installation and UI Log in</a>
+  </li>
+  <li><a href="topics/top-gcp-create-managed-clusters-nkp-cli-t.html">GCP: Creating Managed Clusters Using the NKP CLI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-cluster-operations-mgmt-c.html">Cluster Operations Management</a>
+<ul>
+  <li><a href="topics/top-operations-c.html">Operations</a>
+<ul>
+  <li><a href="topics/top-access-control-c.html">Access Control</a>
+<ul>
+  <li><a href="topics/top-kommander-roles-limitation-c.html">Limitation for Kommander Roles</a>
+  </li>
+  <li><a href="topics/top-types-of-access-control-objects-c.html">Types of Access Control Objects</a>
+  </li>
+  <li><a href="topics/top-propagating-workspace-roles-to-projects-t.html">Propagating Workspace Roles to Projects</a>
+  </li>
+  <li><a href="topics/top-workspace-limitation-c.html">Limitation for Workspace</a>
+  </li>
+  <li><a href="topics/top-role-bindings-c.html">Role Bindings</a>
+  </li>
+  <li><a href="topics/top-access-to-kubernetes-and-kommander-resources-c.html">Access to Kubernetes and Kommander Resources</a>
+<ul>
+  <li><a href="topics/top-nkp-ui-authorization-c.html">NKP UI Authorization</a>
+  </li>
+  <li><a href="topics/top-default-roles-r.html">Default Roles</a>
+  </li>
+  <li><a href="topics/top-default-roles-examples-r.html">Examples of Default Roles</a>
+  </li>
+  <li><a href="topics/top-custom-roles-create-t.html">Creating Custom Roles</a>
+  </li>
+  <li><a href="topics/top-kubernetes-dashboard-c.html">Kubernetes Dashboard</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-onboard-users-to-nkp-cluster-t.html">Onboarding a User to an NKP Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-identity-providers-c.html">Identity Providers</a>
+<ul>
+  <li><a href="topics/top-configure-identity-provider-ui-t.html">Configuring an Identity Provider Through the UI</a>
+  </li>
+  <li><a href="topics/top-disable-identity-provider-t.html">Disabling an Identity Provider</a>
+  </li>
+  <li><a href="topics/top-github-identity-provider-configuration-c.html">GitHub Identity Provider Configuration</a>
+<ul>
+  <li><a href="topics/top-add-identity-provider-t.html">Adding an Identity Provider Using GitHub</a>
+  </li>
+  <li><a href="topics/top-map-identity-provider-groups-to-kubernetes-groups-t.html">Mapping the Identity Provider Groups to the Kubernetes Groups</a>
+  </li>
+  <li><a href="topics/top-assign-role-to-developers-group-t.html">Assigning a Role to the Developers Group</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-external-ldap-directory-config-c.html">External LDAP Directory Configuration</a>
+<ul>
+  <li><a href="topics/top-add-ldap-connector-t.html">Adding an LDAP Connector</a>
+  </li>
+  <li><a href="topics/top-test-ldap-connector-t.html">Testing the LDAP Connector</a>
+  </li>
+  <li><a href="topics/top-logging-global-ldap-t.html">Logging In for Global LDAP</a>
+  </li>
+  <li><a href="topics/top-logging-workspace-ldap-t.html">Logging In for Workspace LDAP</a>
+  </li>
+  <li><a href="topics/top-ldap-troubleshooting-r.html">LDAP Troubleshooting</a>
+<ul>
+  <li><a href="topics/top-ldap-troubleshooting-dex-startup-t.html">Reading Errors During Dex Startup</a>
+  </li>
+  <li><a href="topics/top-ldap-troubleshooting-login-errors-c.html">Errors Upon Login</a>
+  </li>
+  <li><a href="topics/top-ldap-troubleshooting-login-success-c.html">Successful Login Example</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-kubectl-api-access-using-identity-provider-c.html">Kubectl API Access Using an Identity Provider</a>
+<ul>
+  <li><a href="topics/top-configure-token-auth-for-global-identity-providers-t.html">Configuring Token Authentication for Global Identity Providers</a>
+  </li>
+  <li><a href="topics/top-enable-konvoy-async-plugin-for-global-indentity-providers-t.html">Enabling the Konvoy Async Plugin for Global Identity Providers</a>
+  </li>
+  <li><a href="topics/top-configure-token-auth-for-workspace-identity-providers-t.html">Configuring Token Authentication for Workspace Identity Providers</a>
+  </li>
+  <li><a href="topics/top-enable-konvoy-async-plugin-for-workspace-identity-providers-t.html">Enabling the Konvoy Async Plugin for Workspace Identity Providers</a>
+  </li>
+  <li><a href="topics/top-kubectl-api-access-faqs-r.html">Frequently Asked Questions</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-infrastructure-providers-c.html">Infrastructure Providers</a>
+<ul>
+  <li><a href="topics/top-create-nutanix-infra-provider-ui-t.html">Configuring a Nutanix Infrastructure Provider in the UI</a>
+  </li>
+  <li><a href="topics/top-config-aws-infra-provider-with-user-role-t.html">Configuring an AWS Infrastructure Provider with a User Role</a>
+<ul>
+  <li><a href="topics/top-create-role-manually-t.html">Create a Role Manually</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-config-aws-infras-provider-with-static-credentials-t.html">Configuring an AWS Infrastructure Provider with Static Credentials</a>
+<ul>
+  <li><a href="topics/top-create-a-new-user-cli-t.html">Creating a User Using CLI</a>
+  </li>
+  <li><a href="topics/top-use-existing-user-to-config-aws-infra-t.html">Using an Existing User to Configure an AWS Infrastructure</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-azure-infra-provider-ui-t.html">Configuring an Azure Infrastructure Provider in the UI</a>
+  </li>
+  <li><a href="topics/top-create-vsphere-infras-provider-ui-t.html">Configuring a vSphere Infrastructure Provider in the UI</a>
+  </li>
+  <li><a href="topics/top-view-and-modify-infrastructure-providers-t.html">Viewing and Modifying Infrastructure Providers</a>
+  </li>
+  <li><a href="topics/top-delete-infrastructure-provider-t.html">Deleting an infrastructure provider</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-header-footer-logo-implementation-c.html">Header, Footer, and Logo Implementation</a>
+<ul>
+  <li><a href="topics/top-create-header-banner-t.html">Creating a Header Banner</a>
+  </li>
+  <li><a href="topics/top-create-footer-banner-t.html">Creating a Footer Banner</a>
+  </li>
+  <li><a href="topics/top-add-your-org-logo-to-header-drag-and-drop-t.html">Adding Your Organization’s Logo Using the Drag and Drop Option</a>
+  </li>
+  <li><a href="topics/top-add-your-org-logo-to-header-upload-t.html">Adding Your Organization’s Logo Using the Upload Option</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-applications-c.html">Applications</a>
+<ul>
+  <li><a href="topics/top-appdeployment-resources-c.html">AppDeployment Resources</a>
+  </li>
+  <li><a href="topics/top-customize-your-app-t.html">Customizing Your Application</a>
+  </li>
+  <li><a href="topics/top-print-and-review-the-current-state-of-an-appdeployment-resource-t.html">Printing and Reviewing the Current State of an AppDeployment Resource</a>
+  </li>
+  <li><a href="topics/top-deployment-scope-c.html">Deployment Scope</a>
+  </li>
+  <li><a href="topics/top-logging-stack-app-sizing-recommendations-r.html">Logging Stack Application Sizing Recommendations</a>
+  </li>
+  <li><a href="topics/top-rook-ceph-cluster-sizing-recommendations-r.html">Rook Ceph Cluster Sizing Recommendations</a>
+  </li>
+  <li><a href="topics/top-app_mngt-using-ui-c.html">Application Management Using the UI</a>
+<ul>
+  <li><a href="topics/top-enterprise-app-mngt-using-ui-c.html">Ultimate: Application Management Using the UI</a>
+<ul>
+  <li><a href="topics/top-enterprise-enable-an-app-using-ui-t.html">Ultimate: Enabling an Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-enterprise-customize-an-app-using-ui-t.html">Ultimate: Customizing an Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-enterprise-customize-app-for-specific-cluster-t.html">Ultimate: Customizing an Application For a Specific Cluster</a>
+  </li>
+  <li><a href="topics/top-enterprise-verify-an-app-using-ui-t.html">Ultimate: Verifying an Application using the UI</a>
+  </li>
+  <li><a href="topics/top-enterprise-disable-an-app-using-ui-t.html">Ultimate: Disabling an Application Using the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-essential-app-mngt-using-ui-c.html">Pro: Application Management Using the UI</a>
+<ul>
+  <li><a href="topics/top-essential-enable-an-app-using-ui-t.html">Pro: Enabling an Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-essential-customize-an-app-using-ui-t.html">Pro: Customizing an Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-essential-verify-an-app-using-ui-t.html">Pro: Verifying an Application using the UI</a>
+  </li>
+  <li><a href="topics/top-essential-disable-an-app-using-ui-t.html">Pro: Disabling an Application Using the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-deploy-integrated-private-registry-on-mgmt-cluster-t.html">Deploying Harbor on a Management Cluster</a>
+<ul>
+  <li><a href="topics/top-storage-requirements-harbor-r.html">Storage Requirements for Harbor</a>
+  </li>
+  <li><a href="topics/top-harbor-authentication-types-r.html">Authentication types for launching workloads</a>
+<ul>
+  <li><a href="topics/top-authentication-nutanix-provider-r.html">Authentication for Nutanix Providers</a>
+  </li>
+  <li><a href="topics/top-authentication-other-provider-r.html">Limitations for non-Nutanix Infrastructure Providers</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-configure-and-enable-cosi-driver-t.html">Configuring and Enabling COSI Driver for Nutanix in an NKP Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-use-integrated-private-registry-on-nkp-cluster-t.html">Using Harbor on an NKP Cluster</a>
+<ul>
+  <li><a href="topics/top-use-harbor-as-mirror-or-private-registry-for-clusters-t.html">Using Harbor as a Mirror Registry or a Private Registry for Clusters</a>
+  </li>
+  <li><a href="topics/top-push-container-harbor-t.html">Pushing a Container Image to Harbor</a>
+<ul>
+  <li><a href="topics/top-configure-TLS-certificate-t.html">Configuring Docker with a Harbor TLS Certificate</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-platform-apps-c.html">Platform Applications</a>
+<ul>
+  <li><a href="topics/top-nkp-supported-apps-c.html">Supported Platform Applications</a>
+  </li>
+  <li><a href="topics/top-deploy-platform-app-using-cli-t.html">Deploying Platform Applications Using CLI</a>
+  </li>
+  <li><a href="topics/top-verify-the-deployed-platform-apps-t.html">Verifying the Deployed Platform Applications</a>
+  </li>
+  <li><a href="topics/top-platform-apps-dependencies-c.html">Platform Applications Dependencies For All Clusters</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setting-priority-classes-in-nkp-apps-t.html">Setting PriorityClasses in NKP Applications</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-workspaces-c.html">Workspaces</a>
+<ul>
+  <li><a href="topics/top-create-a-workspace-t.html">Creating a Workspace</a>
+  </li>
+  <li><a href="topics/top-add-edit-or-delete-workspace-annotations-and-labels-t.html">Adding or Editing Workspace Annotations and Labels</a>
+  </li>
+  <li><a href="topics/top-delete-a-workspace-c.html">Deleting a Workspace</a>
+  </li>
+  <li><a href="topics/top-workspace-applications-c.html">Workspace Applications</a>
+<ul>
+  <li><a href="topics/top-cluster-scoped-app-config-from-nkp-ui-c.html">Cluster-scoped Application Configuration from the NKP UI</a>
+<ul>
+  <li><a href="topics/top-enable-a-cluster-scoped-app-t.html">Enabling a Cluster-scoped Application</a>
+  </li>
+  <li><a href="topics/top-configure-a-cluster-scoped-app-t.html">Configuring a Cluster-scoped Application</a>
+  </li>
+  <li><a href="topics/top-remove-a-cluster-scoped-app-t.html">Removing a Cluster-scoped Application</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-cluster-scoped-config-for-existing-app-deploy-c.html">Cluster-scoped Application for Existing AppDeployments</a>
+<ul>
+  <li><a href="topics/top-cluster-scope-application-prereqs-c.html">Cluster-scope Application Prerequisites</a>
+  </li>
+  <li><a href="topics/top-enable-an-existing-app-c.html">Enabling an Application Per Cluster For the First Time</a>
+  </li>
+  <li><a href="topics/top-enable-or-disable-an-app-t.html">Enabling an Application Per Cluster After it is Enabled at the Workspace Level</a>
+  </li>
+  <li><a href="topics/top-customize-an-app-per-cluster-t.html">Customizing an Application Per Cluster</a>
+  </li>
+  <li><a href="topics/top-customize-an-app-per-cluster-at-attachment-t.html">Customizing an Application Per Cluster at Attachment</a>
+  </li>
+  <li><a href="topics/top-disable-the-custom-config-of-an-app-per-cluster-t.html">Disabling the Custom Configuration of an Application Per Cluster</a>
+  </li>
+  <li><a href="topics/top-verify-the-config-of-your-app-t.html">Verify the Configuration of your Application</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-workspace-catalog-apps-c.html">Workspace Catalog Applications</a>
+<ul>
+  <li><a href="topics/top-kafka-operator-in-workspace-c.html">Kafka Operator in a Workspace</a>
+<ul>
+  <li><a href="topics/top-install-kafka-operator-in-a-workspace-t.html">Installing Kafka Operator in a Workspace</a>
+  </li>
+  <li><a href="topics/top-uninstall-kafka-operator-using-cli-t.html">Uninstalling Kafka Operator Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-zookeeper-operator-in-workspace-c.html">Zookeeper Operator in Workspace</a>
+<ul>
+  <li><a href="topics/top-install-zookeeper-operator-in-a-workspace-t.html">Installing Zookeeper Operator in a Workspace</a>
+  </li>
+  <li><a href="topics/top-uninstall-zookeeper-operator-using-cli-t.html">Uninstalling Zookeeper Operator Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nai-in-workspace-c.html">Nutanix Enterprise AI in Workspace</a>
+<ul>
+  <li><a href="topics/top-nia-on-nkp-prerequisites-c.html">Nutanix Enterprise AI on NKP Prerequisites</a>
+  </li>
+  <li><a href="topics/top-deploy-nai-on-nkp-2-5-t.html">Deploying Nutanix Enterprise AI 2.5.0 on NKP</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-deployment-of-catalog-apps-in-workspaces-c.html">Deployment of Catalog Applications in Workspaces</a>
+<ul>
+  <li><a href="topics/top-enable-the-catalog-app-using-ui-t.html">Enabling the Catalog Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-enable-the-catalog-app-using-cli-t.html">Enabling the Catalog Application Using the CLI</a>
+  </li>
+  <li><a href="topics/top-enable-the-catalog-app-with-custom-config-using-cli-t.html">Enabling the Catalog Application With a Custom Configuration Using the CLI</a>
+  </li>
+  <li><a href="topics/top-verify-the-catalog-applications-t.html">Verify the Catalog Applications</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-workspace-catalog-app-upgrade-c.html">Workspace Catalog Application Upgrade</a>
+<ul>
+  <li><a href="topics/top-upgrade-catalog-apps-using-ui-t.html">Upgrading the Catalog Applications Using the UI</a>
+  </li>
+  <li><a href="topics/top-upgrade-catalog-apps-using-cli-t.html">Upgrading the Catalog Applications Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ndk-in-workspace-c.html">Nutanix Data Services for Kubernetes in Workspace</a>
+<ul>
+  <li><a href="topics/top-ndk-on-nkp-prerequisites-c.html">Nutanix Data Services for Kubernetes on NKP Prerequisites</a>
+  </li>
+  <li><a href="topics/top-deploy-ndk-on-nkp-airpagged-t.html">Deploying Nutanix Data Services for Kubernetes on Air-Gapped NKP Environments</a>
+  </li>
+  <li><a href="topics/top-deploy-ndk-on-nkp-non-air-gapped-t.html">Deploying Nutanix Data Services for Kubernetes on Non Air-Gapped NKP Environments</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-partner-catalog-in-nkp-c.html">Partner Catalog in NKP</a>
+<ul>
+  <li><a href="topics/top-create-a-new-catalog-application-t.html">Creating a New Application</a>
+  </li>
+  <li><a href="topics/top-overview-app-structure-partner-catalog-c.html">Overview of the Application Structure</a>
+  </li>
+  <li><a href="topics/top-structure-application-manifests-partner-catalog-t.html">Structuring an Application in Partner Catalog</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-custom-apps-c.html">Custom Applications</a>
+<ul>
+  <li><a href="topics/top-git-repo-structure-c.html">Git Repository Structure</a>
+  </li>
+  <li><a href="topics/top-create-a-git-repo-t.html">Creating a Catalog Collection or an Application</a>
+<ul>
+  <li><a href="topics/top-troubleshooting-git-repo-t.html">Troubleshooting an OCIRepository</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-workspace-app-metadata-c.html">Application Metadata</a>
+  </li>
+  <li><a href="topics/top-custom-app-from-the-workspace-catalog-c.html">Custom Application from the Workspace Catalog</a>
+<ul>
+  <li><a href="topics/top-enable-the-custom-app-using-ui-t.html">Enabling the Custom Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-enable-the-custom-app-using-cli-t.html">Enabling the Custom Application Using the CLI</a>
+  </li>
+  <li><a href="topics/top-enable-the-custom-app-with-custom-config-using-cli-t.html">Enabling the Custom Application With Custom Configuration Using the CLI</a>
+  </li>
+  <li><a href="topics/top-verify-the-custom-applications-t.html">Verify the Custom Applications</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-configure-workspace-role-bindings-t.html">Configuring Workspace Role Bindings</a>
+  </li>
+  <li><a href="topics/top-multi-tenancy-in-nkp-c.html">Multi-Tenancy in NKP</a>
+  </li>
+  <li><a href="topics/top-generate-a-dedicated-url-login-for-each-tenant-t.html">Generating a Dedicated Login URL for Each Tenant</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-projects-c.html">Projects</a>
+<ul>
+  <li><a href="topics/top-create-a-project-using-ui-t.html">Creating a Project Using the UI</a>
+  </li>
+  <li><a href="topics/top-create-a-project-using-cli-t.html">Creating a Project Using the CLI</a>
+  </li>
+  <li><a href="topics/top-project-applications-c.html">Project Applications</a>
+<ul>
+  <li><a href="topics/top-project-platform-apps-c.html">Project Platform Applications</a>
+<ul>
+  <li><a href="topics/top-enable-the-platform-app-using-ui-t.html">Enabling the Platform Application Using the UI</a>
+  </li>
+  <li><a href="topics/top-platform-apps-upgrade-using-cli-c.html">Platform Applications Upgrade Using the CLI</a>
+  </li>
+  <li><a href="topics/top-deploy-project-platform-apps-using-the-cli-t.html">Deploying Project Platform Applications Using the CLI</a>
+  </li>
+  <li><a href="topics/top-deploy-project-platform-app-with-custom-config-using-cli-t.html">Deploying the Project Platform Application With Custom Configuration Using the CLI</a>
+  </li>
+  <li><a href="topics/top-verify-the-project-platform-applications-t.html">Verify the Project Platform Applications</a>
+  </li>
+  <li><a href="topics/top-project-platform-app-dependencies-c.html">Project Platform Application Dependencies</a>
+  </li>
+  <li><a href="topics/top-project-platform-app-config-requirements-c.html">Project Platform Application Configuration Requirements</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-catalog-apps-c.html">Project Catalog Applications</a>
+<ul>
+  <li><a href="topics/top-upgrade-project-catalog-apps-using-ui-t.html">Upgrading Project Catalog Applications Using the UI</a>
+  </li>
+  <li><a href="topics/top-upgrade-project-catalog-apps-using-cli-t.html">Upgrading Project Catalog Applications Using the CLI</a>
+  </li>
+  <li><a href="topics/top-project-level-nkp-apps-c.html">Project-level NKP Applications</a>
+<ul>
+  <li><a href="topics/top-deploy-zookeeper-in-project-t.html">Deploying ZooKeeper in a Project</a>
+  </li>
+  <li><a href="topics/top-delete-zookeeper-clusters-t.html">Deleting Zookeeper in a Project</a>
+  </li>
+  <li><a href="topics/top-deploy-kafka-in-project-t.html">Deploying Kafka in a Project</a>
+  </li>
+  <li><a href="topics/top-delete-kafka-clusters-t.html">Deleting Kafka in a Project</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-usage-of-custom-resources-with-workspace-catalog-apps-c.html">Usage of Custom Resources with Workspace Catalog Applications</a>
+  </li>
+  <li><a href="topics/top-custom-project-apps-c.html">Custom Project Applications</a>
+<ul>
+  <li><a href="topics/top-git-repo-structure-project-c.html">Projects: Git Repository Structure</a>
+<ul>
+  <li><a href="topics/top-create-a-git-repo-project-t.html">Project: Creating a Git Repository</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-workspace-app-metadata-project-c.html">Project: Workspace Application Metadata</a>
+  </li>
+  <li><a href="topics/top-enable-a-custom-app-from-project-catalog-using-ui-t.html">Enabling a Custom Application From the Project Catalog Using the UI</a>
+  </li>
+  <li><a href="topics/top-enable-a-custom-app-from-project-catalog-using-cli-t.html">Enabling a Custom Application From the Project Catalog Using the CLI</a>
+  </li>
+  <li><a href="topics/top-enable-the-custom-app-with-custom-config-using-cli-project-t.html">Enabling a Custom Application Configuration With Custom Configuration Using the CLI</a>
+  </li>
+  <li><a href="topics/top-verify-the-custom-apps-project-t.html">Project: Verify the Custom Applications</a>
+  </li>
+  <li><a href="topics/top-custom-apps-upgrade-c.html">Custom Applications Upgrade</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-appdeployments-c.html">Project AppDeployments</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-deployments-c.html">Project Deployments</a>
+<ul>
+  <li><a href="topics/top-gitops-c.html">GitOps</a>
+  </li>
+  <li><a href="topics/top-project-dev-security-c.html">Security</a>
+  </li>
+  <li><a href="topics/top-continuous-delivery-with-gitops-c.html">Continuous Delivery with GitOps</a>
+  </li>
+  <li><a href="topics/top-secrets-stored-in-gitops_repos-using-sealedsecrets-c.html">Secrets Stored in GitOps Repository Using SealedSecrets</a>
+<ul>
+  <li><a href="topics/top-install-kubeseal-cli-to-encrypt-secrets-t.html">Installing Kubeseal CLI to Encrypt Your Secrets</a>
+  </li>
+  <li><a href="topics/top-install-the-sealedsecrets-controller-on-your-cluster-t.html">Installing the SealedSecrets Controller on Your Cluster</a>
+  </li>
+  <li><a href="topics/top-add-secret-t.html">Adding a Secret</a>
+  </li>
+  <li><a href="topics/top-remove-a-secret-t.html">Removing a Secret</a>
+  </li>
+  <li><a href="topics/top-rotate-the-controller-sealing-key-t.html">Rotating the Controller’s Sealing Key</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-deploy-a-sample-app-nkp-gitops-t.html">Deploying a Sample Application from NKP GitOps</a>
+  </li>
+  <li><a href="topics/top-continuous-deployment-c.html">Continuous Deployment</a>
+<ul>
+  <li><a href="topics/top-set-up-a-secret-for-accessing-gitops-t.html">Setting Up a Secret for Accessing GitOps</a>
+  </li>
+  <li><a href="topics/top-create-gitops-source-t.html">Creating the GitOps Source</a>
+  </li>
+  <li><a href="topics/top-edit-gitops-source-t.html">Editing the GitOps Source</a>
+  </li>
+  <li><a href="topics/top-suspending-the-gitops-source-t.html">Suspending the GitOps Source</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-deployments-troubleshooting-t.html">Project Deployments Troubleshooting</a>
+  </li>
+  <li><a href="topics/top-view-helm-releases-t.html">Viewing Helm Releases</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-role-bindings-c.html">Project Role Bindings</a>
+<ul>
+  <li><a href="topics/top-configure-project-role-binding-using-ui-t.html">Configuring Project Role Bindings Using the UI</a>
+  </li>
+  <li><a href="topics/top-configure-project-role-binding-using-cli-t.html">Configuring Project Role Bindings Using the CLI</a>
+  </li>
+  <li><a href="topics/top-configure-project-role-bindings-to-bind-to-workspaceroles-using-cli-t.html">Configure Project Role Bindings to Bind to WorkspaceRoles Using the CLI</a>
+  </li>
+  <li><a href="topics/top-role-binding-with-virtualgroup-c.html">Role Binding with VirtualGroup</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-roles-c.html">Project Roles</a>
+<ul>
+  <li><a href="topics/top-configure-the-project-role-using-ui-t.html">Configuring the Project Role Using the UI</a>
+  </li>
+  <li><a href="topics/top-configure-the-project-role-using-cli-t.html">Configuring the Project Role Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-configmaps-c.html">Project ConfigMaps</a>
+<ul>
+  <li><a href="topics/top-configure-project-configmaps-using-ui-t.html">Configuring Project ConfigMaps Using the UI</a>
+  </li>
+  <li><a href="topics/top-configure-project-configmaps-using-cli-t.html">Configuring Project ConfigMaps Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-secrets-c.html">Project Secrets</a>
+<ul>
+  <li><a href="topics/top-configure-the-project-secrets-using-ui-t.html">Configuring the Project Secrets Using the UI</a>
+  </li>
+  <li><a href="topics/top-configure-the-project-secrets-using-cli-t.html">Configuring the Project Secrets Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-quotas-and-limit-ranges-t.html">Project Quotas and Limit Ranges</a>
+<ul>
+  <li><a href="topics/top-creating-project-quotas-and-limit-ranges-using-ui-t.html">Creating Project Quotas and Limit Ranges Using the UI</a>
+  </li>
+  <li><a href="topics/top-creating-project-quotas-and-limit-ranges-using-cli-t.html">Creating Project Quotas and Limit Ranges Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-project-network-policies-c.html">Project Network Policies</a>
+<ul>
+  <li><a href="topics/top-network-policies-c.html">Network Policies</a>
+  </li>
+  <li><a href="topics/top-navigate-to-network-policy-page-t.html">Navigating to the Network Policy Page</a>
+  </li>
+  <li><a href="topics/top-ingress-permit-access-to-api-service-pods-from-all-namespaces-c.html">Ingress: Permit Access to API Service Pods from All Namespaces</a>
+<ul>
+  <li><a href="topics/top-configure-general-info-to-access-the-api-service-pods-t.html">Configuring General Information to Access the API Service Pods</a>
+  </li>
+  <li><a href="topics/top-create-an-ingress-rule-to-access-api-service-pods-t.html">Creating an Ingress Rule to Access API Service Pods</a>
+  </li>
+  <li><a href="topics/top-add-sources-to-access-api-service-pods-t.html">Adding Sources to Access API Service Pods</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ingress-limit-pods-that-access-a-database-to-a-namespace.html">Ingress: Limit Pods That Access a Database to a Namespace</a>
+<ul>
+  <li><a href="topics/top-configure-general-info-to-access-the-database-t.html">Configuring General Information to Access a Database</a>
+  </li>
+  <li><a href="topics/top-create-an-ingress-rule-to-access-database-t.html">Creating an Ingress Rule to Access a Database</a>
+  </li>
+  <li><a href="topics/top-add-sources-to-access-database-t.html">Adding Sources to Access a Database</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ingress-disable-but-not-delete-ingress-rules-c.html">Ingress: Disable But Not Delete Ingress Rules</a>
+<ul>
+  <li><a href="topics/top-edit-your-network-policy-t.html">Editing Your Network Policy</a>
+  </li>
+  <li><a href="topics/top-disable-ingress-rules-t.html">Disabling Ingress Rules</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-egress-deny-all-egress-traffic-from-restricted-pods-c.html">Egress: Deny all Egress Traffic from Restricted Pods</a>
+<ul>
+  <li><a href="topics/top-configure-general-info-to-deny-egress-t.html">Configuring General Information to Deny Egress</a>
+  </li>
+  <li><a href="topics/top-deny-egress-traffic-t.html">Denying Egress Traffic</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-cluster-management-c.html">Cluster Management</a>
+<ul>
+  <li><a href="topics/top-create-a-managed-nutanix-cluster-through-nkp-ui-t.html">Creating a Managed Nutanix Cluster Through the NKP UI</a>
+<ul>
+  <li><a href="topics/top-specify-nutanix-cluster-info-t.html">Specifying Nutanix Cluster Information</a>
+  </li>
+  <li><a href="topics/top-configure-nutanix-node-pool-info-t.html">Configuring Nutanix Node Pool Information</a>
+  </li>
+  <li><a href="topics/top-configure-cidr-values-for-pod-network-and-kubernetes-services-t.html">Configuring CIDR Values for the Pod Network and Kubernetes Services</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-failure-domain-c.html">Creating Nutanix Kubernetes® Platform (NKP) Clusters on Failure Domains</a>
+<ul>
+  <li><a href="topics/top-create-failure-domain-t.html">Creating Nutanix Failure Domain Objects</a>
+  </li>
+  <li><a href="topics/top-add-failure-domain-t.html">Modifying Failure Domains in a Nutanix Kubernetes® Platform (NKP) Cluster</a>
+  </li>
+  <li><a href="topics/top-failure-domain-troubleshooting-r.html">Failure Domain Mitigation Scenarios and Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-a-managed-azure-cluster-through-nkp-ui-t.html">Creating a Managed Azure Cluster Through the NKP UI</a>
+  </li>
+  <li><a href="topics/top-create-a-managed-vsphere-cluster-through-nkp-ui-t.html">Creating a Managed vSphere Cluster Through the NKP UI</a>
+<ul>
+  <li><a href="topics/top-specify-basic-cluster-info-t.html">Specifying Basic Cluster Information</a>
+  </li>
+  <li><a href="topics/top-specify-cluster-resources-and-network-info-t.html">Specifying the Cluster Resources and Network Information</a>
+  </li>
+  <li><a href="topics/top-configure-node-pool-info-t.html">Configuring Node Pool Information</a>
+  </li>
+  <li><a href="topics/top-set-virtual-ip-parameters-t.html">Setting Virtual IP Parameters</a>
+  </li>
+  <li><a href="topics/top-specify-the-metallb-info-t.html">Specifying the MetalLB Information</a>
+  </li>
+  <li><a href="topics/top-configure-the-storageclass-options-t.html">Configuring the StorageClass Options</a>
+  </li>
+  <li><a href="topics/top-advanced-config-parameters-c.html">Advanced Configuration Parameters</a>
+<ul>
+  <li><a href="topics/top-configure-cidr-values-for-pod-network-and-kubernetes-services-t.html">Configuring CIDR Values for the Pod Network and Kubernetes Services</a>
+  </li>
+  <li><a href="topics/top-configure-the-docker-registry-mirror-t.html">Configuring the Docker Registry Mirror</a>
+  </li>
+  <li><a href="topics/top-creating_the_managed_cluster_on_vsphere.html">Creating the Managed Cluster on vSphere</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-kubernetes-cluster-attachment-c.html">Attaching an Existing Kubernetes Cluster</a>
+<ul>
+  <li><a href="topics/top-requirements-for-attaching-an-existing-cluster-c.html">Requirements for Attaching an Existing Cluster</a>
+<ul>
+  <li><a href="topics/top-basic-requirements-c.html">Basic Requirements</a>
+  </li>
+  <li><a href="topics/top-create-a-default-storageclass-t.html">Creating a Default StorageClass</a>
+  </li>
+  <li><a href="topics/top-projects-and-workspaces-c.html">Projects and Workspaces</a>
+  </li>
+  <li><a href="topics/top-platform-app-requirements-c.html">Platform Application Requirements</a>
+  </li>
+  <li><a href="topics/top-requirements-for-attaching-existing-aks-eks-and-gke-clusters-c.html">Requirements for Attaching Existing AKS, EKS, and GKE Clusters</a>
+  </li>
+  <li><a href="topics/top-requirements-for-attaching-clusters-with-an-existing-cert-manager-installation-c.html">Requirements for Attaching Clusters with an Existing cert-manager Installation</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-a-kubeconfig-file-for-attachment-t.html">Creating a kubeconfig File for Attachment</a>
+  </li>
+  <li><a href="topics/top-cluster-attachment-with-no-networking-restrictions-c.html">Cluster Attachment without Networking Restrictions</a>
+<ul>
+  <li><a href="topics/top-attach-cluster-with-no-networking-restrictions-t.html">Attaching a Cluster with No Networking Restrictions</a>
+  </li>
+  <li><a href="topics/top-eks-cluster-attachment-c.html">EKS Cluster Attachment</a>
+<ul>
+  <li><a href="topics/top-eks-prepare-the-cluster-t.html">EKS: Preparing the Cluster</a>
+  </li>
+  <li><a href="topics/top-eks-create-a-kubeconfig-file-t.html">EKS: Creating a kubeconfig File</a>
+  </li>
+  <li><a href="topics/top-eks-finalize-attaching-the-cluster-through-ui-t.html">EKS: Finalizing Attaching the Cluster Through the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-cluster-attachment-c.html">AKS Cluster Attachment</a>
+<ul>
+  <li><a href="topics/top-aks-prepare-the-cluster-t.html">AKS: Preparing the Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-create-a-kubeconfig-file-t.html">AKS: Creating a kubeconfig File</a>
+  </li>
+  <li><a href="topics/top-aks-finalize-attaching-the-cluster-through-ui-t.html">AKS: Finalizing Attaching the Cluster Through the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gke-cluster-attachment-c.html">GKE Cluster Attachment</a>
+<ul>
+  <li><a href="topics/top-gke-prepare-the-cluster-t.html">GKE: Preparing the Cluster</a>
+  </li>
+  <li><a href="topics/top-gke-create-a-kubeconfig-file-t.html">GKE: Creating a kubeconfig File</a>
+  </li>
+  <li><a href="topics/top-gke-finalize-attaching-the-cluster-through-ui-t.html">GKE: Finalizing Attaching the Cluster Through the UI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-cluster-attachment-with-networkin-restrictions-t.html">Cluster Attachment with Networking Restrictions</a>
+<ul>
+  <li><a href="topics/top-prerequisite-for-a-tunneled-attachment-c.html">Prerequisites for a Tunneled Attachment</a>
+  </li>
+  <li><a href="topics/top-ui-attach-a-network-restricted-cluster-t.html">UI: Attaching a Network-Restricted Cluster Using a Tunnel Through the UI</a>
+  </li>
+  <li><a href="topics/top-ui-finish-attach-the-existing-cluster-t.html">UI: Finishing Attaching the Existing Cluster</a>
+  </li>
+  <li><a href="topics/top-cli-attach-a-network-restricted_cluster-t.html">CLI: Attaching a Network-Restricted Cluster Using a Tunnel Through the CLI</a>
+  </li>
+  <li><a href="topics/top-cli-create-a-tunnel-connector-t.html">CLI: Creating a Tunnel Connector</a>
+  </li>
+  <li><a href="topics/top-cli-set-the-network-restricted-cluster-t.html">CLI: Setting Up the Network-restricted Cluster</a>
+  </li>
+  <li><a href="topics/top-cli-add-the-network-restricted-cluster-into-kommander-t.html">CLI: Adding the Network-restricted Cluster Into Kommander</a>
+  </li>
+  <li><a href="topics/top-cli-create-network-policy-for-tunnel-server-t.html">CLI: Creating a Network Policy for the Tunnel Server</a>
+  </li>
+  <li><a href="topics/top-cli-using-the-network-restricted-cluster-t.html">Using the Network-restricted Cluster</a>
+<ul>
+  <li><a href="topics/top-using-kubeconfig-file-t.html">Using kubeconfig File</a>
+  </li>
+  <li><a href="topics/top-using-socks5-proxy-directly-t.html">Using SOCKS5 Proxy Directly</a>
+  </li>
+  <li><a href="topics/top-using-deployed-proxy-t.html">Using Deployed Proxy on Management Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-proxied-access-to-network-restricted-clusters-c.html">Proxied Access to Network-Restricted Clusters</a>
+  </li>
+  <li><a href="topics/top-enable-proxied-access-using-ui-t.html">Enabling Proxied Access Using the UI</a>
+<ul>
+  <li><a href="topics/top-configure-a-wildcard-domain-for-your-proxied-cluster-t.html">Configuring a Wildcard Domain for Your Proxied Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-enable-proxied-access-using-cli-t.html">Enabling Proxied Access Using the CLI (Prerequisites and Preparing the Environment)</a>
+<ul>
+  <li><a href="topics/top-create-tunnelproxy-object-t.html">Creating a TunnelProxy Object</a>
+  </li>
+  <li><a href="topics/top-example1-domain-with-default-certificate-and-automatic-dns-record-creation-r.html">Example 1: Domain with Default Certificate and Automatic DNS Record Creation (Requires External DNS)</a>
+  </li>
+  <li><a href="topics/top-example2-domain-with-default-certificate-and-default-dns-setup-r.html">Example 2: Domain with Default Certificate and Default DNS Setup (Requires Manually-created DNS)</a>
+  </li>
+  <li><a href="topics/top-example3-domain-with-auto-generated-acme-certificate-and-automatic-dns-record-creation-r.html">Example 3: Domain with Auto-generated ACME Certificate and Automatic DNS Record Creation (Requires External DNS)</a>
+  </li>
+  <li><a href="topics/top-example4-domain-with-custom-certificate-and-automatic-dns-record-creation-r.html">Example 4: Domain with Custom Certificate (Requires Certificate Secret) and Automatic DNS Record Creation (Requires External DNS)</a>
+  </li>
+  <li><a href="topics/top-enable-tunnelproxy-object-in-kommandercluster-t.html">Enabling the TunnelProxy Object in KommanderCluster</a>
+  </li>
+  <li><a href="topics/top-verify-the-proxy-t.html">Verifying the Proxy</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-created-kubernetes-cluster-c.html">NKP-created Kubernetes Cluster</a>
+<ul>
+  <li><a href="topics/top-attach-nkp-created-cluster-using-cli-t.html">Attaching an NKP-created Cluster Using the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-access-managed-or-attached-cluster-t.html">Accessing a Managed or Attached Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-platform-expansion-conversion-of-nkp-essential-cluster-to-nkp-enterprise-managed-cluster-c.html">Platform Expansion: Conversion of an NKP Pro Cluster to an NKP Ultimate Managed Cluster</a>
+<ul>
+  <li><a href="topics/top-prereq-general-prereq-for-your-cluster-conversion-c.html">Prerequisites: General Prerequisites for Your Cluster Conversion</a>
+  </li>
+  <li><a href="topics/top-prereq-cluster-configs-c.html">Prerequisites: Cluster Configurations</a>
+  </li>
+  <li><a href="topics/top-prereq-clone-git-repo-from-git-operator-t.html">Prerequisites: Cloning Git Repository from Git Operator</a>
+  </li>
+  <li><a href="topics/top-cluster-apps-and-persistent-volumes-backup-c.html">Cluster Applications and Persistent Volumes Backup</a>
+<ul>
+  <li><a href="topics/top-aws-cluster-backup-c.html">AWS Cluster Backup</a>
+<ul>
+  <li><a href="topics/top-aws-prepare-your-cluster-for-backup-t.html">Preparing Your Cluster for Backup</a>
+  </li>
+  <li><a href="topics/top-aws-prepare-velero-t.html">Preparing Velero</a>
+  </li>
+  <li><a href="topics/top-aws-prepare-the-aws-iam-permission-t.html">Preparing the AWS IAM Permission</a>
+  </li>
+  <li><a href="topics/top-aws-prepare-csi-config-t.html">Preparing the CSI Configuration</a>
+  </li>
+  <li><a href="topics/top-aws-back-up-cluster-t.html">Backing Up the AWS Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-azure-vsphere-gcp-preprovisioned-cluster-backup-t.html">Azure, vSphere, GCP, or Pre-provisioned Cluster Backup</a>
+<ul>
+  <li><a href="topics/top-azure-vsphere-gcp-preprovisioned-prepare-your-cluster-for-backup-t.html">Preparing Your Cluster for Backup</a>
+  </li>
+  <li><a href="topics/top-azure-vsphere-gcp-preprovisioned-prepare-velero-t.html">Preparing Velero</a>
+  </li>
+  <li><a href="topics/top-azure-vsphere-gcp-preprovisioned-prepare-pods-for-backup-t.html">Preparing the Pods for Backup</a>
+  </li>
+  <li><a href="topics/top-azure-vsphere-gcp-preprovisioned-back-up-cluster-t.html">Backing Up the Azure, vSphere, GCP, or Pre-provisioned Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-convert-essential-cluster-into-a-managed-cluster-using-ui-t.html">Converting a Pro Cluster Into a Managed Cluster Using the UI</a>
+  </li>
+  <li><a href="topics/top-convert-essential-cluster-into-a-managed-cluster-using-cli-t.html">Converting a Pro Cluster Into a Managed Cluster Using the CLI</a>
+  </li>
+  <li><a href="topics/top-post-conversion-clean-up-cluster-autoscaler-config-t.html">Post Conversion: Cleaning Up Cluster Autoscaler Configuration</a>
+  </li>
+  <li><a href="topics/top-post-conversion-clean-up-run-on-different-cloud-platforms-t.html">Post Conversion: Cleaning Clusters Running on Different Cloud Platforms</a>
+  </li>
+  <li><a href="topics/top-troubleshoot-cluster-mngt-r.html">Troubleshooting: Cluster Management</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-dvanced-cli-clusters-t.html">Creating Advanced CLI Clusters</a>
+  </li>
+  <li><a href="topics/top-custom-domains-and-certificates-for-mgmt-clusters-c.html">Custom Domains and Certificates Configuration for All Cluster Types</a>
+<ul>
+  <li><a href="topics/top-reasons-for-setting-up-custom-domain-or-certificate-c.html">Reasons For Setting Up a Custom Domain or Certificate</a>
+  </li>
+  <li><a href="topics/top-kommandercluster-and-certificate-issuer-concepts-c.html">KommanderCluster and Certificate Issuer Concepts</a>
+  </li>
+  <li><a href="topics/top-custom-domains-and-certificates-for-any-cluster-type-c.html">Configure Custom Domains or Custom Certificates post Kommander Installation</a>
+<ul>
+  <li><a href="topics/top-configuration-options-c.html">Configuration Options</a>
+<ul>
+  <li><a href="topics/top-use-automatically-generated-cert-with-acme-t.html">Using an Automatically-generated Certificate with ACME</a>
+  </li>
+  <li><a href="topics/top-use-manually-generated-cert-t.html">Using a Manually-generated Certificate</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-configure-a-custom-cert_with_lets-encrypt-t.html">Configuring a Custom Certificate With Let’s Encrypt</a>
+  </li>
+  <li><a href="topics/top-troubleshoot-domain-and-certificate-customization-t.html">Troubleshooting Domain and Certificate Customization</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-disconnect-or-delete-clusters-t.html">Disconnecting or Deleting Clusters</a>
+  </li>
+  <li><a href="topics/top-management-cluster-c.html">Management Cluster</a>
+  </li>
+  <li><a href="topics/top-ug-cluster-limitations-c.html">Cluster Limitations</a>
+  </li>
+  <li><a href="topics/top-cluster-statuses-r.html">Cluster Statuses</a>
+  </li>
+  <li><a href="topics/top-cluster-resources-r.html">Cluster Resources</a>
+  </li>
+  <li><a href="topics/top-nkp-platform-apps-c.html">NKP Platform Applications</a>
+  </li>
+  <li><a href="topics/top-cluster-apps-and-statuses-r.html">Cluster Applications and Statuses</a>
+  </li>
+  <li><a href="topics/top-custom-cluster-app-dashboard-cards-r.html">Custom Cluster Application Dashboard Cards</a>
+  </li>
+  <li><a href="topics/top-kubernetes-cluster-federation-kubefed-c.html">Kubernetes Cluster Federation (KubeFed)</a>
+  </li>
+  <li><a href="topics/top-cluster-shutdown-t.html">Stopping an NKP Cluster</a>
+  </li>
+  <li><a href="topics/top-cluster-start-t.html">Starting an NKP Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-backup-and-restore-c.html">Backup and Restore</a>
+<ul>
+  <li><a href="topics/top-velero-config-c.html">Velero Configuration</a>
+<ul>
+  <li><a href="topics/top-velero-with-nutanix-usage-c.html">Usage of Velero with Nutanix Objects Bucket</a>
+<ul>
+  <li><a href="topics/top-velero-with-nutanix-prep-environment-t.html">Velero with Nutanix Objects: Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-velero-with-nutanix-configure-t.html">Velero with Nutanix: Configuring Velero to use Nutanix Objects Bucket as Default BSL</a>
+  </li>
+  <li><a href="topics/top-velero-with-nutanix-backup-location-t.html">Velero with Nutanix: Adding additional Backup Storage Location</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-usage-of-velero-with-aws-c.html">Usage of Velero with AWS S3 Buckets</a>
+<ul>
+  <li><a href="topics/top-velero-with-aws-prepare-your-env-t.html">Velero with AWS: Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-velero-with-aws-configure-velero-t.html">Velero with AWS: Configuring Velero</a>
+  </li>
+  <li><a href="topics/top-velero-with-aws-configure-velero-by-editing-kommander-yaml-t.html">Velero with AWS: Configuring Velero By Editing the kommander.yaml File</a>
+  </li>
+  <li><a href="topics/top-velero-with-aws-establish-a-backup-location-t.html">Velero with AWS: Establishing a Backup Location</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-usage-of-velero-with-azure-c.html">Usage of Velero with Azure Blob Containers</a>
+<ul>
+  <li><a href="topics/top-velero-with-azure-prepare-your-env-t.html">Velero with Azure: Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-velero-with-azure-configure-velero-t.html">Velero with Azure: Configuring Velero</a>
+  </li>
+  <li><a href="topics/top-velero-with-azure-configure-velero-by-editing-kommander-yaml-t.html">Velero with Azure: Configuring Velero By Editing the kommander.yaml File</a>
+  </li>
+  <li><a href="topics/top-velero-with-azure-establish-a-backup-location-t.html">Velero with Azure: Establishing a Backup Location</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-usage-of-velero-with-gcp-c.html">Usage of Velero with Google Cloud Storage Platform</a>
+<ul>
+  <li><a href="topics/top-velero-with-gcp-prepare-your-env-t.html">Velero with GCP: Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-velero-with-gcp-configure-velero-t.html">Velero with GCP: Configuring Velero</a>
+  </li>
+  <li><a href="topics/top-velero-with-gcp-configure-velero-by-editing-kommander-yaml-t.html">Velero with GCP: Configuring Velero By Editing the kommander.yaml File</a>
+  </li>
+  <li><a href="topics/top-velero-with-gcp-establish-a-backup-location-t.html">Velero with GCP: Establishing a Backup Location</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-velero-backup-c.html">Velero Backup</a>
+<ul>
+  <li><a href="topics/top-velero-installation-using-cli-c.html">Velero Installation Using CLI</a>
+  </li>
+  <li><a href="topics/top-backup-operations-c.html">Backup Operations</a>
+<ul>
+  <li><a href="topics/top-prepare-your-env-for-backup-t.html">Preparing Your Environment for Backup</a>
+  </li>
+  <li><a href="topics/top-setting-a-backup-schedule-t.html">Setting a Backup Schedule</a>
+  </li>
+  <li><a href="topics/top-create-backup-schedules-t.html">Creating Backup Schedules</a>
+  </li>
+  <li><a href="topics/top-change-the-default-backup-service-settings-t.html">Changing the Default Backup Service Settings</a>
+  </li>
+  <li><a href="topics/top-create-a-backup-schedule-for-specific-namespace-t.html">Creating a Backup Schedule for a Specific Namespace</a>
+  </li>
+  <li><a href="topics/top-back-up-on-demand-t.html">Backing Up Schedule on Demand</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-restore-a-cluster-from-backup-t.html">Restoring a Cluster from Backup</a>
+  </li>
+  <li><a href="topics/top-backup-service-diagnostics-c.html">Backup Service Diagnostics</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-logging-cluster-operations-c.html">Logging</a>
+<ul>
+  <li><a href="topics/top-logging-operator-c.html">Logging Operator</a>
+  </li>
+  <li><a href="topics/top-logging-stack-c.html">Logging Stack Scaling</a>
+<ul>
+  <li><a href="topics/top-logging-stack-logging-operator-c.html">Logging Operator</a>
+  </li>
+  <li><a href="topics/top-logging-stack-grafana-loki-c.html">Grafana Loki</a>
+  </li>
+  <li><a href="topics/top-logging-stack-rook-ceph-c.html">Rook Ceph</a>
+  </li>
+  <li><a href="topics/top-logging-stack-audit-log-c.html">Audit Log</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-admin-level-logs-c.html">Admin-level Logs</a>
+  </li>
+  <li><a href="topics/top-workspace-level-logging-c.html">Workspace-level Logging</a>
+<ul>
+  <li><a href="topics/top-logging-architecture-c.html">Logging Architecture</a>
+  </li>
+  <li><a href="topics/top-enable-logging_apps-using-ui-t.html">Enabling Logging Applications Using the UI</a>
+  </li>
+  <li><a href="topics/top-create-appdeployments-to-enable-workspace-logging-t.html">Creating AppDeployments to Enable Workspace Logging</a>
+  </li>
+  <li><a href="topics/top-override-configmap-to-restrict-logging-t.html">Overriding ConfigMap to Restrict Logging</a>
+  </li>
+  <li><a href="topics/top-override-configmap-to-modify-storage-retention-workspace-level-t.html">Overriding ConfigMap to Modify the Storage Retention</a>
+  </li>
+  <li><a href="topics/top-verify-the-cluster-logging-stack-installation-t.html">Verifying the Cluster Logging Stack Installation</a>
+  </li>
+  <li><a href="topics/top-view-cluster-log-data-t.html">Viewing Cluster Log Data</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-multi-tenant-logging-c.html">Multi-Tenant Logging</a>
+<ul>
+  <li><a href="topics/top-enable-multi-tenant-logging-t.html">Enabling Multi-tenant Logging</a>
+  </li>
+  <li><a href="topics/top-create-a-project-for-logging-t.html">Creating a Project for Logging</a>
+  </li>
+  <li><a href="topics/top-create-the-project-logging-stack-installation-t.html">Creating the Project-level AppDeployments</a>
+  </li>
+  <li><a href="topics/top-override-configmap-to-modify-storage-retention-multi-tenant-t.html">Overriding ConfigMap to Modify the Storage Retention</a>
+  </li>
+  <li><a href="topics/top-verify-the-project-logging-stack-installation-t.html">Verifying the Project Logging Stack Installation</a>
+  </li>
+  <li><a href="topics/top-view-project-log-data-t.html">Viewing Project Log Data</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-fluent-bit-c.html">Fluent Bit</a>
+<ul>
+  <li><a href="topics/top-collect-systemd-logs-from-non-default-path-t.html">Collecting systemd Logs from a Non-default Path</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-configure-loki-to-use-aws-s3-storage-in-nkp-t.html">Configuring Loki to Use AWS S3 Storage in NKP</a>
+  </li>
+  <li><a href="topics/top-customize-logging-stack-apps-t.html">Customizing Logging Stack Applications</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-security-c.html">Security</a>
+<ul>
+  <li><a href="topics/top-openid-connect-c.html">OpenID Connect (OIDC)</a>
+  </li>
+  <li><a href="topics/top-open-id-identity-providers-c.html">Identity Providers</a>
+  </li>
+  <li><a href="topics/top-login-connectors-c.html">Login Connectors</a>
+  </li>
+  <li><a href="topics/top-access-token-lifetime-c.html">Access Token Lifetime</a>
+  </li>
+  <li><a href="topics/top-authentication-c.html">Authentication</a>
+  </li>
+  <li><a href="topics/top-connect-kommander-to-an-idp-using-saml-t.html">Connecting Kommander to an IdP Using SAML</a>
+  </li>
+  <li><a href="topics/top-enforce-policies-using-gatekeeper-t.html">Enforcing Policies Using Gatekeeper</a>
+<ul>
+  <li><a href="topics/top-prevent-the-running-of-privileged-pods-t.html">Preventing the Running of Privileged Pods</a>
+  </li>
+  <li><a href="topics/top-prevent-the-mount-of-host-path-volumes-t.html">Preventing the Mounting of Host Path Volumes</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-traefik-forward-authentication-in-nkp-tfa-c.html">Traefik-Forward-Authentication in NKP (TFA)</a>
+  </li>
+  <li><a href="topics/top-local-users-c.html">Local Users</a>
+<ul>
+  <li><a href="topics/top-create-local-users-during-the-kommander-installation-t.html">Creating Local Users During the Kommander Installation</a>
+  </li>
+  <li><a href="topics/top-create-local-users-after-the-kommander-installation-t.html">Creating Local Users After the Kommander Installation</a>
+  </li>
+  <li><a href="topics/top-add-rbac-roles-to-local-users-t.html">Adding RBAC Roles to Local Users</a>
+  </li>
+  <li><a href="topics/top-modify-local-users-t.html">Modifying Local Users</a>
+  </li>
+  <li><a href="topics/top-delete-local-users-t.html">Deleting Local Users</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-networking-c.html">Networking</a>
+<ul>
+  <li><a href="topics/top-networking-service-c.html">Networking Service</a>
+<ul>
+  <li><a href="topics/top-service-topology-c.html">Service Topology</a>
+  </li>
+  <li><a href="topics/top-endpointslices-c.html">EndpointSlices</a>
+  </li>
+  <li><a href="topics/top-dns-for-services-and-pods-c.html">DNS for Services and Pods</a>
+  </li>
+  <li><a href="topics/top-ingress-and-networking-c.html">Ingress and Networking</a>
+  </li>
+  <li><a href="topics/top-networking-service-network-policies-c.html">Network Policies</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-required-domains-c.html">Required Domains</a>
+  </li>
+  <li><a href="topics/top-load-balancing-c.html">Load Balancing</a>
+  </li>
+  <li><a href="topics/top-ingress-c.html">Ingress</a>
+  </li>
+  <li><a href="topics/top-configure-ingress-for-load-balancing-t.html">Configuring Ingress for Load Balancing</a>
+  </li>
+  <li><a href="topics/top-istio-as-a-microservice-c.html">Istio as a Microservice</a>
+<ul>
+  <li><a href="topics/top-istio-prerequisites-c.html">Istio Prerequisites</a>
+  </li>
+  <li><a href="topics/top-deploy-istio-using-nkp-t.html">Deploying Istio Using NKP</a>
+  </li>
+  <li><a href="topics/top-enable-istio-ambient-mode.html">Enabling Istio-Helm in Ambient Mode in UI</a>
+  </li>
+  <li><a href="topics/top-deploy-istio-helm-using-nkp-t.html">Migrate Istio Operator to Istio Helm Using NKP</a>
+  </li>
+  <li><a href="topics/top-download-the-istio-command-line-utility-t.html">Downloading the Istio Command Line Utility</a>
+  </li>
+  <li><a href="topics/top-deploy-a-sample-app-on-istio-t.html">Deploying a Sample Application on Istio</a>
+  </li>
+  <li><a href="topics/top-istio-verify-install-t.html">Verifying the Istio Installation</a>
+  </li>
+  <li><a href="topics/top-istio-app-uninstall-t.html">Uninstalling Istio Operator</a>
+  </li>
+  <li><a href="topics/top-istio-app-uninstall-helm-t.html">Uninstalling Istio-Helm</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gpus-c.html">GPUs</a>
+<ul>
+  <li><a href="topics/top-create-gpu-image-t.html">Creating an Image for GPU Passthrough or Virtual GPU</a>
+  </li>
+  <li><a href="topics/top-configure-gpu-node-pools-for-nutanix-clusters-ui-t.html">Adding GPU Node Pool to an NKP Cluster Using the UI</a>
+  </li>
+  <li><a href="topics/top-configure-gpu-node-pools-for-nutanix-clusters-cli-t.html">Adding GPU Node Pool to an NKP Cluster Using the CLI</a>
+  </li>
+  <li><a href="topics/top-configure-gpu-for-kommander-clusters-t.html">Configuring GPU for Kommander Clusters</a>
+  </li>
+  <li><a href="topics/top-enable-nvidia-platform-app-on-mgnt-cluster-t.html">Enabling the NVIDIA Platform Application on a Management Cluster</a>
+<ul>
+  <li><a href="topics/top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-t.html">Selecting the Correct Toolkit Version for Management Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-enable-nvidia-platform-app-on-attached-or-managed-clusters-t.html">Enabling the NVIDIA Platform Application on Attached or Managed Clusters</a>
+<ul>
+  <li><a href="topics/top-select-the-correct-toolkit-version-for-your-nvidia-gpu-operator-attached-or-managed-apps-t.html">Selecting the Correct Toolkit Version for Attached or Managed Clusters</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-enable-nvidia-vgpu-token-operator-on-management-workload-cluster-t.html">Enabling the VGPU Token Operator on a Management, Attached or Managed Clusters</a>
+  </li>
+  <li><a href="topics/top-enable-gpu-after-installing-nkp-t.html">Enabling GPU After Installing NKP</a>
+  </li>
+  <li><a href="topics/top-validate-the-app-gpu-t.html">Validating the Application</a>
+  </li>
+  <li><a href="topics/top-nvidia-gpu-monitoring-c.html">NVIDIA GPU Monitoring</a>
+  </li>
+  <li><a href="topics/top-configure-mig-for-nvidia-t.html">Configuring MIG for NVIDIA</a>
+  </li>
+  <li><a href="topics/top-troubleshoot-nvidia-gpu-operator-on-kommander-t.html">Troubleshooting NVIDIA GPU Operator on Kommander</a>
+  </li>
+  <li><a href="topics/top-disable-nvidia-gpu-operator-platform-app-on-kommander-t.html">Disabling NVIDIA GPU Operator Platform Application on Kommander</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-monitoring-and-alerts-c.html">Monitoring and Alerts</a>
+<ul>
+  <li><a href="topics/top-recommendations-c.html">Recommendations</a>
+  </li>
+  <li><a href="topics/top-grafana-dashboards-c.html">Grafana Dashboards</a>
+<ul>
+  <li><a href="topics/top-disable-default-dashboards-t.html">Disabling Default Dashboards</a>
+  </li>
+  <li><a href="topics/top-add-custom-dashboards-t.html">Adding Custom Dashboards</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-cluster-metrics-c.html">Cluster Metrics</a>
+  </li>
+  <li><a href="topics/top-alerts-using-alertmanager-c.html">Alerts Using AlertManager</a>
+<ul>
+  <li><a href="topics/top-configure-alert-rules-t.html">Configuring Alert Rules</a>
+  </li>
+  <li><a href="topics/top-notify-prometheus-alerts-in-slack-t.html">Configuring Prometheus Alerts in Slack</a>
+  </li>
+  <li><a href="topics/top-notify-prometheus-alerts-through-email-t.html">Configuring Prometheus Alerts in Emails</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-centralized-monitoring-c.html">Centralized Monitoring</a>
+<ul>
+  <li><a href="topics/top-add-custom-dashboards-centralized-monitoring-t.html">Adding Custom Dashboards</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-centralized-metrics-c.html">Centralized Metrics</a>
+  </li>
+  <li><a href="topics/top-centralized-alerts-c.html">Centralized Alerts</a>
+  </li>
+  <li><a href="topics/top-federate-prometheus-alerting-rules-t.html">Federating Prometheus Alerting Rules</a>
+  </li>
+  <li><a href="topics/top-centralized-cost-monitoring-c.html">Cost Monitoring</a>
+<ul>
+  <li><a href="topics/top-launch-opencost-t.html">Monitoring Cost Using OpenCost</a>
+  </li>
+  <li><a href="topics/top-opencost-custom-override-t.html">Providing Custom Pricing Overrides for OpenCost</a>
+  </li>
+  <li><a href="topics/top-transition-from-kubecost-to-opencost-t.html">Transitioning from Kubecost to OpenCost in NKP</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-app-monitoring-using-prometheus-c.html">Application Monitoring using Prometheus</a>
+  </li>
+  <li><a href="topics/top-set-storage-capacity-for-prometheus-t.html">Setting Storage Capacity for Prometheus</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-storage-for-apps-c.html">Storage for Applications</a>
+<ul>
+  <li><a href="topics/top-rook-ceph-in-nkp-c.html">Rook Ceph in NKP</a>
+<ul>
+  <li><a href="topics/top-rook-ceph-prerequisites-c.html">Rook Ceph: Prerequisites</a>
+  </li>
+  <li><a href="topics/top-rook-ceph-config-c.html">Rook Ceph: Configuration</a>
+  </li>
+  <li><a href="topics/top-rook-ceph-resource-requirements-r.html">Rook Ceph: Resource Requirements</a>
+  </li>
+  <li><a href="topics/top-rook-ceph-storage-config-c.html">Rook Ceph: Storage Configuration</a>
+  </li>
+  <li><a href="topics/top-access-rook-ceph-dashboard-t.html">Accessing the Rook Ceph Dashboard</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-byos-to-nkp-clusters-c.html">Bring Your Own Storage (BYOS) to NKP Clusters</a>
+<ul>
+  <li><a href="topics/top-disable-nkp-managed-ceph-t.html">Disabling NKP-managed Ceph</a>
+  </li>
+  <li><a href="topics/top-create-nkp-compatible-ceph-resources-t.html">Creating NKP-compatible Ceph Resources</a>
+  </li>
+  <li><a href="topics/top-configure-loki-to-use-s3-compatible-storage-t.html">Configuring Loki to Use S3 Compatible Storage</a>
+  </li>
+  <li><a href="topics/top-override-velero-and-grafana-loki-config-t.html">Overriding velero and grafana-loki Configuration</a>
+  </li>
+  <li><a href="topics/top-override-project-grafana-loki-config-t.html">Overriding project-grafana-loki Configuration</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-pulse-telemetry-in-nkp-c.html">Pulse Telemetry in NKP</a>
+<ul>
+  <li><a href="topics/top-configuring-pulse-t.html">Configuring Pulse</a>
+<ul>
+  <li><a href="topics/top-enable-pulse-t.html">Enabling Pulse</a>
+  </li>
+  <li><a href="topics/top-disable-pulse-t.html">Disabling Pulse</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-data-share-with-nutanix-r.html">NKP Data share with Nutanix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-custom-install-c.html">Custom Installation and Infrastructure Tools</a>
+<ul>
+  <li><a href="topics/top-universal-config-for-infra-providers-c.html">Universal Configurations for all Infrastructure Providers</a>
+<ul>
+  <li><a href="topics/top-container-runtime-engine-c.html">Container Engine</a>
+  </li>
+  <li><a href="topics/top-configuring-http-proxy-c.html">Configuring an HTTP or HTTPS Proxy</a>
+<ul>
+  <li><a href="topics/top-configure-bootstrap-cluster-http-settings-c.html">Bootstrap Cluster HTTP Proxy Settings</a>
+  </li>
+  <li><a href="topics/top-configure-bootstrap-cluster-http-settings-t.html">Creating a Bootstrap Cluster with HTTP Proxy Settings</a>
+  </li>
+  <li><a href="topics/top-create-capi-http-settings-t.html">Creating CAPI Components with HTTP or HTTPS Proxy Settings</a>
+  </li>
+  <li><a href="topics/top-create-a-cluster-https-proxy-c.html">Cluster Creation with HTTP or HTTPS Proxy</a>
+  </li>
+  <li><a href="topics/top-configure-http-kommander-c.html">HTTP or HTTPS Proxy Configuration for the NKP Kommander Component</a>
+  </li>
+  <li><a href="topics/top-kib-http-proxy-c.html">Konvoy Image Builder HTTP or HTTPS Proxy</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-load-balancers-c.html">Load Balancers</a>
+<ul>
+  <li><a href="topics/top-preprov-custom-configure-metallb-c.html">MetalLB</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-registry-and-registry-mirrors-c.html">Registry and Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-subnets-pods-t.html">Cluster Pod and Services Subnets</a>
+  </li>
+  <li><a href="topics/top-bastion-host-t.html">Creating a Bastion Host</a>
+  </li>
+  <li><a href="topics/top-export-registry-variables-and-flags-for-cluster-creation-r.html">Export Registry Variables and Flags for Cluster Creation</a>
+<ul>
+  <li><a href="topics/top-export-variables-c.html">Export Variables</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-fips-requirements-r.html">FIPS Requirements</a>
+  </li>
+  <li><a href="topics/top-output-directory-flag-c.html">Output Directory Flag</a>
+  </li>
+  <li><a href="topics/top-provision-flatcar-linux-c.html">Provision Flatcar Linux OS</a>
+  </li>
+  <li><a href="topics/top-inspect-cluster-issues-c.html">Inspect Cluster for Issues</a>
+  </li>
+  <li><a href="topics/top-customize-maxunhealthy-t.html">Configuring Self-healing</a>
+  </li>
+  <li><a href="topics/top-cert-renewal-c.html">Certificate Renewal</a>
+<ul>
+  <li><a href="topics/top-cert-renewal-CAPI-t.html">Renewing the Control Plane Certificate Using Cluster API Method</a>
+  </li>
+  <li><a href="topics/top-cert-renewal-systemd-t.html">Renewing the Control Plane Certificate Using Systemd Method</a>
+  </li>
+  <li><a href="topics/top-cert-alerts-t.html">Viewing Alerts</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nutanix-infrastructure-options-t.html">Installing Nutanix Kubernetes Platform on Nutanix Infrastructure</a>
+<ul>
+  <li><a href="topics/top-nkp-installation-prerequisites-c.html">Nutanix Kubernetes Platform Installation Prerequisites</a>
+<ul>
+  <li><a href="topics/top-nutanix-environment-prerequisites-c.html">Nutanix Infrastructure Requirements</a>
+  </li>
+  <li><a href="topics/top-resource-req-c.html">Control Plane Nodes and Worker Nodes Resource Requirements for Nutanix Kubernetes Platform</a>
+<ul>
+  <li><a href="topics/top-resource-req-starter-cluster-min-r.html">Starter Nutanix Kubernetes Platform Cluster Minimum Requirements</a>
+  </li>
+  <li><a href="topics/top-resource-req-pro-and-ultimate-cluster-min-r.html">Pro and Ultimate Nutanix Kubernetes Platform Cluster Minimum Requirements</a>
+  </li>
+  <li><a href="topics/top-resource-req-provider-specific-c.html">Infrastructure Provider-Specific Requirements</a>
+  </li>
+  <li><a href="topics/top-nkp-config-maximums-c.html">Nutanix Kubernetes Platform Configuration Maximums</a>
+  </li>
+  <li><a href="topics/top-managed-cluster-req-c.html">Nutanix Kubernetes Platform Managed Cluster Requirements</a>
+  </li>
+  <li><a href="topics/top-mgmnt-cluster-app-req-c.html">Nutanix Kubernetes Platform Management Cluster Application Requirements</a>
+  </li>
+  <li><a href="topics/top-workspace-platform-app-defaults-resource-req-c.html">Workspace Platform Application Defaults and Resource Requirements</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-prereq-install-c.html">Nutanix Kubernetes Platform Requirements</a>
+<ul>
+  <li><a href="topics/top-prereq-general-platoform-c.html">General Nutanix Kubernetes Platform Requirements</a>
+  </li>
+  <li><a href="topics/top-prereq-konvoy-install-c.html">Konvoy Component Requirements</a>
+  </li>
+  <li><a href="topics/top-prereq-kommander-install-c.html">Kommander Component Requirements</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-prism-central-requirements-nkp-c.html">Prism Central Requirements for Nutanix Kubernetes Platform Installation</a>
+<ul>
+  <li><a href="topics/top-prism-central-credential-mgmnt-c.html">Prism Central Credential Management</a>
+<ul>
+  <li><a href="topics/top-prism-central-creds-injected-c.html">Credentials Injected into CAPX Manager Deployment</a>
+  </li>
+  <li><a href="topics/top-prism-central-creds-workload-cluster-c.html">Workload Cluster Credentials</a>
+  </li>
+  <li><a href="topics/top-update-pc-credentials-on-deployed-nkp-clusters-t.html">Updating Prism Central Credentials on Deployed NKP Clusters</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nutanix-pre-defined-role-c.html">Prism Central Role Management</a>
+<ul>
+  <li><a href="topics/top-prism-central-role-permissions-r.html">Prism Central Roles and Permissions for Nutanix Kubernetes Platform</a>
+  </li>
+  <li><a href="topics/top-nutanix-prism-roles-t.html">Configuring the Role with an Authorization Policy</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preparing_prism-central-resources-for-cluster-t.html">Preparing Prism Central Resources for the Nutanix Kubernetes Platform Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vlan-to-ovn-basic-subnets-t.html">Managing VMs from VLAN Basic Subnets to Network Controller-based VLAN Subnets</a>
+  </li>
+  <li><a href="topics/top-nutanix-basic-ag-create-os-bundle-t.html">Creating the Operating System Package Bundle</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nutanix-basic-ag-create-image-t.html">Creating a Nutanix VM Image</a>
+  </li>
+  <li><a href="topics/top-preparing-the-registry-nkp-t.html">Preparing a Local Registry Mirror</a>
+  </li>
+  <li><a href="topics/top-nutanix-custom-AG-load-reg-t.html">Pushing Images to the Registry</a>
+  </li>
+  <li><a href="topics/top-nutanix-custom-create-mgmtcluster-t.html">Creating the Nutanix Kubernetes Platform Management Cluster</a>
+<ul>
+  <li><a href="topics/top-preflight-checks-c.html">Preflight Checks</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-cluster-custom-cilium-configuration-t.html">Creating a Nutanix Cluster With Custom Cilium Configuration</a>
+  </li>
+  <li><a href="topics/top-nutanix-ag-basic-komm-login-ui-t.html">Setting up the Nutanix Kubernetes Platform User Interface Access</a>
+  </li>
+  <li><a href="topics/top-configure-NTP-c.html">NTP Servers Configuration for Nutanix NKP Clusters in Air-Gapped Environment</a>
+<ul>
+  <li><a href="topics/top-create-daemon-set-t.html">Configuring NTP Servers Using an In-cluster DaemonSet</a>
+  </li>
+  <li><a href="topics/top-Use-kubeadmconfig-template-t.html">Configuring NTP Servers Using KubeadmConfig Template</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-preprov-infra-c.html">Pre-provisioned Infrastructure</a>
+<ul>
+  <li><a href="topics/top-nkp-preprov-prereq-envvar-c.html">Pre-provisioned Prerequisites and Environment Variables</a>
+<ul>
+  <li><a href="topics/top-nkp-preprov-prereq-config-c.html">Pre-provisioned: Prerequisites</a>
+  </li>
+  <li><a href="topics/top-nkp-custom-preprov-define-infra-t.html">Pre-provisioned: Defining the Set Infrastructure</a>
+  </li>
+  <li><a href="topics/top-nkp-custom-preprovAG-load-reg-t.html">Pre-provisioned: Loading the Registry for an Air-gapped Kubernetes Cluster</a>
+  </li>
+  <li><a href="topics/top-preprov-azure-only-config-t.html">Pre-provisioned: Replacing the Driver with the Azure Disk CSI Driver</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-preprov-cluster-custom-choices.html">Pre-provisioned Cluster Creation Customization Choices</a>
+<ul>
+  <li><a href="topics/top-preprov-custom_def_controlleded.html">Pre-provisioned: Customizing CAPI Clusters</a>
+  </li>
+  <li><a href="topics/top-preprov-registry-mirrors-c.html">Pre-provisioned: Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-preprov-create-secrets-overrides-t.html">Pre-provisioned: Creating Secrets and Overrides</a>
+  </li>
+  <li><a href="topics/top-preprov-modify-calico-installation-t.html">Pre-provisioned: Modifying the Calico Installation</a>
+  </li>
+  <li><a href="topics/top-preprov-built-in-virtual-ip-c.html">Pre-provisioned: Built-in Virtual IP</a>
+  </li>
+  <li><a href="topics/top-preprov-use-http-proxy-c.html">Pre-provisioned: HTTP Proxy</a>
+  </li>
+  <li><a href="topics/top-preprov-use-alternate-pod-or-service-subnets-t.html">Pre-provisioned: Using Alternate Pod or Service Subnets</a>
+  </li>
+  <li><a href="topics/top-preprov-output-directory-yaml-c.html">Pre-provisioned: Output Directory YAML</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-preprov-Cinstall-NONAGenviron-c.html">Pre-provisioned Installation in a Non-air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-bootstrap-preprov-t.html">Pre-provisioned Non-Air-gapped: Bootstrap</a>
+  </li>
+  <li><a href="topics/top-preprovNONAG-custom-create-cluster-t.html">Pre-provisioned Non-Air-gapped: Creating a New Cluster</a>
+  </li>
+  <li><a href="topics/top-preprov-make-cluster-self-managed-t.html">Pre-provisioned Non-Air-gapped: Making the New Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-preprovNONAG-install-komm-t.html">Pre-provisioned Non-Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprov-custom-verify-komm-login-ui-t.html">Pre-provisioned Non-Air-gapped: Verifying the Kommander Install and UI Log in</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-preprov-Cinstall-AGenviron-c.html">Pre-provisioned Installation in an Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-pre_provAG-define-environ-t.html">Pre-provisioned Air-gapped: Prerequisites</a>
+  </li>
+  <li><a href="topics/top-gpu-only-steps-r.html">Pre-provisioned Air-gapped: GPU-only Steps</a>
+  </li>
+  <li><a href="topics/top-bootstrapAG-preprov-t.html">Pre-provisioned Air-gapped: Bootstrapping Air-gapped Pre-provisioned</a>
+  </li>
+  <li><a href="topics/top-preprovAG-custom-create-cluster-t.html">Pre-provisioned Air-gapped: Creating a New Cluster</a>
+  </li>
+  <li><a href="topics/top-preprovAG-make-cluster-self-managed-t.html">Pre-provisioned Air-gapped: Making the New Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-preprovAG-install-komm-t.html">Pre-provisioned Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-preprovAG-custom-verify-komm-login-ui-t.html">Pre-provisioned Air-gapped: Verifying the Install and UI Log in</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-preprov-mgmt-tools-c.html">Pre-Provisioned Management Tools</a>
+<ul>
+  <li><a href="topics/top-delete-preprov-cluster-t.html">Pre-provisioned: Deleting a Cluster</a>
+  </li>
+  <li><a href="topics/top-manage-preprov-node-pools-c.html">Manage Pre-provisioned Node Pools</a>
+<ul>
+  <li><a href="topics/top-create-preprov-node-pools-t.html">Pre-provisioned: Creating Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-preprov-node-pools-t.html">Pre-provisioned: Scaling Up Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-down-preprov-node-pools-t.html">Pre-provisioned: Scaling Down Node Pools</a>
+  </li>
+  <li><a href="topics/top-delete-preprov-node-pools-t.html">Pre-provisioned: Deleting Node Pools</a>
+  </li>
+  <li><a href="topics/top-gpus-preprov-nodepools-t.html">Pre-provisioned: Creating GPU Node Pools</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-infrastructure-c.html">AWS Infrastructure</a>
+<ul>
+  <li><a href="topics/top-aws-prereq-permissions-c.html">AWS Prerequisites and Permissions</a>
+<ul>
+  <li><a href="topics/top-aws-custom-using-kib-t.html">AWS: Using Nutanix Image Builder</a>
+  </li>
+  <li><a href="topics/top-aws-min-permissions-role-create-clusters-t.html">AWS: Minimal Permissions and Role to Create Clusters</a>
+  </li>
+  <li><a href="topics/top-aws-leverage-create-cluster-role-t.html">AWS: Leveraging the NKP Create Cluster Role</a>
+  </li>
+  <li><a href="topics/top-aws-cluster-iam-policies-roles-c.html">AWS: Cluster Identity and Access Management Policies and Roles</a>
+  </li>
+  <li><a href="topics/top-aws-iam-artifacts-t.html">AWS: Creating AWS IAM Artifact</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-aws-cluster-custom-choices.html">AWS Cluster Creation Customization Choices</a>
+<ul>
+  <li><a href="topics/top-aws-naming-cluster-t.html">AWS: Naming Cluster</a>
+  </li>
+  <li><a href="topics/top-aws-custom_def_controlleded-c.html">AWS: Customizing CAPI Clusters</a>
+  </li>
+  <li><a href="topics/top-aws-custom-ami-c.html">AWS: Custom AMI</a>
+  </li>
+  <li><a href="topics/top-aws-registry-mirrors-c.html">AWS: Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-aws-load-registry-t.html">AWS: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-aws-ecr-t.html">AWS: Using an Elastic Container Registry</a>
+  </li>
+  <li><a href="topics/top-use-flags-in-cluster-create-r.html">AWS: Registration Configuration</a>
+  </li>
+  <li><a href="topics/top-aws-use-http-proxy-c.html">AWS: HTTP Proxy</a>
+  </li>
+  <li><a href="topics/top-aws-output-directory-yaml-c.html">AWS: Output Directory YAML</a>
+  </li>
+  <li><a href="topics/top-aws-provision-flatcar-linux-c.html">AWS: Provision Flatcar Linux OS</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-custom-install-c.html">AWS Installation in a Non-air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-aws-custom-AMI-cluster-t.html">AWS Non-Air-gapped: Using Custom AMI in Cluster Creation</a>
+  </li>
+  <li><a href="topics/top-bootstrap-aws-t.html">AWS Non-Air-gapped: Bootstrapping AWS</a>
+  </li>
+  <li><a href="topics/top-aws-create-new-cluster-t.html">AWS Non-Air-gapped: Creating a Cluster</a>
+<ul>
+  <li><a href="topics/top-creating_nkp-clusters-from-ui-t.html">AWS: Creating NKP Non-air-gapped Clusters from the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-improve-security-aws-non-airgap-t.html">AWS Non-Air-gapped: Enhancing Security in an AWS Non-air-gapped Environment</a>
+  </li>
+  <li><a href="topics/top-aws-make-cluster-self-managed-t.html">AWS Non-Air-gapped: Making the New AWS Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-aws-explore-cluster-t.html">AWS Non-Air-gapped: Exploring the AWS Cluster</a>
+  </li>
+  <li><a href="topics/top-aws-custom-install-komm-t.html">AWS Non-Air-gapped: Installing Kommander</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-custom-AGinstall-c.html">AWS Installation in an Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-aws-custom-AMI-AGcluster-t.html">AWS Air-gapped: Using Custom AMI in Air-gapped Cluster Creation</a>
+  </li>
+  <li><a href="topics/top-custom-AWSAG-load-reg-t.html">AWS Air-gapped: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-aws-air-gapped-env-var-t.html">AWS Air-gapped: Air-gapped Environment Variables</a>
+  </li>
+  <li><a href="topics/top-bootstrapAG-aws-t.html">AWS Air-gapped: Bootstrapping AWS Air-gapped</a>
+  </li>
+  <li><a href="topics/top-aws-create-new-AGcluster-t.html">AWS Air-gapped: Creating a New Cluster</a>
+<ul>
+  <li><a href="topics/top-creating_nkp-clusters-from-ui-t.html">AWS: Creating NKP Non-air-gapped Clusters from the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-make-AGcluster-self-managed-t.html">AWS Air-gapped: Making the Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-awsAG-explore-cluster-t.html">AWS Air-gapped: Exploring the Cluster</a>
+  </li>
+  <li><a href="topics/top-awsAG-custom-install-komm-t.html">AWS Air-gapped: Installing Kommander</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aws-mgmt-tools-c.html">AWS Management Tools</a>
+<ul>
+  <li><a href="topics/top-delete-aws-cluster-t.html">AWS: Deleting an AWS Cluster</a>
+  </li>
+  <li><a href="topics/top-multiple-aws-accounts-t.html">AWS: Leveraging Multiple AWS Accounts</a>
+  </li>
+  <li><a href="topics/top-aws-cluster-autoscaler-t.html">AWS: Configuring AWS Cluster Autoscaler</a>
+  </li>
+  <li><a href="topics/top-manage-aws-node-pools-c.html">AWS: Manage Node Pools</a>
+<ul>
+  <li><a href="topics/top-create-aws-node-pools-t.html">AWS: Creating Node Pools</a>
+  </li>
+  <li><a href="topics/top-list-aws-node-pools-t.html">AWS: Listing Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-aws-node-pools-t.html">AWS: Scaling Up Node Pools</a>
+  </li>
+  <li><a href="topics/top-aws-scaling-node-pools-using-cluster-autoscaler.html">AWS: Scaling Node Pools Using Cluster Autoscaler</a>
+  </li>
+  <li><a href="topics/top-scale-down-aws-node-pools-t.html">AWS: Scaling Down Node Pools</a>
+  </li>
+  <li><a href="topics/top-delete-aws-node-pools-t.html">AWS: Deleting AWS Node Pools</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gpus-aws-environ-t.html">AWS: Installing GPUs in an AWS Environment</a>
+<ul>
+  <li><a href="topics/top-configuring-konvoy-auto-gpu-node-labels-t.html">AWS: Configuring Konvoy Automatic GPU Node Labels</a>
+  </li>
+  <li><a href="topics/top-update-nvidia-gpu-clusters-t.html">AWS: Updating NVIDIA GPU Clusters</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-replace-aws-node-t.html">AWS: Replacing an AWS Node</a>
+  </li>
+  <li><a href="topics/top-configure-infras-in-ui-t.html">AWS: Configuring an Infrastructure in the UI</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-infra-c.html">EKS Infrastructure</a>
+<ul>
+  <li><a href="topics/top-eks-infra-intro-c.html">EKS: Introduction</a>
+  </li>
+  <li><a href="topics/top-eks-infra-prereq-c.html">EKS: Prerequisites and Permissions</a>
+<ul>
+  <li><a href="topics/top-eks-infra-user-permissions-c.html">EKS: Minimal User Permissions</a>
+  </li>
+  <li><a href="topics/top-eks-infra-iam-policies-c.html">EKS: Cluster IAM Permissions and Roles</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-infra-create-cluster-cli-t.html">EKS: Creating a Managed EKS Cluster from the CLI</a>
+  </li>
+  <li><a href="topics/top-eks-infra-create-cluster-ui-c.html">EKS: Creating an EKS Cluster from the UI</a>
+<ul>
+  <li><a href="topics/top-eks-infra-create-aws-infra-t.html">EKS: Creating an AWS Infrastructure Provider</a>
+  </li>
+  <li><a href="topics/top-eks-infra-provision-t.html">EKS: Provisioning a Cluster</a>
+  </li>
+  <li><a href="topics/top-eks-infra-access-c.html">EKS: Accessing the Cluster</a>
+  </li>
+  <li><a href="topics/top-eks-infra-user-role-access-t.html">EKS: IAM User and Role Access for Clusters</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-infra-grant-access-t.html">EKS: Granting Cluster Access</a>
+  </li>
+  <li><a href="topics/top-eks-infra-explore-t.html">EKS: Exploring Your Cluster</a>
+  </li>
+  <li><a href="topics/top-eks-infra-attach-c.html">EKS: Attaching an Existing Cluster to the Management Cluster</a>
+<ul>
+  <li><a href="topics/top-eks-infra-attach-pre-exist-t.html">EKS: Attaching a Pre-existing Cluster</a>
+<ul>
+  <li><a href="topics/top-eks-infra-attach-access-t.html">EKS: Accessing your EKS clusters</a>
+  </li>
+  <li><a href="topics/top-eks-infra-attach-k8-file-t.html">EKS: Creating a kubeconfig File</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-infra-attach-via-cli-t.html">EKS: Attaching the EKS Cluster Through the UI</a>
+  </li>
+  <li><a href="topics/top-eks-infra-attach-cli-clust-to-mgmt-clust-t.html">EKS: Attaching an EKS Cluster Through the CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-eks-infra-delete-via-cli-t.html">EKS: Deleting an EKS Cluster Through the CLI</a>
+  </li>
+  <li><a href="topics/top-eks-infra-delete-via-ui-t.html">EKS: Deleting an EKS Cluster from the NKP UI</a>
+  </li>
+  <li><a href="topics/top-eks-infra-nodepool-manage-c.html">EKS: Manage Node Pools</a>
+<ul>
+  <li><a href="topics/top-eks-infra-nodepool-create-t.html">EKS: Creating a Node Pool</a>
+  </li>
+  <li><a href="topics/top-eks-infra-nodepool-scale-t.html">EKS: Scaling Up Node Pools</a>
+  </li>
+  <li><a href="topics/top-eks-infra-nodepool-delete-t.html">EKS: Deleting EKS Node Pools</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-infrastructure-options-c.html">vSphere Infrastructure</a>
+<ul>
+  <li><a href="topics/top-vsphere-prerequisites-c.html">vSphere Prerequisites</a>
+<ul>
+  <li><a href="topics/top-vsphere-custom-roles-t.html">vSphere: Establishing Infrastructure Roles</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-create-four-roles-t.html">vSphere: Creating the Four Roles</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-min-user-permission-c.html">vSphere: Minimum User Permissions</a>
+  </li>
+  <li><a href="topics/top-vsphere-base-OS-image-c.html">vSphere: Base OS Image in vCenter</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-storage-options-c.html">vSphere: Infrastructure Storage Options</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-vsphere-cluster-custom-choices.html">vSphere Cluster Creation Customization Choices</a>
+<ul>
+  <li><a href="topics/top-vsphere-custom_def_controlleded-c.html">vSphere: Customizing CAPI Clusters</a>
+  </li>
+  <li><a href="topics/top-vsphere-registry-mirrors-c.html">vSphere: Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-vsphere-load-registry-t.html">vSphere: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-vsphere-use-http-proxy-c.html">vSphere: HTTP Proxy</a>
+  </li>
+  <li><a href="topics/top-vsphere-provision-flatcar-linux-c.html">vSphere: Provision Flatcar Linux OS</a>
+  </li>
+  <li><a href="topics/top-nkp-vsphere-configure-metallb-c.html">vSphere: Configuring MetalLB</a>
+  </li>
+  <li><a href="topics/top-vsphere-output-directory-yaml-c.html">vSphere: Output Directory YAML</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-custom-install-c.html">vSphere Installation in a Non-air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-vsphere-custom-create-vm-template-t.html">vSphere Non-Air-gapped: Creating a CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-bootstrap-vsphere-t.html">vSphere Non-Air-gapped: Bootstrapping vSphere</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-create-cluster-t.html">vSphere Non-Air-gapped: Creating a Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphere-make-cluster-self-managed-t.html">vSphere Non-Air-gapped: Making the Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-vsphere-explore-cluster-t.html">vSphere Non-Air-gapped: Exploring the vSphere Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-install-komm-t.html">vSphere Non-Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphere-custom-verify-komm-login-ui-t.html">vSphere Non-Air-gapped: Verifying the Install and Log in to the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphereAG-custom-install-c.html">vSphere Installation in an Air-Gapped Environment</a>
+<ul>
+  <li><a href="topics/top-vsphereAG-custom-create-vm-template-t.html">vSphere Air-gapped: Creating an Air-gapped CAPI VM Template</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-custom-load-reg-t.html">vSphere Air-gapped: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-bootstrap-AGvsphere-t.html">vSphere Air-gapped: Bootstrapping Air-gapped vSphere</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-custom-create-cluster-t.html">vSphere Air-gapped: Creating a Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphere-make-AGcluster-self-managed-t.html">vSphere Air-gapped: Making the Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-explore-cluster-t.html">vSphere Air-gapped: Exploring the vSphere Air-gapped Cluster</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-custom-install-komm-t.html">vSphere Air-gapped: Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-vsphereAG-custom-verify-komm-login-ui-t.html">vSphere Air-gapped: Verifying the Install and Log in to the UI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-mgmt-tools-c.html">vSphere Management Tools</a>
+<ul>
+  <li><a href="topics/top-manage-vsphere-node-pools-c.html">vSphere: Manage Node Pools</a>
+<ul>
+  <li><a href="topics/top-create-vsphere-node-pools-t.html">vSphere: Creating Node Pools</a>
+  </li>
+  <li><a href="topics/top-list-vsphere-node-pools-t.html">vSphere: Listing Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-vsphere-node-pools-t.html">vSphere: Scaling Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-down-vsphere-node-pools-t.html">vSphere: Scaling Down Node Pools</a>
+  </li>
+  <li><a href="topics/top-replace-vsphere-node-pools-t.html">vSphere: Replacing Node Pools</a>
+  </li>
+  <li><a href="topics/top-delete-vsphere-node-pools-t.html">vSphere: Deleting Node Pools</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-vsphere-cluster-autoscaler-t.html">vSphere: Configuring Cluster Autoscaler</a>
+  </li>
+  <li><a href="topics/top-delete-vsphere-cluster-t.html">vSphere: Deleting a Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-azure-infrastructure-c.html">Azure Infrastructure</a>
+<ul>
+  <li><a href="topics/top-azure-prerequisites-c.html">Azure Prerequisites</a>
+<ul>
+  <li><a href="topics/top-azure-create-service-principal-t.html">Azure: Creating a Service Principal</a>
+  </li>
+  <li><a href="topics/top-azure-custom-create-image-t.html">Azure: Using Nutanix Image Builder</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-azure-cluster-custom-choices.html">Azure Cluster Creation Customization Choices</a>
+<ul>
+  <li><a href="topics/top-azure-custom_def_controlleded-c.html">Azure: Customizing CAPI Clusters</a>
+  </li>
+  <li><a href="topics/top-azure-registry-mirrors-c.html">Azure: Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-azure-load-registry-t.html">Azure: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-azure-use-http-proxy-c.html">Azure: HTTP Proxy</a>
+  </li>
+  <li><a href="topics/top-azure-output-directory-yaml-c.html">Azure: Output Directory YAML</a>
+  </li>
+  <li><a href="topics/top-azure-custom-dns-c.html">Azure: Custom DNS</a>
+  </li>
+  <li><a href="topics/top-azure-marketplace-c.html">Azure: Marketplace</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-azureNONAG-custom-install-c.html">Azure: Non-air-gapped Install</a>
+<ul>
+  <li><a href="topics/top-bootstrap-azure-t.html">Azure: Bootstrapping Azure</a>
+  </li>
+  <li><a href="topics/top-azure-custom-create-cluster-t.html">Azure: Creating a Cluster</a>
+  </li>
+  <li><a href="topics/top-azure-make-cluster-self-managed-t.html">Azure: Making the Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-azure-explore-cluster-t.html">Azure: Exploring the Azure Cluster</a>
+  </li>
+  <li><a href="topics/top-azure-custom-install-komm-t.html">Azure: Installing Kommander</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-azure-mgmt-tools-c.html">Azure Management Tools</a>
+<ul>
+  <li><a href="topics/top-replace-azure-node-t.html">Azure: Replacing a Node</a>
+  </li>
+  <li><a href="topics/top-delete-azure-cluster-t.html">Azure: Deleting an Azure Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-infra-c.html">AKS Infrastructure</a>
+<ul>
+  <li><a href="topics/top-aks-use-nkp-to-create-c.html">AKS: Use of Nutanix Kubernetes Platform to Create an AKS Cluster</a>
+<ul>
+  <li><a href="topics/top-aks-name-cluster-c.html">AKS: Naming Your Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-create-new-t.html">AKS: Creating a Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-inspect-or-edit-t.html">AKS: Inspecting or Editing the Cluster Objects</a>
+  </li>
+  <li><a href="topics/top-aks-limitations-c.html">AKS: Known Limitations</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-new-from-nkp-ui-c.html">AKS: Creating a Cluster Through UI</a>
+<ul>
+  <li><a href="topics/top-aks-infra-provider-t.html">AKS: Creating an Infrastructure Provider</a>
+  </li>
+  <li><a href="topics/top-aks-provision-t.html">AKS: Provisioning an AKS Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-access-c.html">AKS: Accessing an AKS Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-explore-c.html">AKS: Exploring the New AKS Cluster</a>
+<ul>
+  <li><a href="topics/top-aks-interact-with-cluster-t.html">AKS: Interacting with your AKS Kubernetes Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-aks-delete-c.html">AKS: Deleting an AKS Cluster</a>
+<ul>
+  <li><a href="topics/top-aks-delete-cluster-t.html">AKS: Deleting the Managed Cluster</a>
+  </li>
+  <li><a href="topics/top-aks-delete-limitations-c.html">AKS: Known Limitations</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gcp-infrastructure-c.html">Google Cloud Platform (GCP) Infrastructure</a>
+<ul>
+  <li><a href="topics/top-gcp-prerequisites-c.html">GCP Prerequisites</a>
+<ul>
+  <li><a href="topics/top-gcp-roles-c.html">GCP: Roles</a>
+  </li>
+  <li><a href="topics/top-gcp-using-kib-c.html">GCP: Using Nutanix Image Builder</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nkp-gcp-cluster-custom-choices.html">GCP Cluster Creation Customization Choices</a>
+<ul>
+  <li><a href="topics/top-gcp-custom_def_controlleded-c.html">GCP: Customizing CAPI Clusters</a>
+  </li>
+  <li><a href="topics/top-gcp-registry-mirrors-c.html">GCP: Registry Mirrors</a>
+  </li>
+  <li><a href="topics/top-gcp-load-registry-t.html">GCP: Loading the Registry</a>
+  </li>
+  <li><a href="topics/top-gcp-use-http-proxy-c.html">GCP: HTTP Proxy</a>
+  </li>
+  <li><a href="topics/top-gcp-output-directory-yaml-c.html">GCP: Output Directory YAML</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gcp-instal-customl-c.html">GCP Installation in a Non-air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-bootstrap-gcp-t.html">GCP Non-Air-gapped: Bootstrapping GCP</a>
+  </li>
+  <li><a href="topics/top-gcp-create-new-cluster-t.html">GCP Non-Air-gapped: Creating a Cluster</a>
+  </li>
+  <li><a href="topics/top-gcp-make-cluster-self-managed-t.html">GCP Non-Air-gapped: Making the Cluster Self-Managed</a>
+  </li>
+  <li><a href="topics/top-gcp-explore-cluster-t.html">GCP Non-Air-gapped: Exploring the GCP Cluster</a>
+  </li>
+  <li><a href="topics/top-gcp-custom-install-komm-t.html">GCP Non-Air-gapped: Installing Kommander</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gcp-mgmt-tools-c.html">GCP Management Tools</a>
+<ul>
+  <li><a href="topics/top-manage-gcp-node-pools-c.html">GCP: Manage Node Pools</a>
+<ul>
+  <li><a href="topics/top-create-gcp-node-pools-t.html">GCP: Creating Node Pools</a>
+  </li>
+  <li><a href="topics/top-list-gcp-node-pools-t.html">GCP: Listing Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-gcp-node-pools-t.html">GCP: Scaling Up Node Pools</a>
+  </li>
+  <li><a href="topics/top-scale-down-gcp-node-pools-t.html">GCP: Scaling Down Node Pools</a>
+  </li>
+  <li><a href="topics/top-delete-gcp-node-pools-t.html">GCP: Deleting Node Pools</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gcp-cluster-autoscaler-t.html">GCP: Configuring Cluster Autoscaler</a>
+  </li>
+  <li><a href="topics/top-delete-gcp-cluster-t.html">GCP: Deleting a Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-addl-kommander-config-c.html">Additional Kommander Configuration</a>
+<ul>
+  <li><a href="topics/top-kommander-install-based-on-env-c.html">Kommander Installation Based on Your Environment</a>
+<ul>
+  <li><a href="topics/top-default-storageclass-c.html">Default StorageClass</a>
+<ul>
+  <li><a href="topics/top-identify-modify-your-storageclass-t.html">Identifying and Modifying Your StorageClass</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-kommander-in-air-gapped-env-t.html">Installing Kommander in an Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-essential-license-install-kommander-air-gapped-env-t.html">Pro License: Installing Kommander in an Air-gapped Environment</a>
+  </li>
+  <li><a href="topics/top-downnload-images-into-your-registry-air-gapped-env-c.html">Images Download into Your Registry: Air-gapped Environments</a>
+<ul>
+  <li><a href="topics/top-download-images-for-air-gapped-deploy-t.html">Downloading all Images for Air-gapped Deployments</a>
+  </li>
+  <li><a href="topics/top-extract-air-gapped-images-and-set-variables-t.html">Extracting Air-gapped Images and Set Variables</a>
+  </li>
+  <li><a href="topics/top-load-images-to-your-private-registry-konvoy-t.html">Loading Images to Your Private Registry - Konvoy</a>
+  </li>
+  <li><a href="topics/top-load-images-to-your-private-registry-kommander-t.html">Loading Images to Your Private Registry - Kommander</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-kommander-in-non-air-gapped-env-t.html">Installing Kommander in a Non-Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-essential-license-install-kommander-non-air-gapped-env-t.html">Pro License: Installing Kommander in a Non-Air-gapped Environment</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-kommander-in-pre-prov-air-gapped-env-t.html">Installing Kommander in a Pre-provisioned Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-essential-license-install-kommander-pre-prov-air-gapped-env-t.html">Pro License: Installing Kommander in a Pre-provisioned Air-gapped Environment</a>
+  </li>
+  <li><a href="topics/top-downnload-images-into-your-registry-pre-prov-air-gapped-env-c.html">Images Download into Your Registry: Air-gapped, Pre-provisioned Environments</a>
+<ul>
+  <li><a href="topics/top-download-images-for-pre-prov-air-gapped-deploy-t.html">Downloading all Images for Air-gapped Pre-provisioned Deployments</a>
+  </li>
+  <li><a href="topics/top-extract-pre-prov-air-gapped-images-and-set-variables-t.html">Extracting Air-gapped Pre-provisioned Images and Set Variables</a>
+  </li>
+  <li><a href="topics/top-load-images-for-deployments-pre-prov-konvoy-t.html">(Only Pre-provisioned) Loading Images for Deployments - Konvoy</a>
+  </li>
+  <li><a href="topics/top-load-images-to-your-private-registry-konvoy-t.html">Loading Images to Your Private Registry - Konvoy</a>
+  </li>
+  <li><a href="topics/top-load-images-to-your-private-registry-kommander-t.html">Loading Images to Your Private Registry - Kommander</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-kommander-in-pre-prov-non-air-gapped-env-t.html">Installing Kommander in a Pre-provisioned, Non-Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-essential-license-install-kommander-pre-prov-non-air-gapped-env-t.html">Pro License: Installing Kommander in a Pre-provisioned, Non-Air-gapped Environment</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-install-kommander-in-small-env-t.html">Installing Kommander in a Small Environment</a>
+  </li>
+  <li><a href="topics/top-verify-kommander-install-t.html">Verifying Kommander Installation</a>
+  </li>
+  <li><a href="topics/top-log-into-ui-with-kommander-t.html">Logging into the UI with Kommander</a>
+  </li>
+  <li><a href="topics/top-dashboard-ui-functions-c.html">Dashboard UI Functions</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-kommander-customizations-c.html">Kommander Customizations</a>
+<ul>
+  <li><a href="topics/top-install-kommander-t.html">Initializing a Kommander Installer Configuration File</a>
+  </li>
+  <li><a href="topics/top-configure-apps-after-install-kommander-t.html">Configuring Applications After Installing Kommander</a>
+  </li>
+  <li><a href="topics/top-min-kommander-install-c.html">Minimal Kommander Installation</a>
+  </li>
+  <li><a href="topics/top-install-kommander-with-config-file-t.html">Installing Kommander with a Configuration File</a>
+  </li>
+  <li><a href="topics/top-kommander-config-ref-r.html">Kommander Configuration Reference</a>
+  </li>
+  <li><a href="topics/top-custom-domains-and-certificates-for-mgmt-and-essential-clusters-c.html">Configuring the Kommander Installation with a Custom Domain and Certificate</a>
+<ul>
+  <li><a href="topics/top-reasons-setting-up-custom-domain-or-certificate-t.html">Reasons for Setting Up a Custom Domain or Certificate</a>
+  </li>
+  <li><a href="topics/top-certificate-issuer-and-kommandercluster-concepts-c.html">Certificate Issuer and KommanderCluster Concepts</a>
+  </li>
+  <li><a href="topics/top-certificate-authority-c.html">Certificate Authority</a>
+  </li>
+  <li><a href="topics/top-certificate-configuration-options-c.html">Certificate Configuration Options</a>
+<ul>
+  <li><a href="topics/top-using-an-automatically-generated-cert-with-acme-and-required-basic-config-t.html">Using an Automatically-generated Certificate with ACME and Required Basic Configuration</a>
+  </li>
+  <li><a href="topics/top-using-an-automatically-generated-cert-with-acme-and-required-advanced-config-t.html">Using an Automatically-generated Certificate with ACME and Required Advanced Configuration</a>
+  </li>
+  <li><a href="topics/top-using-manually-generated-cert-t.html">Using a Manually-generated Certificate</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-advanced-config-clusterissuer-c.html">Advanced Configuration: ClusterIssuer</a>
+  </li>
+  <li><a href="topics/top-config-custom-domain-without-custom-cert-t.html">Configuring a Custom Domain Without a Custom Certificate</a>
+  </li>
+  <li><a href="topics/top-verify-and-troubleshoot-domain-and-cert-customization-t.html">Verifying and Troubleshooting the Domain and Certificate Customization</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-dns-record-creation-with-external-dns-c.html">DNS Record Creation with External DNS</a>
+<ul>
+  <li><a href="topics/top-configure-external-dns-with-cli-mngt-or-essential-cluster-t.html">Configuring External DNS with the CLI: Management or Pro Cluster</a>
+  </li>
+  <li><a href="topics/top-configure-external-dns-using-ui-t.html">Configuring the External DNS Using the UI</a>
+  </li>
+  <li><a href="topics/top-customize-the-traefik-deployment-using-ui-t.html">Customizing the Traefik Deployment Using the UI</a>
+  </li>
+  <li><a href="topics/top-verify-your-external-dns-config-t.html">Verifying Your External DNS Configuration</a>
+  </li>
+  <li><a href="topics/top-verify-whether-dns-deploy-is-successful-t.html">Verifying Whether the DNS Deployment Is Successful</a>
+  </li>
+  <li><a href="topics/top-examine-the-cluster-ingress-t.html">Examining the Cluster’s Ingress</a>
+  </li>
+  <li><a href="topics/top-verify-the-dns-record-t.html">Verifying the DNS Record</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-external-load-balancer-c.html">External Load Balancer</a>
+<ul>
+  <li><a href="topics/top-configure-kommander-to-use-external-load-balancer-t.html">Configuring Kommander to Use an External Load Balancer</a>
+  </li>
+  <li><a href="topics/top-configure-external-load-balancer-to-target-specificied-ports-t.html">Configuring the External Load Balancer to Target the Specified Ports</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-http-proxy-config-considerations-c.html">HTTP Proxy Configuration Considerations</a>
+<ul>
+  <li><a href="topics/top-configure-http-proxy-for-the-kommander-clusters-t.html">Configuring HTTP proxy for the Kommander Clusters</a>
+  </li>
+  <li><a href="topics/top-enable-gatekeeper-t.html">Enabling Gatekeeper</a>
+  </li>
+  <li><a href="topics/top-create-gatekeeper-configmap-in-kommander_namespace.html">Creating Gatekeeper ConfigMap in the Kommander Namespace</a>
+  </li>
+  <li><a href="topics/top-install-kommander-using-config-files-and-configmap-t.html">Installing Kommander Using the Configuration Files and ConfigMap</a>
+  </li>
+  <li><a href="topics/top-configure-workspace-or-project-t.html">Configuring the Workspace or Project</a>
+  </li>
+  <li><a href="topics/top-configure-http-proxy-in-attached-clusters-t.html">Configuring HTTP Proxy in Attached Clusters</a>
+  </li>
+  <li><a href="topics/top-create-gatekeeper-configmap-in-workspace-namespace-t.html">Creating Gatekeeper ConfigMap in the Workspace Namespace</a>
+  </li>
+  <li><a href="topics/top-configure-your-apps-t.html">Configuring Your Applications</a>
+  </li>
+  <li><a href="topics/top-configure-your-apps-manually-t.html">Configuring Your Application Manually</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-create-flux-customizations-t.html">Creating Configuration Overrides for Flux Customizations</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-additional-konvoy-configs-c.html">Additional Konvoy Configurations</a>
+<ul>
+  <li><a href="topics/top-fips-140-2-comp-c.html">FIPS 140-3 Compliance</a>
+<ul>
+  <li><a href="topics/top-fips-140-support-nkp-c.html">FIPS Support in NKP</a>
+  </li>
+  <li><a href="topics/top-fips-140-infra-req-c.html">Infrastructure Requirements for FIPS 140-3 Mode</a>
+  </li>
+  <li><a href="topics/top-fips-140-deploy-cluster-r.html">Deploying Clusters in FIPS Mode</a>
+  </li>
+  <li><a href="topics/top-fips-140-create-image-non-ag-c.html">FIPS 140 Images: Non-Air-Gapped Environments</a>
+  </li>
+  <li><a href="topics/top-fips-140-create-image-ag-c.html">FIPS 140 Images: Air-gapped Environment</a>
+<ul>
+  <li><a href="topics/top-fips-140-pre-provis-infra-t.html">Creating FIPS Clusters in Pre-provisioned FIPS Infrastructure</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-fips-140-validate-c.html">Validate FIPS 140 in Cluster</a>
+  </li>
+  <li><a href="topics/top-fips-140-performance-c.html">FIPS 140 Mode Performance Impact</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-reg-mirror-tools-c.html">Registry Mirror Tools</a>
+<ul>
+  <li><a href="topics/top-reg-mt-ag-vs-non-ag-env-c.html">Air-gapped vs. Non-air-gapped Environments</a>
+  </li>
+  <li><a href="topics/top-reg-mt-tool-compat-with-nke-c.html">Local Registry Tools Compatible with NKP</a>
+<ul>
+  <li><a href="topics/top-reg-mt-aws-ecr-c.html">AWS ECR</a>
+  </li>
+  <li><a href="topics/top-reg-mt-jfrog-c.html">JFrog Artifactory</a>
+  </li>
+  <li><a href="topics/top-reg-mt-nexus-c.html">Nexus Registry</a>
+  </li>
+  <li><a href="topics/top-reg-mt-harbor-c.html">Harbor Registry</a>
+  </li>
+  <li><a href="topics/top-reg-mt-bastion-c.html">Bastion Host</a>
+  </li>
+  <li><a href="topics/top-reg-mt-related-c.html">Related Information</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-use-registry-mirror-c.html">Using a Registry Mirror</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-air-gap-seed-reg-t.html">Seeding the Registry for an Air-gapped Cluster</a>
+  </li>
+  <li><a href="topics/top-config-crtl-plane-c.html">Control Plane Configuration</a>
+<ul>
+  <li><a href="topics/top-modifying-audit-logs-t.html">Modifying Audit Logs</a>
+  </li>
+  <li><a href="topics/top-view-audit-log-t.html">Viewing the Audit Logs</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-update-nodepool-t.html">Updating Cluster Node Pools</a>
+  </li>
+  <li><a href="topics/top-verify-cluster-nkp-install-c.html">Cluster and NKP Installation Verification</a>
+<ul>
+  <li><a href="topics/top-verify-c-check-cluster-infra-t.html">Checking the Cluster Infrastructure and Nodes</a>
+  </li>
+  <li><a href="topics/top-verify-c-monitor-capi-resource-c.html">Monitor the CAPI Resources</a>
+  </li>
+  <li><a href="topics/top-verify-c-pods-c.html">Verify all Pods</a>
+  </li>
+  <li><a href="topics/top-verify-c-tblshoot-install-c.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-gpu-for-konvoy-c.html">GPU for Konvoy</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nutanix_image_builder-c.html">Nutanix Image Builder</a>
+<ul>
+  <li><a href="topics/top-nib-using_a_nutanix_image-t.html">Using an Image provided by Nutanix</a>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-t.html">Building a Custom Image with Nutanix</a>
+<ul>
+  <li><a href="topics/top-nib-advanced-options-nutanix-t.html">Advanced Options for Nutanix Image Builder</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-aws-t.html">Building a Custom Image with AWS</a>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-azure-t.html">Building a Custom Image with Azure</a>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-gcp-t.html">Building a Custom Image with GCP</a>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-vsphere-t.html">Building a Custom Image with vSphere</a>
+  </li>
+  <li><a href="topics/top-nib-building-customized-image-preprov-t.html">Upload artifacts to Pre-provisioned Hosts</a>
+  </li>
+  <li><a href="topics/top-nib-rhsm-c.html">RedHat Subscription Manager Configuration for RedHat Enterprise Linux Images</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ug-nkp-c.html">Upgrade NKP</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-compat-table-c.html">Upgrade: Compatibility</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-compat-os-c.html">Supported Operating Systems</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-compat-supported-k8-versions-r.html">Supported Kubernetes Cluster Versions</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-cluster-node-pool-t.html">Upgrading Cluster Node Pools</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ug-nkp-prerequisites-c.html">Upgrade: Prerequisites</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-prereq-komm-c.html">Prerequisites for the Kommander Component</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-prereq-komm-all-env-c.html">All Kommander Environments</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-komm-air-gap-c.html">Air-gapped Kommander Environments</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-komm-related-topics-c.html">Related Topics</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-deploy-pod-disruption-budget-c.html">Deploy Pod Disruption Budget</a>
+  </li>
+  <li><a href="topics/top-prerequisites-for-os-image-c.html">Prerequisites for OS Image</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-konvoy-c.html">Prerequisites for the Konvoy Component</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-prereq-konvoy-all-env-c.html">All Konvoy Environments</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-konvoy-air-gap-c.html">Air-gapped Konvoy Environments Only</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-konvoy-third-pty-open-source-r.html">Third-Party and Open Source Attributions</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-prereq-konvoy-next-steps-c.html">Next Steps</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-up-disable-onboarding-t.html">Disabling Automatic Onboarding During Cluster Upgrade</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-ag-env-c.html">Upgrade: For Air-gapped Environments Only</a>
+<ul>
+  <li><a href="topics/top-ug-nkp-ag-download-image-t.html">Downloading all Images for Air-gapped Deployments</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-ag-extract-image-t.html">Extracting Air-gapped Images and Setting Variables</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-ag-preprov-load-image-t.html">Loading Images for Deployments - Konvoy Pre-provisioned</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-ag-load-pr-konvoy-c.html">Load Images to your Registry</a>
+  </li>
+  <li><a href="topics/top-ug-nkp-ag-next-step-c.html">Next Step</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ug-nkp-ultimate-c.html">Upgrade NKP Ultimate</a>
+<ul>
+  <li><a href="topics/top-ug-ultimate-prerequisites-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-ag-c.html">Ultimate: For Air-gapped Environments Only</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-mgmt-clust-app-c.html">Ultimate: Upgrade Kommander</a>
+<ul>
+  <li><a href="topics/top-up-ultimate-mgmt-clust-app-kommander-r.html">Upgrade Kommander Examples</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-mgmt-clust-ts-c.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-up-ultimate-platapps-on-mgd-clust-c.html">Ultimate: Upgrade Platform Applications on Managed and Attached Clusters</a>
+<ul>
+  <li><a href="topics/top-up-ultimate-platapps-on-mgd-clust-from-cli-c.html">Use CLI to Upgrade Platform Applications</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-platapps-on-mgd-clust-ts-c.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-up-ultimate-project-cat-app-c.html">Ultimate: Upgrade Project Catalog Applications</a>
+<ul>
+  <li><a href="topics/top-up-ultimate-project-cat-app-via-ui-t.html">Upgrading with UI</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-project-cat-app-via-cli-t.html">Upgrading with CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-up-ultimate-custom-apps-c.html">Ultimate: Upgrade Custom Applications</a>
+  </li>
+  <li><a href="topics/top-upgrade-nkp-for-nutanix-clusters-on-ahv-ultimate-c.html">Ultimate: Upgrade the Management and Workload Clusters on Nutanix Infrastructure</a>
+<ul>
+  <li><a href="topics/top-upgrade-nutanix-clusters-t.html">Upgrading Nutanix Clusters Using the Same VM Image</a>
+  </li>
+  <li><a href="topics/top-upgrade-nutanix-clusters-using-diff-vm-image-t.html">Upgrading Nutanix Clusters Using Multiple VM Images</a>
+  </li>
+  <li><a href="topics/top-upgrade-multiple-nutanix-clusters-simultaneously-c.html">Upgrading Multiple Worker Node Pools In Parallel</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-upgrade-nkp-for-other-infrastructures-ultimate-c.html">Ultimate: Upgrade the Management and Workload Clusters on Other Infrastructures</a>
+<ul>
+  <li><a href="topics/top-up-ultimate-mgmt-cluster-capi-c.html">Ultimate: Upgrade the Management Cluster CAPI Components</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-mgmt-cluster-cor-addons-c.html">Ultimate: Upgrade the Management Cluster Core Addons</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-mgmt-cluster-k8-ver-t.html">Ultimate: Upgrading the Management Cluster Kubernetes Version</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-managed-cluster-t.html">Ultimate: Upgrading Managed Clusters</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-managed-cluster-k8-ver-t.html">Ultimate: Upgrading Kubernetes Version on a Managed Cluster</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-up-ultimate-images-used-by-catalog-apps-c.html">Ultimate: Upgrade Images used by Catalog Applications</a>
+<ul>
+  <li><a href="topics/top-up-ultimate-images-used-by-catalog-apps-zookpr-t.html">Upgrading a Zookeeper Image Reference in a Zookeeper Cluster Resource</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-images-used-by-catalog-apps-kafka-t.html">Upgrading the Kafka image reference in a KafkaCluster resource</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ug-nkp-pro-c.html">Upgrade NKP Pro</a>
+<ul>
+  <li><a href="topics/top-ug-pro-prerequisites-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-pro-ag-env-only-c.html">NKP Pro: For Air-gapped Environments Only</a>
+  </li>
+  <li><a href="topics/top-pro-ug-cluster-and-plat-apps-c.html">Upgrade the Cluster and Platform Applications</a>
+<ul>
+  <li><a href="topics/top-pro-ug-cluster-and-plat-apps-kommander-c.html">Upgrade Kommander</a>
+  </li>
+  <li><a href="topics/top-pro-ug-cluster-and-plat-apps-ag-env-c.html">Upgrade Air-gapped Environments</a>
+  </li>
+  <li><a href="topics/top-pro-ug-cluster-and-plat-apps-non-ag-env-c.html">Upgrade Non-air-gapped Environments</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-platapps-on-mgd-clust-from-cli-c.html">Use CLI to Upgrade Platform Applications</a>
+  </li>
+  <li><a href="topics/top-pro-ug-cluster-and-plat-apps-ts-c.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-upgrade-nkp-for-nutanix-clusters-on-ahv-ultimate-pro-c.html">NKP Pro: Upgrade the Management and Workload Clusters on Nutanix Infrastructure</a>
+<ul>
+  <li><a href="topics/top-upgrade-nutanix-clusters-t.html">Upgrading Nutanix Clusters Using the Same VM Image</a>
+  </li>
+  <li><a href="topics/top-upgrade-nutanix-clusters-using-diff-vm-image-t.html">Upgrading Nutanix Clusters Using Multiple VM Images</a>
+  </li>
+  <li><a href="topics/top-upgrade-multiple-nutanix-clusters-simultaneously-c.html">Upgrading Multiple Worker Node Pools In Parallel</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-upgrade-nkp-for-other-infrastructures-pro-c.html">NKP Pro: Upgrade the Management and Workload Clusters on Other Infrastructures</a>
+<ul>
+  <li><a href="topics/top-pro-ug-core-addons-t.html">Upgrading the Cluster Core Addons</a>
+  </li>
+  <li><a href="topics/top-pro-ug-k8-ver-t.html">NKP Pro: Upgrading the Kubernetes Version</a>
+  </li>
+  <li><a href="topics/top-pro-ug-capi-c.html">NKP Pro: Upgrade the Cluster CAPI Components</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ug-nkp-starter-c.html">Upgrade NKP Starter</a>
+<ul>
+  <li><a href="topics/top-ug-starter-prerequisites-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-starter-ag-env-only-c.html">NKP Starter: For Air-gapped Environments Only</a>
+  </li>
+  <li><a href="topics/top-starter-ug-cluster-and-plat-apps-c.html">Upgrade the Cluster and Platform Applications</a>
+<ul>
+  <li><a href="topics/top-starter-ug-cluster-and-plat-apps-kommander-c.html">Upgrade Kommander</a>
+  </li>
+  <li><a href="topics/top-starter-ug-cluster-and-plat-apps-ag-env-c.html">Upgrade Air-gapped Environments</a>
+  </li>
+  <li><a href="topics/top-starter-ug-cluster-and-plat-apps-non-ag-env-c.html">Upgrade Non-air-gapped Environments</a>
+  </li>
+  <li><a href="topics/top-up-ultimate-platapps-on-mgd-clust-from-cli-c.html">Use CLI to Upgrade Platform Applications</a>
+  </li>
+  <li><a href="topics/top-starter-ug-cluster-and-plat-apps-ts-c.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-upgrade-nkp-for-nutanix-clusters-on-ahv-starter-c.html">NKP Starter: Upgrade the Management and Workload Clusters on Nutanix Infrastructure</a>
+<ul>
+  <li><a href="topics/top-upgrade-nutanix-starter-clusters-t.html">Upgrading Nutanix Clusters Using the Same VM Image</a>
+  </li>
+  <li><a href="topics/top-upgrade-multiple-nutanix-clusters-simultaneously-c.html">Upgrading Multiple Worker Node Pools In Parallel</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ts-troubleshooting-guide-c.html">Troubleshooting Guide</a>
+<ul>
+  <li><a href="topics/top-ts-gather-enviroment-data-c.html">Gather Environment Data for Nutanix NKP Support</a>
+<ul>
+  <li><a href="topics/top-ts-gather-generate-c.html">Generate a Support Bundle</a>
+<ul>
+  <li><a href="topics/top-ts-gather-generate-prereqs-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-ts-gather-generate-diagnostic-bundle-c.html">Diagnostic Bundle</a>
+  </li>
+  <li><a href="topics/top-ts-gather-generate-a-support-bundle-t.html">Generating a Support Bundle</a>
+  </li>
+  <li><a href="topics/top-ts-gather-generate-collect-info-bootstrap-t.html">Collecting Information from a Bootstrap Cluster</a>
+  </li>
+  <li><a href="topics/top-ts-gather-generate-customizations-t.html">Using Customizations</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ts-gather-ssh-fallback-t.html">Using SSH Fallback and Ansible</a>
+  </li>
+  <li><a href="topics/top-ts-gather-generate-custom-collectors-c.html">Create Diagnostic Bundles using Custom Collectors</a>
+<ul>
+  <li><a href="topics/top-ts-gather-generate-customizations-c.html">Customizations</a>
+<ul>
+  <li><a href="topics/top-ts-gather-collect-execcopyfromhost-t.html">Gathering information using the ExecCopyFromHost Collector</a>
+  </li>
+  <li><a href="topics/top-ts-gather-collect-alllogs-t.html">Using the AllLogs Collector</a>
+  </li>
+  <li><a href="topics/top-ts-gather-collect-all-namespaces-c.html">Collect from all Namespaces for ConfigMap and Secret Collector</a>
+  </li>
+  <li><a href="topics/top-ts-gather-collect-name-prefix-c.html">Support for Optional support-bundle Name Prefix</a>
+  </li>
+  <li><a href="topics/top-ts-gather-collect-clusterresources-c.html">ClusterResources Collector</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ts-common-info-discovery-cli-c.html">Common Information Discovery Commands</a>
+<ul>
+  <li><a href="topics/top-ts-common-app-discovery-cli-r.html">Application Discovery Commands</a>
+  </li>
+  <li><a href="topics/top-ts-common-workspace-discovery-cli-r.html">Workspace Discovery Commands</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-app-ts-overview-c.html">Application Troubleshooting</a>
+<ul>
+  <li><a href="topics/top-app-ts-overview-context-c.html">Applications Context</a>
+  </li>
+  <li><a href="topics/top-app-ts-overview-approach-c.html">Troubleshooting Approach</a>
+  </li>
+  <li><a href="topics/top-app-ts-overview-related-c.html">Related Topics</a>
+  </li>
+  <li><a href="topics/top-app-ts-overview-cli-vs-ui-c.html">Applications Deployment CLI vs UI</a>
+<ul>
+  <li><a href="topics/top-app-ts-overview-workspace-deployment-c.html">Applications Deployment in a Workspace</a>
+<ul>
+  <li><a href="topics/top-app-ts-review-all-appdeployments-t.html">Reviewing all AppDeployments in a Workspace</a>
+  </li>
+  <li><a href="topics/top-app-ts-review-a-specific-appdeployments-t.html">Reviewing a Specific AppDeployment of an Application in a Workspace</a>
+  </li>
+  <li><a href="topics/top-apps-ts-deployment-scope-c.html">Deployment Scope</a>
+  </li>
+  <li><a href="topics/top-app-ts-app-deployment-use-case-t.html">Use Case Example</a>
+<ul>
+  <li><a href="topics/top-apps-ts-troubleshoot-t.html">Troubleshooting</a>
+  </li>
+  <li><a href="topics/top-app-ts-verify-apps-t.html">Verifying Applications</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-app-ts-yaml-customizations-c.html">Application YAML Customizations</a>
+<ul>
+  <li><a href="topics/top-app-ts-override-all-clusters-in-workspace-t.html">Overriding All the Clusters within a Workspace</a>
+<ul>
+  <li><a href="topics/top-app-ts-override-example-2-t.html">Overriding Example: Customize the Kube Prometheus Stack</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-app-ts-available-customizations-c.html">Available Customizations</a>
+  </li>
+  <li><a href="topics/top-app-ts-how-do-i-customize-t.html">Custom Configurations</a>
+  </li>
+  <li><a href="topics/top-app-ts-enable-disable-app-per-cluster-c.html">Enable or Disable an App per Cluster</a>
+<ul>
+  <li><a href="topics/top-app-ts-print-and-review-an-appdeployment-resource-state-c.html">Print and Review the Current State of an AppDeployment Resource</a>
+<ul>
+  <li><a href="topics/top-app-ts-review-all-appdeployments-in-a-workspace-t.html">Review all AppDeployments in a workspace</a>
+  </li>
+  <li><a href="topics/top-app-ts-review-a-specific-appdeployment-in-a-workspace-t.html">Review a specific AppDeployment of an application in a workspace</a>
+  </li>
+  <li><a href="topics/top-app-ts-deployment-scope-t.html">Deployment Scope</a>
+  </li>
+  <li><a href="topics/top-app-ts-define-custom-config-c.html">Define a Custom Configuration</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ts-object-locations-and-explanations-c.html">Object Locations and Explanations</a>
+<ul>
+  <li><a href="topics/top-ts-kommander-r.html">Kommander</a>
+  </li>
+  <li><a href="topics/top-ts-kommander-resource-locations-c.html">Kommander Resource Locations</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-troubleshoot-rook-ceph-error-t.html">Troubleshooting the Rook Ceph Install Error</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-navigator-c.html">AI Navigator</a>
+<ul>
+  <li><a href="topics/top-ai-nav-overview-c.html">AI Navigator Architecture Overview</a>
+  </li>
+  <li><a href="topics/top-ai-nav-user-agreement-guidelines-c.html">AI Navigator User Agreement and Guidelines</a>
+<ul>
+  <li><a href="topics/top-ai-nav-accept-user-agreement-c.html">Accept the User Agreement</a>
+  </li>
+  <li><a href="topics/top-ai-nav-guidelines-c.html">AI Navigator Guidelines</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-nav-install-and-upgrade-c.html">AI Navigator Installation and Upgrades</a>
+<ul>
+  <li><a href="topics/top-ai-nav-install-c.html">Installing AI Navigator</a>
+  </li>
+  <li><a href="topics/top-ai-nav-disable-t.html">Disabling AI Navigator</a>
+  </li>
+  <li><a href="topics/top-ai-nav-related-info-c.html">Related Information</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-nav-access-t.html">Accessing the AI Navigator</a>
+  </li>
+  <li><a href="topics/top-ai-nav-queries-c.html">AI Navigator Queries</a>
+<ul>
+  <li><a href="topics/top-ai-nav-what-goes-in-a-prompt-c.html">What Goes in a Prompt</a>
+  </li>
+  <li><a href="topics/top-ai-nav-inline-commands-code-snippets-c.html">Inline Commands or Code Snippets</a>
+  </li>
+  <li><a href="topics/top-ai-nav-code-blocks-c.html">Code Blocks</a>
+  </li>
+  <li><a href="topics/top-ai-nav-prompt-examples-c.html">Selected Prompt Examples</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-nav-cluster-info-agent-c.html">AI Navigator Cluster Info Agent: Obtain Live Cluster Information</a>
+<ul>
+  <li><a href="topics/top-ai-nav-enable-cluster-info-agent-c.html">Enable the NKP AI Navigator Cluster Info Agent</a>
+  </li>
+  <li><a href="topics/top-ai-nav-customize-cluster-info-agent-t.html">Customizing the AI Navigator Cluster Info Agent</a>
+  </li>
+  <li><a href="topics/top-disable-the-cluster-info-agent-t.html">Disabling the Cluster Info Agent</a>
+  </li>
+  <li><a href="topics/top-ai-nav-data-privacy-faqs-c.html">Data Privacy FAQs</a>
+<ul>
+  <li><a href="topics/top-ai-nav-my-data-during-a-query-c.html">What Happens to My Data During an AI Navigator Query if the Cluster Info Agent is Enabled?</a>
+  </li>
+  <li><a href="topics/top-ai-nav-types-of-data-collected-c.html">What Type of Data is Collected and Processed?</a>
+  </li>
+  <li><a href="topics/top-ai-nav-purpose-of-collecting-my-cluster-data-c.html">For Which Purpose is My Cluster Data Being Processed?</a>
+  </li>
+  <li><a href="topics/top-ai-nav-control-over-data-storage-c.html">Do I Have Control Over Where or How Data is Stored?</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-azure-openai-c.html">Enterprise Azure OpenAI Endpoint Disclaimer</a>
+  </li>
+  <li><a href="topics/top-ai-navigator-rag-c.html">AI Navigator RAG</a>
+<ul>
+  <li><a href="topics/top-ai-nav-rag-install-c.html">Installing AI Navigator RAG</a>
+<ul>
+  <li><a href="topics/top-enable-ai-nav-rag-t.html">Create a secret with Azure OpenAI API Key</a>
+  </li>
+  <li><a href="topics/top-enable-ai-nav-rag-nkp-ui-t.html">Enable AI Navigator RAG App from NKP UI</a>
+  </li>
+  <li><a href="topics/top-enable-ai-nav-local-rag-nkp-ui-t.html">Enable the local RAG integration for the AI Navigator App</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ai-nav-rag-disable-c.html">Disable AI Navigator RAG</a>
+<ul>
+  <li><a href="topics/top-disable-ai-nav-local-rag-nkp-ui-t.html">Disable the local RAG integration for the AI Navigator App</a>
+  </li>
+  <li><a href="topics/top-disable-ai-nav-rag-nkp-ui-t.html">Disable AI Navigator RAG App</a>
+  </li>
+  <li><a href="topics/top-disable-ai-nav-rag-t.html">Delete the secret with Azure OpenAI API Key</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-nutanix-kubernetes-insights-c.html">Nutanix Kubernetes Platform Insights Guide</a>
+<ul>
+  <li><a href="topics/top-overview-nkp-insights-c.html">Nutanix Kubernetes Platform Insights Overview</a>
+<ul>
+  <li><a href="topics/top-overview-nkp-alert-table-c.html">NKP Insights Alert Table</a>
+  </li>
+  <li><a href="topics/top-overview-nkp-engine-c.html">NKP Insights Engine</a>
+  </li>
+  <li><a href="topics/top-overview-nkp-architecture-c.html">NKP Insights Architecture</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setup-insights-c.html">Nutanix Kubernetes Platform Insights Setup</a>
+<ul>
+  <li><a href="topics/top-setup-insights-resource-reqs-r.html">NKP Insights Resource Requirements</a>
+  </li>
+  <li><a href="topics/top-setup-insights-setup-config-c.html">NKP Insights Setup and Configuration</a>
+<ul>
+  <li><a href="topics/top-setup-insights-ultimate-prereq-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-setup-insights-install-ultimate-license-t.html">Installing NKP Insights</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setup-insights-grant-rights-to-users-c.html">Grant View Rights to Users Using the UI</a>
+<ul>
+  <li><a href="topics/top-setup-workspace-access-control-c.html">Workspace-Based Access Control</a>
+<ul>
+  <li><a href="topics/top-setup-workspace-project-view-rights-summary-card-t.html">Creating a Role with View Rights to Summary Cards</a>
+  </li>
+  <li><a href="topics/top-setup-workspace-role-with-view-to-alert-details-t.html">Creating a Role with View Rights to Insight Alert Details</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setup-workspace-project-based-access-control-c.html">Project-Based Access Control</a>
+<ul>
+  <li><a href="topics/top-setup-workspace-role-with-summary-cards-t.html">Creating a Role with View Rights to Summary Cards</a>
+  </li>
+  <li><a href="topics/top-setup-workspace-project-view-rights-alert-details-t.html">Creating a Role with View Rights to Insight Alert Details</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setup-insights-uninstall-c.html">Uninstall NKP Insights</a>
+<ul>
+  <li><a href="topics/top-disable-insights-on-additional-clusters-c.html">Disable NKP Insights Engine on Additional Clusters.</a>
+<ul>
+  <li><a href="topics/top-disable-insights-on-additional-clusters-via-ui-t.html">Disabling NKP Insights Engine in a Workspace via the UI</a>
+  </li>
+  <li><a href="topics/top-disable-insights-on-additional-clusters-via-cli-t.html">Disabling NKP Insights Engine in a Workspace via CLI</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-delete-persistent-volumes-on-additional-clusters-t.html">Deleting Persistent Volumes formerly used by NKP Insights</a>
+  </li>
+  <li><a href="topics/top-disable-insights-management-t.html">Disabling NKP Insights Management</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-setup-byos-c.html">NKP Insights Bring Your Own Storage (BYOS) to Insights​</a>
+<ul>
+  <li><a href="topics/top-objects_with_insights_via_COSI-t.html">Using Nutanix Objects with NKP Insights via COSI</a>
+  </li>
+  <li><a href="topics/top-using-rook-ceph-with-nkp-insights-via-cosi-t.html">Using Rook Ceph with NKP Insights via COSI</a>
+  </li>
+  <li><a href="topics/top-use_s3compatible_object_storage_provider-r.html">Using an external S3-compatible object storage provider</a>
+<ul>
+  <li><a href="topics/top-setup-requirements-c.html">Requirements</a>
+  </li>
+  <li><a href="topics/top-setup-byos-secret-t.html">Create a Secret to support BYOS for NKP Insights</a>
+  </li>
+  <li><a href="topics/top-setup-byos-helm-values-r.html">Helm Values for Insights Storage</a>
+  </li>
+  <li><a href="topics/top-setup-byos-install-ui-t.html">Installing NKP Insights with external object storage using UI</a>
+  </li>
+  <li><a href="topics/top-setup-byos-storage-via-cli-t.html">Installing NKP Insights with external object storage using CLI</a>
+  </li>
+  <li><a href="topics/top-setup-byos-install-air-gap-env-t.html">Installing NKP Insights in an Air-gapped Environment</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-insight-alerts-c.html">Nutanix Kubernetes Platform Insights Alerts</a>
+<ul>
+  <li><a href="topics/top-insight-alerts-resolve-or-mute-t.html">Resolving or Muting Alerts</a>
+  </li>
+  <li><a href="topics/top-insight-alerts-view-t.html">Viewing Resolved or Muted Alerts</a>
+  </li>
+  <li><a href="topics/top-insight-alerts-tips-c.html">Insight Alert Usage Tips</a>
+  </li>
+  <li><a href="topics/top-insight-alerts-details-c.html">NKP Insight Alert Details</a>
+  </li>
+  <li><a href="topics/top-alert-notify-with-alertmanager-r.html">NKP Insights Alert Notifications With Alertmanager</a>
+<ul>
+  <li><a href="topics/top-slack-alert-notifications-c.html">Slack®: Send Nutanix Kubernetes Platform Insights Alert Notifications to a Channel</a>
+<ul>
+  <li><a href="topics/top-slack-alert-prerequisites-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-slack-alert-prep-env-cli-t.html">Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-slack-alert-enable-insights-to-send-notifications-t.html">Enable NKP Insights to Send Notifications with Alertmanager</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-ms-teams-alert-notifications-c.html">Microsoft Teams®: Send NKP Insights Alert Notifications to a Channel</a>
+<ul>
+  <li><a href="topics/top-ms-teams-alert-prerequisites-c.html">Prerequisites</a>
+  </li>
+  <li><a href="topics/top-ms-teams-alert-prep-env-cli-config-t.html">Preparing your Environment</a>
+  </li>
+  <li><a href="topics/top-ms-teams-alert-enable-insights-to-send-notifications-t.html">Enabling NKP Insights to Send Notifications with Alertmanager</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-verify-alertmanager-notifications-c.html">Verifying that Alertmanager Sends Notifications</a>
+<ul>
+  <li><a href="topics/top-verify-alertmanager-prerequisites-c.html">Prerequisite</a>
+  </li>
+  <li><a href="topics/top-verify-alertmanager-send-test-alert-t.html">Sending a Test Alert</a>
+  </li>
+  <li><a href="topics/top-verify-alertmanager-troubleshooting-c.html">Troubleshooting</a>
+<ul>
+  <li><a href="topics/top-verify-alertmanager-dashboard-t.html">Verifying the Alertmanager Dashboard</a>
+  </li>
+  <li><a href="topics/top-verify-alertmanager-logfiles-t.html">Verifying the Alertmanager Log Files</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-alert-related-insights-alerts-c.html">Enable NKP-Related Insights Alerts</a>
+<ul>
+  <li><a href="topics/top-alert-navigate-insights-config-svc-t.html">Navigating to your NKP Insights Configuration Service</a>
+  </li>
+  <li><a href="topics/top-alert-custom-config-to-receive-alerts-t.html">Adding a Custom Configuration to Receive NKP Alerts</a>
+  </li>
+  <li><a href="topics/top-alert-make-insights-id-nondefault-komm-app-t.html">Making NKP Insights Treat Components of a Non-default Kommander Application as Part of NKP</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-c.html">Configuration Anomalies</a>
+<ul>
+  <li><a href="topics/top-anomalies-polaris-c.html">Polaris</a>
+<ul>
+  <li><a href="topics/top-anomalies-polaris-enable-disable-t.html">Enabling or Disabling Polaris Insights</a>
+  </li>
+  <li><a href="topics/top-anomalies-polaris-frequency-t.html">Changing the Frequency of Polaris Audit Scans</a>
+  </li>
+  <li><a href="topics/top-anomalies-polaris-modify-severities-t.html">Modifying Severities of Polaris Insights</a>
+  </li>
+  <li><a href="topics/top-anomalies-polaris-exemptions-t.html">Adding Exemptions to Polaris Insights</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-pluto-c.html">Pluto</a>
+<ul>
+  <li><a href="topics/top-anomalies-pluto-enable-disable-t.html">Enabling or Disabling Pluto Insights</a>
+  </li>
+  <li><a href="topics/top-anomalies-pluto-frequency-t.html">Changing the Frequency of Pluto Scans</a>
+  </li>
+  <li><a href="topics/top-anomalies-pluto-severities-r.html">Severities of Pluto Insights</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-nova-c.html">Nova</a>
+<ul>
+  <li><a href="topics/top-anomalies-nova-enable-disable-t.html">Enabling or Disabling Nova Insight</a>
+  </li>
+  <li><a href="topics/top-anomalies-nova-frequency-t.html">Changing the Frequency of Nova Scans</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-c.html">Trivy</a>
+<ul>
+  <li><a href="topics/top-anomalies-trivy-enable-disable-t.html">Enabling or Disabling Trivy Insights</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-frequency-t.html">Changing the Frequency of Trivy CVE Scans</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-severities-r.html">Severities of Trivy Insights</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-database-update-airgap-c.html">Trivy Database Update in Air-Gapped and Non-Air-Gapped Environments</a>
+<ul>
+  <li><a href="topics/top-anomalies-trivy-prerequisites-c.html">Prerequisites for Trivy Database</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-version-t.html">Verifying the Trivy Version</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-create-bundle-t.html">Creating a Bundle with the New Trivy Database</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-upload-bundle-t.html">Uploading the Bundle to your Air-Gapped Environment</a>
+  </li>
+  <li><a href="topics/top-anomalies-trivy-verify-database-c.html">Verify the Database</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-kube-bench-c.html">Kube-bench</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-enable-disable-t.html">Enabling or Disabling Kube-bench</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-frequency-t.html">Changing the frequency of Kube-bench Scans</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-change-benchmark-version-t.html">Changing CIS Benchmark Version</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-severity-c.html">Severity Levels</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-known-issues-mitigations-c.html">Known Issues and Mitigations</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-mitigate-with-custom-cluster-c.html">Mitigate Issues by Creating Custom Clusters</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-issues-patch-t.html">Creating Patch Files with CIS Benchmark Mitigations</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-5-r.html">CIS 1.2.5</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-2-12-r.html">CIS 1.2.12</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-2-15-r.html">CIS 1.2.15</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-2-18-r.html">CIS 1.2.18</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-2-32-r.html">CIS 1.2.32</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-3-1-r.html">CIS 1.3.1</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-3-2-r.html">CIS 1.3.2</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis1-4-1-r.html">CIS 1.4.1</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis4-1-1-r.html">CIS 4.1.1</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis4-1-9-r.html">CIS 4.1.9</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis4-2-6-r.html">CIS 4.2.6</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis4-2-9-r.html">CIS 4.2.9</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-mitigate-cis4-2-13-r.html">CIS 4.2.13</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-kube-create-kustomization-c.html">Create a Cluster Kustomization</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-create-kustomization-prereq-c.html">Prerequisites to Create a Cluster Kustomization</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-create-kustomization-yaml-c.html">Creating a Kustomization YAML File</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-kube-create-kustomization-cluster-t.html">Create a Cluster with the Kustomization</a>
+  </li>
+</ul>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-benchmark-c.html">List of CIS Benchmark Explanations</a>
+<ul>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-1-10-r.html">CIS 1.1.10</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-1-9-r.html">CIS 1.1.9</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-1-12-r.html">CIS 1.1.12</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-1-r.html">CIS 1.2.1</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-5-r.html">CIS 1.2.5</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-6-r.html">CIS 1.2.6</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-10-r.html">CIS 1.2.10</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-1-2-13-r.html">CIS 1.2.13</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-4-2-8-r.html">CIS 4.2.8</a>
+  </li>
+  <li><a href="topics/top-anomalies-kube-issues-cis-4-2-10-r.html">CIS 4.2.10</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+</body>
+</html>

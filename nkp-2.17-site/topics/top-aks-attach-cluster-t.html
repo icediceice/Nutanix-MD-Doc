@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKS: Attach a Cluster</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Basic Installations by Infrastructure / AKS Installation Options</div>
+    <h1>AKS: Attach a Cluster</h1>
+  </header>
+<div class="body taskbody"><p class="shortdesc">You can attach existing Kubernetes clusters to the Management Cluster using the
+        instructions below.</p>
+<section class="section context"><div class="tasklabel"><h2 class="sectiontitle tasklabel">About this task</h2></div>
+<p class="p">After attaching the cluster, you can use the UI to <a class="xref" href="top-management-cluster-c.html" title="A guide for the Management Cluster and the Management Cluster Workspace">examine and
+                    manage</a> this cluster. The following procedure shows how to attach an
+                existing Azure Kubernetes Service (AKS) cluster.</p>
+<p class="p"><span class="ph uicontrol no-translate">Access Your AKS Clusters</span></p>
+</section>
+<section class="section prereq"><div class="tasklabel"><h2 class="sectiontitle tasklabel">Before you begin</h2></div>
+<p class="p">This procedure requires the following items and configurations:</p>
+<ul class="ul">
+<li class="li">A fully configured and running Azure <a class="xref" href="https://azure.microsoft.com/en-us/products/kubernetes-service/" rel="external noopener" target="_blank">AKS </a>cluster with administrative
+                    privileges.</li>
+<li class="li">The current version <span class="ph no-translate">NKP</span>
+                    Ultimate is installed (<a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>) on your
+                    cluster.</li>
+<li class="li">Ensure you have installed <code class="ph codeph no-translate">kubectl</code> in your Management
+                    cluster.</li>
+</ul>
+<div class="note note note_note"><span class="note__title">Note:</span> This procedure assumes you have an existing and spun up Azure AKS cluster(s) with
+                administrative privileges. Refer to the Azure site regarding <a class="xref" href="https://azure.microsoft.com/en-us/products/kubernetes-service/" rel="external noopener" target="_blank">AKS</a> for setup and configuration
+                information.</div>
+<p class="p"><span class="ph uicontrol no-translate">Attach AKS Clusters</span></p>
+</section>
+<section><div class="tasklabel"><h2 class="sectiontitle tasklabel">Procedure</h2></div><ol class="ol steps"><li class="li step stepexpand">
+<span class="ph cmd">Ensure that the <code class="ph codeph no-translate">KUBECONFIG</code> environment variable is set to the
+                    Management cluster before attaching by running:</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="eks_attach_cluster_t__codeblock_wsf_dzl_pbc"><code>export KUBECONFIG=&lt;Management_cluster_kubeconfig&gt;.conf</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Ensure you are connected to your AKS clusters. </span>
+<div class="itemgroup info">Enter the following commands for each of your clusters.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="eks_attach_cluster_t__codeblock_qzq_gzl_pbc"><code>kubectl config get-contexts
+kubectl config use-context &lt;context for first aks cluster&gt;</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Confirm <code class="ph codeph no-translate">kubectl</code> can access the EKS cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="eks_attach_cluster_t__codeblock_yg5_kzl_pbc"><code>kubectl get nodes</code></pre>
+</div>
+</li></ol></section>
+</div><article aria-labelledby="ariaid-title2" class="topic task nested1" id="task_ad4_gcm_pbc">
+<h2 class="title topictitle2" id="ariaid-title2">Create a kubeconfig File for your AKS Cluster</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">To get started, ensure you have <a class="xref" href="https://kubernetes.io/docs/tasks/tools/#kubectl" rel="external noopener" target="_blank">kubectl</a> set up and configured with <a class="xref" href="https://kubernetes.io/docs/concepts/cluster-administration/" rel="external noopener" target="_blank">ClusterAdmin</a> for the cluster you want
+                    to connect to Kommander.</p>
+</section>
+<section id="task_ad4_gcm_pbc__steps_kxk_jcm_pbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><ol class="ol steps" id="task_ad4_gcm_pbc__steps_kxk_jcm_pbc"><li class="li step stepexpand">
+<span class="ph cmd">Create the necessary service account.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_gvx_kcm_pbc"><code>kubectl -n kube-system create serviceaccount kommander-cluster-admin</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Create a token secret for the <code class="ph codeph no-translate">serviceaccount</code>.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_lgs_mcm_pbc"><code>kubectl -n kube-system create  -f - &lt;&lt;EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kommander-cluster-admin-sa-token
+  annotations:
+    kubernetes.io/service-account.name: kommander-cluster-admin
+type: kubernetes.io/service-account-token
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Verify that the <code class="ph codeph no-translate">serviceaccount</code> token is ready by running
+                        this command.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_zs4_qcm_pbc"><code>kubectl -n kube-system get secret kommander-cluster-admin-sa-token -oyaml</code></pre>
+</div>
+<div class="itemgroup info">Verify that the <code class="ph codeph no-translate">data.token</code> field is populated, as seen in
+                        the example output.</div>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_mh4_tcm_pbc"><code>apiVersion: v1
+data:
+  ca.crt: LS0tLS1CRUdJTiBDR...
+  namespace: ZGVmYXVsdA==
+  token: ZXlKaGJHY2lPaUpTVX...
+kind: Secret
+metadata:
+  annotations:
+    kubernetes.io/service-account.name: kommander-cluster-admin
+    kubernetes.io/service-account.uid: b62bc32e-b502-4654-921d-94a742e273a8
+  creationTimestamp: "2022-08-19T13:36:42Z"
+  name: kommander-cluster-admin-sa-token
+  namespace: default
+  resourceVersion: "8554"
+  uid: 72c2a4f0-636d-4a70-9f1c-55a75f15e520
+type: kubernetes.io/service-account-token</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Configure the new service account for <code class="ph codeph no-translate">cluster-admin</code>
+                        permissions.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_k5s_vcm_pbc"><code>cat &lt;&lt; EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kommander-cluster-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: kommander-cluster-admin
+  namespace: kube-system
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Set up the following environment variables with the access data that is
+                        needed for producing a new <code class="ph codeph no-translate">kubeconfig</code> file.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_v53_ycm_pbc"><code>export USER_TOKEN_VALUE=$(kubectl -n kube-system get secret/kommander-cluster-admin-sa-token -o=go-template='{{.data.token}}' | base64 --decode)
+export CURRENT_CONTEXT=$(kubectl config current-context)
+export CURRENT_CLUSTER=$(kubectl config view --raw -o=go-template='{{range .contexts}}{{if eq .name "'''${CURRENT_CONTEXT}'''"}}{{ index .context "cluster" }}{{end}}{{end}}')
+export CLUSTER_CA=$(kubectl config view --raw -o=go-template='{{range .clusters}}{{if eq .name "'''${CURRENT_CLUSTER}'''"}}"{{with index .cluster "certificate-authority-data" }}{{.}}{{end}}"{{ end }}{{ end }}')
+export CLUSTER_SERVER=$(kubectl config view --raw -o=go-template='{{range .clusters}}{{if eq .name "'''${CURRENT_CLUSTER}'''"}}{{ .cluster.server }}{{end}}{{ end }}')</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Confirm these variables have been set correctly.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_jbr_zcm_pbc"><code>export -p | grep -E 'USER_TOKEN_VALUE|CURRENT_CONTEXT|CURRENT_CLUSTER|CLUSTER_CA|CLUSTER_SERVER'</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">Generate a kubeconfig file that uses the environment variable values from
+                        the previous step.</span>
+<div class="itemgroup info">
+<div class="note caution note_caution"><span class="note__title">Caution:</span> Nutanix support is unable to recover forgotten
+                            credentials. Prevent Kommander UI lockouts with the following best practices.<ul class="ul">
+<li class="li">Backup the kubeconfig file.</li>
+<li class="li">Save your credentials.</li>
+<li class="li">Configure an IDP (identity provider) instead of using a username
+                                    and password credentials. </li>
+</ul></div>
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_rqh_bdm_pbc"><code>cat &lt;&lt; EOF &gt; kommander-cluster-admin-config
+apiVersion: v1
+kind: Config
+current-context: ${CURRENT_CONTEXT}
+contexts:
+- name: ${CURRENT_CONTEXT}
+  context:
+    cluster: ${CURRENT_CONTEXT}
+    user: kommander-cluster-admin
+    namespace: kube-system
+clusters:
+- name: ${CURRENT_CONTEXT}
+  cluster:
+    certificate-authority-data: ${CLUSTER_CA}
+    server: ${CLUSTER_SERVER}
+users:
+- name: kommander-cluster-admin
+  user:
+    token: ${USER_TOKEN_VALUE}
+EOF</code></pre>
+</div>
+</li><li class="li step stepexpand">
+<span class="ph cmd">This process produces a file in your current working directory called
+                            <code class="ph codeph no-translate">kommander-cluster-admin-config</code>. The contents of this
+                        file are used in Kommander to attach the cluster. Before importing this
+                        configuration, verify the <code class="ph codeph no-translate">kubeconfig</code> file can access the
+                        cluster.</span>
+<div class="itemgroup info">
+<pre class="pre codeblock no-translate" id="task_ad4_gcm_pbc__codeblock_ijd_2dm_pbc"><code>kubectl --kubeconfig $(pwd)/kommander-cluster-admin-config get all --all-namespaces</code></pre>
+</div>
+</li></ol></section>
+</div>
+</article><article aria-labelledby="ariaid-title3" class="topic task nested1" id="task_k4j_xcp_qbc">
+<h2 class="title topictitle2" id="ariaid-title3">Finalize attaching your cluster from the UI</h2>
+<div class="body taskbody">
+<section class="section context"><div class="tasklabel"><h3 class="sectiontitle tasklabel">About this task</h3></div>
+<p class="p">Now that you have the <code class="ph codeph no-translate">kubeconfig</code>, go to the <span class="ph no-translate">NKP</span> UI and follow
+                    these steps below:</p>
+</section>
+<section id="task_k4j_xcp_qbc__steps_oty_zcp_qbc"><div class="tasklabel"><h3 class="sectiontitle tasklabel">Procedure</h3></div><div class="ol steps" id="task_k4j_xcp_qbc__steps_oty_zcp_qbc"><div class="li step p">
+<span class="ph cmd">From the top menu bar, select your target workspace.</span>
+<ol class="ol substeps" id="task_k4j_xcp_qbc__substeps_ssd_2dp_qbc" type="a">
+<li class="li substep">
+<span class="ph cmd">On the Dashboard page, select the <span class="ph uicontrol no-translate">Add
+                                    Cluster</span> option in the Actions dropdown menu at the
+                                top right.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Attach Cluster</span>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select the <span class="ph uicontrol no-translate">No additional networking
+                                    restrictions</span> card. Alternatively, if you must use
+                                network restrictions, stop following the steps below and see the
+                                    <a class="xref" href="top-cluster-attachment-with-networkin-restrictions-t.html">Attach a cluster WITH network
+                                    restrictions</a>.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Upload the <code class="ph codeph no-translate">kubeconfig</code> file you created in the
+                                previous section (or copy its contents) into the <span class="ph uicontrol no-translate">Cluster
+                                    Configuration</span> section.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">The <span class="ph uicontrol no-translate">Cluster Name</span> field automatically
+                                populates with the name of the cluster in the kubeconfig. You can
+                                edit this field using the name you want for your cluster.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Add labels to classify your cluster as needed.</span>
+</li>
+<li class="li substep">
+<span class="ph cmd">Select <span class="ph uicontrol no-translate">Create</span> to attach your cluster. Next
+                                Step</span>
+</li>
+</ol>
+<div class="itemgroup info">
+<div class="note note note_note"><span class="note__title">Note:</span> If a cluster has limited resources to deploy all the federated
+                            platform services, it will fail to stay attached in the <span class="ph no-translate">NKP</span> UI. If this
+                            happens, ensure your system has sufficient resources for all
+                            pods.</div>
+</div>
+</div></div></section>
+</div>
+</article>
+</body>
+</html>

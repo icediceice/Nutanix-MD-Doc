@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NKP Concepts and Terms</title>
+  <style>
+    :root { --fg: #111; --muted: #666; --border: #ddd; --bg: #fff; }
+    body { margin: 24px; font-family: Arial, sans-serif; line-height: 1.45; color: var(--fg); background: var(--bg); }
+    header { margin: 0 0 18px 0; padding: 0 0 12px 0; border-bottom: 1px solid var(--border); }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .crumb a { color: inherit; }
+    h1 { margin: 8px 0 0 0; font-size: 28px; }
+    h2 { margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    pre { overflow-x: auto; padding: 12px; background: #f6f8fa; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+    img { max-width: 100%; height: auto; }
+    .note, .warning, .caution { border-left: 4px solid #999; padding: 10px 12px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crumb"><a href="../index.html">TOC</a> / Getting Started with NKP</div>
+    <h1>NKP Concepts and Terms</h1>
+  </header>
+<div class="body conbody">
+<p class="p">This topic describes the terminology used in <span class="ph no-translate">Nutanix Kubernetes Platform</span>
+        (<span class="ph no-translate">NKP</span>) to help you understand important
+        <span class="ph no-translate">NKP</span> concepts and terms.</p>
+<p class="p"><span class="ph no-translate">NKP</span> is composed of three main components:
+      Konvoy, Kommander, and Nutanix Image Builder (NIB). These three components work together to
+      provide a single and centralized control point for an organization’s application
+      infrastructure. <span class="ph no-translate">NKP</span> empowers organizations
+      to deploy, manage, and scale Kubernetes workloads in production environments more
+      efficiently.</p>
+<p class="p">Each of the three main components specifically manages the following: </p>
+<ul class="ul" id="nconcept_f5x_bjt_3bc__ul_wgg_g5t_3bc">
+<li class="li"><cite class="cite">Konvoy</cite> is the cluster life cycle manager component of <span class="ph no-translate">NKP</span>. Konvoy relies on, <a class="xref" href="https://cluster-api.sigs.k8s.io/#kubernetes-cluster-apidiv-stylefloat-right-position-relative-display-inlineimg-srcimagesintroductionsvg-width160px-div" rel="external noopener" target="_blank">Kubernetes Cluster API</a> and other open-source and
+        proprietary software to provide simple cluster life cycle management for conformant
+        Kubernetes clusters with networking and storage capabilities. <p class="p">Konvoy uses
+          industry-standard tools to provision certified Kubernetes clusters on multiple cloud
+          providers, vSphere, and on-premises hardware in connected and air-gapped environments.
+          Konvoy contains the following components:</p><p class="p"><cite class="cite">Cluster Manager</cite> consists of
+          Cluster API, Container Storage Interface (CSI), Container Network Interface (CNI), Cluster
+          Autoscaler, Cert Manager, and load balancers.</p><p class="p">For <cite class="cite">Networking</cite>,
+          Kubernetes uses CNI (Container Network Interface) as an interface between network
+          infrastructure and Kubernetes pod networking. In NKP, the Nutanix provider uses the <a class="xref" href="https://docs.cilium.io/en/stable/overview/intro/" rel="external noopener" target="_blank">Cilium CNI</a>. All other providers use <a class="xref" href="https://docs.tigera.io/calico/latest/about/" rel="external noopener" target="_blank">Calico
+            CNI</a>.</p><p class="p">The Konvoy component is installed according to the cluster’s
+          infrastructure. Remember:</p><ol class="ol">
+<li class="li">To install <span class="ph no-translate">NKP</span> quickly and without
+            much customization, see <a class="xref" href="top-basic-installs-infra-c.html">Basic Installations by Infrastructure</a>.</li>
+<li class="li">To choose more environments and cluster customizations, see <a class="xref" href="top-nkp-custom-install-c.html">Custom Installation and Additional Infrastructure
+              Tools</a>.</li>
+</ol></li>
+<li class="li"><cite class="cite">Kommander</cite> is the fleet management component of <span class="ph no-translate">NKP</span>. Kommander delivers centralized
+        observability, control, governance, unified policy, and better operational insights. <p class="p">In
+            <span class="ph no-translate">NKP</span> Ultimate, Kommander supports
+          attaching workload clusters and life cycle management of clusters using Cluster API. <span class="ph no-translate">NKP</span> Ultimate also offers life cycle
+          management of applications through FluxCD. Kommander contains the following
+          components:</p><ul class="ul" id="nconcept_f5x_bjt_3bc__ul_nlr_t5t_3bc">
+<li class="li">User interface, Security, Observability, Networking, and Application Management.</li>
+<li class="li">Platform Applications: Applications such as observability, cost management,
+            monitoring, and logging are available with <span class="ph no-translate">NKP</span> and making <span class="ph no-translate">NKP</span> clusters production-ready right
+            through. Platform applications are a choice of selected applications from the
+            open-source community consumed by the platform.</li>
+<li class="li">Platform Applications: Monitoring, Logging, Backup or Restore, Policy Agent, External
+            DNS, Load Balance, Ingress, SSO, Service Mesh.</li>
+<li class="li">Ultimate Platform Applications: Includes all of the Pro Platform applications, plus
+            additional Access Control and Centralized Cost Management. </li>
+<li class="li">Catalog Applications: Applications in <span class="ph no-translate">NKP</span> Ultimate that are deployed to be
+            used for customer workloads, such as Kafka, Spark, and ZooKeeper.</li>
+</ul><p class="p">The Kommander component is installed according to the cluster’s environment type.
+          For more information, see <a class="xref" href="top-kommander-install-based-on-env-c.html" title="This section provides installation instructions for the Kommander component of NKP according to your environment type.">Installing
+            Kommander by Environment </a>.</p></li>
+<li class="li"><cite class="cite">Nutanix Image Builder (NIB)</cite> creates Cluster API-compliant machine images. It
+        configures only those images to contain all the necessary software to deploy Kubernetes
+        cluster nodes. For more information, see <a class="xref" href="top-nutanix_image_builder-c.html" title="Nutanix Image Builder (NIB) enables you to create and manage pre-configured operating systems (OS) images specifically for running NKP on all supported infrastructure providers. You can first create an image with all the necessary configurations, drivers, and software needed for NKP. After creating an image, you can use this image to create NKP clusters. This reduces NKP cluster deployment and upgrade errors caused by misconfiguration of OS images and packages. Images help you easily manage large NKP deployments on Nutanix systems.">Nutanix Image Builder</a>.</li>
+</ul>
+<p class="p"><span class="ph no-translate">NKP</span> also provide a helpful add-on called
+        <span class="ph no-translate">NKP Insights</span>. For more information,
+      see <a class="xref" href="top-nutanix-kubernetes-insights-c.html">Nutanix Kubernetes Platform Insights Guide</a>.</p>
+</div>
+</body>
+</html>
